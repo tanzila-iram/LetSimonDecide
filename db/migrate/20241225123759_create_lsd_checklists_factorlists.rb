@@ -7,7 +7,7 @@ class CreateLsdChecklistsFactorlists < ActiveRecord::Migration[7.0]
       end
 
       # Add a unique index to ensure no duplicate entries
-      add_index :lsd_checklists_factorlists, [:lsd_checklist_id, :lsd_factorlist_id], unique: true, name: 'index_checklists_factorlists_on_checklist_and_factor'
+      add_index :lsd_checklists_factorlists, [ :lsd_checklist_id, :lsd_factorlist_id ], unique: true, name: 'index_checklists_factorlists_on_checklist_and_factor'
     end
   end
 
