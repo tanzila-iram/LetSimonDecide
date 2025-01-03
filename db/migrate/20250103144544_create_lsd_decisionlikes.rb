@@ -4,7 +4,7 @@ class CreateLsdDecisionlikes < ActiveRecord::Migration[7.0]
       create_table :lsd_decisionlikes do |t|
         t.references :lsd_decision, null: false, foreign_key: true # Foreign key to LsdDecision
         t.references :lsd_user, null: false, foreign_key: true # Foreign key to LsdUser
-        t.integer :dl_like, null: false, default: 0
+        t.integer :dl_like, null: false
         t.timestamp :dl_creationdate, null: false
         t.datetime :dl_updatedate
 
