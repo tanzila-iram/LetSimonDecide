@@ -4,8 +4,8 @@ class CreateLsdDecisionpointofviews < ActiveRecord::Migration[7.0]
       create_table :lsd_decisionpointofviews do |t|
         t.references :lsd_decisionalternative, null: false, foreign_key: true # Foreign key to LsdDecisionalternative
         t.references :lsd_decision, null: false, foreign_key: true # Foreign key to LsdDecision
-        t.text :dpv_match, null: false, default: ""
-        t.integer :dpv_total, null: false, default: 0
+        t.text :dpv_match, null: true
+        t.integer :dpv_total, null: true
 
         t.timestamps
       end

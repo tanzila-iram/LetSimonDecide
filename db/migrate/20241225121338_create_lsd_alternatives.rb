@@ -3,9 +3,9 @@ class CreateLsdAlternatives < ActiveRecord::Migration[7.0]
     unless table_exists?(:lsd_alternatives)
       create_table :lsd_alternatives do |t|
         t.integer :lsd_checklist_id, null: false, foreign_key: true # Reference to LsdChecklist
-        t.string :en_us # en-US string column
-        t.string :es_mx # es-MX string column
-        t.integer :status, default: 0, null: false # Status with default and null constraint
+        t.string :en_us
+        t.string :es_mx
+        t.integer :status, default: 1, null: false
 
         t.timestamps
       end

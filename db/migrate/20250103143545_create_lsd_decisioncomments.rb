@@ -6,7 +6,7 @@ class CreateLsdDecisioncomments < ActiveRecord::Migration[7.0]
         t.string :dc_name, null: false
         t.string :dc_email, null: false
         t.text :dc_message, null: false
-        t.string :state, default: "pending"
+        t.string :state, default: "active"
         t.timestamp :dc_creationdate, null: false
         t.datetime :dc_updatedate
         t.references :dc_owner, null: false, foreign_key: { to_table: :lsd_users } # Reference to LsdUser

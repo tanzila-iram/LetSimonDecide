@@ -4,7 +4,7 @@ class CreateLsdDecisionmatchactivities < ActiveRecord::Migration[7.0]
       create_table :lsd_decisionmatchactivities do |t|
         t.references :lsd_decisionalternative, null: false, foreign_key: true # Foreign key to LsdDecisionalternative
         t.references :lsd_decision, null: false, foreign_key: true # Foreign key to LsdDecision
-        t.text :dma_activities, null: false
+        t.text :dma_activities, default: "", null: false
 
         t.timestamps
       end
