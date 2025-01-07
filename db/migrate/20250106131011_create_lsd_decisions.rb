@@ -10,7 +10,7 @@ class CreateLsdDecisions < ActiveRecord::Migration[7.0]
         t.integer :d_importance, null: false
         t.timestamp :d_creationdate, null: false
         t.datetime :d_completedate
-        t.integer :d_public, null: true
+        t.integer :d_public
         t.datetime :d_publisheddate
         t.integer :d_selectedtools, null: false
         t.string :d_selectedtools_text

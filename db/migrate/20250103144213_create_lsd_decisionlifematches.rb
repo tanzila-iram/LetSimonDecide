@@ -4,10 +4,10 @@ class CreateLsdDecisionlifematches < ActiveRecord::Migration[7.0]
       create_table :lsd_decisionlifematches do |t|
         t.references :lsd_decisionalternative, null: false, foreign_key: true # Foreign key to LsdDecisionalternative
         t.references :lsd_decision, null: false, foreign_key: true # Foreign key to LsdDecision
-        t.integer :dlm_goals_total, null: true
-        t.integer :dlm_situation_total, null: true
-        t.integer :dlm_personality_total, null: true
-        t.integer :dlm_activities_total, null: true
+        t.integer :dlm_goals_total
+        t.integer :dlm_situation_total
+        t.integer :dlm_personality_total
+        t.integer :dlm_activities_total
 
         t.timestamps
       end

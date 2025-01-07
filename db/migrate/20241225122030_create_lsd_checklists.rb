@@ -4,7 +4,7 @@ class CreateLsdChecklists < ActiveRecord::Migration[7.0]
       create_table :lsd_checklists do |t|
         t.string :key, null: false # Key for identifying the checklist
         t.integer :flag, default: 0, null: false
-        t.string :category_key, null: true
+        t.string :category_key
         t.integer :alternatives, null: false, foreign_key: true # Reference to LsdAlternative
         t.integer :factors, null: false, foreign_key: true # Reference to LsdFactorlist
         t.integer :resources, null: false, foreign_key: true # Reference to LsdResource
