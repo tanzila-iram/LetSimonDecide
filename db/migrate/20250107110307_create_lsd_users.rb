@@ -7,13 +7,13 @@ class CreateLsdUsers < ActiveRecord::Migration[7.0]
         t.string :salt, null: false
         t.string :user_email, null: false
         t.string :user_picture
-        t.string :user_lang, null: false, default: "en-US" #enum
-        t.string :user_role, null: false, default: "User" #enum
-        t.string :user_hearaboutus #enum
+        t.string :user_lang, null: false, default: "en-US" # enum
+        t.string :user_role, null: false, default: "User" # enum
+        t.string :user_hearaboutus # enum
         t.timestamp :user_creationdate, null: false
         t.datetime :user_activationdate
         t.datetime :user_updatedate
-        t.string :user_sectioncomeback #enum
+        t.string :user_sectioncomeback # enum
         t.string :activationcode
         t.string :state, null: false, default: "active"
         t.string :remember_token
