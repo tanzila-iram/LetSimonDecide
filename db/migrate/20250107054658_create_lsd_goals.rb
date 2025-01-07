@@ -5,7 +5,7 @@ class CreateLsdGoals < ActiveRecord::Migration[7.0]
         t.references :lsd_user, null: false, foreign_key: true # Foreign key to LsdUser
         t.text :g_goals, null: false
         t.integer :g_importance, null: false, default: 0
-        t.string :g_goalprogress, null: false, default: ""
+        t.string :g_goalprogress, null: false
 
         t.timestamps
       end
