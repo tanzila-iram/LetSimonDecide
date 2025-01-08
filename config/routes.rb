@@ -1,14 +1,103 @@
 Rails.application.routes.draw do
-  # Define your application routes per the DSL in https://guides.rubyonrails.org/routing.html
+  resources :lsd_users do
+    collection do
+      get "show/user_question", action: :user_question
+    end
+  end
 
-  # Reveal health status on /up that returns 200 if the app boots with no exceptions, otherwise 500.
-  # Can be used by load balancers and uptime monitors to verify that the app is live.
-  get "up" => "rails/health#show", as: :rails_health_check
+  resource :lsd_session do
+    collection do
+      get "/xd_receiver", action: :xd_receiver
+      get "/fb_session", action: :fb_session
+    end
+  end
 
-  # Render dynamic PWA files from app/views/pwa/* (remember to link manifest in application.html.erb)
-  # get "manifest" => "rails/pwa#manifest", as: :pwa_manifest
-  # get "service-worker" => "rails/pwa#service_worker", as: :pwa_service_worker
+  resources :lsd_goals
+  resources :lsd_lifeprofiles
+  resources :lsd_userprofiles do
+    collection do
+      get "show/client_promocode", action: :client_promocode
+    end
+  end
 
-  # Defines the root path route ("/")
-  # root "posts#index"
+  resources :lsd_currentsituations
+  resources :lsd_personalitytypes do
+    collection do
+      get "new/helplist", action: :helplist
+      get "new/tiebreak", action: :tiebreak
+    end
+  end
+
+  resources :lsd_decisionstyles
+  resources :lsd_favoriteactivities do
+    collection do
+      get "new/importance", action: :importance
+    end
+  end
+
+  resources :lsd_decisions do
+    collection do
+      get "new/tools", action: :tools
+      get "show/activatedecision", action: :activatedecision
+      get "show/decisionprocess", action: :decisionprocess
+      get "show/simonsays", action: :simonsays
+      get "show/decisionsummary", action: :decisionsummary
+      get "show/decisiongoto", action: :decisiongoto
+      get "show/decisionsave", action: :decisionsave
+      get "show/decisionoutcome", action: :decisionoutcome
+      get "show/recommendsimon", action: :recommendsimon
+      get "show/decisionresources", action: :decisionresources
+    end
+    member do
+      get "/decision-making/:decision_name/:decision_id", action: :show
+    end
+  end
+
+  resources :lsd_decisionalternatives
+  resources :lsd_decisionfactors do
+    collection do
+      get "new/importance", action: :importance
+    end
+  end
+
+  resources :lsd_decisionscorefactors
+  resources :lsd_decisionmatchgoals
+  resources :lsd_decisionmatchsituations
+  resources :lsd_decisionmatchpersonalities
+  resources :lsd_decisionmatchactivities
+  resources :lsd_decisionpointofviews
+  resources :lsd_decisionlifematches
+  resources :lsd_decisionactionplans
+  resources :lsd_emailer do
+    collection do
+      get "new/recommendsimon", action: :recommendsimon
+      get "show/lifeprofile", action: :lifeprofile
+      get "show/decisionsummary", action: :decisionsummary
+      get "show/decisionactionplan", action: :decisionactionplan
+    end
+  end
+
+  get "/activate/:activation_code", to: "lsd_users#activate", as: :activate, activation_code: nil
+  get "lsd_users/show/forgotpassword", to: "lsd_users#forgotpassword"
+  get "lsd_users/show/activatemessage", to: "lsd_users#activatemessage"
+
+  # Static pages
+  root "pages#index"
+  get "/decision-help/checklists", to: "pages#checklists"
+  get "/online-simon-community/decisions", to: "pages#helpothers"
+  get "/decision-tools/testimonials", to: "pages#othersimonities"
+  get "/community-decisions/simonites-say", to: "pages#simonspoll"
+  get "/college-career-money-decision/resources", to: "pages#resources"
+  get "/decision-making-team/contact", to: "pages#contactus"
+  get "/decision-making-experts/team", to: "pages#about"
+  get "/decision-help-advice/simon", to: "pages#promise"
+  get "/decision-making/privacy", to: "pages#privacy"
+  get "/decision-making-tools/terms", to: "pages#terms"
+  get "/decision-making-tools/rules", to: "pages#simonrules"
+  get "/decision-tools/features", to: "pages#features"
+  get "/decision-media-coverage/press", to: "pages#press"
+
+  # Catch-all route
+  get ":controller(/:action(/:id))"
+  get ":controller(/:action(/:id.:format))"
 end

@@ -1,0 +1,125 @@
+class LsdDecisionmatchpersonalitiesController < ApplicationController
+  before_action :verify_user
+  before_action :set_decision_details, only: [ :new, :edit ]
+  before_action :set_personality_data, only: [ :new, :edit ]
+  before_action :find_decisionmatchpersonality, only: [ :edit, :update ]
+
+  # GET /lsd_decisionmatchpersonalities
+  def index
+    redirect_to root_path
+  end
+
+  # GET /lsd_decisionmatchpersonalities/1
+  def show
+    redirect_to root_path
+  end
+
+  # GET /lsd_decisionmatchpersonalities/new
+  def new
+    if LsdDecisionmatchpersonality.existrecord(@decision_id).zero?
+      @lsd_decisionmatchpersonality = LsdDecisionmatchpersonality.new
+      render :new
+    else
+      redirect_to edit_lsd_decisionmatchpersonality_path(@decision_id)
+    end
+  end
+
+  # GET /lsd_decisionmatchpersonalities/1/edit
+  def edit
+    render :edit
+  end
+
+  # POST /lsd_decisionmatchpersonalities
+  def create
+    @lsd_decisionmatchpersonality = LsdDecisionmatchpersonality.new(decisionmatchpersonality_params)
+    update_poorfit_params!
+
+    if @lsd_decisionmatchpersonality.save
+      LsdDecisionlifematch.updateAlternativePersonalityTotal(
+        params[:lsd_decisionmatchpersonality][:dmp_bestfit],
+        params[:lsd_decisionmatchpersonality][:dmp_goodfit]
+      )
+      update_user_session
+
+      redirect_to appropriate_redirect_path
+    else
+      render :new
+    end
+  end
+
+  # PUT /lsd_decisionmatchpersonalities/1
+  def update
+    update_poorfit_params!
+
+    if @lsd_decisionmatchpersonality.update(decisionmatchpersonality_params)
+      LsdDecisionlifematch.updateAlternativePersonalityTotal_set(
+        params[:lsd_decisionmatchpersonality][:dmp_bestfit],
+        params[:lsd_decisionmatchpersonality][:dmp_goodfit]
+      )
+
+      redirect_to edit_lsd_decisionmatchpersonality_path(@decision_id)
+    else
+      render :edit
+    end
+  end
+
+  # DELETE /lsd_decisionmatchpersonalities/1
+  def destroy
+    @lsd_decisionmatchpersonality.destroy
+    redirect_to lsd_decisionmatchpersonalities_path, notice: "Personality match was successfully deleted."
+  end
+
+  private
+
+  def decisionmatchpersonality_params
+    params.require(:lsd_decisionmatchpersonality).permit(:dmp_bestfit, :dmp_goodfit, :dmp_poorfit, :lsd_decisions_id)
+  end
+
+  def verify_user
+    # Add user verification logic here
+  end
+
+  def set_decision_details
+    @user_login = session[:user_login]
+    @decision_name = session[:user_decisionName]
+    @decision_id = session[:user_decision]
+  end
+
+  def set_personality_data
+    @lsd_personality = LsdPersonalitytype.getresumerecord(session[:user_id])
+    @lsd_alternatives = LsdDecisionalternative.listAll(@decision_id)
+    @typedetails = {
+      "chk_monkey" => [ "hlp_monkey_imaginative", "hlp_monkey_creative", "hlp_monkey_crafter", "hlp_monkey_performer", "hlp_monkey_composer", "hlp_monkey_independent", "hlp_monkey_inventive", "hlp_monkey_intuitive", "hlp_monkey_inspired", "hlp_monkey_productive" ],
+      "chk_squirrel" => [ "hlp_squirrel_careful", "hlp_squirrel_controlled", "hlp_squirrel_conscientious", "hlp_squirrel_disciplined", "hlp_squirrel_pragmatic", "hlp_squirrel_orderly", "hlp_squirrel_cautious", "hlp_squirrel_structured", "hlp_squirrel_reliable", "hlp_squirrel_perfectionist" ],
+      "chk_elephant" => [ "hlp_elephant_analytical", "hlp_elephant_methodical", "hlp_elephant_practical", "hlp_elephant_scientific", "hlp_elephant_inventor", "hlp_elephant_critical_thinker", "hlp_elephant_rational", "hlp_elephant_logical", "hlp_elephant_calculating", "hlp_elephant_consistent" ],
+      "chk_lion" => [ "hlp_lion_gregarious", "hlp_lion_impulsive", "hlp_lion_competitive", "hlp_lion_assertive", "hlp_lion_shrewd", "hlp_lion_outgoing", "hlp_lion_ambitious", "hlp_lion_sociable", "hlp_lion_communicative", "hlp_lion_dominant" ],
+      "chk_bear" => [ "hlp_bear_respectful", "hlp_bear_selfdirected", "hlp_bear_private", "hlp_bear_stoic", "hlp_bear_solitary", "hlp_bear_thoughtful", "hlp_bear_dependable", "hlp_bear_cooperative", "hlp_bear_solicitous", "hlp_bear_conventional" ],
+      "chk_giraffe" => [ "hlp_giraffe_pleasure_seeking", "hlp_giraffe_flexible", "hlp_giraffe_adventurous", "hlp_giraffe_nonconforming", "hlp_giraffe_friendly", "hlp_giraffe_impetuous", "hlp_giraffe_impulsive", "hlp_giraffe_casual", "hlp_giraffe_unconcerned", "hlp_giraffe_relaxed" ]
+    }
+  end
+
+  def find_decisionmatchpersonality
+    @lsd_decisionmatchpersonality = LsdDecisionmatchpersonality.find(params[:id])
+  end
+
+
+  def update_poorfit_params!
+    @temp = params[:lsd_decisionmatchpersonality][:dmp_poorfit].split(":")
+    @temp.delete(params[:lsd_decisionmatchpersonality][:dmp_bestfit])
+    @temp.delete(params[:lsd_decisionmatchpersonality][:dmp_goodfit])
+    params[:lsd_decisionmatchpersonality][:dmp_poorfit] = @temp.join(":")
+  end
+
+  def update_user_session
+    session[:user_decisionNavigation][8] = 1
+    LsdDecision.updateSectionCreated(session[:user_decisionNavigation], session[:user_decision])
+  end
+
+  def appropriate_redirect_path
+    if params[:comeback].to_s == "1"
+      lsd_decisions_path
+    else
+      new_lsd_decisionmatchactivity_path
+    end
+  end
+end

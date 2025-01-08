@@ -1,0 +1,516 @@
+class PagesController < ApplicationController
+  protect_from_forgery only: [ :reportabuse, :contactusemail ]
+
+  # GET request
+  def index
+    @homepage = 1
+    @simon_message = LsdSimonmessage.getHomeMessage(I18n.locale)
+    @public_decisions = LsdDecision.publicDecisions_homepage(@images_lang)
+    set_decision_stats(@public_decisions)
+
+    # Retrieve random decisions for the homepage
+    set_random_public_decisions(@public_decisions)
+
+    # Retrieve checklists and testimonials
+    @check_names = set_check_names
+    @checklists = LsdDecision.mostselectedchecklists(@images_lang)
+    @testimonial = LsdTestimonial.hometestimonial(@images_lang)
+    @press = LsdPress.homepress
+
+    # Total decisions made
+    set_total_decisions
+
+    # Facebook app logic
+    @facebook_app = params[:facebook_app] == "facebook" ? 1 : nil
+
+    @meta_description = "Let Simon Decide is a decision making site that gives advice to help you decide what option you should choose."
+  end
+
+  # GET request
+  def helpothers
+    page = (params[:page] ||= 1).to_i
+    items_per_page = 20
+    offset = (page - 1) * items_per_page
+
+    @decisiontypesearch = params[:sdt].presence || ""
+    @tmp_id_decision = params[:pdid].presence
+    @lsd_publicdecisions = fetch_public_decisions_for_helpothers
+
+    # Set paginator
+    @item_pages = Paginator.new(self, @lsd_publicdecisions.length, items_per_page, page)
+    @lsd_publicdecisions = @lsd_publicdecisions.offset(offset).limit(items_per_page)
+
+    # Likes and comments count
+    set_decision_stats(@lsd_publicdecisions)
+
+    @other_locales = LOCALES_AVAILABLE - [ I18n.locale.to_s ]
+    @breadcrumb = "<a href=\"#\"> #{t 'Breadcrumbs.page_helpothers'}</a>"
+    @images_lang = I18n.locale
+    @abuseemailOk = flash[:emailok].present? ? 1 : 0
+    flash[:emailok] = nil
+
+    @page_title = "Decisions from Simon's Online Community"
+    @meta_description = "For advice and help deciding what you should choose, look at how other users have decided."
+  end
+
+  # GET request
+  def checklists
+    @lsd_checklists = LsdChecklist.listAll(I18n.locale)
+    @lsd_checklists.each { |checklist| checklist[:count] = count_decisions_for_checklist(checklist) }
+
+    set_total_decisions
+    set_checklist_meta
+
+    flash[:emailok] = nil
+  end
+
+  # GET request
+  def resources
+    @lsd_resources = LsdResource.listAllResourcesByChecklist(I18n.locale)
+    @funresources = LsdResource.listAllFunResources
+
+    set_resource_meta
+  end
+
+  # GET request
+  def simonspoll
+    @lsd_simonpolls = LsdSimonpoll.listAll(I18n.locale)
+    @lsd_simoncomments = LsdSimoncomment.where(locale: I18n.locale).order(sc_creationdate: :desc)
+
+    @comments = @lsd_simoncomments.present?
+    @other_locales = LOCALES_AVAILABLE - [ I18n.locale.to_s ]
+
+    set_poll_meta
+  end
+
+  def othersimonities
+    @lsd_testimonials = LsdTestimonial.all
+    set_breadcrumb("othersimonities")
+    set_page_title("User Reviews of Decision Making Tools")
+  end
+
+  def about
+    set_breadcrumb("about")
+    set_page_title("Team of experts who decide to give decision help, tips, and advice.")
+    @meta_description = "Decision making experts who give advice to help you figure out how you should decide."
+  end
+
+  # GET request: Contact Us
+  def contactus
+    set_breadcrumb("contactus")
+    set_page_title("How should you contact the decision making team with questions and advice?")
+    @meta_description = "Here is how to contact Simon with questions and advice should you decide you have something to say."
+    @contact_ok = flash[:emailok].present? ? 1 : 0
+    flash[:emailok] = nil
+  end
+
+  # GET request: Privacy
+  def privacy
+    set_breadcrumb("privacy")
+    set_page_title("Let Simon Decide respects the privacy of your account information and how you decide.")
+    @meta_description = "Users should feel confident that Let Simon Decide chooses to protect the privacy of community members and their decisions."
+    @hide_template_header = params[:reg] == "1" ? 1 : 0
+  end
+
+  # GET request: Promise
+  def promise
+    set_breadcrumb("promise")
+    set_page_title("Decision making advice to help you decide")
+    @meta_description = "Why you should use Let Simon Decide for advice to make the right decision."
+  end
+
+  # GET request: Simon Rules
+  def simonrules
+    set_breadcrumb("rules")
+    set_page_title("Decision making rules you should follow on Let Simon Decide.")
+    @meta_description = "Rules users should follow if they decide to use decision making tools and advice."
+  end
+
+  # GET request: Terms
+  def terms
+    set_breadcrumb("terms")
+    set_page_title("Terms of use for users who decide to use Let Simon Decide decision tools and advice.")
+    @meta_description = "Users should understand these terms of use when using Let Simon Decide to get advice and make decisions on an alternative."
+    @hide_template_header = params[:reg] == "1" ? 1 : 0
+  end
+
+  # GET request: Calculates Result
+  def calculatesresult
+    @hide_template_header = 1
+  end
+
+  # GET request: Features
+  def features
+    set_breadcrumb("features")
+    set_page_title("Decision process gives help and advice that makes it easy to decide.")
+    @meta_description = "Decision tool features that give advice and help you figure out how you should decide."
+  end
+
+  # GET request: Press
+  def press
+    set_breadcrumb("press")
+    @lsd_press = LsdPress.all
+  end
+
+  #-------------------------------------------------------------
+  # Sending emails from users to support@letsimondecide.com
+  #-------------------------------------------------------------
+
+  def suggestdecision
+    LsdEmailer.deliver_suggestdecision(params[:decisionname], params[:decisionobjective], params[:useremail], params[:flag], "Sugerencia de decision para SIMON", session[:locale])
+    flash[:emailok] = 1
+    redirect_to pages_checklists_path
+  end
+
+  def contactusemail
+    LsdEmailer.deliver_contactus(params[:name], params[:email], params[:subject], params[:message], t("pages.ContactUs.txt_email_subject"), session[:locale])
+    flash[:emailok] = 1
+    redirect_to pages_contactus_path
+  end
+
+  def reportabuse
+    user = session[:user_login].presence || "anonymous"
+    subject = "Report Abuse - Let Simon Decide"
+    LsdEmailer.deliver_reportabuse(user, subject, params[:message])
+    flash[:emailok] = 1
+    redirect_to pages_helpothers_path
+  end
+
+  def getresources
+    if verifyuser
+      if params[:disp] == "iphone" && params[:dec_id].present? && params[:sid].present?
+        @lsd_check = LsdDecision.find(params[:dec_id], select: "lsd_checklist_id")
+        @checklist_resources = LsdResource.find_all_by_lsd_checklists_id(@lsd_check.lsd_checklist_id)
+        @checklist_commissions = LsdResource.listAllCommissionResources(@lsd_check.lsd_checklist_id)
+
+        render layout: false
+      end
+    end
+  end
+
+  private
+
+  def set_locale
+    @images_lang = I18n.locale
+  end
+
+  def set_decision_stats(decisions)
+    @total_by_public_decisions = decisions.map { |dec| LsdDecision.countbydecision(dec.d_name) }
+    @total_likes_by_public_decision = decisions.map { |dec| LsdDecisionlike.where(lsd_decisions_id: dec.id).count }
+    @total_comments_by_public_decision = decisions.map { |dec| LsdDecisioncomment.where(lsd_decisions_id: dec.id, state: "active").count }
+  end
+
+  def set_random_public_decisions(public_decisions)
+    @publicdecisions_random2 = Array.new(15, 0)
+    @publicdecisions_random = []
+    5.times do
+      rand_val = rand(15)
+      if @publicdecisions_random2[rand_val].zero?
+        @publicdecisions_random2[rand_val] = 1
+        @publicdecisions_random << public_decisions[rand_val]
+      end
+    end
+  end
+
+  def set_total_decisions
+    @total_decisions = LsdDecision.total_decisions_homepage.total.to_s
+    @total_decisions = format_number(@total_decisions)
+  end
+
+  def format_number(number)
+    number.size > 3 ? "#{number[0..-4]},#{number[-3..]}" : number
+  end
+
+  def set_check_names
+    LsdChecklist.listAll(I18n.locale).each_with_object({}) do |checklist, hash|
+      hash[checklist.id] = checklist.locale.strip.parameterize
+    end
+  end
+
+  def fetch_public_decisions_for_helpothers
+    if @tmp_id_decision.present?
+      tmp_name = LsdDecision.find(@tmp_id_decision).d_name
+      LsdDecision.publicDecisions(I18n.locale, @decisiontypesearch, tmp_name)
+    else
+      LsdDecision.publicDecisions(I18n.locale, @decisiontypesearch, "")
+    end
+  end
+
+  def count_decisions_for_checklist(checklist)
+    LsdDecision.countbydecision_checklist(LsdDecision.get_checklisttranslation_by_id(checklist[:id])).sum(&:total).to_i
+  end
+
+  def set_checklist_meta
+    @breadcrumb = "<a href=\"#\"> #{t 'Breadcrumbs.page_checklists'}</a>"
+    @useremail = session[:user_login]
+    @page_title = "Expert decision checklists and advice you should consider when trying to decide."
+    @meta_description = "Get advice from lists of important factors and alternatives you should review in order to decide on your best option."
+  end
+
+  def set_resource_meta
+    @breadcrumb = "<a href=\"#\"> #{t 'Breadcrumbs.page_resources'}</a>"
+    @page_title = "College Career Money Decision Resources"
+    @meta_description = "List of useful resources for advice and tips that will help you decide what you should do."
+  end
+
+  def set_poll_meta
+    @breadcrumb = "<a href=\"#\"> #{t 'Breadcrumbs.page_polls'}</a>"
+    @page_title = "Help Make Smart Community Decisions"
+    @meta_description = "Decide to share your opinions, ask for help, and give Simon advice for how he should improve his decision tools."
+  end
+  # Set breadcrumb
+  def set_breadcrumb(page_key)
+    @breadcrumb = "<a href=\"#\"> #{t("Breadcrumbs.page_#{page_key}")}</a>"
+  end
+
+  # Set page title
+  def set_page_title(title)
+    @page_title = title
+  end
+
+  # Set images language
+  def set_images_lang
+    @images_lang = I18n.locale
+  end
+
+  # Fetch decision categories
+  def getdecisioncategories
+    if valid_request?
+      category_label = "FOO"
+      json_categories = []
+
+      @lsd_checklist.each do |checklist|
+        if category_label != checklist.category_key
+          json_categories << { id: checklist.category_key, name: t("pages.Checklists.txt_category_#{checklist.category_key}") }
+        end
+        category_label = checklist.category_key
+      end
+
+      render json: { result: json_categories, sid: "#{@cod_verify_iphone}-#{params[:sid]}", status: :ok }
+    else
+      render json: { result: [ { code: "2" } ], status: :internal_server_error }
+    end
+  end
+
+  # Fetch decision types by category
+  def getdecisiontypes
+    if valid_request?
+      json_categories = []
+
+      @lsd_checklist.each do |checklist|
+        if params[:catid] == checklist.category_key
+          json_categories << { id: checklist.id, name: checklist.locale }
+        end
+      end
+
+      if json_categories.any?
+        render json: { result: json_categories, sid: "#{@cod_verify_iphone}-#{params[:sid]}", status: :ok }
+      else
+        render json: { result: [], sid: "#{@cod_verify_iphone}-#{params[:sid]}", status: :ok }
+      end
+    else
+      render json: { result: [ { code: "2" } ], status: :internal_server_error }
+    end
+  end
+
+  # Fetch alternatives for a decision type
+  def getalternatives
+    if valid_request?
+      @json_result = { result: [], sid: "#{@cod_verify_iphone}-#{params[:sid]}", status: :ok }
+
+      checklist = LsdChecklist.find_by(id: params[:check_id])
+      if checklist&.has_alternative
+        @alternatives = LsdAlternative.where(lsd_checklists_id: checklist.id, status: "1").order("#{params[:locale]} ASC")
+
+        if @alternatives.any?
+          json_alternatives = @alternatives.map { |alt| { id: alt.id, name: alt[params[:locale]] } }
+          @json_result[:result] = json_alternatives
+        end
+      end
+
+      render json: @json_result
+    else
+      render json: { result: [], sid: "#{@cod_verify_iphone}-#{params[:sid]}", status: :ok }
+    end
+  end
+
+  # Fetch factor categories for a checklist
+  def getfactorcategories
+    if valid_request?
+      checklist = LsdChecklist.find_by(id: params[:check_id])
+      if checklist
+        @locale = params[:locale]
+        @factors = LsdFactorlist.returnFactorList(@locale, checklist)
+        @checklistcategories = LsdChecklist.factorcategories(checklist).strip.split(",")
+        @categorynamesHash = {}
+        @factorsIdHash = {}
+        @factorsNameHash = {}
+
+        LsdFactorlist.factorHelpList(@categorynamesHash, @factorsIdHash, @factorsNameHash, @checklistcategories, @factors, @locale)
+
+        json_factors = @checklistcategories.map do |category|
+          { id: category, name: @categorynamesHash[category] }
+        end
+
+        render json: { result: json_factors, sid: "#{@cod_verify_iphone}-#{params[:sid]}", status: :ok }
+      else
+        render json: { result: [], sid: "#{@cod_verify_iphone}-#{params[:sid]}", status: :ok }
+      end
+    else
+      render json: { result: [], sid: "#{@cod_verify_iphone}-#{params[:sid]}", status: :ok }
+    end
+  end
+
+  # Fetch factors for a decision type and category
+  def getfactors
+    if valid_request?
+      checklist = LsdChecklist.find_by(id: params[:check_id])
+      if checklist
+        @locale = params[:locale]
+        @factors = LsdFactorlist.returnFactorList_ws(@locale, checklist)
+
+        if @factors.any?
+          json_factors = @factors.map { |factor| { id: factor.id, name: factor.name } }
+          render json: { result: json_factors, sid: "#{@cod_verify_iphone}-#{params[:sid]}", status: :ok }
+        else
+          render json: { result: [], sid: "#{@cod_verify_iphone}-#{params[:sid]}", status: :ok }
+        end
+      else
+        render json: { result: [], sid: "#{@cod_verify_iphone}-#{params[:sid]}", status: :ok }
+      end
+    else
+      render json: { result: [], sid: "#{@cod_verify_iphone}-#{params[:sid]}", status: :ok }
+    end
+  end
+
+  # Verify the user and handle validation
+  def verify_user
+    # Implement the verification logic here
+  end
+
+  # Sanitize parameters
+  def sanitize_params
+    params[:sid] = params[:sid].strip.presence
+    params[:catid] = params[:catid].strip.presence if params[:catid].present?
+    params[:check_id] = params[:check_id].strip.presence if params[:check_id].present?
+  end
+
+  # Validate the request parameters
+  def valid_request?
+    params[:locale].in?([ "en-US", "es-MX" ]) && params[:disp] == "iphone" && params[:sid].present?
+  end
+
+  def getfactorsimportance
+    if verifyuser
+      @json_result = "{\"result\" : [{ \"code\" : \"2\" }], \"status\" : \"500\"}"
+
+      if params[:disp] == "iphone" && params[:dec_id].present? && params[:sid].present?
+        @decisionId = params[:dec_id]
+        @lsd_decisionfactorData = LsdDecisionfactor.listAll(@decisionId) # list of factors ordered by df_importance.
+
+        if @lsd_decisionfactorData.present?
+          @total_factors = @lsd_decisionfactorData.size
+          @ids_factoralternatives = ""
+
+          @json_result = "{ \"id\" : \"#{@lsd_decisionfactorData[0][:id]}\", \"name\" : \"#{@lsd_decisionfactorData[0][:df_name]}\", \"importance\" : \"#{@lsd_decisionfactorData[0][:df_importance]}\" }, "
+          @ids_factoralternatives += @lsd_decisionfactorData[0][:id].to_s
+          count = 1
+          @lsd_decisionfactorData[1..].each_with_index do |factor, i|
+            count += 1
+            @json_result += "{ \"id\" : \"#{factor[:id]}\", \"name\" : \"#{factor[:df_name]}\", \"importance\" : \"#{factor[:df_importance]}\" }, "
+            @ids_factoralternatives += "|" + factor[:id].to_s
+          end
+          @json_result = "{\"result\" : [ " + @json_result[0, @json_result.length-2] + " ], \"edit\" : [ { \"actual_factors\" : \"|#{@ids_factoralternatives}\" } ], \"importance\" : [ { \"actualfactors\" : \"#{@ids_factoralternatives}\" } ], \"total_factors\" : \"#{count}\", \"sid\" : \"#{@cod_verify_iphone}-#{params[:sid]}\", \"status\" : \"200\" }"
+        end
+      end
+      render json: @json_result
+    end
+  end
+
+  def getmyalternatives
+    if verifyuser
+      @json_result = "{\"result\" : [{ \"code\" : \"2\" }], \"status\" : \"500\"}"
+
+      if params[:disp] == "iphone" && params[:dec_id].present? && params[:sid].present?
+        @lsd_decisionalternative = LsdDecisionalternative.listAll(params[:dec_id])
+
+        if @lsd_decisionalternative.present?
+          @json_result = ""
+          @ids_decisionsalternatives = ""
+          count = 0
+          @lsd_decisionalternative.each do |decisionalternative|
+            count += 1
+            @json_result += "{ \"id\" : \"#{decisionalternative[:id]}\", \"name\" : \"#{decisionalternative[:da_name]}\" }, "
+            @ids_decisionsalternatives += "|" + decisionalternative[:id].to_s
+          end
+          @json_result = "{\"result\" : [ " + @json_result[0, @json_result.length-2] + " ], \"edit\" : [ { \"actual_alternatives\" : \"#{@ids_decisionsalternatives}\" } ], \"total_alternatives\" : \"#{count}\",  \"sid\" : \"#{@cod_verify_iphone}-#{params[:sid]}\", \"status\" : \"200\" }"
+        end
+      end
+      render json: @json_result
+    end
+  end
+
+  def getmydecisionscorefactors
+    if verifyuser
+      @json_result = "{\"result\" : [{ \"code\" : \"2\" }], \"status\" : \"500\"}"
+
+      if params[:disp] == "iphone" && params[:dec_id].present? && params[:sid].present?
+        @decisionId = params[:dec_id]
+
+        continue = true # verify if really exists the alt_id (id alternative)
+        if LsdDecisionalternative.exists?(params[:alt_id])
+          lsd_alternatives = LsdDecisionalternative.find(params[:alt_id])
+        else
+          continue = false
+        end
+
+        if continue && lsd_alternatives.lsd_decisions_id.to_s == params[:dec_id].to_s
+          @lsd_decisionfactor = LsdDecisionfactor.listAll(@decisionId)
+          @actualAlternative = params[:alt_id]
+          @actualAlternative_name = LsdDecisionalternative.find(@actualAlternative).da_name
+
+          # split factors scores
+          @matchFactors_list = LsdDecisionscorefactor.getMatch(@actualAlternative, @decisionId)
+
+          @matchFactors = @matchFactors_list.split(";") # factorid:score ; factorid:score ...
+          @factorscores = Hash.new
+          @matchFactors.each do |factor|
+            temp = factor.split(":")  # factor_id : score
+            @factorscores[temp[0]] = temp[1]
+          end
+
+          @fctrs = ""
+          @fctrs_list = ""
+          @lsd_decisionfactor.each do |val|
+            @fctrs += "{ \"factor_id\" : \"#{val.id}\", \"factor_name\" : \"#{val.df_name}\", \"factor_score\" : \"#{@factorscores[val.id.to_s]}\" }, "
+            @fctrs_list += "|#{val.id}"
+          end
+
+          @json_result = "{ \"result\" : [ { \"alternative_name\" : \"#{@actualAlternative_name}\", \"factors\" : [ #{@fctrs[0, @fctrs.length-2]} ] } ], \"factors\" : \"#{@fctrs_list}\", \"sid\" : \"#{@cod_verify_iphone}-#{params[:sid]}\", \"status\" : \"200\" }"
+        end
+      end
+      render json: @json_result
+    end
+  end
+
+  def gettoptenfactors
+    if verifyuser
+      @json_result = "{\"result\" : [{ \"code\" : \"2\" }], \"status\" : \"500\"}"
+
+      if params[:disp] == "iphone" && params[:sid].present?
+        if params[:check_id].present?
+          @toptenfactors = LsdFactorlist.get_top10factorsbydecision(params[:check_id], params[:locale])
+
+          @json_result = ""
+          @toptenfactors.each do |factor|
+            @json_result += "{ \"factor_total\" : \"#{factor.total}\", \"factor_id\" : \"#{factor.id}\", \"factor_name\" : \"#{factor.df_name}\" }, "
+          end
+          @json_result = "{\"result\" : [ #{@json_result[0, @json_result.size-2]} ], \"status\" : \"200\"}"
+        else
+          @json_result = "{\"result\" : \"\", \"status\" : \"200\", \"code\" : \"9\" }"
+        end
+      end
+      render json: @json_result
+    end
+  end
+end # end class

@@ -1,0 +1,357 @@
+class LsdDecisionscorefactorsController < ApplicationController
+  before_action :verifyuser
+  protect_from_forgery except: [ :create, :update ]
+
+  # GET /lsd_decisionscorefactors/new
+  def new
+    @lsd_decisionalternative = LsdDecisionalternative.listAll(session[:user_decision])
+    @temp_countScoreFactors = LsdDecisionscorefactor.countrecords(session[:user_decision])
+
+    if @temp_countScoreFactors == @lsd_decisionalternative.size
+      @lsd_decisionscorefactor = LsdDecisionscorefactor.listAll(session[:user_decision])
+      redirect_to edit_lsd_decisionscorefactor_path(@lsd_decisionscorefactor[0][:lsd_decisionalternatives_id])
+    else
+      @user_login = session[:user_login]
+      @decisionName = session[:user_decisionName]
+      @decisionId = session[:user_decision]
+      @lsd_decisionscorefactor = LsdDecisionscorefactor.new
+      @lsd_decisionfactor = LsdDecisionfactor.listAll(@decisionId)
+      @count = LsdDecisionscorefactor.countrecords(@decisionId)
+      @actualAlternative = @lsd_decisionalternative[@count][:id]
+      @actualAlternative_name = @lsd_decisionalternative[@count][:da_name]
+      @back_url = @count == 0 ? new_lsd_decisionfactor_path(importance: "1") : edit_lsd_decisionscorefactor_path(@lsd_decisionalternative[@count-1][:id])
+
+      @simonBubbleSays = "scorefactors"
+      @jQuery = "new_lsd_decisionscorefactor"
+
+      @hidden_tools = Hash.new
+      LsdDecision.hidetools(@decisionId, @hidden_tools)
+
+      checklistId = LsdDecision.decisionChecklistId(@decisionId)
+      @checklistTips = checklistId > 0 ? LsdScorefactortip.getAllCheckListTips(checklistId, session[:locale]) : nil
+      @result_set = REXML::Document.new
+
+      # Google search if no checklist patterns
+      search_google(@decisionName, checklistId)
+
+      respond_to do |format|
+        format.html # new.html.erb
+      end
+    end
+  end
+
+  # GET /lsd_decisionscorefactors/1
+  def show
+    redirect_to "/"
+  end
+
+  # GET /lsd_decisionscorefactors/1/edit
+  def edit
+    @user_login = session[:user_login]
+    @decisionName = session[:user_decisionName]
+    @decisionId = session[:user_decision]
+
+    @lsd_alternatives = LsdDecisionalternative.listAll(@decisionId)
+    @lsd_decisionfactor = LsdDecisionfactor.listAll(@decisionId)
+    @actualAlternative = params[:id]
+    @actualAlternative_name = LsdDecisionalternative.find(@actualAlternative).da_name
+    @count = 0
+
+    # List alternatives and set back URL
+    @back_url = new_lsd_decisionfactor_path(importance: "1")
+    @alternatives = @lsd_alternatives.map { |alt| alt[:id].to_s }.join("|")
+    set_back_url_for_edit(@actualAlternative)
+
+    # Get factor scores
+    @matchFactors_list = LsdDecisionscorefactor.getMatch(@actualAlternative, @decisionId)
+    @matchFactors = @matchFactors_list.split(";")
+    @factorscores = parse_factorscores(@matchFactors)
+
+    # Set score text
+    @scoretxt = factor_score_text(@factorscores[@lsd_decisionfactor[0].id])
+
+    @simonBubbleSays = "scorefactors"
+    @jQuery = "edit_lsd_decisionscorefactor_#{@actualAlternative}"
+
+    @hidden_tools = Hash.new
+    LsdDecision.hidetools(@decisionId, @hidden_tools)
+
+    checklistId = LsdDecision.decisionChecklistId(@decisionId)
+    @checklistTips = checklistId > 0 ? LsdScorefactortip.getAllCheckListTips(checklistId, session[:locale]) : nil
+    @result_set = REXML::Document.new
+
+    # Google search if no checklist patterns
+    search_google(@decisionName, checklistId)
+
+    respond_to do |format|
+      format.html # edit.html.erb
+    end
+  end
+
+  # POST /lsd_decisionscorefactors
+  def create
+    # Set the decision ID
+    decision_id = params[:disp].present? && params[:disp] == "iphone" ? params[:dec_id] : session[:user_decision]
+
+    @lsd_decisionfactor = LsdDecisionfactor.listAll(decision_id)
+
+    # Build factors and total
+    dsf_factorscores, dsf_total = build_factorscore_data(@lsd_decisionfactor)
+
+    # Set parameters
+    params[:lsd_decisionscorefactor][:dsf_factorscores] = dsf_factorscores
+    params[:lsd_decisionscorefactor][:dsf_total] = dsf_total
+    params[:lsd_decisionscorefactor][:lsd_decisions_id] = decision_id
+
+    # Handle iphone-specific logic
+    if params[:disp].present? && params[:disp] == "iphone"
+      handle_iphone_create(dsf_factorscores, dsf_total)
+    else
+      handle_web_create
+    end
+  end
+
+  # PUT /lsd_decisionscorefactors/1
+  def update
+    @factorsArray = params[:factors].split("|")
+
+    # Build factors and total
+    dsf_factorscores, dsf_total = build_factorscore_data_from_update(@factorsArray)
+
+    # Handle iphone-specific logic
+    if params[:disp].present? && params[:disp] == "iphone"
+      handle_iphone_update(dsf_factorscores, dsf_total)
+    else
+      handle_web_update(dsf_factorscores, dsf_total)
+    end
+  end
+
+  # DELETE /lsd_decisionscorefactors/1
+  def destroy
+    @lsd_decisionscorefactor = LsdDecisionscorefactor.find(params[:id])
+    @lsd_decisionscorefactor.destroy
+
+    respond_to do |format|
+      format.html { redirect_to lsd_decisionscorefactors_url }
+    end
+  end
+
+ private
+
+  # Use strong parameters for mass assignment security
+  def lsd_decisionscorefactor_params
+    params.require(:lsd_decisionscorefactor).permit(:lsd_decisionalternatives_id, :lsd_decisions_id, :dsf_factorscores, :dsf_total)
+  end
+
+  def build_factorscore_data_from_update(factors_array)
+    dsf_factorscores = ""
+    dsf_total = 0
+
+    factors_array.each_with_index do |factor_id, index|
+      next if index == 0
+      temp = params[:"#{factor_id}"]
+      dsf_factorscores += "#{factor_id}:#{temp};"
+      dsf_total += params[:"importance_#{factor_id}"].to_i * temp.to_i
+    end
+
+    dsf_factorscores.chomp!(";")
+    [ dsf_factorscores, dsf_total ]
+  end
+
+  def handle_iphone_update(dsf_factorscores, dsf_total)
+    respond_to do |format|
+      if LsdDecisionscorefactor.updateFactorsScores(dsf_total, dsf_factorscores, params[:alt_id])
+        LsdDecision.updateComeback("'lsd_decisionscorefactors'", params[:dec_id])
+        format.json { render json: { result: [ { dec_id: params[:dec_id], sid: "#{@cod_verify_iphone}-#{params[:sid]}" } ], status: "200" } }
+      else
+        format.json { render json: { result: [ { status: "500" } ] } }
+      end
+    end
+  end
+
+  def handle_web_update(dsf_factorscores, dsf_total)
+    @alternativesArray = params[:alternatives].split("|")
+
+    respond_to do |format|
+      if LsdDecisionscorefactor.updateFactorsScores(dsf_total, dsf_factorscores, params[:id])
+        LsdDecision.updateComeback("'lsd_decisionscorefactors'", session[:user_decision])
+
+        if params[:comeback].to_s == "1"
+          format.html { redirect_to lsd_decisions_path }
+        else
+          handle_redirect_on_web_update(format)
+        end
+      else
+        format.html { render :edit }
+      end
+    end
+  end
+
+  def handle_redirect_on_web_update(format)
+    @alternative_index = @alternativesArray.index(params[:id])
+    if @alternativesArray.size - 1 == @alternative_index
+      format.html { redirect_to lsd_decisionscorefactors_path }
+    else
+      format.html { redirect_to lsd_decisionscorefactors_path(@alternativesArray[@alternative_index + 1].to_s + "/edit") }
+    end
+  end
+
+  def build_factorscore_data(lsd_decisionfactor)
+    dsf_factorscores = ""
+    dsf_total = 0
+
+    lsd_decisionfactor.each do |factor|
+      temp = params[:"#{factor[:id]}"]
+      dsf_factorscores += "#{factor[:id]}:#{temp};"
+      dsf_total += factor.df_importance * temp.to_i
+    end
+
+    # Remove last semicolon
+    dsf_factorscores.chomp!(";")
+
+    [ dsf_factorscores, dsf_total ]
+  end
+
+  def handle_iphone_create(dsf_factorscores, dsf_total)
+    # Check if the score exists
+    if LsdDecisionscorefactor.getMatch(params[:lsd_decisionscorefactor][:lsd_decisionalternatives_id], params[:lsd_decisionscorefactor][:lsd_decisions_id]) == 0
+      @lsd_decisionscorefactor = LsdDecisionscorefactor.new(params[:lsd_decisionscorefactor])
+      error = @lsd_decisionscorefactor.save ? 0 : 1
+    else
+      LsdDecisionscorefactor.updateFactorsScores(dsf_total, dsf_factorscores, params[:lsd_decisionscorefactor][:lsd_decisionalternatives_id])
+      error = 0
+    end
+
+    respond_to do |format|
+      if error == 0
+        update_come_back_and_tools(params[:dec_id])
+        format.json { render json: { result: [ { dec_id: params[:dec_id], sid: "#{@cod_verify_iphone}-#{params[:sid]}" } ], status: "200" } }
+      else
+        format.json { render json: { result: [ { status: "500" } ] } }
+      end
+    end
+  end
+
+  def handle_web_create
+    verify_authenticity_token
+
+    @lsd_decisionscorefactor = LsdDecisionscorefactor.new(params[:lsd_decisionscorefactor])
+    respond_to do |format|
+      if @lsd_decisionscorefactor.save
+        session[:user_decisionNavigation][5] = 1
+        LsdDecision.updateSectionCreated(session[:user_decisionNavigation], session[:user_decision])
+
+        if params[:comeback].to_s == "1"
+          LsdDecision.updateComeback("'lsd_decisionscorefactors'", session[:user_decision])
+          format.html { redirect_to lsd_decisions_path }
+        else
+          handle_redirect_on_web_create(format)
+        end
+      else
+        format.html { render :new }
+      end
+    end
+  end
+
+  def handle_redirect_on_web_create(format)
+    if LsdDecisionscorefactor.countrecords(session[:user_decision]) == LsdDecisionalternative.countrecords(session[:user_decision])
+      handle_tools_and_redirect(format)
+    else
+      format.html { redirect_to new_lsd_decisionscorefactor_path }
+    end
+  end
+
+  def handle_tools_and_redirect(format)
+    if session[:user_decisionNewTools][0] == 1
+      session[:user_decisionNewTools][0] = 0
+      LsdDecision.updateDecisionNewTools(session[:user_decisionNewTools], session[:user_decision])
+    end
+
+    @hidden_tools = Hash.new
+    LsdDecision.hidetools(session[:user_decision], @hidden_tools)
+    if @hidden_tools["hide_lifematch"] == 0
+      redirect_to_lifematch_or_pointofview(format)
+    else
+      redirect_to_pointofview_or_complete(format)
+    end
+  end
+
+  def redirect_to_lifematch_or_pointofview(format)
+    if LsdDecisionmatchgoal.countrecords(session[:user_decision]) > 0
+      @matchgoals = LsdDecisionmatchgoal.listAll(session[:user_decision])
+      format.html { redirect_to lsd_decisionmatchgoals_path(@matchgoals[0][:lsd_goals_id].to_s + "/edit") }
+    else
+      format.html { redirect_to new_lsd_decisionmatchgoal_path }
+    end
+  end
+
+  def redirect_to_pointofview_or_complete(format)
+    if @hidden_tools["hide_pointofview"] == 0
+      redirect_to_pointofview_or_complete_page(format)
+    else
+      format.html { redirect_to lsd_decisions_path("/show/simonsays") }
+    end
+  end
+
+  def redirect_to_pointofview_or_complete_page(format)
+    if LsdDecisionpointofview.countrecords(session[:user_decision]) > 0
+      format.html { redirect_to edit_lsd_decisionpointofview_path(session[:user_decision]) }
+    else
+      format.html { redirect_to new_lsd_decisionpointofview_path }
+    end
+  end
+
+  def update_come_back_and_tools(dec_id)
+    if LsdDecisionscorefactor.countrecords(dec_id) == LsdDecisionalternative.countrecords(dec_id)
+      LsdDecision.updateComeback("'lsd_decisionscorefactors'", dec_id)
+    end
+    LsdDecision.updateSectionCreated([ 1, 1, 1, 1, 1, 1, 0, 0, 0, 0, 0, 0, 0, 0, 0, nil, nil ], dec_id)
+  end
+
+  # Google search helper
+  def search_google(decision_name, checklist_id)
+    if checklist_id.to_i == 0
+      uri = URI.parse("http://ajax.googleapis.com/ajax/services/search/web?v=1.0&q=#{decision_name.gsub(' ', '%20')}")
+      return if uri.nil?
+
+      @gsearch = Net::HTTP.get(uri)
+      begin
+        valid_json = JSON.parse(@gsearch)
+        decoded = ActiveSupport::JSON.decode(@gsearch)
+        @gsearchYAML = decoded.presence || { "responseData" => { "results" => [] } }
+      rescue JSON::ParserError, TypeError
+        @gsearchYAML = { "responseData" => { "results" => [] } }
+      end
+    end
+  end
+
+  # Factor scores parsing helper
+  def parse_factorscores(match_factors)
+    factors = {}
+    match_factors.each do |factor|
+      factor_id, score = factor.split(":")
+      factors[factor_id] = score
+    end
+    factors
+  end
+
+  # Set the score text based on the factor score
+  def factor_score_text(score)
+    case score
+    when "1" then "worst"
+    when "2" then "poor"
+    when "3" then "fair"
+    when "4" then "great"
+    when "5" then "best"
+    end
+  end
+
+  # Set the back URL for edit page
+  def set_back_url_for_edit(actual_alternative)
+    @lsd_alternatives.each_with_index do |alternative, index|
+      if alternative[:id].to_s == actual_alternative.to_s
+        @back_url = edit_lsd_decisionscorefactor_path(@lsd_alternatives[index - 1][:id]) if index > 0
+      end
+    end
+  end
+end
