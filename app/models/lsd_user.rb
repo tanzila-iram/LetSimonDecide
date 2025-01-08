@@ -1,0 +1,193 @@
+class LsdUser < ApplicationRecord
+  has_many :lsd_decisionlikes, dependent: :destroy
+  has_many :lsd_simoncomments, dependent: :destroy
+
+  has_one :lsd_userprofile, foreign_key: :id, dependent: :destroy
+  has_one :lsd_personalitytype, dependent: :destroy
+
+
+  # Validations
+  validates :login, presence: true, uniqueness: true, format: { with: URI::MailTo::EMAIL_REGEXP, message: "must be a valid email address" }
+  validates :user_password, presence: true, length: { minimum: 8, maximum: 128 }, format: { with: /\A[a-zA-Z0-9!@#$%^&*()_+{}\[\]:;'"<>,.?\/\\|`~\-]+\z/, message: "must include only valid characters" }
+  validates :salt, presence: true
+  validates :user_email, presence: true, uniqueness: true, format: { with: URI::MailTo::EMAIL_REGEXP, message: "must be a valid email address" }
+
+  # enum user_lang: { en_US: "en-US", es_MX: "es-MX" }, _suffix: true
+  # enum user_role: { admin: "Admin", user: "User", general: "General", partner: "Partner" }, _suffix: true
+
+  validates :user_lang, presence: true #, inclusion: { in: user_langs.keys }
+  validates :user_role, presence: true #, inclusion: { in: user_roles.keys }
+
+  ## Hear About Us
+  # enum user_hearaboutus: {
+  #   opt_hear_about_us_email: "opt_hear_about_us_email",
+  #   opt_hear_about_us_friend: "opt_hear_about_us_friend",
+  #   opt_hear_about_us_other: "opt_hear_about_us_other",
+  #   opt_hear_about_us_webadvertising: "opt_hear_about_us_webadvertising",
+  #   opt_hear_about_us_tradeshow: "opt_hear_about_us_tradeshow",
+  #   opt_hear_about_us_article: "opt_hear_about_us_article",
+  #   opt_hear_about_us_searchengine: "opt_hear_about_us_searchengine",
+  #   opt_hear_about_us_printadvertising: "opt_hear_about_us_printadvertising",
+  #   opt_hear_about_us_iphone: "opt_hear_about_us_iphone",
+  #   opt_hear_about_us_telephone: "opt_hear_about_us_telephone",
+  #   opt_hear_about_facebook: "opt_hear_about_facebook"
+  # }, _suffix: true
+
+  # enum user_sectioncomeback: {
+  #   lsd_lifeprofiles: "lsd_lifeprofiles",
+  #   lsd_goals: "lsd_goals",
+  #   lsd_currentsituations: "lsd_currentsituations",
+  #   lsd_personalitytypes: "lsd_personalitytypes",
+  #   lsd_favoriteactivities: "lsd_favoriteactivities",
+  #   lsd_decisionstyles: "lsd_decisionstyles"
+  # }, _suffix: true
+
+  # validates :user_hearaboutus, presence: true, inclusion: { in: user_hearaboutuses.keys }
+  validates :user_activation_notification_count, numericality: { only_integer: true, greater_than_or_equal_to: 0 }
+
+  validates :state, presence: true, inclusion: { in: %w[active pending suspended], message: "%{value} is not a valid state" }
+
+  ## Optional Fields
+  validates :facebook_user_id, allow_nil: true, format: { with: /\A\d*\z/, message: "must contain only numeric characters" }
+  validates :activationcode, length: { maximum: 64 }, allow_nil: true
+  validates :password,
+  presence: true,
+  length: { within: 8..128 }, # Increase length for stronger passwords
+  format: {
+    with: /\A(?=.*[a-z])(?=.*[A-Z])(?=.*\d)(?=.*[!@#$%^&*()_+{}\[\]:;'"<>,.?\/\\|`~\-]).{8,128}\z/,
+    message: "must include at least one lowercase letter, one uppercase letter, one digit, and one special character"
+  },
+  if: :password_required?
+
+  # Callback to encrypt password before saving
+  before_save :encrypt_password
+
+  # Strong Parameters: Ensure only allowed attributes can be mass-assigned
+  attr_accessor :login, :password
+
+  # Encrypts some data with the salt.
+  def self.encrypt(password, salt)
+    Digest::SHA1.hexdigest(salt + password)
+  end
+
+  # Authenticates a user by their login name and unencrypted password.
+  def self.authenticate(login, password)
+    user = find_by(login: login)
+    user && user.authenticated?(password) ? user : nil
+  end
+
+  # Encrypt the password with the user salt
+  def encrypt(password)
+    self.class.encrypt(password, salt)
+  end
+
+  # Check if the password matches the encrypted password
+  def authenticated?(password)
+    user_password == encrypt(password)
+  end
+
+  def remember_token?
+    remember_token_expires_at.present? && Time.current < remember_token_expires_at
+  end
+
+  # Methods for remembering users between browser sessions
+  def remember_me
+    remember_me_for(2.weeks)
+  end
+
+  def remember_me_for(time)
+    remember_me_until(time.from_now.utc)
+  end
+
+  def remember_me_until(time)
+    self.remember_token_expires_at = time
+    self.remember_token = encrypt("#{login}--#{remember_token_expires_at}")
+    save(false)
+  end
+
+  def forget_me
+    self.remember_token_expires_at = nil
+    self.remember_token = nil
+    save(false)
+  end
+
+  # Generate a random password
+  def self.rand_password()
+    Array.new(5) { rand(256) }.pack("C*").unpack("H*").first
+  end
+
+  # Encrypt the password and return the encrypted password
+  def self.encrypt_updatepswd(user_hash)
+    user_hash["salt"] = Digest::SHA1.hexdigest(Time.now.to_s + user_hash["login"])
+    encrypt(user_hash["pswd"], user_hash["salt"])
+  end
+
+  # Update user comeback status
+  def self.update_comeback(section, user)
+    update_all(user_sectioncomeback: section, id: user.to_s)
+  end
+
+  def recently_activated?
+    @activated
+  end
+
+  # User activation methods
+  class ActivationCodeNotFound < StandardError; end
+  class AlreadyActivated < StandardError
+    attr_reader :user, :message
+    def initialize(user, message = nil)
+      @message, @user = message, user
+    end
+  end
+
+  # Finds the user with the corresponding activation code, activates their account and returns the user.
+  def self.find_and_activate(activation_code)
+    raise ArgumentError if activation_code.nil?
+
+    user = find_by(activationcode: activation_code)
+    raise ActivationCodeNotFound if user.nil?
+    raise AlreadyActivated.new(user) if user.recently_activated?
+
+    user.activate
+    user
+  end
+
+  # Generate a random activation code
+  def self.make_activation_code
+    Digest::SHA1.hexdigest(Time.now.to_s.split(//).sort_by { rand }.join)
+  end
+
+  # Check session method
+  def self.check_session(user_id, simonURL)
+    user_id.nil? ? "#{simonURL}lsd_sessions/new" : 0
+  end
+
+  # Generate a unique code for iPhone
+  def self.make_code_iphone
+    Digest::SHA1.hexdigest(Time.now.to_s)
+  end
+
+  protected
+
+  # Encrypt the password before saving
+  def encrypt_password
+    return if password.blank?
+
+    self.salt = Digest::SHA1.hexdigest(Time.now.to_s + login) if new_record?
+    self.user_password = encrypt(password)
+  end
+
+  # Check if password is required
+  def password_required?
+    new_record? || password.present? || password_confirmation.present?
+  end
+
+  # Activate user account
+  def activate
+    @activated = true
+    self.activationcode = ""
+    self.state = "active"
+    self.user_activationdate = DateTime.now.to_s
+    save(false)
+  end
+end

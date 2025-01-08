@@ -10,7 +10,7 @@ class CreateLsdChecklists < ActiveRecord::Migration[7.0]
         t.integer :resources, null: false, foreign_key: true # Reference to LsdResource
         t.string :grydz_script
         t.integer :state, default: 1, null: false
-        t.text :factorcategories, default: ""
+        t.text :factorcategories
 
         t.timestamps
       end

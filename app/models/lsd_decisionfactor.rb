@@ -1,0 +1,54 @@
+class LsdDecisionfactor < ApplicationRecord
+  # Associations
+  belongs_to :lsd_decision
+  belongs_to :lsd_decisionfactorlist, class_name: "LsdFactorlist", foreign_key: :lsd_decisionfactorlist_id
+
+  # Validations
+  validates :df_name, presence: true
+  validates :df_importance, presence: true, numericality: { only_integer: true, greater_than_or_equal_to: 0 }
+
+  # Scopes
+  scope :ordered_by_importance, -> { order(df_importance: :desc) }
+
+  # Class Methods
+
+  # Count records for a given decision
+  def self.countrecords(decisionid)
+    where(lsd_decision_id: decisionid).count
+  end
+
+  # Fetch factor IDs for a given decision
+  def self.factorsId(decisionid)
+    where(lsd_decision_id: decisionid).pluck(:id)
+  end
+
+  # List all factors ordered by importance
+  def self.listAll(decisionid)
+    where(lsd_decision_id: decisionid).ordered_by_importance
+  end
+
+  # Update importance for the selected factor
+  def self.updateimportance(factor_id, importance)
+    find(factor_id).update(df_importance: importance)
+  end
+
+  # Reduce the importance value (-1) for all factors' decision
+  def self.updateimportancevalues(decision_id, importance_deleted)
+    where(lsd_decision_id: decision_id)
+      .where("df_importance > ?", importance_deleted)
+      .update_all("df_importance = df_importance - 1")
+  end
+
+  # Retrieve the list of factor IDs and names from the DB
+  def self.getActualDBFactors(decision_id)
+    factors = where(lsd_decision_id: decision_id).pluck(:id, :df_name)
+    { "id" => factors.map(&:first), "name" => factors.map(&:second) }
+  end
+
+  # Instance Methods
+
+  # Return the last factor id
+  def returnLastFactorId
+    id
+  end
+end

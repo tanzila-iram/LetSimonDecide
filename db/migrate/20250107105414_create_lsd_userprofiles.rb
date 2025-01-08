@@ -1,7 +1,8 @@
 class CreateLsdUserprofiles < ActiveRecord::Migration[7.0]
   def up
     unless table_exists?(:lsd_userprofiles)
-      create_table :lsd_userprofiles do |t|
+      create_table :lsd_userprofiles, id: false do |t|
+        t.bigint :id, null: false, primary_key: true # Shared primary key with LsdUser
         t.string :up_publicname, null: false
         t.string :up_firstname, null: false
         t.string :up_lastname, null: false
@@ -23,6 +24,8 @@ class CreateLsdUserprofiles < ActiveRecord::Migration[7.0]
 
         t.timestamps
       end
+
+      add_foreign_key :lsd_userprofiles, :lsd_users, column: :id, on_delete: :cascade
     end
   end
 

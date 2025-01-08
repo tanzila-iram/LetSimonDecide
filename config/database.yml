@@ -8,13 +8,13 @@ default: &default
 
 development:
   <<: *default
-  database: lsd_development
+  database: letsimon_development
 test:
   <<: *default
-  database: lsd_test
+  database: letsimon_test
 
 production:
   <<: *default
-  database: lsd_production
+  database: letsimon_production
   username: <%= ENV['DB_USERNAME'] %>
   password: <%= ENV['DB_PASSWORD'] %>
