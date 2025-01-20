@@ -1,0 +1,26 @@
+Here's the updated code for Rails 7+ conventions and syntax without adding any button classes:
+
+<h1>Listing LSD Decision Factors</h1>
+
+<table>
+  <thead>
+    <tr>
+      <th>Actions</th>
+    </tr>
+  </thead>
+  <tbody>
+    <% @lsd_decisionfactors.each do |lsd_decisionfactor| %>
+      <tr>
+        <td><%= link_to 'Show', lsd_decisionfactor %></td>
+        <td><%= link_to 'Edit', edit_lsd_decisionfactor_path(lsd_decisionfactor) %></td>
+        <td>
+          <%= link_to 'Destroy', lsd_decisionfactor, method: :delete, data: { confirm: 'Are you sure?' } %>
+        </td>
+      </tr>
+    <% end %>
+  </tbody>
+</table>
+
+<br />
+
+<%= link_to 'New lsd_decisionfactor', new_lsd_decisionfactor_path %>

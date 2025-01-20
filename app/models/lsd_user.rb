@@ -1,22 +1,23 @@
 class LsdUser < ApplicationRecord
   has_many :lsd_decisionlikes, dependent: :destroy
   has_many :lsd_simoncomments, dependent: :destroy
+  has_many :lsd_goals, class_name: 'LsdGoal', foreign_key: 'lsd_users_id'
 
   has_one :lsd_userprofile, foreign_key: :id, dependent: :destroy
   has_one :lsd_personalitytype, dependent: :destroy
 
 
   # Validations
-  validates :login, presence: true, uniqueness: true, format: { with: URI::MailTo::EMAIL_REGEXP, message: "must be a valid email address" }
-  validates :user_password, presence: true, length: { minimum: 8, maximum: 128 }, format: { with: /\A[a-zA-Z0-9!@#$%^&*()_+{}\[\]:;'"<>,.?\/\\|`~\-]+\z/, message: "must include only valid characters" }
-  validates :salt, presence: true
-  validates :user_email, presence: true, uniqueness: true, format: { with: URI::MailTo::EMAIL_REGEXP, message: "must be a valid email address" }
+  # validates :login, presence: true, uniqueness: true, format: { with: URI::MailTo::EMAIL_REGEXP, message: "must be a valid email address" }
+  # validates :user_password, presence: true, length: { minimum: 8, maximum: 128 }, format: { with: /\A[a-zA-Z0-9!@#$%^&*()_+{}\[\]:;'"<>,.?\/\\|`~\-]+\z/, message: "must include only valid characters" }
+  # validates :salt, presence: true
+  # validates :user_email, presence: true, uniqueness: true, format: { with: URI::MailTo::EMAIL_REGEXP, message: "must be a valid email address" }
 
   # enum user_lang: { en_US: "en-US", es_MX: "es-MX" }, _suffix: true
   # enum user_role: { admin: "Admin", user: "User", general: "General", partner: "Partner" }, _suffix: true
 
-  validates :user_lang, presence: true #, inclusion: { in: user_langs.keys }
-  validates :user_role, presence: true #, inclusion: { in: user_roles.keys }
+  # validates :user_lang, presence: true # , inclusion: { in: user_langs.keys }
+  # validates :user_role, presence: true # , inclusion: { in: user_roles.keys }
 
   ## Hear About Us
   # enum user_hearaboutus: {
@@ -42,28 +43,36 @@ class LsdUser < ApplicationRecord
   #   lsd_decisionstyles: "lsd_decisionstyles"
   # }, _suffix: true
 
-  # validates :user_hearaboutus, presence: true, inclusion: { in: user_hearaboutuses.keys }
-  validates :user_activation_notification_count, numericality: { only_integer: true, greater_than_or_equal_to: 0 }
+  # # validates :user_hearaboutus, presence: true, inclusion: { in: user_hearaboutuses.keys }
+  # validates :user_activation_notification_count, numericality: { only_integer: true, greater_than_or_equal_to: 0 }
 
-  validates :state, presence: true, inclusion: { in: %w[active pending suspended], message: "%{value} is not a valid state" }
+  # validates :state, presence: true, inclusion: { in: %w[active pending suspended], message: "%{value} is not a valid state" }
 
-  ## Optional Fields
-  validates :facebook_user_id, allow_nil: true, format: { with: /\A\d*\z/, message: "must contain only numeric characters" }
-  validates :activationcode, length: { maximum: 64 }, allow_nil: true
-  validates :password,
-  presence: true,
-  length: { within: 8..128 }, # Increase length for stronger passwords
-  format: {
-    with: /\A(?=.*[a-z])(?=.*[A-Z])(?=.*\d)(?=.*[!@#$%^&*()_+{}\[\]:;'"<>,.?\/\\|`~\-]).{8,128}\z/,
-    message: "must include at least one lowercase letter, one uppercase letter, one digit, and one special character"
-  },
-  if: :password_required?
+  # ## Optional Fields
+  # validates :facebook_user_id, allow_nil: true, format: { with: /\A\d*\z/, message: "must contain only numeric characters" }
+  # validates :activationcode, length: { maximum: 64 }, allow_nil: true
+  # validates :password,
+  # presence: true,
+  # length: { within: 8..128 }, # Increase length for stronger passwords
+  # format: {
+  #   with: /\A(?=.*[a-z])(?=.*[A-Z])(?=.*\d)(?=.*[!@#$%^&*()_+{}\[\]:;'"<>,.?\/\\|`~\-]).{8,128}\z/,
+  #   message: "must include at least one lowercase letter, one uppercase letter, one digit, and one special character"
+  # },
+  # if: :password_required?
 
   # Callback to encrypt password before saving
-  before_save :encrypt_password
+  # before_commit :encrypt_password
+  before_save :encrypt_password_to
+
+  def encrypt_password_to
+    return if password.blank?
+
+    self.salt = Digest::SHA1.hexdigest(Time.now.to_s + login) if new_record?
+    self.user_password = encrypt(password)
+  end
 
   # Strong Parameters: Ensure only allowed attributes can be mass-assigned
-  attr_accessor :login, :password
+  attr_accessor :password, :password_confirmation, :accept_terms
 
   # Encrypts some data with the salt.
   def self.encrypt(password, salt)
@@ -112,7 +121,7 @@ class LsdUser < ApplicationRecord
   end
 
   # Generate a random password
-  def self.rand_password()
+  def self.rand_password
     Array.new(5) { rand(256) }.pack("C*").unpack("H*").first
   end
 

@@ -1,0 +1,33 @@
+<div id="content_home_left">
+  <div id="content_green">
+    <div id="upcontent_green" style="background-image: url('<%= asset_path('top-green.jpg') %>');">
+      <%= t 'pages.Press.title_press' %>
+    </div>
+
+    <div class="subtitle_green"></div>
+    <div class="note_green" style="background-image: url('<%= asset_path('top-green2.jpg') %>');">
+      <table style="width: 690px; border: 0; cellspacing: 0; cellpadding: 0;">
+        <% @lsd_press.each do |press| %>
+          <tr>
+            <td style="width: 232px; text-align: left; vertical-align: top; border-bottom: 1px dotted #ccc;">
+              <%= image_tag "press/#{press.p_logo}" %>
+            </td>
+            <td style="text-align: left; vertical-align: top; border-bottom: 1px dotted #ccc;">
+              <div class="checklist_category_key"><%= press.p_title %></div>
+              <div style="width: 458px; overflow: auto;"><%= press.p_description %></div>
+              <div style="text-align: right;">
+                <%= link_to t('pages.Home.lnk_see_more'), press.p_link, target: "_new" %>
+              </div>
+            </td>
+          </tr>
+        <% end %>
+      </table>
+    </div>
+    <div class="note_inf_green">
+      <%= image_tag 'down-green.jpg', alt: '..', width: '720', height: '11' %>
+    </div>
+    <div id="endcontent_green" style="height: 11px;">
+      <%= image_tag 'foot-green.gif', alt: '..' %>
+    </div>
+  </div>
+</div>

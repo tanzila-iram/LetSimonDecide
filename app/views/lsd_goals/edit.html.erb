@@ -1,0 +1,384 @@
+<script type="text/javascript">
+	var more = <%= (@lsd_goal.size < 4)?4:@lsd_goal.size %>
+	var title_1 = "<%=t 'section.SimonBubble.usergoals'%>";
+	var title_2 = "<%=t 'section.SimonBubble.usergoals_help'%>";
+	var ngoals = new Array();
+	var nchecks = new Array();
+	var curvalue = "";
+</script>
+
+<div id="content_none">
+  <div id="upcontent_orange2">
+    <div class="nav_title"><%= t('section.Goals.title_your_goals') %></div>
+    <div class="nav_buttons">
+      <%= link_to '#', onclick: "$('#comeback').val(0); validate_submit(); return false;" do %>
+        <%= image_tag asset_path("#{session[:locale]}/button_nav_save_r.gif"), alt: t('navigation.come_back_later'), title: t('navigation.back_later_title') %>
+      <% end %>
+    </div>
+  </div>
+
+  <%= form_with(url: lsd_goals_path(@user_id), method: :put, class: 'edit_lsd_goal', id: "edit_lsd_goal_#{@user_id}") do |form| %>
+    <%= hidden_field_tag :comeback, "0" %>
+    <div id="goalsform">
+      <div class="note_orangesup_back2">
+        <div class="note_orangesup2">
+          <%= t('section.Goals.txt_instructions_your_goals') %>
+          <div style="text-align:right">
+            <%= link_to t('section.Goals.btn_need_help'), '#', onclick: "$('#simon_tooltip').hide().html('<div>' + eval('title_2') + '</div>'); $('#helplist').show(); $('#headcontent').css('visibility','visible'); $('#goalsform').hide(); return false;" %>
+          </div>
+        </div>
+        <div class="note_inf_orange2">
+          <%= image_tag asset_path('down-orange2.jpg'), alt: '..', width: 543, height: 10 %>
+        </div>
+      </div>
+
+      <div class="content_yellow2_no_pading">
+        <div class="space_small"></div>
+        <div class="note_yellow2">
+          <table border="0" align="center" cellspacing="6" cellpadding="1">
+            <% i = 0
+            @actual_goals = ""
+            @lsd_goal.each do |goal|
+              i += 1
+              @actual_goals = "#{@actual_goals}|#{goal.id}"
+            %>
+              <tr>
+                <td><%= image_tag asset_path("icon#{i}.gif"), alt: '..', width: 32, height: 32 %></td>
+                <td align="center" class="whitetextbg2" style="height:30px;" width="446">
+                  <%= form.text_field "lsd_goal_#{goal.id}", class: 'textfield_1', value: goal.g_goals, maxlength: 45 %>
+                </td>
+              </tr>
+              <tr>
+                <td>
+                  <div>
+                    <% if @lsd_goal.size > 1 %>
+                      <%= link_to t('navigation.lnk_delete'), lsd_goals_path(goal.id), method: :delete, data: { confirm: t('Alerts.qst_are_you_sure_delete_goal') } %>
+                    <% end %>
+                  </div>
+                </td>
+                <td align="center">
+                  <table width="254" border="0" cellspacing="0" cellpadding="0">
+                    <tr>
+                      <td colspan="5" align="center">
+                        <div class="ui-slider-container">
+                          <div id="theslider-<%= i %>" class="ui-slider-<%= i %> ui-slider">
+                            <div id="handler-<%= i %>" class="ui-slider-handle"></div>
+                          </div>
+                        </div>
+                      </td>
+                    </tr>
+                    <tr class="trhide">
+                      <td width="20%" align="right">
+                        <%= form.radio_button "user_goal_progress_#{goal.id}", 'opt_goal_progress_far', checked: (goal.g_goalprogress.to_s == "opt_goal_progress_far") %>
+                      </td>
+                      <td width="20%" align="center">
+                        <%= form.radio_button "user_goal_progress_#{goal.id}", 'opt_goal_progress_justbegun', checked: (goal.g_goalprogress.to_s == "opt_goal_progress_justbegun") %>
+                      </td>
+                      <td width="20%" align="center">
+                        <%= form.radio_button "user_goal_progress_#{goal.id}", 'opt_goal_progress_half', checked: (goal.g_goalprogress.to_s == "opt_goal_progress_half") %>
+                      </td>
+                      <td width="20%" align="right">
+                        <%= form.radio_button "user_goal_progress_#{goal.id}", 'opt_goal_progress_almostdone', checked: (goal.g_goalprogress.to_s == "opt_goal_progress_almostdone") %>
+                      </td>
+                      <td width="20%" align="left">
+                        <%= form.radio_button "user_goal_progress_#{goal.id}", 'opt_goal_progress_done', checked: (goal.g_goalprogress.to_s == "opt_goal_progress_done") %>
+                      </td>
+                    </tr>
+                    <tr>
+                      <td width="84" align="left" colspan="2"><%= t('section.Goals.opt_goal_progress_far') %></td>
+                      <td align="center"><%= t('section.Goals.opt_goal_progress_half') %></td>
+                      <td width="84" align="right" colspan="2"><%= t('section.Goals.opt_goal_progress_done') %></td>
+                    </tr>
+                    <tr>
+                      <td colspan="5">&nbsp;</td>
+                    </tr>
+                  </table>
+                </td>
+              </tr>
+            <% end %>
+            <%= hidden_field_tag :actual_goals, @actual_goals %>
+            <%= form.hidden_field 'lsd_goal[g_goals]' %>
+            <% if @lsd_goal.size < 6 %>
+              <% while i <= 6 %>
+                <% i += 1 %>
+                <tr class="obj_<%= i %>" <% if i >= 4 %>style="display:none"<% end %>>
+                  <td height="30"><%= image_tag asset_path("icon#{i}.gif"), alt: '..', width: 32, height: 32 %></td>
+                  <td align="center" class="whitetextbg2" style="height:30px;" width="446">
+                    <%= form.text_field "new_lsd_goal_#{i}", class: 'textfield_1', maxlength: 45 %>
+                  </td>
+                </tr>
+                <tr class="obj_<%= i %>" <% if i >= 4 %>style="display:none"<% end %>>
+                  <td>&nbsp;</td>
+                  <td align="center">
+                    <table width="254" border="0" cellspacing="0" cellpadding="0">
+                      <tr>
+                        <td colspan="5" align="center">
+                          <div class="ui-slider-container">
+                            <div id="theslider-<%= i %>" class="ui-slider-<%= i %> ui-slider">
+                              <div id="handler-<%= i %>" class="ui-slider-handle"></div>
+                            </div>
+                          </div>
+                        </td>
+                      </tr>
+                      <tr class="trhide">
+                        <td width="20%" align="right">
+                          <%= form.radio_button "new_user_goal_progress_#{i}", 'opt_goal_progress_far' %>
+                        </td>
+                        <td width="20%" align="center">
+                          <%= form.radio_button "new_user_goal_progress_#{i}", 'opt_goal_progress_justbegun' %>
+                        </td>
+                        <td width="20%" align="center">
+                          <%= form.radio_button "new_user_goal_progress_#{i}", 'opt_goal_progress_half', checked: true %>
+                        </td>
+                        <td width="20%" align="center">
+                          <%= form.radio_button "new_user_goal_progress_#{i}", 'opt_goal_progress_almostdone' %>
+                        </td>
+                        <td width="20%" align="left">
+                          <%= form.radio_button "new_user_goal_progress_#{i}", 'opt_goal_progress_done' %>
+                        </td>
+                      </tr>
+                      <tr>
+                        <td width="84" align="left" colspan="2"><%= t('section.Goals.opt_goal_progress_far') %></td>
+                        <td align="center"><%= t('section.Goals.opt_goal_progress_half') %></td>
+                        <td width="84" align="right" colspan="2"><%= t('section.Goals.opt_goal_progress_done') %></td>
+                      </tr>
+                      <tr>
+                        <td colspan="5">&nbsp;</td>
+                      </tr>
+                    </table>
+                  </td>
+                </tr>
+              <% end %>
+            <% end %>
+          </table>
+
+          <table width="440" border="0" align="center" cellpadding="0" cellspacing="0">
+            <tr>
+              <td align="left">
+                <%= button_tag t('section.Goals.btn_need_help'), class: 'button_yellow9', onclick: "$('#simon_tooltip').hide().html('<div>' + eval('title_2') + '</div>'); $('#helplist').show(); $('#headcontent').css('visibility','visible'); $('#goalsform').hide(); $('.nav_buttons').hide();" %>
+              </td>
+              <td align="right">
+                <%= button_tag t('section.Goals.btn_add_more_goals'), class: 'button_yellow3', onclick: "$('.obj_' + (more)).show(); more++; if(more==7) $(this).hide();" %>
+              </td>
+            </tr>
+          </table>
+        </div>
+        <div class="note_inf_yellow2"></div>
+        <div class="space_small"></div>
+      </div>
+
+      <div id="endcontent_orange2">
+        <div class="nav_buttons_bottom">
+          <%= link_to '#', onclick: "$('#comeback').val(0); validate_submit(); return false;" do %>
+            <%= image_tag asset_path("#{session[:locale]}/button_nav_save_r.gif"), alt: t('navigation.come_back_later'), title: t('navigation.back_later_title') %>
+          <% end %>
+        </div>
+      </div>
+    </div>
+  <% end %>
+</div>
+
+<div id="helplist" class="goals_helplist">
+  <div class="note_orangesup_back2">
+    <div class="note_orangesup2"><%= t('section.Goals.txt_instructions_more_goals') %></div>
+    <div class="note_inf_orange2">
+      <%= image_tag asset_path('down-orange2.jpg'), alt: '..', width: 543, height: 10 %>
+    </div>
+  </div>
+  <div class="content_yellow2_no_pading">
+    <div class="space_small"></div>
+    <div class="note_yellow2">
+      <table width="513" border="0" cellpadding="0">
+        <tr>
+          <td width="50%" align="left" valign="top">
+            <% goal_keys = [
+              'be_happy', 'be_financially_independent', 'be_successful', 'be_loved', 
+              'be_1_at', 'get_married', 'have_a_family', 'be_rich', 'study_a_career', 
+              'be_a_professional', 'fulfill_my_potential', 'make_my_family_proud', 
+              'be_confident', 'be_unique', 'be_educated', 'help_others', 'be_groundbreaking', 
+              'be_a_positive_role_model', 'be_creative', 'be_adventurous'
+            ] %>
+            <% goal_keys.each_with_index do |key, index| %>
+              <label>
+                <%= check_box_tag 'goallist[]', t("section.Goals.chk_moregoals_#{key}"), false, id: "goallist_#{index + 1}" %>
+                <%= t("section.Goals.chk_moregoals_#{key}") %>
+              </label>
+            <% end %>
+          </td>
+          <td align="left" valign="top">
+            <% goal_keys = [
+              'be_stable', 'be_a_homeowner', 'be_healthy', 'be_my_own_boss', 
+              'make_history', 'be_stress_free', 'be_challenged', 'be_stimulated', 
+              'be_respected', 'find_worklife_balance', 'be_social', 'be_a_leader', 'contribute'
+            ] %>
+            <% goal_keys.each_with_index do |key, index| %>
+              <label>
+                <%= check_box_tag 'goallist[]', t("section.Goals.chk_moregoals_#{key}"), false, id: "goallist_#{index + 21}" %>
+                <%= t("section.Goals.chk_moregoals_#{key}") %>
+              </label>
+            <% end %>
+          </td>
+        </tr>
+      </table>
+    </div>
+    <div class="space_small"></div>
+  </div>
+</div>
+
+<script type="text/javascript">
+	$(document).ready(function() {
+		$('.trhide').hide();
+		$('.ui-slider').each( function() {
+			idp = $(this).attr('id').split('-')[1];
+
+			switch( $('.goal-'+idp+':checked').val() ) {
+				case "opt_goal_progress_justbegun": slval = 25; break;
+				case "opt_goal_progress_half": slval = 50; break;
+				case "opt_goal_progress_almostdone": slval = 75; break;
+				case "opt_goal_progress_done": slval = 100; break;
+				default: slval = 0;
+			}
+			$(this).slider({steps: 4, startValue: slval, change: function(e,ui) {
+					switch( ui.value ) {
+						case 0: optval = "opt_goal_progress_far"; break;
+						case 25: optval = "opt_goal_progress_justbegun"; break;
+						case 50: optval = "opt_goal_progress_half"; break;
+						case 75: optval = "opt_goal_progress_almostdone"; break;
+						case 100: optval = "opt_goal_progress_done"; break;
+					}
+					idx = $(this).attr('id').split('-')[1];
+					$('.goal-'+idx).val([optval]);
+				}
+			});
+		});
+		$('.textfield_1').each(function() {
+			if (this.value != '') {
+				soptions = $('#helplist input:checkbox');
+				found = false;
+				for(i=0; i<soptions.length; i++) {
+					if (this.value.toLowerCase() == soptions[i].value.toLowerCase()) {
+						$(soptions[i]).attr('checked', 'checked');
+						nchecks.push(soptions[i].value);
+						found = true;
+						break;
+					}
+				}
+				if(!found) {
+					ngoals.push(this.value);
+				}
+			}
+		}).focus(function() {
+			curvalue = this.value;
+		}).blur(function() {
+			if (this.value != curvalue) {
+				if (this.value != '') {
+					soptions = $('#helplist input:checkbox');
+					found = false;
+					for (i = 0; i < soptions.length; i++) {
+						if (this.value.toLowerCase() == soptions[i].value.toLowerCase()) {
+							$(soptions[i]).attr('checked', 'checked');
+							nchecks.push(soptions[i].value);
+							found = true;
+							break;
+						}
+					}
+					if (!found) {
+						sgoals = $(".textfield_1");
+						for (i = 0; i < sgoals.length; i++) {
+							if (!$(sgoals[i]).is('#' + $(this).attr('id'))) {
+								if (this.value.toLowerCase() == sgoals[i].value.toLowerCase()) {
+									alert("<%=t 'Alerts.txt_item_already_in_list' %>");
+									this.value = curvalue;
+									found = true;
+									return;
+								}
+							}
+						}
+						
+						if (!found) {
+							index = $.inArray(curvalue, ngoals);
+							if (index != -1) 
+								ngoals.splice(index, 1);
+							ngoals.push(this.value);
+						}
+					}
+				}
+				if (curvalue != '') {
+					index = $.inArray(curvalue, ngoals);
+					if (index != -1) 
+						ngoals.splice(index, 1);
+					else {
+						soptions = $("#helplist :checked");
+						for (i = 0; i < soptions.length; i++) {
+							if (curvalue.toLowerCase() == soptions[i].value.toLowerCase()) {
+								$(soptions[i]).removeAttr('checked');
+								nchecks.splice($.inArray(curvalue, nchecks), 1);
+								break;
+							}
+						}
+					}
+				}
+			}
+		});
+		
+		$('#helplist input:checkbox').click(function() {
+			if(this.checked == true) {
+				if(nchecks.length + ngoals.length == 6) {
+					alert("<%=t 'Alerts.txt_max_6_options' %>");
+					this.checked = false;
+				} else {
+					nchecks.push(this.value);
+				}
+			} else {
+				nchecks.splice($.inArray(this.value, nchecks), 1);
+			}
+		});
+		$('#fknext').click(function() {
+			sgoals = $('.textfield_1');
+			for(i=0; i<sgoals.length; i++) {
+				if ($.inArray(sgoals[i].value, ngoals) == -1) {
+					sgoals[i].value = "";
+				}
+			}
+			//soptions = $('#helplist input:checked');
+			for(i=0; i<nchecks.length; i++) {
+				for (j = 0; j < sgoals.length; j++) {
+					if (sgoals[j].value == '') {
+						sgoals[j].value = nchecks[i];
+						break;
+					}
+				}
+			}
+			totnchecks = nchecks.length + ngoals.length;
+			if(totnchecks > 3) {
+				for(i=4; i<=totnchecks; i++) {
+					$('.obj_'+i).show();
+				}
+				more = totnchecks + 1;
+				if(more == 7)
+					$('.button_yellow4').hide();
+			}
+			$('#simon_tooltip').hide().html('<div>'+title_1+'</div>'); 
+			$('#helplist').hide();
+			$('#goalsform').show();
+		});
+		$('#endcontent_orange2').corners("bottom 9px");
+		$('#endcontent_orange2b').corners("bottom 9px");
+		$('.whitetextbg2').corners();
+	});
+
+	function validate_submit() {
+		if (ngoals.length + nchecks.length > 0) {
+			if (validatewords(ngoals)) {				
+				$('#edit_lsd_goal_<%=session[:user_id]%>').trigger('submit');
+			}
+			else {
+				alert("<%=t 'Alerts.txt_review_restricted_words_life'%>");
+			}
+		}
+		else 
+			alert("<%=t 'Alerts.txt_min_1_goal' %>");
+
+		return false;
+	}
+</script>

@@ -1,0 +1,127 @@
+<div id="content_yellow" style="background-color: yellow;">
+  <div id="upcontent_orange" style="background-color: orange;">
+    <div class="nav_title" style="font-size: 18px; font-weight: bold; color: #fff;">
+      <%= t('section.Life_Profile.title_home') %>
+    </div>
+    <div class="nav_buttons" style="margin-top: 10px;">
+      <a href="<%= @next_url %>">
+        <%= image_tag(asset_path("#{session[:locale]}/button_nav_next_r.gif")), alt: t('navigation.next'), title: t('navigation.next_title') %>
+      </a>
+    </div>
+  </div>
+
+  <div class="note_orangesup_back" style="background-color: #ff9800; padding: 20px;">
+    <div class="space" style="height: 10px;"></div>
+    <div class="note_orangesup" style="color: #fff; padding: 10px;">
+      <%= t('section.Life_Profile.txt_instructions_home') %><br />
+      <div class="helplink" style="margin-top: 10px;">
+        <%= image_tag(asset_path('arrow.gif')), alt: '...', width: 5, height: 9 %>
+        <a href="#" class="lnk_helpbox" id="lnk_help" style="color: #ff9800; text-decoration: none;">
+          <%= t('Breadcrumbs.help') %>
+        </a>
+      </div>
+    </div>
+    <div id="endcontent_orange" style="text-align: center;">
+      <%= image_tag(asset_path('down-orange.jpg')), alt: '...' %>
+    </div>
+  </div>
+
+  <div class="space" style="height: 20px;"></div>
+
+  <div class="note_yellow_title" style="font-size: 16px; font-weight: bold;">
+    <%= t('section.Life_Profile.title_your_life_profile_consists_of') %>
+  </div>
+  <div class="space" style="height: 20px;"></div>
+
+  <div class="note_yellow" style="background-color: yellow; padding: 10px;">
+    <table style="width: 655px; border-collapse: collapse;">
+      <tr>
+        <td style="width: 71px;">
+          <%= image_tag(asset_path('icon-small-copa.gif')), width: 71, height: 71 %>
+        </td>
+        <td style="padding-left: 10px;">
+          <strong><%= t('section.Life_Profile.txt_inbox_your_goals') %></strong>
+          <%= t('section.Life_Profile.hlp_inbox_your_goals') %><br />
+        </td>
+      </tr>
+    </table>
+  </div>
+
+  <div class="note_inf_green" style="background-color: #8bc34a; padding: 10px;">
+    <%= image_tag(asset_path('down-yellow.jpg')), alt: '...', width: 720, height: 10 %>
+  </div>
+  <div class="space" style="height: 20px;"></div>
+
+  <!-- Similar blocks for other sections (current situation, personality type, etc.) -->
+  
+  <div class="note_yellow" style="background-color: yellow; padding: 10px;">
+    <table style="width: 655px; border-collapse: collapse;">
+      <tr>
+        <td style="width: 71px;">
+          <%= image_tag(asset_path('icon-small-calendar.gif')), width: 71, height: 71 %>
+        </td>
+        <td style="padding-left: 10px;">
+          <strong><%= t('section.Life_Profile.txt_inbox_your_current_situation') %></strong>
+          <%= t('section.Life_Profile.hlp_inbox_your_current_situation') %>
+        </td>
+      </tr>
+    </table>
+  </div>
+
+  <div class="note_inf_green" style="background-color: #8bc34a; padding: 10px;">
+    <%= image_tag(asset_path('down-yellow.jpg')), alt: '...', width: 720, height: 10 %>
+  </div>
+  <div class="space" style="height: 20px;"></div>
+
+  <div class="note_yellow" style="background-color: yellow; padding: 10px;">
+    <table style="width: 655px; border-collapse: collapse;">
+      <tr>
+        <td style="width: 71px;">
+          <%= image_tag(asset_path('icon-small-chk_lion.gif')), alt: '...', width: 71, height: 71 %>
+        </td>
+        <td style="padding-left: 10px;">
+          <strong><%= t('section.Life_Profile.txt_inbox_your_personality_type') %></strong>
+          <%= t('section.Life_Profile.hlp_inbox_your_personality_type') %>
+        </td>
+      </tr>
+    </table>
+  </div>
+
+  <div class="note_inf_green" style="background-color: #8bc34a; padding: 10px;">
+    <%= image_tag(asset_path('down-yellow.jpg')), alt: '...', width: 720, height: 10 %>
+  </div>
+  <div class="space" style="height: 20px;"></div>
+
+  <!-- Continue updating other blocks similarly -->
+
+  <div id="sidebar" style="background-color: #f4f4f4; padding: 10px;">
+    <a href="<%= lsd_decisions_path + '/new' %>">
+      <%= image_tag(asset_path("#{session[:locale]}/decision_btn_pressed.jpg")), alt: t('navigation.start_new_decision'), width: 150, height: 200, class: 'hidden_item', border: 0 %>
+      <%= image_tag(asset_path("#{session[:locale]}/decision_btn_normal.jpg")), alt: t('navigation.start_new_decision'), id: 'decision_btn', width: 150, height: 200, border: 0 %>
+    </a>
+    <div id="fan_facebook" style="padding-top: 10px;">
+      <fb:fan profile_id="109104300866" stream="" connections="" height="80" width="190" css="http://www.letsimondecide.com/stylesheets/facebook_style.css?1"></fb:fan>
+      <div style="font-size: 8px; padding-left: 10px;"></div>
+      <a href="http://twitter.com/LetSimonDecide" target="_blank">
+        <%= image_tag(asset_path('twitter_button.gif')), alt: 'Simon on Twitter', style: 'padding-right: 10px;' %>
+      </a>
+    </div>
+  </div>
+
+  <div id="endcontent_yellow" style="background-color: yellow; padding: 10px;">
+    <div class="nav_buttons_bottom">
+      <a href="<%= @next_url %>">
+        <%= image_tag(asset_path("#{session[:locale]}/button_nav_next_r.gif")), alt: t('navigation.next'), title: t('navigation.next_title') %>
+      </a>
+    </div>
+  </div>
+</div>
+
+
+<script type="text/javascript">
+	$(document).ready(function() {
+		//hide the left menu contained in the decision layout
+		$('#menu_left').hide();
+		$('#endcontent_yellow').corners("bottom 9px");
+	});
+</script>

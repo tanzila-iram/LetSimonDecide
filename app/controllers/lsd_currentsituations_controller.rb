@@ -14,7 +14,7 @@ class LsdCurrentsituationsController < ApplicationController
 
   # GET /lsd_currentsituations/new
   def new
-    if LsdCurrentsituation.countrecords(session[:user_id]) > 0
+    if LsdCurrentsituation.count_records(session[:user_id]) > 0
       redirect_to edit_lsd_currentsituation_path(session[:user_id])
     else
       @lsd_currentsituation = LsdCurrentsituation.new
@@ -58,9 +58,9 @@ class LsdCurrentsituationsController < ApplicationController
   private
 
   def verify_user
-    check = LsdUser.checkSession(session[:user_id], t("Emailer.simonURL"))
+    check = LsdUser.check_session(session[:user_id], t("Emailer.simonURL"))
     if check == 0
-      flash[:checksession] = 1
+      flash[:check_session] = 1
       redirect_to check
     end
   end

@@ -1,11 +1,11 @@
 class LsdDecisionscorefactorsController < ApplicationController
-  before_action :verifyuser
+  before_action :verify_user
   protect_from_forgery except: [ :create, :update ]
 
   # GET /lsd_decisionscorefactors/new
   def new
     @lsd_decisionalternative = LsdDecisionalternative.listAll(session[:user_decision])
-    @temp_countScoreFactors = LsdDecisionscorefactor.countrecords(session[:user_decision])
+    @temp_countScoreFactors = LsdDecisionscorefactor.count_records(session[:user_decision])
 
     if @temp_countScoreFactors == @lsd_decisionalternative.size
       @lsd_decisionscorefactor = LsdDecisionscorefactor.listAll(session[:user_decision])
@@ -16,7 +16,7 @@ class LsdDecisionscorefactorsController < ApplicationController
       @decisionId = session[:user_decision]
       @lsd_decisionscorefactor = LsdDecisionscorefactor.new
       @lsd_decisionfactor = LsdDecisionfactor.listAll(@decisionId)
-      @count = LsdDecisionscorefactor.countrecords(@decisionId)
+      @count = LsdDecisionscorefactor.count_records(@decisionId)
       @actualAlternative = @lsd_decisionalternative[@count][:id]
       @actualAlternative_name = @lsd_decisionalternative[@count][:da_name]
       @back_url = @count == 0 ? new_lsd_decisionfactor_path(importance: "1") : edit_lsd_decisionscorefactor_path(@lsd_decisionalternative[@count-1][:id])
@@ -254,7 +254,7 @@ class LsdDecisionscorefactorsController < ApplicationController
   end
 
   def handle_redirect_on_web_create(format)
-    if LsdDecisionscorefactor.countrecords(session[:user_decision]) == LsdDecisionalternative.countrecords(session[:user_decision])
+    if LsdDecisionscorefactor.count_records(session[:user_decision]) == LsdDecisionalternative.count_records(session[:user_decision])
       handle_tools_and_redirect(format)
     else
       format.html { redirect_to new_lsd_decisionscorefactor_path }
@@ -277,7 +277,7 @@ class LsdDecisionscorefactorsController < ApplicationController
   end
 
   def redirect_to_lifematch_or_pointofview(format)
-    if LsdDecisionmatchgoal.countrecords(session[:user_decision]) > 0
+    if LsdDecisionmatchgoal.count_records(session[:user_decision]) > 0
       @matchgoals = LsdDecisionmatchgoal.listAll(session[:user_decision])
       format.html { redirect_to lsd_decisionmatchgoals_path(@matchgoals[0][:lsd_goals_id].to_s + "/edit") }
     else
@@ -294,7 +294,7 @@ class LsdDecisionscorefactorsController < ApplicationController
   end
 
   def redirect_to_pointofview_or_complete_page(format)
-    if LsdDecisionpointofview.countrecords(session[:user_decision]) > 0
+    if LsdDecisionpointofview.count_records(session[:user_decision]) > 0
       format.html { redirect_to edit_lsd_decisionpointofview_path(session[:user_decision]) }
     else
       format.html { redirect_to new_lsd_decisionpointofview_path }
@@ -302,7 +302,7 @@ class LsdDecisionscorefactorsController < ApplicationController
   end
 
   def update_come_back_and_tools(dec_id)
-    if LsdDecisionscorefactor.countrecords(dec_id) == LsdDecisionalternative.countrecords(dec_id)
+    if LsdDecisionscorefactor.count_records(dec_id) == LsdDecisionalternative.count_records(dec_id)
       LsdDecision.updateComeback("'lsd_decisionscorefactors'", dec_id)
     end
     LsdDecision.updateSectionCreated([ 1, 1, 1, 1, 1, 1, 0, 0, 0, 0, 0, 0, 0, 0, 0, nil, nil ], dec_id)

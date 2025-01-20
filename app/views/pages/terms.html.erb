@@ -1,0 +1,55 @@
+<div id="content_home_left">
+  <div id="content_green" >
+    <div id="upcontent_green" style="background-image: url('<%= asset_path('top-green.jpg') %>');">
+      <%= t 'pages.Terms.title_page_terms_of_use' %>
+    </div>
+    <div class="space"></div>
+    <div class="note_green" style="background-image: url('<%= asset_path('top-green2.jpg') %>');">
+      <%= t 'pages.Terms.txt_instructions_terms' %>
+    </div>
+    <div class="note_inf_green">
+      <%= image_tag 'down-green.jpg', alt: '..', width: 720, height: 11 %>
+    </div>
+
+    <% sections = [
+      { subtitle: 'txt_subtitle_section1', content: 'txt_section1_box_1' },
+      { subtitle: 'txt_subtitle_section2', content: 'txt_section2_box_1' },
+      { subtitle: 'txt_subtitle_section3', content: 'txt_section3_box_1' },
+      { subtitle: 'txt_subtitle_section4', content: 'txt_section4_box_1' },
+      { subtitle: 'txt_subtitle_section5', content: 'txt_section5_box_1', extra_content: ['txt_section5_box_2', 'txt_section5_box_3', 'txt_section5_box_4', 'txt_section5_box_5', 'txt_section5_box_6'] },
+      { subtitle: 'txt_subtitle_section6', content: 'txt_section6_box_1', extra_content: ['txt_section6_box_2'] },
+      { subtitle: 'txt_subtitle_section7', content: 'txt_section7_box_1', extra_content: ['txt_section7_box_2', 'txt_section7_box_3'] },
+      { subtitle: 'txt_subtitle_section8', content: 'txt_section8_box_1' },
+      { subtitle: 'txt_subtitle_section9', content: 'txt_section9_box_1' },
+      { subtitle: 'txt_subtitle_section10', content: 'txt_section10_box_1', extra_content: ['txt_section10_box_2', 'txt_section10_box_3', 'txt_section10_box_4'] },
+      { subtitle: 'txt_subtitle_section11', content: 'txt_section11_box_1' },
+      { subtitle: 'txt_subtitle_section12', content: 'txt_section12_box_1' },
+      { subtitle: 'txt_subtitle_section13', content: 'txt_section13_box_1' },
+      { subtitle: 'txt_subtitle_section14', content: 'txt_section14_box_1' },
+      { subtitle: 'txt_subtitle_section15', content: 'txt_section15_box_1', extra_content: ['txt_section19_box_2','txt_section15_box_2'] },
+      { subtitle: 'txt_subtitle_section16', content: 'txt_section16_box_1' },
+      { subtitle: 'txt_subtitle_section17', content: 'txt_section17_box_1' },
+      { subtitle: 'txt_subtitle_section18', content: 'txt_section18_box_1' },
+      { subtitle: 'txt_subtitle_section19', content: 'txt_section19_box_1', extra_content: ['txt_section19_box_2', 'txt_section19_box_3', 'txt_section19_box_4'] },
+      { subtitle: 'txt_subtitle_guidelines', content: 'txt_subtitle_guidelines_1', extra_content: ['txt_subtitle_guidelines_2', 'txt_subtitle_guidelines_3', 'txt_subtitle_guidelines_4', 'txt_subtitle_guidelines_5', 'txt_subtitle_guidelines_6', 'txt_subtitle_guidelines_7', 'txt_subtitle_guidelines_8', 'txt_subtitle_guidelines_9', 'txt_subtitle_guidelines_10'] }
+    ] %>
+
+    <% sections.each do |section| %>
+      <div class="subtitle_green"><%= t "pages.Terms.#{section[:subtitle]}" %></div>
+      <div class="note_green" style="background-image: url('<%= asset_path('top-green2.jpg') %>');">
+        <%= t "pages.Terms.#{section[:content]}" %>
+        <% if section[:extra_content] %>
+          <% section[:extra_content].each do |extra| %>
+            <p><%= t("pages.Terms.#{extra}").html_safe %></p>
+          <% end %>
+        <% end %>
+      </div>
+      <div class="note_inf_green">
+        <%= image_tag 'down-green.jpg', alt: '..', width: 720, height: 11 %>
+      </div>
+    <% end %>
+
+    <div id="endcontent_green" style="height: 8px;">
+      <%= image_tag(asset_path('foot-green.gif'), alt: '..',  width: 750, height: 11) %>
+    </div>  </div>
+</div>

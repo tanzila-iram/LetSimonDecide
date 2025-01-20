@@ -75,14 +75,15 @@ class LsdUsersController < ApplicationController
       end
     else
       @lsd_user = LsdUser.new(lsd_user_params)
+      @lsd_user.user_email = lsd_user_params[:login]
+      @lsd_user.login = lsd_user_params[:login]
       @lsd_user.activationcode = LsdUser.make_activation_code
-
       if @lsd_user.save
         create_user_profile
         send_welcome_email
         set_session_and_cookies
 
-        redirect_to lsd_decisions_new_path(ch: cookies[:ch_selected].presence)
+        redirect_to lsd_decisions_path(ch: cookies[:ch_selected].presence)
       else
         handle_create_error
       end
@@ -133,11 +134,17 @@ class LsdUsersController < ApplicationController
   private
 
   def lsd_user_params
-    params.require(:lsd_user).permit(:login, :user_password, :salt, :user_email, :user_picture, :user_lang, :user_role, :user_hearaboutus, :activationcode, :state, :remember_token, :remember_token_expires_at, :user_activation_notification_count, :facebook_user_id)
+    params.require(:lsd_user).permit(
+      :login, :user_password, :salt, :user_email, :user_picture,
+      :user_lang, :user_role, :user_hearaboutus, :activationcode, :state,
+      :remember_token, :remember_token_expires_at,
+      :user_activation_notification_count, :facebook_user_id,
+      :password, :password_confirmation, :accept_terms
+    )
   end
 
   def lsd_user_profile_params
-    params.require(:lsd_userprofile).permit(:up_publicname)
+    params.require(:lsd_userprofile).permit(:up_publicname, :up_birthday)
   end
 
   def valid_password?
@@ -155,7 +162,8 @@ class LsdUsersController < ApplicationController
   end
 
   def send_welcome_email
-    LsdEmailer.deliver_welcome(@lsd_user.login, @lsd_user.login, @lsd_user.password, @lsd_user.activationcode, t("Emailer.welcome.subject"), @lsd_user.user_lang, t("section.app_name"))
+    LsdMailer.welcome_email(@lsd_user).deliver_later
+    # LsdEmailer.deliver_welcome(@lsd_user.login, @lsd_user.login, @lsd_user.password, @lsd_user.activationcode, t("Emailer.welcome.subject"), @lsd_user.user_lang, t("section.app_name"))
   end
 
   def set_session_and_cookies

@@ -1,0 +1,125 @@
+<div id="content_yellow">
+  <div id="upcontent_orange">
+    <%= t 'section.Action_Plan.title_actionplan' %>
+  </div>
+  <div class="note_orangesup_back">
+    <div class="space"></div>
+    <div class="note_orangesup"><%= t 'section.Action_Plan.txt_instructions' %></div>
+    <div id="endcontent_orange"><img src="/images/down-orange.jpg" alt=".." /></div>
+  </div>
+  <div class="note_yellow_title">
+    <table width="675" cellspacing="0" cellpadding="0">
+      <tr>
+        <td>&nbsp;</td>
+        <td width="72">
+          <%= button_tag t('navigation.btn_email'), class: 'button_print' %>
+        </td>
+        <td width="72">
+          <%= button_tag t('navigation.btn_print'), class: 'button_print', onclick: 'window.print();' %>
+        </td>
+      </tr>
+    </table>
+  </div>
+  <div class="note_yellow">
+    <%= t('section.Action_Plan.txt_date_time') %>: <br />
+    <%= t('section.Action_Plan.txt_decision_name') %>: <%= @lsd_decisionInfo[0].d_name %><br />
+    <%= t('section.Action_Plan.txt_decision_objective') %>: <%= @lsd_decisionInfo[0].d_objective %><br />
+    <%= t('section.Action_Plan.txt_best_alternative') %>: <%= @lsd_decisionInfo[0].da_name %>
+  </div>
+  <div class="note_inf_green"><img src="/images/down-yellow.jpg" alt=".." width="685" height="10" /></div>
+  <div class="note_yellow_title3">
+    <table width="685" cellspacing="0" cellpadding="0">
+      <tr>
+        <td align="left">
+          <table width="100" cellspacing="0" cellpadding="0">
+            <tr>
+              <td height="16" align="center" valign="top" bgcolor="#dbb10c">
+                <img src="/images/top-yellow7.jpg" width="216" height="8" />
+              </td>
+            </tr>
+            <tr>
+              <td align="center" bgcolor="#dbb10c">
+                <strong><%= t 'section.Action_Plan.txt_what_next' %></strong><br />
+                <% @all_what.each_with_index do |what, i| %>
+                  <br /><strong><%= i + 1 %>.</strong>&nbsp;<%= what %><br />
+                <% end %>
+              </td>
+            </tr>
+            <tr>
+              <td><img src="/images/down-yellow7.jpg" width="216" height="8" /></td>
+            </tr>
+          </table>
+        </td>
+        <td align="center">
+          <table width="100" cellspacing="0" cellpadding="0">
+            <tr>
+              <td height="16" align="center" valign="top" bgcolor="#dbb10c">
+                <img src="/images/top-yellow7.jpg" width="216" height="8" />
+              </td>
+            </tr>
+            <tr>
+              <td align="center" bgcolor="#dbb10c">
+                <strong><%= t 'section.Action_Plan.txt_who_responsible' %></strong><br />
+                <% @all_who.each do |who| %>
+                  <br /><%= who %><br />
+                <% end %>
+              </td>
+            </tr>
+            <tr>
+              <td><img src="/images/down-yellow7.jpg" width="216" height="8" /></td>
+            </tr>
+          </table>
+        </td>
+        <td align="right">
+          <table width="100" cellspacing="0" cellpadding="0">
+            <tr>
+              <td height="16" align="center" valign="top" bgcolor="#dbb10c">
+                <img src="/images/top-yellow7.jpg" width="216" height="8" />
+              </td>
+            </tr>
+            <tr>
+              <td align="center" bgcolor="#dbb10c">
+                <strong><%= t 'section.Action_Plan.txt_when' %></strong><br />
+                <% @all_when.each do |when_value| %>
+                  <br /><%= when_value %><br />
+                <% end %>
+              </td>
+            </tr>
+            <tr>
+              <td><img src="/images/down-yellow7.jpg" width="216" height="8" /></td>
+            </tr>
+          </table>
+        </td>
+      </tr>
+    </table>
+  </div>
+  <div class="space"></div>
+</div>
+<div id="sidebar">
+  <%= link_to image_tag("/images/#{@locale}/decision_btn_pressed.jpg", alt: t('navigation.start_new_decision'), width: 146, height: 121, class: 'hidden_item'), lsd_decisions_path("/new") %>
+  <%= image_tag("/images/#{@locale}/decision_btn_normal.jpg", alt: t('navigation.start_new_decision'), width: 146, height: 121, id: "decision_btn") %>
+  <h2><%= t 'navigation.start_new_decision' %></h2>
+</div>
+<div id="endcontent_yellow">
+  <table width="715" cellspacing="0" cellpadding="0">
+    <tr>
+      <td height="54" background="/images/base-orange.gif">
+        <table width="715" cellspacing="0" cellpadding="10">
+          <tr>
+            <td width="214">
+              <%= link_to t('pages.Recomends_Simon.title_recomends_others'), "" %>
+            </td>
+            <td width="2"><span class="txt_base"><img src="/images/spacer.gif" alt=".." width="1" height="33" /></span></td>
+            <td width="147">&nbsp;</td>
+            <td width="2"><span class="txt_base"><img src="/images/spacer.gif" alt=".." width="1" height="33" /></span></td>
+            <td width="250">
+              <span class="txt_base">
+                <%= link_to t('section.Action_Plan.lnk_goback_decisions'), lsd_decisions_path %>
+              </span><br />
+            </td>
+          </tr>
+        </table>
+      </td>
+    </tr>
+  </table>
+</div>

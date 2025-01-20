@@ -1,0 +1,36 @@
+<div id="content_home_left">
+  <div id="content_green">
+    <div id="upcontent_green" style="background-image: url('<%= asset_path('top-green.jpg') %>');">
+      <%= t 'Breadcrumbs.page_othersimonities' %>
+    </div>
+    <div class="subtitle_green"></div>
+    <div class="note_green" style="background-image: url('<%= asset_path('top-green2.jpg') %>');">
+      <table style="width: 660px; border: 0; margin: 0 auto; cellpadding: 0; cellspacing: 0;">
+        <% @lsd_testimonials.each do |testimonial| %>
+          <tr>
+            <td class="opinion_others_border" style="padding: 10px 0;">
+              <br />
+              <table style="width: 660px; border: 0; cellspacing: 0; cellpadding: 0;">
+                <tr>
+                  <td><%= testimonial.t_testimonial %></td>
+                </tr>
+              </table>
+              <table style="width: 660px; border: 0; cellspacing: 0; cellpadding: 0;">
+                <tr>
+                  <td style="height: 20px; text-align: right; vertical-align: bottom;"><%= testimonial.t_author %></td>
+                </tr>
+              </table>
+              <br />
+            </td>
+          </tr>
+        <% end %>
+      </table>
+    </div>
+    <div class="note_inf_green">
+      <%= image_tag(asset_path('down-green.jpg'), alt: '..', style: "width: 720px; height: 11px") %>
+    </div>
+    <div id="endcontent_green" style="height: 8px;">
+      <%= image_tag(asset_path('foot-green.gif'), alt: '..',  width: 750, height: 11) %>
+    </div>
+  </div>
+</div>

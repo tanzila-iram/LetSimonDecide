@@ -2,6 +2,8 @@ require "active_support/core_ext/integer/time"
 
 Rails.application.configure do
   # Settings specified here will take precedence over those in config/application.rb.
+  config.assets.compile = false
+  config.assets.digest = true
 
   # Code is not reloaded between requests.
   config.enable_reloading = false
@@ -42,6 +44,20 @@ Rails.application.configure do
 
   # Prevent health checks from clogging up the logs.
   config.silence_healthcheck_path = "/up"
+
+  config.action_mailer.delivery_method = :smtp
+  config.action_mailer.smtp_settings = {
+    address: ENV.fetch('SMTP_ADDRESS', 'smtp.sendgrid.net'),
+    port: Rails.env.development? ? ENV.fetch('SENDGRID_TLS_PORT', 587) : ENV.fetch('SENDGRID_SSL_PORT', 465),
+    domain: ENV.fetch('DOMAIN_NAME', 'example.com'),
+    authentication: :plain,
+    user_name: ENV['SENDGRID_USERNAME'],
+    password: ENV['SENDGRID_PASSWORD'],
+    enable_starttls_auto: true
+  }
+  config.action_mailer.raise_delivery_errors = true
+  ActionMailer::Base.default content_type: "text/html"
+  config.action_mailer.default_url_options = { host: 'localhost', port: 3000 }
 
   # Don't log any deprecations.
   config.active_support.report_deprecations = false

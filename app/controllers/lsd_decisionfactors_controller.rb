@@ -18,7 +18,7 @@ class LsdDecisionfactorsController < ApplicationController
   # GET /lsd_decisionfactors/new
   # GET /lsd_decisionfactors/new.xml
   def new
-    if LsdDecisionfactor.countrecords(session[:user_decision]) > 0
+    if LsdDecisionfactor.count_records(session[:user_decision]) > 0
       redirect_to lsd_decisionfactors_path("/#{session[:user_decision]}/edit")
     else
       checklist = LsdDecision.decisionChecklistId(session[:user_decision])

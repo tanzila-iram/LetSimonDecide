@@ -1,0 +1,67 @@
+<div id="submenucontent">
+  <%= link_to t('Breadcrumbs.home'), '/' %> 
+  <%= image_tag(asset_path('arrow.gif'), alt: '..', style: 'width: 5px; height: 9px;') %>
+  <%= link_to t('Breadcrumbs.page_forum'), '#' %>
+</div>
+
+<div id="headcontent"></div>
+
+<div id="content_internal">
+  <div id="content_gray">
+    <div id="upcontent_orange"><%= t('pages.Forums.title_forums') %></div>
+    <div class="note_orangesup_back">
+      <div class="space"></div>
+      <div class="note_orangesup">&nbsp;</div>
+      <div id="endcontent_orange">
+<div id="submenucontent">
+  <%= link_to t('Breadcrumbs.home'), '/' %> 
+  <%= image_tag(asset_path('arrow.gif'), alt: '..', style: 'width: 5px; height: 9px;') %> 
+  <%= link_to t('Breadcrumbs.page_forum'), '#' %>
+</div>
+
+<div id="headcontent"></div>
+
+<div id="content_internal">
+  <div id="content_gray">
+    <div id="upcontent_orange"><%= t('pages.Forums.title_forums') %></div>
+    <div class="note_orangesup_back">
+      <div class="space"></div>
+      <div class="note_orangesup">&nbsp;</div>
+      <div id="endcontent_orange">
+        <%= image_tag(asset_path('down-orange.jpg'), alt: '..', style: 'width: 685px; height: 10px;') %>
+      </div>
+    </div>
+    <div class="endcontent_2">
+      <%= image_tag(asset_path('foot-orange3.gif'), alt: '..', style: 'width: 715px; height: 8px;') %>
+    </div>
+    <div class="space"></div>
+  </div>
+
+  <div id="sidebar"> 
+    <%= link_to new_lsd_user_path, class: (session[:user_id].present? ? 'hidden_item' : '') do %>
+      <%= image_tag(asset_path(session[:user_id].present? ? 'decision_btn_pressed.jpg' : 'decision_btn_normal.jpg'), 
+        alt: t('navigation.start_new_decision'), 
+        style: 'width: 146px; height: 121px;', 
+        id: 'decision_btn', border: 0) %>
+    <% end %>
+    <h2><%= t('navigation.start_new_decision') %></h2>
+  </div>
+</div>
+      </div>
+    </div>
+    <div class="endcontent_2">
+      <%= image_tag('/images/foot-orange3.gif', alt: '..', style: 'width: 715px; height: 8px;') %>
+    </div>
+    <div class="space"></div>
+  </div>
+
+  <div id="sidebar"> 
+    <%= link_to new_lsd_user_path, class: (session[:user_id].present? ? 'hidden_item' : '') do %>
+      <%= image_tag(asset_path(session[:user_id].present? ? 'decision_btn_pressed.jpg' : 'decision_btn_normal.jpg'), 
+        alt: t('navigation.start_new_decision'), 
+        style: 'width: 146px; height: 121px;', 
+        id: 'decision_btn', border: 0)
+      %>
+    <h2><%= t('navigation.start_new_decision') %></h2>
+  </div>
+</div>

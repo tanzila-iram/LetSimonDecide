@@ -12,7 +12,7 @@ class LsdDecisionmatchgoal < ApplicationRecord
   end
 
   # Return the count of goal match records for a decision
-  def self.countrecords(decision_id)
+  def self.count_records(decision_id)
     for_decision(decision_id).count
   end
 

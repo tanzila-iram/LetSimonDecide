@@ -1,0 +1,56 @@
+<div id="footer" style="background-image: url('<%= asset_path("back-footer.gif") %>')">
+<!--	<div id="footermenu">
+		<%= link_to "#{t 'pages.ContactUs.title_contact_us'}", :action => 'contactus' %>
+		<%= link_to "#{t 'pages.About.title_about'}", :action => 'about' %>
+		<%= link_to "#{t 'topbar.resources'}", :action => 'resources' %>
+		<%= link_to "#{t 'pages.Privacy.title_privacy_policy'}", :action => 'privacy' %>
+		<%= link_to "#{t 'pages.Terms.title_terms_of_use'}", :action => 'terms' %>
+		<%= link_to "#{t 'pages.Rules.title_rules'}", :action => 'simonrules' %>
+	</div>-->
+<div id="footer_menu">
+    <ul class="list">
+      <li class="title-list"><%=t 'topbar.about' %></li>
+      <li><%= link_to "#{t 'pages.Promise.title_promise'}", :action => 'promise' %></li>
+      <li><%= link_to "#{t 'topbar.features'}", :action => 'features' %></li>
+      <li><%= link_to "#{t 'topbar.check_lists'}", :action => 'checklists', :controller => 'pages' %></li>
+      <li><%= link_to "#{t 'topbar.resources'}", :action => 'resources' %></li>
+    </ul>
+    <ul class="list">
+      <li class="title-list"><%=t 'topbar.community' %></li>
+      <li><%= link_to "#{t 'topbar.help_others'}", :action => 'helpothers', :controller => 'pages' %></li>
+      <li><%= link_to "#{t 'topbar.forum'}", (t 'Emailer.simonURL') + "blog" %></li>
+      <li><%= link_to "#{t 'topbar.poll'}", { :controller => "pages", :action => "simonspoll"} %></li>
+      <li><%= link_to "#{t 'topbar.testimonials'}", :action => 'othersimonities', :controller => 'pages' %></li>
+    </ul>
+    <ul class="list">
+      <li class="title-list"><%=t 'topbar.connect' %></li>
+      <li><a href="http://www.facebook.com/LetSimonDecide" target="_new">Facebook</a></li>
+      <li><a href="http://twitter.com/LetSimonDecide" target="_new">Twitter</a></li>
+      <li><a href="http://itunes.apple.com/app/let-simon-decide/id356263563?mt=8" target="_new">iPhone App</a></li>
+    </ul>
+    <ul class="list">
+      <li class="title-list"><%=t 'topbar.rules'%></li>
+      <li><%= link_to "#{t 'pages.Rules.title_rules'}", :action => 'simonrules' %></li>
+      <li><%= link_to "#{t 'pages.Privacy.title_privacy_policy'}", :action => 'privacy' %></li>
+      <li><%= link_to "#{t 'pages.Terms.title_terms_of_use'}", :action => 'terms' %></li>
+    </ul>
+    <ul class="list">
+      <li class="title-list"><%=t 'topbar.team' %></li>
+      <li><%= link_to "#{t 'pages.About.title_about'}", :action => 'about' %></li>
+      <li><%= link_to "#{t 'pages.ContactUs.title_contact_us'}", :action => 'contactus' %></li>
+      <li><%= link_to "#{t 'topbar.press'}", :action => 'press', :controller => 'pages' %></li>
+    </ul>
+  </div>
+  <div id="footertext_trademark"><%=t 'bottombar.copy_right' %> <%=t 'bottombar.trademark' %></div>
+  <div id="footertext_inq"><a href="http://www.strategic-connections.net" title="Strategic Connections Enterprises - Decisions Made Easy" target="_blank">www.strategic-connections.net</a></div>
+</div>
+<% if false #@homepage.nil? %>
+	<div id="footertext">
+          <a href="http://www.facebook.com/share.php?u=<url>" onclick="return fbs_click()" target="_new"><img src="/images/icon-facebook.gif" alt="facebook" width="24" height="25" /></a>
+          <a href="http://twitter.com/home?status=Let Simon Decide - Decision making site - www.letsimondecide.com" target="_new"><img src="/images/icon-twitter.gif" alt="twitter" width="34" height="25" /></a>
+          <a href="http://del.icio.us/post?url=http://www.letsimondecide.com/&title=Let+Simon+Decide,+Decisions+Made+Easy" target="_new"><img src="/images/icon-delicious.gif" alt="delicious" width="26" height="25" /></a>
+          <a href="http://www.digg.com/submit?phase=2&url=http://www.letsimondecide.com/" target="_new"><img src="/images/icon-digg.gif" alt="digg" width="28" height="25" /></a>
+          <a href="#" id="icon_gemail"><img src="/images/icon-email.gif" alt="email" width="31" height="25"/></a>
+     <!--<a href="#"><img src="/images/icon-rss.gif" alt="rss" width="25" height="25" /></a>-->
+	</div>
+<% end %>

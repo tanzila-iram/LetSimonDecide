@@ -3,6 +3,8 @@ require "active_support/core_ext/integer/time"
 Rails.application.configure do
   # Settings specified here will take precedence over those in config/application.rb.
 
+  config.assets.debug = true
+  config.assets.compile = true
   # Make code changes take effect immediately without server restart.
   config.enable_reloading = true
 
@@ -25,6 +27,23 @@ Rails.application.configure do
     config.action_controller.perform_caching = false
   end
 
+  # config.action_mailer.delivery_method = :smtp
+  config.action_mailer.smtp_settings = {
+    address: ENV.fetch('SMTP_ADDRESS', 'smtp.sendgrid.net'),
+    port: Rails.env.development? ? ENV.fetch('SENDGRID_TLS_PORT', 587) : ENV.fetch('SENDGRID_SSL_PORT', 465),
+    domain: ENV.fetch('DOMAIN_NAME', 'example.com'),
+    authentication: :plain,
+    user_name: ENV['SENDGRID_USERNAME'],
+    password: ENV['SENDGRID_PASSWORD'],
+    enable_starttls_auto: true
+  }
+  config.action_mailer.raise_delivery_errors = true
+  ActionMailer::Base.default content_type: "text/html"
+  config.action_mailer.default_url_options = { host: 'localhost', port: 3000 }
+
+  config.action_mailer.delivery_method = :letter_opener
+  config.action_mailer.perform_deliveries = true
+
   # Change to :null_store to avoid any caching.
   config.cache_store = :memory_store
 
@@ -32,7 +51,7 @@ Rails.application.configure do
   config.active_storage.service = :local
 
   # Don't care if the mailer can't send.
-  config.action_mailer.raise_delivery_errors = false
+  config.action_mailer.raise_delivery_errors = true
 
   # Make template changes take effect immediately.
   config.action_mailer.perform_caching = false

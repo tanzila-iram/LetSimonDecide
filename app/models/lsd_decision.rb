@@ -119,13 +119,13 @@ class LsdDecision < ApplicationRecord
   end
 
   # List all user session decisions
-  def self.userDecisions(user_id, order_by)
+  def self.user_decisions(user_id, order_by)
     direction = order_by == "name" ? :asc : :desc
     where(lsd_users_id: user_id).order("d_#{order_by} #{direction}")
   end
 
   # List all user session decisions with specific tools
-  def self.userDecisions_ws(user_id)
+  def self.user_decisions_ws(user_id)
     where(lsd_users_id: user_id, d_selectedtools: "chk_selectedtools_myscores")
       .order(d_completedate: :desc)
   end
@@ -179,7 +179,7 @@ class LsdDecision < ApplicationRecord
   # Verify if Life Match is enabled
   def self.verifyLifematch(decisionid, hidden_tools, userid)
     lifematch_tool = LsdLifeprofilehistory.getdecisionHistory(decisionid)
-    ds = LsdDecisionstyle.getresumerecord(userid)
+    ds = LsdDecisionstyle.getresume_record(userid)
 
     hidden_tools["hide_scores"] = 0
     hidden_tools["hide_lifematch"] = 0
@@ -188,10 +188,10 @@ class LsdDecision < ApplicationRecord
     # Ensure that all necessary fields are available before proceeding
     if lifematch_tool.goals.to_s.blank? || lifematch_tool.currentsituations.to_s.blank? ||
        lifematch_tool.activities.to_s.blank? || lifematch_tool.personalitytype.to_s.blank? || ds.nil?
-      if LsdGoal.countrecords(userid).positive? &&
-         LsdCurrentsituation.countrecords(userid).positive? &&
-         LsdPersonalitytype.countrecords(userid).positive? &&
-         LsdFavoriteactivity.countrecords(userid).positive? && !ds.nil?
+      if LsdGoal.count_records(userid).positive? &&
+         LsdCurrentsituation.count_records(userid).positive? &&
+         LsdPersonalitytype.count_records(userid).positive? &&
+         LsdFavoriteactivity.count_records(userid).positive? && !ds.nil?
         # If all conditions met, update history
         LsdLifeprofilehistory.updateHistory(userid, decisionid, foo: "1")
       else

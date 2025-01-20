@@ -1,0 +1,121 @@
+<%= form_with url: "#{lsd_decisionmatchgoals_path}/#{@actualGoal}", 
+    class: "edit_lsd_decisionmatchgoal", 
+    id: "edit_lsd_decisionmatchgoal_#{@actualGoal}", 
+    method: :put do |form| %>
+  <%= hidden_field_tag :goals, @goals %>
+  <%= hidden_field_tag :matchalternatives, @matchAlternatives_list %>
+  <%= hidden_field_tag :comeback, "0", id: "comeback" %>
+  <input type="hidden" name="lsd_decisionmatchgoal[dmg_alternativesmatch][]" />
+  
+  <div id="content_2cols">
+    <div id="content_yellow">
+      <div id="upcontent_orange">
+        <div class="nav_title"><%= t 'section.Match_Goals.title_match_goals' %></div>
+        <div class="nav_buttons">
+          <a href="<%= @previousGoal > 0 ? edit_lsd_decisionmatchgoal_path(@previousGoal) : 
+            (@hidden_tools["hide_scores"] == 0 ? new_lsd_decisionscorefactor_path : new_lsd_decisionalternative_path) %>">
+            <img src="/images/<%= session[:locale] %>/button_nav_back.gif" alt="<%= t 'navigation.back' %>" title="<%= t 'navigation.back_title' %>" />
+          </a>
+          <a href="#" onclick="$('#comeback').val(1);$('#edit_lsd_decisionmatchgoal_<%= @actualGoal %>').trigger('submit');return false;">
+            <img src="/images/<%= session[:locale] %>/button_nav_save.gif" alt="<%= t 'navigation.come_back_later' %>" title="<%= t 'navigation.back_later_title' %>" />
+          </a>
+          <a href="#" onclick="$('#edit_lsd_decisionmatchgoal_<%= @actualGoal %>').trigger('submit');return false;">
+            <img src="/images/<%= session[:locale] %>/button_nav_next.gif" alt="<%= t 'navigation.next' %>" title="<%= t 'navigation.next_title' %>" />
+          </a>
+        </div>
+      </div>
+
+      <div class="note_orangesup_back">
+        <div class="space"></div>
+        <div class="note_orangesup">
+          <%= t 'section.Match_Goals.txt_instructions_match_goals' %><br />
+        </div>
+        <div id="endcontent_orange">
+          <img src="/images/down-orange.jpg" alt=".." />
+        </div>
+      </div>
+
+      <div class="space_12"></div>
+      <div class="note_yellow"><br />
+        <table class="table_text" border="0" align="center" cellspacing="6">
+          <tr>
+            <td height="32">
+              <img src="/images/icon<%= @count %>.gif" alt=".." width="32" height="32" />
+            </td>
+            <td width="446" height="32" align="center" background="/images/background-alternatives.jpg">
+              <h4><%= @actualGoal_name %></h4>
+            </td>
+          </tr>
+          <tr>
+            <td colspan="2" align="right">
+              <table width="450" align="right">
+                <tr>
+                  <td>
+                    <% checkall = [] %>
+                    <% @lsd_alternatives.each_with_index do |alternative, i| %>
+                      <% checkall << alternative.id %>
+                      <label>
+                        <%= check_box_tag "lsd_decisionmatchgoal[dmg_alternativesmatch][]", alternative.id, 
+                          @matchAlternatives.include?("#{alternative.id}"), 
+                          class: "checkalternative" %>
+                        <%= alternative.da_name %>
+                      </label>
+                    <% end %>
+                    <label>
+                      <%= check_box_tag "neither", 0, @matchAlternatives.empty?, id: "neither" %>
+                      <%= t 'navigation.opt_neither' %>
+                    </label>
+                  </td>
+                </tr>
+              </table>
+            </td>
+          </tr>
+        </table>
+        <br />
+      </div>
+
+      <div class="note_inf_yellow"></div>
+      <div class="space_12"></div>
+      <%= hidden_field_tag :alternatives, checkall.join(":") %>
+      <%= hidden_field_tag :g_importance, @actualGoal_importance %>
+    </div>
+
+    <div id="endcontent_yellow">
+      <div class="nav_buttons_bottom">
+        <a href="<%= @previousGoal > 0 ? edit_lsd_decisionmatchgoal_path(@previousGoal) : 
+                      (@hidden_tools["hide_scores"] == 0 ? new_lsd_decisionscorefactor_path : new_lsd_decisionalternative_path) %>">
+          <img src="/images/<%= session[:locale] %>/button_nav_back.gif" alt="<%= t 'navigation.back' %>" title="<%= t 'navigation.back_title' %>" />
+        </a>
+        <a href="#" onclick="$('#comeback').val(1);$('#edit_lsd_decisionmatchgoal_<%= @actualGoal %>').trigger('submit');return false;">
+          <img src="/images/<%= session[:locale] %>/button_nav_save.gif" alt="<%= t 'navigation.come_back_later' %>" title="<%= t 'navigation.back_later_title' %>" />
+        </a>
+        <a href="#" onclick="$('#edit_lsd_decisionmatchgoal_<%= @actualGoal %>').trigger('submit');return false;">
+          <img src="/images/<%= session[:locale] %>/button_nav_next.gif" alt="<%= t 'navigation.next' %>" title="<%= t 'navigation.next_title' %>" />
+        </a>
+      </div>
+    </div>
+  </div>
+<% end %>
+
+<script>
+  document.addEventListener("DOMContentLoaded", () => {
+    const neitherCheckbox = document.querySelector("#neither");
+    const checkalternatives = document.querySelectorAll(".checkalternative");
+
+    if (Array.from(checkalternatives).some(cb => cb.checked)) {
+      neitherCheckbox.checked = false;
+    }
+
+    neitherCheckbox.addEventListener("change", () => {
+      if (neitherCheckbox.checked) {
+        checkalternatives.forEach(cb => cb.checked = false);
+      }
+    });
+
+    checkalternatives.forEach(cb => {
+      cb.addEventListener("change", () => {
+        neitherCheckbox.checked = !Array.from(checkalternatives).some(c => c.checked);
+      });
+    });
+  });
+</script>

@@ -1,0 +1,99 @@
+<div id="content_home_left">
+  <div id="content_gray">
+    <div id="upcontent_orange" style="background-image: url('<%= asset_path('top-orange.jpg') %>');">
+      <div class="nav_title"><%= t('pages.ContactUs.title_contact_us') %></div>
+    </div>
+    <div class="note_orangesup_backcontent">
+      <table style="width: 720px; border: 0; cellpadding: 0; cellspacing: 0; margin: 0 auto;">
+        <tr>
+          <td style="width: 353px;"><%= image_tag(asset_path('top-orange_contact.gif'), width: 353, height: 10) %></td>
+          <td style="width: 14px;"></td>
+          <td style="width: 353px;"><%= image_tag(asset_path('top-orange_contact.gif'), width: 353, height: 10) %></td>
+        </tr>
+        <tr>
+          <td style="vertical-align: top; background-color: #FFFFFF;" class="note_orangesup_contact">
+            <table style="width: 313px; border: 0; cellpadding: 0; cellspacing: 0; margin: 0 auto;">
+              <tr>
+                <td style="vertical-align: top;">
+                  <%= t('pages.ContactUs.txt_support').html_safe %> <%= t('navigation.email_support').html_safe %>
+                  <p>
+                    <%= t('pages.ContactUs.txt_contact').html_safe %> <%= t('navigation.email_media').html_safe %><br />
+                    <%= t('pages.ContactUs.txt_get_back').html_safe %><br /><br />
+                    <%= t('pages.ContactUs.txt_build_solutions').html_safe %>
+                  </p>
+                  <%= t('pages.ContactUs.txt_email_address').html_safe %><br />
+                  <%= t('section.company_name').html_safe %><br />
+                  <%= t('pages.Privacy.txt_addr_1').html_safe %><br />
+                  <%= t('pages.Privacy.txt_addr_2').html_safe %>
+                </td>
+
+              </tr>
+            </table>
+          </td>
+          <td style="width: 14px; vertical-align: top;"></td>
+          <td style="vertical-align: top; background-color: #FFFFFF;" class="note_orangesup_contact">
+            <%= form_with url: '/pages/contactusemail', id: 'pages_form', class: 'page', method: :post do |f| %>
+              <table style="width: 313px; border: 0; cellpadding: 0; cellspacing: 3; margin: 0 auto;">
+                <tr>
+                  <td><%= t('pages.ContactUs.txt_inbox_name') %>:</td>
+                  <td style="text-align: right;">
+                    <%= f.text_field :name, id: 'name', class: 'input1 required', size: 43, style: 'width: 180px; height: 20px;' %>
+                  </td>
+                </tr>
+                <tr>
+                  <td><%= t('pages.ContactUs.txt_inbox_email') %>:</td>
+                  <td style="text-align: right;">
+                    <%= f.email_field :email, id: 'email', class: 'input1 required email', size: 43, style: 'width: 180px; height: 20px;' %>
+                  </td>
+                </tr>
+                <tr>
+                  <td><%= t('pages.ContactUs.txt_inbox_subject') %>:</td>
+                  <td style="text-align: right;">
+                    <%= f.text_field :subject, id: 'subject', class: 'input1 required', size: 43, style: 'width: 180px; height: 20px;' %>
+                  </td>
+                </tr>
+                <tr>
+                  <td><%= t('pages.ContactUs.txt_inbox_message') %>:</td>
+                  <td style="text-align: right;">
+                    <%= f.text_area :message, id: 'message', class: 'lsd_decisioncomments required', cols: 30, rows: 5, style: 'width: 180px; height: 100px;' %>
+                  </td>
+                </tr>
+                <tr>
+                  <td>&nbsp;</td>
+                  <td style="text-align: right; padding-top: 10px;">
+                    <%= button_tag t('pages.ContactUs.btn_send_email'), 
+                      type: 'submit', 
+                      class: 'button_orange', 
+                      style: "background-image: url('#{asset_path('button-contactus.jpg')}');" 
+                    %>
+                  </td>
+                </tr>
+              </table>
+            <% end %>
+          </td>
+        </tr>
+        <tr>
+          <td><%= image_tag(asset_path('end-orange_contact.gif'), width: 353, height: 10) %></td>
+          <td style="width: 14px;"></td>
+          <td><%= image_tag(asset_path('end-orange_contact.gif'), width: 353, height: 10) %></td>
+        </tr>
+      </table>
+    </div>
+  </div>
+</div>
+
+<% if @contactOk == 1 %>
+  <div class="errorExplanation" id="errorExplanation"><h2><%=t 'pages.ContactUs.title_contact_us'%></h2><p><%=t 'pages.ContactUs.txt_contact_send_email_alert'%></p></div>
+  <script type="text/javascript">
+	$(document).ready(function() {
+		$('#errorExplanation').append($("<div style='text-align: center'><input type='button' value='OK' class='jqmClose' /></div>"));
+		$('#errorExplanation').jqmShow();
+	});
+  </script>
+<% end %>
+
+<script type="text/javascript">
+	$(document).ready(function() {
+		$('.note_orangesup_backcontent, #content_yellow').corners("bottom 12px");
+	});
+</script>

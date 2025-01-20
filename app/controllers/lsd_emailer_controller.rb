@@ -1,5 +1,5 @@
 class LsdEmailerController < ApplicationController
-  before_action :verifyuser, except: [ :sendgemail ]
+  before_action :verify_user, except: [ :sendgemail ]
 
   def recommendsimon
     email_title = "#{t 'Emailer.recommendothers.txt_title'}"
@@ -92,7 +92,7 @@ class LsdEmailerController < ApplicationController
     recipient = params[:emailto].split(",").map(&:to_s)
 
     if session[:user_id]
-      verifyuser
+      verify_user
       LsdEmailer.deliver_sendgemail(
         recipient,
         params[:message],
@@ -129,10 +129,10 @@ class LsdEmailerController < ApplicationController
     params.require(:email).permit(:to, :subject, :from)
   end
 
-  def verifyuser
-    check = LsdUser.checkSession(session[:user_id], t("Emailer.simonURL"))
+  def verify_user
+    check = LsdUser.check_session(session[:user_id], t("Emailer.simonURL"))
     if check != 0
-      flash[:checksession] = 1
+      flash[:check_session] = 1
       redirect_to check
     end
   end

@@ -1,28 +1,96 @@
 <!DOCTYPE html>
-<html>
+<html lang="en">
   <head>
-    <title><%= content_for(:title) || "Lsd New" %></title>
-    <meta name="viewport" content="width=device-width,initial-scale=1">
-    <meta name="apple-mobile-web-app-capable" content="yes">
-    <meta name="mobile-web-app-capable" content="yes">
-    <%= csrf_meta_tags %>
-    <%= csp_meta_tag %>
-
-    <%= yield :head %>
-
-    <%# Enable PWA manifest for installable apps (make sure to enable in config/routes.rb too!) %>
-    <%#= tag.link rel: "manifest", href: pwa_manifest_path(format: :json) %>
-
-    <link rel="icon" href="/icon.png" type="image/png">
-    <link rel="icon" href="/icon.svg" type="image/svg+xml">
-    <link rel="apple-touch-icon" href="/icon.png">
-
-    <%# Includes all stylesheet files in app/assets/stylesheets %>
-    <%= stylesheet_link_tag :app, "data-turbo-track": "reload" %>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <noscript>
+      <meta http-equiv="refresh" content="1; URL=/nojs.html" />
+    </noscript>
     <%= javascript_importmap_tags %>
+    <meta name="google-site-verification" content="FqBFst294iN6vi3E33EHs2N4BZViP2URDupTCakltzQ" />
+    <meta name="verify-v1" content="R5S6F0GkL+uRwbz/kNTi3cf4XJ3uv44PEPf3a+lA6+0=" />
+    <meta name="description" content="<%= @meta_description || 'Let Simon Decide is a decision-making site that helps you select the right choice. The easy process and smart resources and tips will help you pick the best option today.' %>" />
+    <meta name="keywords" content="decision making, college decisions, major decisions, career decisions, job decisions," />
+    <title><%= @page_title || 'Decision-making site that gives advice to help you make smart choices.' %></title>
+    <link rel="shortcut icon" href="<%= asset_path 'favicon.ico' %>" />
+    <%= stylesheet_link_tag "style", media: "all", "data-turbo-track": "reload" %>
   </head>
 
-  <body>
-    <%= yield %>
+  <body style="background-image: url('<%= asset_path("background.gif") %>')">
+    <% if session[:user_id].nil? %>
+      <div id="loginbox" class="loginbox-with-fbconnect">
+        <div id="loginbox-top" style="background-image: url('<%= asset_path("login_01.png") %>')"></div>
+        <div id="loginbox-middle" style="background-image: url('<%= asset_path("login_03.gif") %>')">
+          <%= form_with url: lsd_session_path, id: "new_lsd_session", local: true do %>
+            <div>
+              <%= text_field_tag :login, cookies[:user_token] || 'user email', class: "required email labeled", id: "username" %>
+              <%= password_field_tag :password, nil, class: "required labeled", id: "password" %>
+              <%= submit_tag t('navigation.login'), class: "button_sigin_search_login", style: "background-image: url(#{asset_path('button-search-signin.gif')})" %><br /><br />
+              <span class="text-your-e-mail"><%= t('navigation.username_hint') %></span>
+            </div>
+            <div id="rememberme">
+              <%= check_box_tag :rememberme, 1, false, class: "labeled", id: "rememberme_check" %>
+              <%= t 'section.Login.txt_remember_me' %>
+            </div>
+          <% end %>
+          <div id="search">
+            <%= link_to t('topbar.register'), new_lsd_user_path %> &nbsp;/&nbsp;
+            <%= link_to t('topbar.forgot_password'), lsd_users_path + "/show/forgotpassword" %>
+          </div>
+          <a id="lnk_clgbox" href="#" onclick="void(close_loginbox());">
+            <%= t 'topbar.close_login' %>&nbsp;&nbsp;
+            <%= image_tag "icon_close.gif", alt: "" %>
+          </a>
+        </div>
+        <div id="loginbox-bottom" style="background-image: url('<%= asset_path("login_02.png") %>')"></div>
+      </div>
+    <% end %>
+
+    <%= render 'shared/header' %>
+
+
+    <% if session[:user_id] %>
+      <div id="menuorange">
+        <%= image_tag 'border_mydecisions_01.gif', alt: t('topbar.my_decisions') %>
+        <%= link_to t('topbar.my_decisions'), lsd_decisions_path %>
+        <%= image_tag 'border_mydecisions_02.gif', alt: ".." %>
+      </div>
+    <% end %>
+
+    <% if @homepage.nil? %>
+      <div id="submenucontent" style="background-image: url('<%= asset_path("back-menu.jpg") %>')">
+        <a href="/"><%= t 'Breadcrumbs.home' %></a>
+         <%= image_tag 'arrow.gif', alt: '..', width: 5, height: 9 %>
+        <%= @breadcrumb %>
+      </div>
+    <% end %>
+
+    <div id="content_internal" style="background-image: url('<%= asset_path("bg-content.jpg") %>')">
+      <%= yield %>
+
+      <% if @homepage.nil? && ![new_lsd_user_path, new_lsd_session_path].include?(request.path) %>
+        <%= render 'shared/sidebar' %>
+      <% end %>
+    </div>
+
+    <%= render 'shared/footer' %>
+
+    <% if !session[:user_id].nil? %>
+      <%#= render 'shared/generic_email' %>
+    <% end %>
+
+    <% if !@hide_templateHeader.nil? && @hide_templateHeader == 1 %>
+      <script type="text/javascript">
+        document.addEventListener('DOMContentLoaded', function() {
+          document.getElementById('menuorange').style.display = 'none';
+          document.getElementById('submenucontent').innerHTML = '<%= link_to "#{t 'section.Summary_Analytics.lnk_from_calculates_result'} #{t 'Breadcrumbs.decision_summary'}", :back %><%= image_tag "arrow.gif", alt: "..", width: 5, height: 9 %>';
+        });
+      </script>
+    <% end %>
+
+    <% if !@facebook_app.nil? && @facebook_app == 1 %>
+      <script async defer crossorigin="anonymous" src="https://connect.facebook.net/en_US/sdk.js"></script>
+    <% end %>
+
   </body>
 </html>

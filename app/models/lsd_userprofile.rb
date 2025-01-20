@@ -3,15 +3,15 @@ class LsdUserprofile < ApplicationRecord
 
   # enum up_language: { "en-US": "en-US", "es-MX": "es-MX" }, _suffix: true
 
-  # Validations
-  validates :up_publicname, length: { maximum: 20 }
-  validates :up_firstname, :up_lastname, length: { maximum: 50 }
-  validates :up_language, presence: true, inclusion: { in: up_languages.keys }
-  validates :up_countrycode, presence: true
-  validates :up_birthday, presence: true
-  validates :up_panelparticipate, inclusion: { in: [0, 1, 2], message: "must be 0, 1, or 2" }
+  # # Validations
+  # validates :up_publicname, length: { maximum: 20 }
+  # validates :up_firstname, :up_lastname, length: { maximum: 50 }
+  # validates :up_language, presence: true # , inclusion: { in: up_languages.keys }
+  # validates :up_countrycode, presence: true
+  # validates :up_birthday, presence: true
+  # validates :up_panelparticipate, inclusion: { in: [0, 1, 2], message: "must be 0, 1, or 2" }
 
-  validate :postal_or_city_presence
+  # validate :postal_or_city_presence
 
   # Count records - returns true if the user information exists, false otherwise
   def self.existrecord(userid)
@@ -19,7 +19,7 @@ class LsdUserprofile < ApplicationRecord
   end
 
   # Retrieve user information for presenting a resume
-  def self.getresumerecord(userid)
+  def self.getresume_record(userid)
     find_by(id: userid)
   end
 

@@ -1,0 +1,45 @@
+<script type="text/javascript">
+//<!--
+$(document).ready(function() {
+    $('#simon_tooltip').html('<div><%=t "section.SimonBubble.about" %></div>').slideDown('slow');
+});
+//-->
+</script>
+<div id="content_home_left">
+  <div id="content_yellow">
+      <div id="upcontent_yellow" style="background-image: url('<%= asset_path('top-yellow3.jpg') %>');">
+        <%= t 'pages.About.title_about' %>
+        </div>
+      <div class="space"></div>
+    <div class="note_yellow" style="background-image: url('<%= asset_path('top-yellow.jpg') %>');">
+      <table style="width: 680px; border: 0; margin: 0 auto; padding: 0;" cellpadding="0" cellspacing="0">
+        <tr>
+          <td class="line-table-border-dotted" style="width: 680px;"><%= t "pages.About.txt_about_1" %></td>
+        </tr>
+        <tr>
+          <td class="line-table-border-dotted" style="width: 680px;">
+            <div class="subtitle_whoweare">Steve DuBrow<br /><%= t "pages.About.txt_ricardo_title" %></div>
+          </td>
+        </tr>
+        <tr>
+          <td class="line-table-border-dotted" style="width: 680px;">
+            <%= t 'pages.About.txt_team_thanks' %><br />
+          </td>
+        </tr>
+        <tr>
+          <td style="width: 680px;">
+            <br />
+            <div class="subtitle_whoweare"><%= t 'pages.About.title_how_make_business' %></div><br />
+            <%= t('pages.About.txt_make_business').html_safe %><br /><br />
+          </td>
+        </tr>
+      </table> 
+    </div>
+    <div class="note_inf_green" >
+      <%= image_tag(asset_path('down-yellow.jpg'), alt: '..', style: 'width: 720px; height: 11px;') %>
+    </div>
+    <div id="endcontent_yellow_pages" style="height: 11px;">
+      <%= image_tag(asset_path('foot-yellow.gif'), alt: '..', style: 'width: 750px; height: 11px;') %>
+    </div>
+  </div>
+</div>

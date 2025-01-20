@@ -1,14 +1,14 @@
 class PagesController < ApplicationController
   protect_from_forgery only: [ :reportabuse, :contactusemail ]
-
   # GET request
   def index
+    @images_lang = I18n.locale
     @homepage = 1
-    @simon_message = LsdSimonmessage.getHomeMessage(I18n.locale)
+    @simon_message = LsdSimonmessage.get_home_message(I18n.locale)
     @public_decisions = LsdDecision.publicDecisions_homepage(@images_lang)
     set_decision_stats(@public_decisions)
 
-    # Retrieve random decisions for the homepage
+    # # Retrieve random decisions for the homepage
     set_random_public_decisions(@public_decisions)
 
     # Retrieve checklists and testimonials
@@ -44,7 +44,7 @@ class PagesController < ApplicationController
     set_decision_stats(@lsd_publicdecisions)
 
     @other_locales = LOCALES_AVAILABLE - [ I18n.locale.to_s ]
-    @breadcrumb = "<a href=\"#\"> #{t 'Breadcrumbs.page_helpothers'}</a>"
+    @breadcrumb = "<a href=\"#\"> #{t 'Breadcrumbs.page_helpothers'}</a>".html_safe
     @images_lang = I18n.locale
     @abuseemailOk = flash[:emailok].present? ? 1 : 0
     flash[:emailok] = nil
@@ -56,11 +56,37 @@ class PagesController < ApplicationController
   # GET request
   def checklists
     @lsd_checklists = LsdChecklist.listAll(I18n.locale)
-    @lsd_checklists.each { |checklist| checklist[:count] = count_decisions_for_checklist(checklist) }
 
-    set_total_decisions
-    set_checklist_meta
+    @lsd_checklists = LsdChecklist.listAll(I18n.locale).map do |checklist|
+      checklist_hash = checklist.attributes.symbolize_keys
+      checklist_hash[:count] = LsdDecision.countbydecision_checklist(
+        LsdDecision.get_checklisttranslation_by_id(checklist[:id])
+      )
+      checklist_hash[:count] =
+        (checklist_hash[:count][0]&.total.to_i || 0) +
+        (checklist_hash[:count][1]&.total.to_i || 0)
+      checklist_hash[:pdid] = LsdDecision.find_by(lsd_checklist_id: checklist[:id])
+      checklist_hash
+    end
 
+    # Get totals of decisions, alternatives, and factors taken to date
+    @total_factors = LsdFactorlist.get_total_factors_used.to_s
+    @total_factors = format_number(@total_factors)
+
+    @total_alternatives = LsdDecisionalternative.get_total_alternatives_used.to_s
+    @total_alternatives = format_number(@total_alternatives)
+
+
+    @total_alternatives = LsdDecisionalternative.get_total_alternatives_used.to_s
+    @total_alternatives = format_number(@total_alternatives)
+
+    # Breadcrumb and other variables
+    @breadcrumb = "<a href=\"#\"> #{t('Breadcrumbs.page_checklists')}</a>".html_safe
+    @useremail = session[:user_login]
+    @images_lang = I18n.locale
+    @suggestOk = flash[:emailok] ? 1 : 0
+    @page_title = "Expert decision checklists and advice you should consider when trying to decide."
+    @meta_description = "Get advice from lists of important factors and alternatives you should review in order to decide on your best option."
     flash[:emailok] = nil
   end
 
@@ -177,7 +203,7 @@ class PagesController < ApplicationController
   end
 
   def getresources
-    if verifyuser
+    if verify_user
       if params[:disp] == "iphone" && params[:dec_id].present? && params[:sid].present?
         @lsd_check = LsdDecision.find(params[:dec_id], select: "lsd_checklist_id")
         @checklist_resources = LsdResource.find_all_by_lsd_checklists_id(@lsd_check.lsd_checklist_id)
@@ -190,14 +216,22 @@ class PagesController < ApplicationController
 
   private
 
+  # Helper method to format numbers with commas
+  def format_number(number)
+    number_size = number.size
+    return number if number_size <= 3
+
+    "#{number[0, number_size - 3]},#{number[number_size - 3, number_size]}"
+  end
+
   def set_locale
     @images_lang = I18n.locale
   end
 
   def set_decision_stats(decisions)
-    @total_by_public_decisions = decisions.map { |dec| LsdDecision.countbydecision(dec.d_name) }
-    @total_likes_by_public_decision = decisions.map { |dec| LsdDecisionlike.where(lsd_decisions_id: dec.id).count }
-    @total_comments_by_public_decision = decisions.map { |dec| LsdDecisioncomment.where(lsd_decisions_id: dec.id, state: "active").count }
+    @totalbypublicdecisions = decisions.map { |dec| LsdDecision.countbydecision(dec.d_name) }
+    @totallikesbypublicdecision = decisions.map { |dec| LsdDecisionlike.where(lsd_decisions_id: dec.id).count }
+    @totalcommentsbypublicdecision = decisions.map { |dec| LsdDecisioncomment.where(lsd_decisions_id: dec.id, state: "active").count }
   end
 
   def set_random_public_decisions(public_decisions)
@@ -241,26 +275,26 @@ class PagesController < ApplicationController
   end
 
   def set_checklist_meta
-    @breadcrumb = "<a href=\"#\"> #{t 'Breadcrumbs.page_checklists'}</a>"
+    @breadcrumb = "<a href=\"#\"> #{t 'Breadcrumbs.page_checklists'}</a>".html_safe
     @useremail = session[:user_login]
     @page_title = "Expert decision checklists and advice you should consider when trying to decide."
     @meta_description = "Get advice from lists of important factors and alternatives you should review in order to decide on your best option."
   end
 
   def set_resource_meta
-    @breadcrumb = "<a href=\"#\"> #{t 'Breadcrumbs.page_resources'}</a>"
+    @breadcrumb = "<a href=\"#\"> #{t 'Breadcrumbs.page_resources'}</a>".html_safe
     @page_title = "College Career Money Decision Resources"
     @meta_description = "List of useful resources for advice and tips that will help you decide what you should do."
   end
 
   def set_poll_meta
-    @breadcrumb = "<a href=\"#\"> #{t 'Breadcrumbs.page_polls'}</a>"
+    @breadcrumb = "<a href=\"#\"> #{t 'Breadcrumbs.page_polls'}</a>".html_safe
     @page_title = "Help Make Smart Community Decisions"
     @meta_description = "Decide to share your opinions, ask for help, and give Simon advice for how he should improve his decision tools."
   end
   # Set breadcrumb
-  def set_breadcrumb(page_key)
-    @breadcrumb = "<a href=\"#\"> #{t("Breadcrumbs.page_#{page_key}")}</a>"
+  def set_breadcrumb(page_key, url = "#")
+    @breadcrumb = "<a href=\"#\"> #{t("Breadcrumbs.page_#{page_key}")}</a>".html_safe
   end
 
   # Set page title
@@ -401,7 +435,7 @@ class PagesController < ApplicationController
   end
 
   def getfactorsimportance
-    if verifyuser
+    if verify_user
       @json_result = "{\"result\" : [{ \"code\" : \"2\" }], \"status\" : \"500\"}"
 
       if params[:disp] == "iphone" && params[:dec_id].present? && params[:sid].present?
@@ -428,7 +462,7 @@ class PagesController < ApplicationController
   end
 
   def getmyalternatives
-    if verifyuser
+    if verify_user
       @json_result = "{\"result\" : [{ \"code\" : \"2\" }], \"status\" : \"500\"}"
 
       if params[:disp] == "iphone" && params[:dec_id].present? && params[:sid].present?
@@ -451,7 +485,7 @@ class PagesController < ApplicationController
   end
 
   def getmydecisionscorefactors
-    if verifyuser
+    if verify_user
       @json_result = "{\"result\" : [{ \"code\" : \"2\" }], \"status\" : \"500\"}"
 
       if params[:disp] == "iphone" && params[:dec_id].present? && params[:sid].present?
@@ -494,7 +528,7 @@ class PagesController < ApplicationController
   end
 
   def gettoptenfactors
-    if verifyuser
+    if verify_user
       @json_result = "{\"result\" : [{ \"code\" : \"2\" }], \"status\" : \"500\"}"
 
       if params[:disp] == "iphone" && params[:sid].present?

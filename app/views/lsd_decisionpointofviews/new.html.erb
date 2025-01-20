@@ -1,0 +1,112 @@
+<%= form_with model: @lsd_decisionpointofview, local: true do |f| %>
+  <%= f.hidden_field :dpv_total %>
+  <%= hidden_field_tag :comeback, "0" %>
+
+  <div id="content_2cols">
+    <div id="content_yellow" class="point_1">
+      <div id="upcontent_orange">
+        <div class="nav_title"><%= t 'section.Match_Points_of_View.title_match_factspoints' %></div>
+        <div class="nav_buttons">
+          <%= link_to(image_tag("/images/#{session[:locale]}/button_nav_back.gif", alt: t('navigation.back'), title: t('navigation.back_title')), '#', class: 'btn_fkback', data: { action: 'back' }) %>
+          <%= link_to(image_tag("/images/#{session[:locale]}/button_nav_back.gif", alt: t('navigation.back'), title: t('navigation.back_title')), @back, class: 'btn_rlback') %>
+          <%= link_to(image_tag("/images/#{session[:locale]}/button_nav_save.gif", alt: t('navigation.come_back_later'), title: t('navigation.back_later_title')), '#', data: { comeback: 1, submit: 'new_lsd_decisionpointofview' }) %>
+          <%= link_to(image_tag("/images/#{session[:locale]}/button_nav_next.gif", alt: t('navigation.next'), title: t('navigation.next_title')), '#', class: 'btn_fknext', data: { action: 'next' }) %>
+        </div>
+      </div>
+      
+      <div class="note_orangesup_back">
+        <div class="space"></div>
+        <div class="note_orangesup"><%= t 'section.Match_Points_of_View.txt_instructions_match_factspoints' %><br /></div>
+        <div id="endcontent_orange"><%= image_tag('/images/down-orange.jpg', alt: '..') %></div>
+      </div>
+
+      <div class="space_5"></div>
+
+      <div class="note_yellow_title3">
+        <%= render 'alternatives', alternatives: @lsd_alternatives, name: 'facts' %>
+      </div>
+      <%= hidden_field_tag :alternatives, @lsd_alternatives.map(&:id).join(":") %>
+    </div>
+
+    <div id="content_yellow" class="point_2" style="display: none">
+      <div id="upcontent_orange">
+        <div class="nav_title"><%= t 'section.Match_Points_of_View.title_match_feelingspoints' %></div>
+        <div class="nav_buttons">
+          <%= link_to(image_tag("/images/#{session[:locale]}/button_nav_back.gif", alt: t('navigation.back'), title: t('navigation.back_title')), '#', class: 'btn_fkback', data: { action: 'back' }) %>
+          <%= link_to(image_tag("/images/#{session[:locale]}/button_nav_back.gif", alt: t('navigation.back'), title: t('navigation.back_title')), @back, class: 'btn_rlback') %>
+          <%= link_to(image_tag("/images/#{session[:locale]}/button_nav_save.gif", alt: t('navigation.come_back_later'), title: t('navigation.back_later_title')), '#', data: { comeback: 1, submit: 'edit_lsd_decisionpointofview_' + @decisionId.to_s }) %>
+          <%= link_to(image_tag("/images/#{session[:locale]}/button_nav_next.gif", alt: t('navigation.next'), title: t('navigation.next_title')), '#', class: 'btn_fknext', data: { action: 'next' }) %>
+        </div>
+      </div>
+
+      <div class="note_orangesup_back">
+        <div class="space"></div>
+        <div class="note_orangesup"><%= t 'section.Match_Points_of_View.txt_instructions_match_feelingpoints' %><br /></div>
+        <div id="endcontent_orange"><%= image_tag('/images/down-orange.jpg', alt: '..') %></div>
+      </div>
+
+      <div class="space_5"></div>
+
+      <div class="note_yellow_title3">
+        <%= render 'alternatives', alternatives: @lsd_alternatives, name: 'feelings' %>
+      </div>
+    </div>
+
+    <div id="content_yellow" class="point_3" style="display: none">
+      <div id="upcontent_orange">
+        <div class="nav_title"><%= t 'section.Match_Points_of_View.title_match_pessimisticpoints' %></div>
+        <div class="nav_buttons">
+          <%= link_to(image_tag("/images/#{session[:locale]}/button_nav_back.gif", alt: t('navigation.back'), title: t('navigation.back_title')), '#', class: 'btn_fkback', data: { action: 'back' }) %>
+          <%= link_to(image_tag("/images/#{session[:locale]}/button_nav_back.gif", alt: t('navigation.back'), title: t('navigation.back_title')), @back, class: 'btn_rlback') %>
+          <%= link_to(image_tag("/images/#{session[:locale]}/button_nav_save.gif", alt: t('navigation.come_back_later'), title: t('navigation.back_later_title')), '#', data: { comeback: 1, submit: 'edit_lsd_decisionpointofview_' + @decisionId.to_s }) %>
+          <%= link_to(image_tag("/images/#{session[:locale]}/button_nav_next.gif", alt: t('navigation.next'), title: t('navigation.next_title')), '#', class: 'btn_fknext', data: { action: 'next' }) %>
+        </div>
+      </div>
+
+      <div class="note_orangesup_back">
+        <div class="space"></div>
+        <div class="note_orangesup"><%= t 'section.Match_Points_of_View.txt_instructions_match_pessimisticpoints' %><br /></div>
+        <div id="endcontent_orange"><%= image_tag('/images/down-orange.jpg', alt: '..') %></div>
+      </div>
+
+      <div class="space_5"></div>
+
+      <div class="note_yellow_title3">
+        <%= render 'alternatives', alternatives: @lsd_alternatives, name: 'pessimistic' %>
+      </div>
+    </div>
+
+    <div id="content_yellow" class="point_4" style="display: none">
+      <div id="upcontent_orange">
+        <div class="nav_title"><%= t 'section.Match_Points_of_View.title_match_optimisticpoints' %></div>
+        <div class="nav_buttons">
+          <%= link_to(image_tag("/images/#{session[:locale]}/button_nav_back.gif", alt: t('navigation.back'), title: t('navigation.back_title')), '#', class: 'btn_fkback', data: { action: 'back' }) %>
+          <%= link_to(image_tag("/images/#{session[:locale]}/button_nav_back.gif", alt: t('navigation.back'), title: t('navigation.back_title')), @back, class: 'btn_rlback') %>
+          <%= link_to(image_tag("/images/#{session[:locale]}/button_nav_save.gif", alt: t('navigation.come_back_later'), title: t('navigation.back_later_title')), '#', data: { comeback: 1, submit: 'edit_lsd_decisionpointofview_' + @decisionId.to_s }) %>
+          <%= link_to(image_tag("/images/#{session[:locale]}/button_nav_next.gif", alt: t('navigation.next'), title: t('navigation.next_title')), '#', class: 'btn_fknext', data: { action: 'next' }) %>
+        </div>
+      </div>
+
+      <div class="note_orangesup_back">
+        <div class="space"></div>
+        <div class="note_orangesup"><%= t 'section.Match_Points_of_View.txt_instructions_match_optimisticpoints' %><br /></div>
+        <div id="endcontent_orange"><%= image_tag('/images/down-orange.jpg', alt: '..') %></div>
+      </div>
+
+      <div class="space_5"></div>
+
+      <div class="note_yellow_title3">
+        <%= render 'alternatives', alternatives: @lsd_alternatives, name: 'optimistic' %>
+      </div>
+    </div>
+
+    <div id="endcontent_yellow">
+      <div class="nav_buttons_bottom">
+        <%= link_to(image_tag("/images/#{session[:locale]}/button_nav_back.gif", alt: t('navigation.back'), title: t('navigation.back_title')), '#', class: 'btn_fkback', data: { action: 'back' }) %>
+        <%= link_to(image_tag("/images/#{session[:locale]}/button_nav_back.gif", alt: t('navigation.back'), title: t('navigation.back_title')), @back, class: 'btn_rlback') %>
+        <%= link_to(image_tag("/images/#{session[:locale]}/button_nav_save.gif", alt: t('navigation.come_back_later'), title: t('navigation.back_later_title')), '#', data: { comeback: 1, submit: 'new_lsd_decisionpointofview' }) %>
+        <%= link_to(image_tag("/images/#{session[:locale]}/button_nav_next.gif", alt: t('navigation.next'), title: t('navigation.next_title')), '#', class: 'btn_fknext', data: { action: 'next' }) %>
+      </div>
+    </div>
+  </div>
+<% end %>

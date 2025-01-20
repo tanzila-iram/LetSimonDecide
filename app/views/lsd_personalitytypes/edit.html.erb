@@ -1,0 +1,172 @@
+<%= form_with(model: @lsd_personalitytype, local: true) do |f| %>
+  <%= hidden_field_tag :comeback, "0" %>
+  <input type="hidden" name="lsd_personalitytype[pt_dominanttype]" id="dominanttype" value="<%= @lsd_personalitytype.pt_dominanttype %>" />
+  <input type="hidden" name="lsd_personalitytype[pt_alternativetype]" id="alternativetype" value="<%= @lsd_personalitytype.pt_alternativetype %>" />
+  <div id="content_none">
+    <div id="upcontent_orange2">
+      <div class="nav_title"><%= t 'section.Personality.title_your_personality_type' %></div>
+      <div class="nav_buttons">
+        <a href="#" onclick="$('#comeback').val(0);validate_submit();return false;">
+          <img src="/images/<%= session[:locale] %>/button_nav_save_r.gif" alt="<%= t 'navigation.come_back_later' %>" title="<%= t 'navigation.back_later_title' %>" />
+        </a>
+      </div>
+    </div>
+
+    <div class="note_orangesup_back2">
+      <div class="note_orangesup2">
+        <%= t 'section.Personality.txt_instructions_your_personality_type' %><br />
+        <div class="helplink">
+          <%= link_to "#{t 'section.Personality.btn_need_help_defining_your_personality'}", lsd_personalitytypes_path + "/new/helplist" %>
+          &nbsp;&nbsp;&nbsp;<img src="/images/arrow.gif" alt=".." width="5" height="9" /><a href="#" class="lnk_helpbox" id="lnk_help"><%= t 'Breadcrumbs.help' %></a>
+        </div>
+      </div>
+      <div class="note_inf_orange2"><img src="/images/down-orange2.jpg" alt=".." width="543" height="10" /></div>
+    </div>
+
+    <div class="content_yellow2_no_pading">
+      <div class="space_small"></div>
+      <div class="note_yellow2"><br />
+        <table style={width: "300px", border: "0", align: "center", cellpadding: "0", cellspacing: "0"}>
+          <tr>
+            <td style={width: "128px", height: "128px"} id="cont_dominant" class="dropcontainer">
+              <img src="/images/icon-big-<%= h @lsd_personalitytype.pt_dominanttype %>.gif" style={width: "128px", height: "128px"} />
+            </td>
+            <td>&nbsp;</td>
+            <td style={width: "128px"} id="cont_alternative" class="dropcontainer">
+              <img src="/images/icon-big-<%= h @lsd_personalitytype.pt_alternativetype %>.gif" style={width: "128px", height: "128px"} />
+            </td>
+          </tr>
+          <tr>
+            <td style={width: "128px", height: "28px"} align="center" valign="middle" class="background128x28">
+              <strong><%= t 'section.Personality.txt_inbox_dominant' %></strong>
+            </td>
+            <td>&nbsp;</td>
+            <td align="center" valign="middle" class="background128x28">
+              <strong><%= t 'section.Personality.txt_inbox_alternative' %></strong>
+            </td>
+          </tr>
+        </table>
+        <br />
+
+        <table style={width: "515px", border: "0", cellspacing: "0"}>
+          <tr>
+            <% animals = ['monkey', 'squirrel', 'elephant', 'lion', 'bear', 'giraffe'] %>
+            <% animals.each do |animal| %>
+              <td valign="middle">
+                <img src="/images/icon-small-chk_<%= animal %>.gif" style={width: "71px", height: "71px"} id="chk_<%= animal %>" class="draggableitem" />
+              </td>
+            <% end %>
+          </tr>
+
+          <tr>
+            <% animals.each do |animal| %>
+              <td align="left" valign="top" class="textcolumn">
+                <%= t "section.Personality.hlp_#{animal}_imaginative" %><br />
+                <%= t "section.Personality.hlp_#{animal}_creative" %><br />
+                <%= t "section.Personality.hlp_#{animal}_crafter" %><br />
+                <%= t "section.Personality.hlp_#{animal}_performer" %><br />
+                <%= t "section.Personality.hlp_#{animal}_composer" %><br />
+                <%= t "section.Personality.hlp_#{animal}_independent" %><br />
+                <%= t "section.Personality.hlp_#{animal}_inventive" %><br />
+                <%= t "section.Personality.hlp_#{animal}_intuitive" %><br />
+                <%= t "section.Personality.hlp_#{animal}_inspired" %><br />
+                <%= t "section.Personality.hlp_#{animal}_productive" %>
+              </td>
+            <% end %>
+          </tr>
+        </table>
+
+        <br />
+        <table style={width: "420px", border: "0", align: "center", cellspacing: "0"}>
+          <tr>
+            <td style={height: "29px"} align="center" valign="middle" class="button-long">
+              <%= link_to "#{t 'section.Personality.btn_need_help_defining_your_personality'}", lsd_personalitytypes_path + "/new/helplist" %>
+            </td>
+          </tr>
+        </table>
+      </div>
+
+     <div class="note_inf_yellow2"></div>
+     <div class="space_small"></div>
+    </div>
+    <div id="endcontent_orange2">
+			<div class="nav_buttons_bottom">
+				<a href="#" onclick="document.getElementById('comeback').value = 0; validate_submit(); return false;">
+					<img src="<%= asset_path("#{session[:locale]}/button_nav_save_r.gif") %>" alt="<%= t 'navigation.come_back_later' %>" title="<%= t 'navigation.back_later_title' %>" />
+				</a>
+			</div>
+    </div>
+  </div>
+<% end %>
+<script type="text/javascript">
+	$(document).ready(function() {
+		// Hide elements with class 'trhide' on page load
+		$('.trhide').hide();
+		
+		// Make elements with class 'draggableitem' draggable with a custom helper clone
+		$(".draggableitem").draggable({
+			helper: function() {
+				// Clone the dragged item and append it directly under the cursor
+				var clone = $(this).clone();
+				clone.css({
+					'width': $(this).width(),
+					'height': $(this).height()
+				});
+				return clone;
+			},
+			// Adjust helper to align directly with the cursor
+			start: function(event, ui) {
+				// Use 'absolute' position to avoid browser inconsistencies
+				ui.helper.css('position', 'absolute');
+			},
+			drag: function(event, ui) {
+				// Adjust the helper's top and left to follow the cursor exactly across all browsers
+				ui.position.left = event.clientX - (ui.helper.width() / 2);
+				ui.position.top = event.clientY - (ui.helper.height() / 2);
+			}
+		});
+
+		// Make elements with class 'dropcontainer' droppable
+		$(".dropcontainer").droppable({
+			accept: ".draggableitem",
+			activeClass: 'dropcontainer-active',
+			hoverClass: 'dropcontainer-hover',
+			drop: function(ev, ui) {
+				if ($(this).is('#cont_dominant')) {
+					// Add the image to the dominant container and set the hidden input value
+					$(this).html("<img src='/images/icon-big-"+ $(ui.draggable).attr('id') +".gif' alt='dominant' />");
+					$("#dominanttype").val($(ui.draggable).attr('id'));
+					if($('#alternativetype').val() == $("#dominanttype").val()) {
+						// Clear alternative container if the types are the same
+						$('#cont_alternative').html("");
+						$("#alternativetype").val('');
+					}
+				} else {
+					// Add the image to the alternative container and set the hidden input value
+					$(this).html("<img src='/images/icon-big-"+ $(ui.draggable).attr('id') +".gif' alt='alternative' />");
+					$("#alternativetype").val($(ui.draggable).attr('id'));
+					if($('#alternativetype').val() == $("#dominanttype").val()) {
+						// Clear dominant container if the types are the same
+						$('#cont_dominant').html("");
+						$("#dominanttype").val('');
+					}
+				}
+			}
+		});
+
+		// Apply custom corner styling using the 'corners' plugin
+		$('#endcontent_orange2').corners("bottom 9px");
+
+		// Set the help dialog text using Rails i18n translation
+		$('#helpdialog').find('p').html("<%=t 'Helpdialog.personality_type'%>");
+	});
+
+	// Validate the form submission to ensure that both personality types are selected
+	function validate_submit() {
+		if($('#dominanttype').val() != '' && $('#alternativetype').val() != '')
+			$('#edit_lsd_personalitytype_<%=@lsd_personalitytype.id %>').trigger('submit');
+		else
+			alert("<%=t 'Alerts.txt_must_select_personality' %>");
+		return false;
+	}
+</script>

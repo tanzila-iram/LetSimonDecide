@@ -1,5 +1,5 @@
 class LsdGoalsController < ApplicationController
-  before_action :verifyuser
+  before_action :verify_user
   before_action :set_lsd_goal, only: [ :edit, :update, :destroy ]
   before_action :set_user_session_info
 
@@ -21,7 +21,7 @@ class LsdGoalsController < ApplicationController
 
   # GET /lsd_goals/new
   def new
-    @count_goals = LsdGoal.countrecords(session[:user_id])
+    @count_goals = LsdGoal.count_records(session[:user_id])
     if @count_goals == 0
       @lsd_goal = LsdGoal.new
       render :new

@@ -1,0 +1,101 @@
+<%= form_with(url: lsd_session_path, id: "new_lsd_session1", method: :post, local: true) do |form| %>
+  <div id="content_internal" >
+    <div class="upcontent_yellow2" style="background-image: url('<%= asset_path('top-yellow4.jpg') %>');"><%= t 'section.Login.title_new_users' %></div>
+
+    <% if flash[:alert] %>
+      <div class="errorExplanation" id="alertError">
+        <h2><%= t 'section.Login.alert_error_title' %></h2>
+        <p><%= flash[:alert] %></p>
+      </div>
+      <script type="text/javascript">
+        $(document).ready(function() {
+          $('#alertError').append($("<div style='text-align: center'><input type='button' value='OK' class='jqmClose' /></div>"));
+          $('#alertError').jqmShow();
+        });
+      </script>
+    <% end %>
+
+    <div id="content_green2" >
+      <div id="upcontent_green2" style="background-image: url('<%= asset_path('top-green3.jpg') %>');"><%= @pagetitle %></div>
+      <div class="note_green2" style="background-image: url('<%= asset_path('top-green4.jpg') %>');">
+        <table style="width: 515px; border: 0; text-align: center; cellpadding: 0; cellspacing: 0;">
+          <tr>
+           <td valign="top" colspan="3" height="26" style="text-align: left;"><%= @text %></td>
+          </tr>
+          <tr>
+            <td style="vertical-align: top; height: 22px; text-align: right; padding-right: 10px;"><%= t 'section.Login.lbl_login_username' %>:</td>
+            <td style="vertical-align: top; height: 22px; text-align: right;">
+              <%= form.text_field :login, value: flash[:actuallogin], class: 'input1 required', style: 'width: 200px;' %>
+            </td>
+            <td>&nbsp;</td>
+          </tr>
+          <tr>
+            <td style="vertical-align: top; height: 22px; text-align: right; padding-right: 10px;"><%= t 'section.Login.lbl_login_password' %>:</td>
+            <td style="vertical-align: top; height: 22px; text-align: right;">
+              <%= form.password_field :password, class: 'input1 required', style: 'width: 200px;' %>
+            </td>
+            <td>
+              <%= link_to t('topbar.forgot_password'), lsd_users_path("/show/forgotpassword"), style: 'font-size: 12px; color: #0066cc;' %>
+            </td>
+          </tr>
+          <tr>
+            <td style="vertical-align: top; height: 22px; text-align: right; padding-right: 10px;"><%= t 'section.Login.lbl_login_language' %>:</td>
+            <td style="vertical-align: top; height: 22px; text-align: right;">
+              <%= form.select :locale, LOCALES_AVAILABLE.map { |locale| [t("topbar.#{locale}"), locale] }, { selected: I18n.locale }, { class: 'required', style: 'width: 150px;' } %>
+            </td>
+            <td>&nbsp;</td>
+          </tr>
+          <tr>
+            <td style="vertical-align: top; height: 22px; text-align: right; padding-right: 10px;">&nbsp;</td>
+            <td style="vertical-align: top; height: 22px; text-align: right;">
+              <button type="submit" class="button_green2" name="login" 
+                  style="background-image: url('<%= asset_path('button-contactus-green.jpg') %>'); background-color: #ff6600; color: white; padding: 10px;">
+                <%= t('navigation.login') %>
+              </button>
+            </td>
+            <td>&nbsp;</td>
+          </tr>
+        </table>
+      </div>
+
+      <div class="note_inf_green2">
+        <%= image_tag "down-green3.jpg", alt: "..", width: "605", height: "10", style: 'margin-top: 20px;' %>
+      </div>
+      <div class="endcontent_green2">
+        <%= image_tag "foot-green3.gif", alt: "..", style: 'width: 100%;' %>
+      </div>
+    </div>
+
+    <div class="content_yellow_session">
+      <div class="inside_yellow2">
+        <p><%= t 'section.Register.txt_sign_profile_facebook' %></p>
+        <div class="light">
+          <fb:login-button size="medium" background="light" length="short" onlogin="auth_using_fb();" style="margin-top: 15px;"></fb:login-button>
+        </div>
+        <p><%= t 'section.Register.txt_connect_facebook_desicion' %></p>
+        <%= t 'section.Login.text_if_no_registerer' %><br />
+        <strong>
+          <% if params[:ch].nil? %>
+            <%= link_to t('section.Login.lnk_click_here'), new_lsd_user_path, style: 'color: #ff6600;' %>
+          <% else %>
+            <%= link_to t('section.Login.lnk_click_here'), new_lsd_user_path(ch: params[:ch]), style: 'color: #ff6600;' %>
+          <% end %>
+        </strong>
+      </div>
+      <div class="endcontent_inside_yellow1"></div>
+    </div>
+
+    <div class="endcontent_inside_yellow2" style="background-image: url('<%= asset_path('down-inside-yellow1.gif') %>');"></div>
+  </div>
+<% end %>
+
+<% if !flash[:forgotPswdEmail].nil? %>
+  <div class="errorExplanation" id="alertError"><h2><%=t 'section.Login.lnk_forgot_password'%></h2><p><%=flash[:forgotPswdEmail]%></p></div>
+  <script type="text/javascript">
+	$(document).ready(function() {
+		$('#alertError').append($("<div style='text-align: center'><input type='button' value='OK' class='jqmClose' /></div>"));
+		$('#alertError').jqmShow();
+	});
+  </script>  
+  <% flash[:forgotPswdEmail] = nil 
+	end %>

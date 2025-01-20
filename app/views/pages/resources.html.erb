@@ -1,0 +1,102 @@
+<div id="content_home_left">
+  <div id="content_gray">
+    <div id="upcontent_orange" style="background-image: url('<%= asset_path('top-orange.jpg') %>');">
+      <div class="nav_title"><%= t 'pages.Resources.title_resources' %></div>
+    </div>
+    <div class="note_orangesup_back">
+      <div class="space"></div>
+      <div class="note_orangesup simon_resources" style="background-image: url('<%= asset_path('top-orange4.jpg') %>');">
+        <%= t 'pages.Resources.txt_instructions' %><br />
+        <br />
+        <table width="690" border="0" cellpadding="6" cellspacing="0">
+          <% total = @lsd_resources.size - 1 %>
+          <% actual_checklist_id = @lsd_resources[0][:lsd_checklists_id] %>
+          <% count = 0 %>
+          <% nomore = false %>
+          <% @lsd_resources.each_with_index do |resource, i| %>
+            <tr>
+              <td width="50%" align="left" valign="top">
+                <div class="checklist_category_key"><%= resource[:checklist] %></div>
+                <% @lsd_resources[count..total].each do |left_resource| %>
+                  <% if actual_checklist_id == left_resource[:lsd_checklists_id] %>
+                    <div class="text_wrapper">
+                      <% if left_resource[:resource].to_s.start_with?("<") %>
+                        <%= left_resource[:resource].html_safe %>
+                      <% else %>
+                        <%= link_to left_resource[:name] == "foo" ? left_resource[:resource] : left_resource[:name], "http://" + left_resource[:resource].to_s, target: "_new" %>
+                        <% if left_resource[:sponsor] == 1 %>
+                          <%= image_tag "/images/small_white_star.gif", alt: "sponsor", class: "with_tooltip", title: "|#{t 'pages.Resources.txt_sponsor'}" %>
+                        <% end %>
+                      <% end %>
+                    </div>
+                    <% if count >= total %>
+                      <% nomore = true %>
+                      <% count = total %>
+                      <% total = 0 %>
+                    <% end %>
+                    <% count += 1 %>
+                  <% else %>
+                    <% actual_checklist_id = left_resource[:lsd_checklists_id] %>
+                    <% break %>
+                  <% end %>
+                <% end %>
+              </td>
+              <td width="50%" align="left" valign="top">
+                <% if total > 0 %>
+                  <div class="checklist_category_key"><%= @lsd_resources[count][:checklist] %></div>
+                  <% @lsd_resources[count..total].each do |right_resource| %>
+                    <% if actual_checklist_id == right_resource[:lsd_checklists_id] %>
+                      <div class="text_wrapper">
+                        <% if right_resource[:resource].to_s.start_with?("<") %>
+                          <%= right_resource[:resource].html_safe %>
+                        <% else %>
+                          <%= link_to right_resource[:name] == "foo" ? right_resource[:resource] : right_resource[:name], "http://" + right_resource[:resource].to_s, target: "_new" %>
+                          <% if right_resource[:sponsor] == 1 %>
+                            <%= image_tag "/images/small_white_star.gif", alt: "sponsor", class: "with_tooltip", title: "|#{t 'pages.Resources.txt_sponsor'}" %>
+                          <% end %>
+                        <% end %>
+                      </div>
+                      <% if count >= total %>
+                        <% nomore = true %>
+                        <% count = total %>
+                        <% total = 0 %>
+                      <% end %>
+                      <% count += 1 %>
+                    <% else %>
+                      <% actual_checklist_id = right_resource[:lsd_checklists_id] %>
+                      <% break %>
+                    <% end %>
+                  <% end %>
+                <% end %>
+              </td>
+            </tr>
+            <% break if nomore %>
+          <% end %>
+        </table>
+
+        <br />
+        <table width="690" border="0" cellpadding="6" cellspacing="0">
+          <tr>
+            <td width="50%" align="left" valign="top">
+              <div class="checklist_category_key"><%= @funresources.present? ? t('pages.Resources.txt_funresources') : '' %></div>
+              <% @funresources.each do |fres| %>
+                <div class="text_wrapper">
+                  <%= link_to fres[:name].to_s, "http://" + fres[:resource].to_s, target: "_new" %>
+                  <% if fres[:sponsor] == 1 %>
+                    <%= image_tag "/images/small_white_star.gif", alt: "sponsor", class: "with_tooltip", title: "|#{t 'pages.Resources.txt_sponsor'}" %>
+                  <% end %>
+                </div>
+              <% end %>
+            </td>
+          </tr>
+        </table>
+      </div>
+      <div id="endcontent_orange">
+        <%= image_tag "down-orange.jpg", alt: "..", width: "720", height: "11" %>
+      </div>
+    </div>
+    <div class="endcontent_2">
+      <%= image_tag "foot-orange3.gif", alt: "..", width: "750", height: "11" %>
+    </div>
+  </div>
+</div>

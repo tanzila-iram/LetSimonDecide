@@ -25,16 +25,15 @@ class LsdLifeprofilesController < ApplicationController
     @next_url = lsd_decisions_path
     @back_url = lsd_decisionstyles_path("/show")
 
-    @g = LsdGoal.getresumerecord(@user_id)
-    @cs = LsdCurrentsituation.getresumerecord(@user_id)
-    @pt = LsdPersonalitytype.getresumerecord(@user_id)
-    @fa = LsdFavoriteactivity.getresumerecord(@user_id)
-    @ds = LsdDecisionstyle.getresumerecord(@user_id)
+    @g = LsdGoal.getresume_record(@user_id)
+    @cs = LsdCurrentsituation.getresume_record(@user_id)
+    @pt = LsdPersonalitytype.getresume_record(@user_id)
+    @fa = LsdFavoriteactivity.getresume_record(@user_id)
+    @ds = LsdDecisionstyle.getresume_record(@user_id)
 
     # Set links for profile sections
-    @goals_link = @g.empty? ? new_lsd_goal_path : edit_lsd_goal_path(@user_id)
-    @situation_link = @cs.empty? ? new_lsd_currentsituation_path : edit_lsd_currentsituation_path(@user_id)
-
+    @goals_link = @g&.empty? ? new_lsd_goal_path : edit_lsd_goal_path(@user_id)
+    @situation_link = @cs&.empty? ? new_lsd_currentsituation_path : edit_lsd_currentsituation_path(@user_id)
     if @pt.nil?
       @personality_link = new_lsd_personalitytype_path
     else
@@ -72,9 +71,9 @@ class LsdLifeprofilesController < ApplicationController
 
   # Verify if the user session exists. If not, redirect to home.
   def verify_user
-    check = LsdUser.checkSession(session[:user_id], t("Emailer.simonURL"))
+    check = LsdUser.check_session(session[:user_id], t("Emailer.simonURL"))
     if check != 0
-      flash[:checksession] = 1
+      flash[:check_session] = 1
       redirect_to check
     end
   end

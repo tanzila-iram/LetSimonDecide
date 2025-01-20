@@ -1,0 +1,159 @@
+<div id="content_home_left">
+  <div id="content_gray">
+    <div id="upcontent_orange" style="background-image: url('<%= asset_path('top-orange.jpg') %>');">
+      <div class="nav_title"><%= t 'pages.Checklists.title_checklists' %></div>
+    </div>
+    <div class="note_orangesup_back">
+      <div class="space"></div>
+      <div class="note_orangesup" style="background-image: url('<%= asset_path('top-orange4.jpg') %>');">
+        <%= t 'pages.Checklists.txt_instructions' %><br /><br />
+        <%= t 'pages.Checklists.txt_instructions_2' %><br />
+        <%= t 'pages.Checklists.txt_instructions_4' %><br /><br />
+        <%= t 'pages.Checklists.txt_instructions_3' %>
+      </div>
+      <div id="endcontent_orange">
+        <%= image_tag(asset_path('down-orange.jpg'), alt: '..', width: 720, height: 11) %>
+      </div>
+    </div>
+    <div class="endcontent_2">
+      <%= image_tag(asset_path('foot-orange3.gif'), alt: '..', width: 750, height: 11) %>
+    </div>
+    <div class="space"></div>
+    <div class="endcontent_2" style="height: 11px;">
+      <%= image_tag(asset_path('top-green.gif'), alt: '..', width: 750, height: 10) %>
+    </div>
+    <div class="note_green_back">
+      <div class="space_5"></div>
+      <div class="note_greensup" style="background-image: url('<%= asset_path('top-green2.jpg') %>');">
+        <table style="width: 660px; border: 0; cellpadding: 6; cellspacing: 0;">
+          <% categories = ['opt_education', 'opt_work_business', 'opt_financial', 'opt_life_family_friends', 'opt_purchase', 'opt_health', 'opt_leisure', 'opt_student', 'opt_relationships_family'] %>
+            <tr>
+              <td colspan="2" style="padding: 0;">
+                <div style="display: grid; grid-template-columns: repeat(2, 1fr); gap: 16px;">
+                  <% categories.each do |category| %>
+                    <div style="text-align: left; vertical-align: top;">
+                      <div class="checklist_category_key">
+                        <%= t "pages.Checklists.txt_category_#{category}" %>
+                      </div>
+
+                      <% @lsd_checklists.each do |checklist| %>
+                        <% if checklist[:category_key] == category %>
+                          <div>
+                            <%= link_to checklist[:locale], (session[:user_id].present? ? new_lsd_decision_path(ch: checklist[:id]) : new_lsd_session_path(ch: checklist[:id])) %>
+                            &nbsp;
+                            <%= checklist[:count] == 0 ? "" : link_to("(#{checklist[:count]})", { controller: 'online-simon-community', action: 'decisions', pdid: checklist[:pdid].id }) %>
+                          </div>
+                        <% end %>
+                      <% end %>
+                    </div>
+                  <% end %>
+                </div>
+              </td>
+            </tr>
+            <tr>
+              <td style="text-align: left; vertical-align: top;" style="background-image: url('<%= asset_path('button-green.jpg') %>');"></td>
+              <td style="vertical-align: top; padding-bottom: 10px; text-align: center;">
+                <button id="suggestDecisionButton" class="button_green"  
+                  style="background-image: url('<%= asset_path('button-green.jpg') %>'); ">
+                <%= t('pages.Checklists.btn_suggest') %>
+              </button>
+              </td>
+            </tr>
+        </table>
+      </div>
+      
+    </div>
+    <div class="endcontent_2">
+      <%= image_tag(asset_path('foot-green.gif'), alt: '..', width: 750, height: 11) %>
+    </div>
+  </div>
+
+  <div id="content_green" style="display: none">
+    <div id="upcontent_green" style="background-image: url('<%= asset_path('top-green.jpg') %>');">
+      <%= t 'pages.Checklists.title_suggest_decision' %>
+    </div>
+    <div class="space"></div>
+    <div class="note_green" style="background-image: url('<%= asset_path('top-green2.jpg') %>');">
+      <%= t 'pages.Checklists.txt_instructions_suggest' %><br /><br />
+      <%= form_with(url: '/pages/suggestdecision', id: 'pages_form', class: 'page', method: :post) do |f| %>
+        <%= hidden_field_tag :useremail, @useremail %>
+        <%= hidden_field_tag :flag, @useremail.present? ? 1 : 0 %>
+        <table style="width: 500px; border: 0; cellpadding: 4; cellspacing: 0;">
+          <tr>
+            <td><%= t 'pages.Checklists.txt_suggest_to_simon' %></td>
+            <td>&nbsp;</td>
+          </tr>
+          <tr>
+            <td style="font-weight: bold;"><%= t 'pages.Checklists.txt_inbox_decision_name' %>:</td>
+            <td><%= f.text_field :decisionname, size: 43, class: 'required' %></td>
+          </tr>
+          <tr>
+            <td style="font-weight: bold;"><%= t 'pages.Checklists.txt_inbox_decision_objective' %>:</td>
+            <td><%= f.text_field :decisionobjective, size: 43, class: 'required' %></td>
+          </tr>
+          <% unless @useremail.present? %>
+            <tr>
+              <td style="font-weight: bold;"><%= t 'pages.Checklists.txt_inbox_decision_useremail' %>:</td>
+              <td><%= f.text_field :useremail, size: 43, class: 'email' %></td>
+            </tr>
+          <% end %>
+        </table>
+        <br />
+        <%= t 'pages.Checklists.txt_to_approval' %>
+        <table style="width: 454px; border: 0; cellpadding: 2;">
+          <tr>
+            <td>&nbsp;</td>
+            <td style="text-align: right;">
+              <button class="button_green" 
+                type="submit" 
+                style="background-image: url('<%= asset_path('button-green.jpg') %>'); ">
+              <%= t('pages.Checklists.btn_send_to_simon') %>
+            </td>
+          </tr>
+        </table>
+      <% end %>
+    </div>
+    <div class="note_inf_green" style="margin-top: -1px;">
+      <%= image_tag(asset_path('down-green.jpg'), alt: '..', width: 720, height: 10) %>
+    </div>
+    <div id="endcontent_green" >
+      <%= image_tag(asset_path('foot-green.gif'), alt: '..', width: 750, height: 11) %>
+    </div>
+  </div>
+</div>
+
+<% if @suggestOk == 1 %>
+  <div class="errorExplanation" id="errorExplanation"><h2><%=t 'pages.Checklists.title_suggest_decision'%></h2><p><%=t 'pages.Checklists.txt_suggest_send_email_alert'%></p></div>
+  <script type="text/javascript">
+    $(document).ready(function() {
+      $('#errorExplanation').append($("<div style='text-align: center'><input type='button' value='OK' class='jqmClose' /></div>"));
+      $('#errorExplanation').jqmShow();
+    });
+  </script>
+<% end %>
+  <script type="text/javascript">
+  document.addEventListener('DOMContentLoaded', function() {
+    // Get the button element
+    var suggestDecisionButton = document.getElementById('suggestDecisionButton');
+
+    // Add click event listener
+    suggestDecisionButton.addEventListener('click', function() {
+      // Hide the current content
+      var contentGray = document.getElementById('content_gray');
+      var contentGreen = document.getElementById('content_green');
+      var registerButton = document.getElementById('registerbutton');
+
+      if (contentGray) {
+        contentGray.style.display = 'none';
+      }
+
+      if (contentGreen) {
+        contentGreen.style.display = 'block';
+      }
+
+      if (registerButton) {
+        registerButton.style.display = 'block';
+      }
+    });
+  });
+</script>

@@ -1,0 +1,80 @@
+<script type="text/javascript">
+ //<!--
+  $(document).ready(function() {
+    $('#simon_tooltip').html('<div><%=t "section.SimonBubble.howitworks"%></div>').slideDown('slow');
+  });
+ //-->
+</script>
+
+<div id="content_home_left">
+  <table style="width: 900px; border: 0; cellspacing: 0; cellpadding: 0;">
+    <tr>
+      <% images = ['icons_1.gif', 'icons_2.gif', 'icons_3.gif', 'icons_4.gif'] %>
+      <% images.each_with_index do |image, index| %>
+        <td style="width: 177px; vertical-align: top;">
+          <%= image_tag asset_path(image), alt: t("pages.How_It_Works.title_#{index + 1}"), width: 177, height: 147 %>
+        </td>
+        <% if (index + 1) % 2 == 0 %>
+          <td style="width: 8px; vertical-align: top;">&nbsp;</td>
+        <% end %>
+      <% end %>
+      <td rowspan="4" style="vertical-align: top;">
+        <div id="sidebar_start">
+          <a href="<%=(session[:user_id].nil?) ? new_lsd_user_path : new_lsd_decision_path %>">
+            <%= image_tag asset_path("#{session[:locale]}/decision_btn_pressed.jpg"), alt: t('navigation.start_new_decision'), width: 146, height: 121, class: 'hidden_item', border: 0 %>
+            <%= image_tag asset_path("#{session[:locale]}/decision_btn_normal.jpg"), alt: t('navigation.start_new_decision'), name: 'decision_btn', width: 146, height: 121, id: 'decision_btn', border: 0 %>
+          </a>
+          <h2><%= t 'navigation.start_new_decision' %></h2>
+          <p>&nbsp;</p>
+          <p>&nbsp;</p>
+          <p>&nbsp;</p>
+          <p>&nbsp;</p>
+          <% if(session[:user_id].nil?) %>
+            <%= button_tag t('section.Register.btn_home_new_user'), type: 'button', class: 'button_newuser', onclick: "window.location='#{new_lsd_user_path}'" %>
+            <br /><%= t 'section.Register.txt_home_sign_up' %>
+          <% end %>
+        </div>
+      </td>
+    </tr>
+
+    <tr>
+      <% images = ['icons_bg_top.gif', 'icons_bg_top.gif', 'icons_bg_top.gif', 'icons_bg_top.gif'] %>
+      <% images.each do |image| %>
+        <td style="vertical-align: top;">
+          <%= image_tag asset_path(image), alt: '', width: 177, height: 12 %>
+        </td>
+        <td>&nbsp;</td>
+      <% end %>
+    </tr>
+
+    <tr>
+      <% titles = ['title_1', 'title_2', 'title_3', 'title_4'] %>
+      <% texts = ['txt_1', 'txt_2', 'txt_3', 'txt_4'] %>
+      <% (0..3).each do |index| %>
+        <td style="vertical-align: top;" class="endgrayround">
+          <table style="width: 177px; border: 0; cellspacing: 8px; cellpadding: 0;">
+            <tr>
+              <td style="height: 62px; vertical-align: middle;" class="titlehome"><%= t "pages.How_It_Works.#{titles[index]}" %></td>
+            </tr>
+            <tr>
+              <td style="vertical-align: top;" class="texthome"><%= t "pages.How_It_Works.#{texts[index]}" %></td>
+            </tr>
+          </table>
+        </td>
+        <% if (index + 1) % 2 == 0 %>
+          <td>&nbsp;</td>
+        <% end %>
+      <% end %>
+    </tr>
+
+    <tr>
+      <% images = ['icons_bg_end.gif', 'icons_bg_end.gif', 'icons_bg_end.gif', 'icons_bg_end.gif'] %>
+      <% images.each do |image| %>
+        <td style="vertical-align: top;">
+          <%= image_tag asset_path(image), alt: '', width: 177, height: 12 %>
+        </td>
+        <td>&nbsp;</td>
+      <% end %>
+    </tr>
+  </table>
+</div>

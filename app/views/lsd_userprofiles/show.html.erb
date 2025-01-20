@@ -1,0 +1,125 @@
+<div id="content_internal">
+  <table style="width: 900px; border: 0; cellpadding: 0; cellspacing: 0;">
+    <tr>
+      <td>
+        <div id="content_gray">
+          <div id="upcontent_green"><%= $title_personal_information %></div>
+          <div class="note_green_back">
+            <div class="note_green">
+              <table style="width: 654px; border: 0; cellspacing: 3;">
+                <tr>
+                  <td colspan="2"><%= $lbl_username %>: <%= @user_login %></td>
+                  <td style="width: 65px;"><%= $lbl_age %></td>
+                  <td style="width: 218px;"><%= @lsd_userprofile.up_birthday %></td>
+                </tr>
+                <tr>
+                  <td style="width: 117px; vertical-align: middle;"><%= $lbl_publicname %></td>
+                  <td style="width: 231px; vertical-align: middle;"><%= @lsd_userprofile.up_publicname %></td>
+                  <td colspan="2">&nbsp;</td>
+                </tr>
+                <tr>
+                  <td><%= $lbl_fullname %></td>
+                  <td><%= @lsd_userprofile.up_fullname %></td>
+                  <td><%= $lbl_gender %></td>
+                  <td><%= @lsd_userprofile.up_gender %></td>
+                </tr>
+                <tr>
+                  <td><%= $lbl_country %></td>
+                  <td><%= @lsd_userprofile.up_countrycode %></td>
+                  <td><%= $lbl_postal_code %> <%= $hlp_or %> <%= $lbl_city %></td>
+                  <td style="vertical-align: top;"><%= @lsd_userprofile.up_postalcode %> <%= @lsd_userprofile.up_city %></td>
+                </tr>
+              </table>
+            </div>
+            <div class="note_inf_green"><%= image_tag("down-green.jpg", width: 685, height: 10, alt: "..", style: "width: 685px; height: 10px;") %></div>
+          </div>
+          <div class="endcontent_2"><%= image_tag("foot-green.gif", width: 715, height: 8, alt: "..", style: "width: 715px; height: 8px;") %></div>
+          <div class="space"></div>
+          <div class="endcontent_2"><%= image_tag("top-green.gif", width: 715, height: 8, alt: "..", style: "width: 715px; height: 8px;") %></div>
+          <div class="note_green_back">
+            <div class="note_title2"><%= $title_forget_your_password %></div>
+            <div class="note_green">
+              <table style="width: 654px; border: 0; cellspacing: 3;">
+                <tr>
+                  <td>&nbsp;</td>
+                  <td>&nbsp;</td>
+                  <td>&nbsp;</td>
+                </tr>
+                <tr>
+                  <td><%= $lbl_security_question %></td>
+                  <td><%= @lsd_userprofile.up_question %></td>
+                  <td>&nbsp;</td>
+                </tr>
+                <tr>
+                  <td><%= $lbl_question_answer %></td>
+                  <td style="vertical-align: bottom;"><%= @lsd_userprofile.up_answers %></td>
+                  <td>&nbsp;</td>
+                </tr>
+              </table>
+            </div>
+            <div class="note_inf_green"><%= image_tag("down-green.jpg", width: 685, height: 10, alt: "..", style: "width: 685px; height: 10px;") %></div>
+          </div>
+          <div class="endcontent_2"><%= image_tag("foot-green.gif", width: 715, height: 8, alt: "..", style: "width: 715px; height: 8px;") %></div>
+          <div class="space"></div>
+          <div class="endcontent_2"><%= image_tag("top-green.gif", width: 715, height: 8, alt: "..", style: "width: 715px; height: 8px;") %></div>
+          <div class="note_green_back">
+            <div class="note_title2"><%= $title_additional_information %></div>
+            <div class="note_green">
+              <table style="width: 654px; border: 0; cellspacing: 3;">
+                <tr>
+                  <td colspan="4"><%= $hlp_this_information_will_help_simon %></td>
+                </tr>
+                <tr>
+                  <td><%= $lbl_marital_status %></td>
+                  <td><%= @lsd_userprofile.up_maritalstatus %></td>
+                  <td><%= $lbl_occupation %></td>
+                  <td><%= @lsd_userprofile.up_occupation %></td>
+                </tr>
+                <tr>
+                  <td style="height: 35px;"><%= $lbl_income %></td>
+                  <td><%= @lsd_userprofile.up_income %></td>
+                  <td><%= $lbl_education %></td>
+                  <td><%= @lsd_userprofile.up_education %></td>
+                </tr>
+              </table>
+            </div>
+            <div class="note_inf_green"><%= image_tag("down-green.jpg", width: 685, height: 10, alt: "..", style: "width: 685px; height: 10px;") %></div>
+          </div>
+          <div id="endcontent_yellow">
+            <table style="width: 715px; border: 0; cellpadding: 0; cellspacing: 4; background-color: #eb8d00;">
+              <tr>
+                <td align="center">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;</td>
+                <td class="txt_base"><%= image_tag("spacer.gif", alt: "..", width: 1, height: 33, style: "width: 1px; height: 33px;") %></td>
+                <td style="width: 250px;">&nbsp;</td>
+                <td><span class="txt_base"><%= image_tag("spacer.gif", alt: "..", width: 1, height: 33, style: "width: 1px; height: 33px;") %></span></td>
+                <td align="center" valign="middle">
+                  <span class="txt_base"><%= $lnk_click_next_to_life_profile %></span><br />
+                </td>
+                <td><span class="txt_base"><%= image_tag("spacer.gif", alt: "..", width: 1, height: 33, style: "width: 1px; height: 33px;") %></span></td>
+                <td style="width: 50px; text-align: center;">
+                  <%= link_to $lnk_opt_next, @next_url %>
+                </td>
+              </tr>
+            </table>
+            <table style="width: 715px; border: 0; cellspacing: 0; cellpadding: 0;">
+              <tr>
+                <td><%= image_tag("foot-orange2.gif", width: 715, height: 8, style: "width: 715px; height: 8px;") %></td>
+              </tr>
+            </table>
+          </div>
+        </div>
+      </td>
+      <td style="vertical-align: bottom;">
+        &nbsp;
+        <div id="sidebar2">
+          <div align="left">
+            <%= $term.Page15.text354 %><br />
+            <%= $term.Page15.text355 %><br />
+            <%= $term.Page15.text356 %><br />
+            <%= $term.Page15.text357 %>
+          </div>
+        </div>
+      </td>
+    </tr>
+  </table>
+</div>

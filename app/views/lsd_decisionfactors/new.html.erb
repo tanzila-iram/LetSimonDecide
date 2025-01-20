@@ -1,0 +1,239 @@
+<script type="text/javascript">
+	var pair = 2;
+	var nalts = new Array();
+	var nchecks = new Array();
+	var curvalue = "";
+</script>
+
+<%= link_to "removedecision", lsd_decisions_path(@decisionId), method: :delete, style: "display:none", id: "removeform" %>
+
+<%= form_with(model: @lsd_decisionfactor, local: true) do |f| %>
+  <%= f.hidden_field :comeback, value: "0" %>
+  <%= f.hidden_field :totalfactors, value: "5" %>
+
+  <div id="content_2cols">
+    <div id="content_yellow">
+      <div id="upcontent_orange">
+        <div class="nav_title"><%= t 'section.Factors.title_factors' %></div>
+        <div class="nav_buttons">
+          <%= link_to edit_lsd_decisionalternative_path(@decisionId), class: 'back-button' do %>
+            <img src="/images/<%= session[:locale] %>/button_nav_back.gif" alt="<%= t 'navigation.back' %>" title="<%= t 'navigation.back_title' %>" />
+          <% end %>
+
+          <%= link_to "#", class: 'save-button', data: { totalfactors: 'nchecks.length + nalts.length', comeback: 1 }, onclick: "validate_submit();return false;" do %>
+            <img src="/images/<%= session[:locale] %>/button_nav_save.gif" alt="<%= t 'navigation.come_back_later' %>" title="<%= t 'navigation.back_later_title' %>" />
+          <% end %>
+
+          <%= link_to "#", class: 'next-button', data: { totalfactors: 'nchecks.length + nalts.length', comeback: 0 }, onclick: "validate_submit();return false;" do %>
+            <img src="/images/<%= session[:locale] %>/button_nav_next.gif" alt="<%= t 'navigation.next' %>" title="<%= t 'navigation.next_title' %>" />
+          <% end %>
+        </div>
+      </div>
+
+      <div class="note_orangesup_back">
+        <div class="space"></div>
+        <div class="note_orangesup">
+          <%= t 'section.Factors.txt_instructions_factors' %><br />
+          <div class="helplink">
+            <% if @help_factors.present? %>
+              <%= link_to (t 'section.Factors.txt_instructions_factors_link_to_factors'), "#helplist", onclick: "$('#factorshelp').show(); helplist_display=1;" %>
+            <% end %>
+            <img src="/images/arrow.gif" alt=".." width="5" height="9" />
+            <%= link_to t('Breadcrumbs.help'), "#", class: "lnk_helpbox", id: "lnk_help" %>
+          </div>
+        </div>
+      </div>
+
+      <div class="note_yellow">
+        <table border="0" align="center" cellpadding="0" cellspacing="11">
+          <% (1..5).each do |i| %>
+            <tr>
+              <td align="center"></td>
+              <td height="32" align="center" valign="middle" background="/images/background-factors.jpg">
+                <%= f.text_field "factor#{i}", value: "", class: "textfield_1", id: "factor_#{i}", maxlength: "80" %>
+                <%= f.hidden_field "factor_list_#{i}", value: "0" %>
+              </td>
+            </tr>
+          <% end %>
+          <tr>
+            <td align="center">&nbsp;</td>
+            <td height="30" align="right">
+              <%= button_tag t('section.Factors.btn_add_more'), id: 'btn_addmore', class: 'button_yellow2', data: { pair: 6 }, onclick: "add_more_factors();" %>
+            </td>
+          </tr>
+        </table>
+      </div>
+
+      <div class="note_inf_yellow"></div>
+      <div class="space_12"></div>
+
+      <% if @help_factors.present? %>
+        <tr>
+          <td align="center" width="30">&nbsp;</td>
+          <td height="69" width="448" align="center" background="/images/background_define_your_factor.jpg">
+            <div class="space-padding1"><%= t 'section.Factors.hlp_checklist' %></div>
+            <%= button_tag t('section.Factors.btn_consider_this'), class: 'button_yellow3b', id: 'showfactorshelp' %>
+          </td>
+        </tr>
+        <tr>
+          <td align="center" width="30">&nbsp;</td>
+          <td>
+            <div id="factorshelp" style="display:none">
+              <div class="note_yellow6_alternatives">
+                <table width="428" border="0" cellspacing="0" cellpadding="0">
+                  <tr>
+                    <td align="center">&nbsp;</td>
+                    <td height="20" align="left">
+                      <ul class="ui-accordion-container" id="helplist">
+                        <% @topFactors.each do |topfactor| %>
+                          <li>
+                            <a href="#"><%= topfactor.df_name %></a>
+                            <div>
+                              <label><%= check_box_tag "check_alt_#{topfactor.id}", topfactor.df_name, false, class: "checkalternative" %> <%= topfactor.df_name %></label>
+                            </div>
+                          </li>
+                        <% end %>
+                      </ul>
+                    </td>
+                  </tr>
+                </table>
+              </div>
+              <div class="endcontent_yellow_alternatives"></div>
+            </div>
+          </td>
+        </tr>
+      <% end %>
+    </div>
+    <div id="endcontent_yellow">
+      <div class="nav_buttons_bottom">
+        <%= link_to edit_lsd_decisionalternative_path(@decisionId), class: 'back-button' do %>
+          <img src="/images/<%= session[:locale] %>/button_nav_back.gif" alt="<%= t 'navigation.back' %>" title="<%= t 'navigation.back_title' %>" />
+        <% end %>
+
+        <%= link_to "#", class: 'save-button', data: { totalfactors: 'nchecks.length + nalts.length', comeback: 1 }, onclick: "validate_submit();return false;" do %>
+          <img src="/images/<%= session[:locale] %>/button_nav_save.gif" alt="<%= t 'navigation.come_back_later' %>" title="<%= t 'navigation.back_later_title' %>" />
+        <% end %>
+
+        <%= link_to "#", class: 'next-button', data: { totalfactors: 'nchecks.length + nalts.length', comeback: 0 }, onclick: "validate_submit();return false;" do %>
+          <img src="/images/<%= session[:locale] %>/button_nav_next.gif" alt="<%= t 'navigation.next' %>" title="<%= t 'navigation.next_title' %>" />
+        <% end %>
+      </div>
+    </div>
+  </div>
+<% end %>
+
+<script type="text/javascript">
+	var helplist_display = 0;
+	$(document).ready(function() {
+		$('#helplist').accordion({autoHeight: false});
+		$('.textfield_1').focus(function() {
+			curvalue = this.value;
+		}).blur(function() {
+			oldvalue = curvalue; // due to possible delay in execution vs. curvalue new val
+			if (this.value != oldvalue) {
+				if (this.value != '') {
+					soptions = $('#helplist input:checkbox');
+					found = false;
+					for (i = 0; i < soptions.length; i++) {
+						option = soptions[i].value.split('_');
+						if (this.value.toLowerCase() == option[2].toLowerCase()) {
+							$("#helplist :checkbox[value='"+ soptions[i].value +"']").attr('checked', 'checked');
+							$('#factor_list_' + $(this).attr('id').split('_')[1]).val(option[0]);
+							nchecks.push(option[2]);
+							found = true;
+							break;
+						}
+					}
+					if (!found) {
+						salts = $(".textfield_1");
+						for (i = 0; i < salts.length; i++) {
+							if (!$(salts[i]).is('#' + $(this).attr('id'))) {
+								if (this.value.toLowerCase() == salts[i].value.toLowerCase()) {
+									alert("<%=t 'Alerts.txt_item_already_in_list' %>");
+									this.value = oldvalue;
+									found = true;
+									return;
+								}
+							}
+						}
+						
+						if (!found) {
+							index = $.inArray(oldvalue, nalts);
+							if (index != -1) 
+								nalts.splice(index, 1);
+							nalts.push(this.value);
+							$('#factor_list_' + $(this).attr('id').split('_')[1]).val(0);
+						}
+					}
+				} 
+				if (oldvalue != '') {
+					index = $.inArray(oldvalue, nalts);
+					if (index != -1) 
+						nalts.splice(index, 1);
+					else {
+						soptions = $("#helplist :checked");
+						found = false;
+						for (i = 0; i < soptions.length; i++) {
+							if (oldvalue.toLowerCase() == soptions[i].value.toLowerCase().split('_')[2]) {
+								$("#helplist :checkbox[value='"+ soptions[i].value +"']").removeAttr('checked');
+								if(this.value == '')
+									$('#factor_list_' + $(this).attr('id').split('_')[1]).val('');
+								nchecks.splice($.inArray(soptions[i].value, nchecks), 1);
+								break;
+							}
+						}
+					}
+				}
+			}
+		});
+
+		$('#helplist input:checkbox').click(function() {
+			option = this.value.split('_');
+			if(this.checked == true) {
+				if(nchecks.length + nalts.length == 15) {
+					alert("<%=t 'Alerts.txt_max_15_options' %>");
+					this.checked = false;
+				} else {
+					nchecks.push(option[2]);
+					if(Math.ceil((nchecks.length+nalts.length-3) / 2) >= pair) {
+						limit = Math.ceil((nchecks.length+nalts.length-3) / 2);
+						for(pair=2; pair<=limit; pair++) {
+							$('.pair_'+pair).show();
+						}
+						if(pair==7) $('#btn_addmore').hide();
+					}
+					tfield = $(".textfield_1[value='']").eq(0);
+					tfield.val(option[2]);
+					$('#factor_list_'+tfield.attr('id').split('_')[1]).val(option[0]);
+					$("#helplist :checkbox[value='"+this.value+"']").attr('checked','checked'); // check all the same checkboxes
+				}
+			} else {
+				nchecks.splice($.inArray(option[2], nchecks), 1);
+				salts = $(".textfield_1");
+				for(i=0; i<salts.length; i++ ) {
+					if (option[2].toLowerCase() == salts[i].value.toLowerCase()) {
+						salts[i].value = "";
+						$('#factor_list_'+$(salts[i]).attr('id').split('_')[1]).val('');
+						break;
+					}
+				}
+				$("#helplist :checkbox[value='"+this.value+"']").removeAttr('checked'); // uncheck all the same checkboxes
+			}
+		});
+		
+		$('#showfactorshelp').click(function() {
+			if (helplist_display == 0) {
+				$('#factorshelp').show();
+				helplist_display = 1;
+			}
+			else {
+				$('#factorshelp').hide();
+				helplist_display = 0;
+			}
+		});				
+		
+		$('#endcontent_yellow').corners("bottom 9px");
+
+                $('#factor_1').focus();
+	});
+</script>

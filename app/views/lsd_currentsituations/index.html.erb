@@ -1,0 +1,26 @@
+<h1>Listing Current Situations</h1>
+
+<table>
+  <thead>
+    <tr>
+      <th>Actions</th>
+    </tr>
+  </thead>
+  <tbody>
+    <% @lsd_currentsituations.each do |lsd_currentsituation| %>
+      <tr>
+        <td>
+          <%= link_to 'Show', lsd_currentsituation %> |
+          <%= link_to 'Edit', edit_lsd_currentsituation_path(lsd_currentsituation) %> |
+          <%= link_to 'Destroy', lsd_currentsituation, 
+            data: { confirm: 'Are you sure?' }, 
+            method: :delete %>
+        </td>
+      </tr>
+    <% end %>
+  </tbody>
+</table>
+
+<br />
+
+<%= link_to 'New Current Situation', new_lsd_currentsituation_path %>

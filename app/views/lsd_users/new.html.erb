@@ -1,0 +1,140 @@
+<div id="content_internal " style="background-image: url('<%= asset_path("bg-content.jpg") %>')">
+  <%= form_with model: @lsd_user, local: true do |f| %>
+    <%= f.hidden_field :user_lang, value: I18n.locale %>
+
+    <div class="content_left">
+      <div class="upcontent_yellow2" style="background-image: url('<%= asset_path('top-yellow4.jpg') %>');">
+       <%= t 'section.Register.title_free_membership' %></div>
+        <div class="content_yellow4">
+        <div class="inside_yellow1">
+          <p><%= t 'section.Register.txt_free_membership' %></p>
+          <p><%= t 'section.Register.txt_sign_profile_facebook' %></p>
+          <div class="light">
+            <fb:login-button size="medium" background="light" length="short" onlogin="auth_using_fb();"></fb:login-button>
+          </div>
+          <div id="member" style="background-image: url('<%= asset_path('bt_right_sign.gif') %>');">
+            <%= t 'topbar.already_member' %><br />
+            <%= image_tag 'icon_sing.gif', alt: 'Sign In', border: 0 %>&nbsp;
+            <%= link_to t('topbar.sign_in'), new_lsd_session_path, class: 'text', data: { toggle: 'loginbox', user_token: cookies[:user_token] ? 1 : 0 } %>
+          </div>
+          <p><%= t 'section.Register.lnk_any_questions' %>
+           <%= link_to 'support@letsimondecide.com', 'mailto:support@letsimondecide.com' %>
+          </p>
+        </div>
+        <div class="endcontent_inside_yellow1"></div>
+      </div>
+      <div class="endcontent_inside_yellow2" style="background-image: url('<%= asset_path('down-inside-yellow1.gif') %>');"></div>
+    </div>
+
+    <div id="content_green2" >
+      <div id="upcontent_green2" style="background-image: url('<%= asset_path('top-green3.jpg') %>');"><%= t 'section.Register.title_register_user' %></div>
+      <div class="note_green3" style="background-image: url('<%= asset_path("top-green4.jpg") %>')">
+        <div class="text-signup"><%= t 'section.Register.hlp_register_email' %></div>
+        <table style="width: 370px; border: 0; margin: 0 auto;">
+          <tr>
+            <td style="width: 170px;"><%= t 'section.Register.lbl_register_username' %>:</td>
+            <td style="text-align: left;">
+              <%= f.text_field :login, required: true, class: "input1 required email with_tooltip", maxlength: 90, title: "|#{t 'section.Register.hlp_register_username'}",style: "width: 170px;" %>
+              <%= f.object.errors.full_messages_for(:login).join(", ") %>
+            </td>
+          </tr>
+          <tr>
+            <td><%= t 'section.Register.lbl_register_username_confirm' %>:</td>
+            <td style="text-align: left;">
+              <%= text_field_tag :login_confirm, '', required: true, class: "input1 required", maxlength: 90,style: "width: 170px;" %>
+            </td>
+          </tr>
+          <tr>
+            <td><%= t 'section.Register.lbl_register_pswd' %>:</td>
+            <td style="text-align: left;">
+              <%= f.password_field :password, required: true, class: "input6 with_tooltip", maxlength: 15, title: "|#{t 'section.Register.hlp_register_pswd'}",style: "width: 170px;" %>
+              <%= f.object.errors.full_messages_for(:password).join(", ") %>
+            </td>
+          </tr>
+          <tr>
+            <td><%= t 'section.Register.lbl_register_pswd_confirm' %>:</td>
+            <td style="text-align: left;">
+              <%= f.password_field :password_confirmation, required: true, class: "input6 required", maxlength: 15,style: "width: 170px;" %>
+              <%= f.object.errors.full_messages_for(:password_confirmation).join(", ") %>
+            </td>
+          </tr>
+          <tr>
+            <td valign="middle"><%= t 'section.Personal_information.lbl_publicname' %>:</td>
+            <td valign="middle">
+              <%= text_field_tag 'lsd_userprofile[up_publicname]', '', required: true, class: "input1 required with_tooltip", maxlength: 28, title: "|#{t 'section.Personal_information.txt_publicname_help'}",style: "width: 170px;" %>
+            </td>
+          </tr>
+          <tr>
+            <td><%= t 'section.Personal_information.lbl_age' %>:</td>
+            <td style="text-align: left;">
+              <%= date_field_tag 'lsd_userprofile[up_birthday]', '', required: true, class: "required with_tooltip", size: 10, title: "|#{t 'section.Personal_information.hlp_why_the_childrens_online_privacy_protection'}",style: "width: 168px;" %>
+            </td>
+          </tr>
+          <tr>
+            <td><%= t 'section.Register.lbl_hear_about_us' %></td>
+            <td style="text-align: left;">
+              <%= select_tag "lsd_user[user_hearaboutus]", 
+               options_for_select([
+                 ["", ""],
+                 [t('section.Register.opt_hear_about_us_tradeshow'), "opt_hear_about_us_tradeshow"], 
+                 [t('section.Register.opt_hear_about_us_article'), "opt_hear_about_us_article"], 
+                 [t('section.Register.opt_hear_about_us_friend'), "opt_hear_about_us_friend"],
+                 [t('section.Register.opt_hear_about_us_searchengine'), "opt_hear_about_us_searchengine"],
+                 [t('section.Register.opt_hear_about_us_webadvertising'), "opt_hear_about_us_webadvertising"],
+                 [t('section.Register.opt_hear_about_us_printadvertising'), "opt_hear_about_us_printadvertising"],
+                 [t('section.Register.opt_hear_about_us_telephone'), "opt_hear_about_us_telephone"],
+                 [t('section.Register.opt_hear_about_us_email'), "opt_hear_about_us_email"],
+                 [t('section.Register.opt_hear_about_facebook'), "opt_hear_about_facebook"],
+                 [t('section.Register.opt_hear_about_us_other'), "opt_hear_about_us_other"]
+               ], class: 'required', style: 'width: 186px') 
+              %>
+            </td>
+          </tr>
+          <tr>
+            <td colspan="2" style="text-align: center;">
+              <%= link_to t('pages.Terms.title_terms_of_use'), "/pages/terms?reg=1", popup: ['', 'height=400,width=750,location=0,status=0,toolbar=0,menubar=0,resizable=1,scrollbars=1'] %>
+              &nbsp;&nbsp;&nbsp;&nbsp;
+              <%= link_to t('pages.Privacy.title_privacy_policy'), "/pages/privacy?reg=1", popup: ['', 'height=400,width=750,location=0,status=0,toolbar=0,menubar=0,resizable=1,scrollbars=1'] %> 
+            </td>
+          </tr>
+          <tr>
+            <td colspan="2" style="text-align: center;">
+              <label>
+                <%= f.check_box :accept_terms, required: true %>
+                <%= t 'section.Register.chk_register_accept_terms' %>
+              </label>
+            </td>
+          </tr>
+          <tr>
+            <td colspan="2" style="text-align: center; ">
+              <button type="submit" name="commit" id="lsd_user_submit" class="button_green2" 
+                style="background-image: url('<%= asset_path('button-contactus-green.jpg') %>'); ">
+                <%= t('section.Register.btn_register') %>
+              </button>
+            </td>
+          </tr>
+        </table>
+      </div>
+      <div class="note_inf_green2">
+        <%= image_tag 'down-green3.jpg', alt: '..', width: 605, height: 11 %>
+      </div>
+      <div class="note_inf_green2">
+        <div align="center"><br />
+          <span class="text-black"><%= t 'section.Register.txt_advertising' %></span><br />
+        </div>
+      </div>
+      <div class="endcontent_green2" style="height: 11px;">
+        <%= image_tag 'foot-green3.gif', alt: '..' %>
+      </div>
+    </div>
+
+    <div class="errorExplanation" id="alertError">
+      <h2><%= t 'Alerts.txt_warning' %></h2>
+      <p><ul></ul></p>
+      <div style="text-align: center"><input type="button" value="OK" class="jqmClose" /></div>
+    </div>
+
+    <br /><br />
+
+  <% end %>
+</div>

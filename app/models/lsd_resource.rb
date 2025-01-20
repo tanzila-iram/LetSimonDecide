@@ -14,26 +14,47 @@ class LsdResource < ApplicationRecord
 
   # Retrieve all resources by checklist
   def self.listAllResourcesByChecklist(locale)
-    # Combine the two queries using UNION in ActiveRecord
-    resource_commissions = LsdResourcecommission
-      .joins("INNER JOIN lsd_checklisttranslations CLT ON lsd_resourcecommissions.lsd_checklists_id = CLT.id")
-      .select("lsd_resourcecommissions.resource, lsd_resourcecommissions.id AS sponsor, lsd_resourcecommissions.lsd_checklists_id, lsd_resourcecommissions.name, lsd_checklisttranslations.#{locale} AS checklist")
-
-    resources = LsdResource
-      .joins("INNER JOIN lsd_checklisttranslations CLT ON lsd_resources.lsd_checklists_id = CLT.id")
-      .select("lsd_resources.resource, lsd_resources.sponsor, lsd_resources.lsd_checklists_id, lsd_resources.name, lsd_checklisttranslations.#{locale} AS checklist")
-
-    # Union the two queries
-    (resource_commissions + resources).sort_by(&:lsd_checklists_id)
+    res = find_by_sql([
+      "(
+        SELECT lsd_resourcecommissions.resource,
+               lsd_resourcecommissions.id AS sponsor,
+               lsd_resourcecommissions.lsd_checklists_id,
+               lsd_resourcecommissions.name,
+               lsd_checklisttranslations.`#{locale}` AS checklist
+        FROM lsd_resourcecommissions
+        INNER JOIN lsd_checklisttranslations
+        ON lsd_resourcecommissions.lsd_checklists_id = lsd_checklisttranslations.id
+      ) UNION (
+        SELECT R.resource,
+               R.sponsor,
+               R.lsd_checklists_id,
+               R.name,
+               CLT.`#{locale}` AS checklist
+        FROM lsd_resources R
+        INNER JOIN lsd_checklisttranslations CLT
+        ON R.lsd_checklists_id = CLT.id
+      )
+      ORDER BY lsd_checklists_id"
+    ])
+    res.present? ? res : nil
   end
 
   # Retrieve all fun resources
   def self.listAllFunResources
-    LsdResourcefuny.select(:resource, :sponsor, :name)
+    res = find_by_sql([
+      "SELECT resource, sponsor, name FROM lsd_resourcesfunies"
+    ])
+    res.presence || nil
   end
 
   # Retrieve all commission resources by checklist
   def self.listAllCommissionResources(check)
-    LsdResourcecommission.where(lsd_checklists_id: check).order(name: :asc).select(:id, :resource, :name)
+    res = find_by_sql([
+      "SELECT id, resource, name
+       FROM lsd_resourcecommissions
+       WHERE lsd_resourcecommissions.lsd_checklists_id = ?
+       ORDER BY lsd_resourcecommissions.name ASC", check
+    ])
+    res.presence || nil
   end
 end

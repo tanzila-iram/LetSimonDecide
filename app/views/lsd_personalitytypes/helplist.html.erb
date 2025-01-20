@@ -1,0 +1,121 @@
+<%= form_with model: @lsd_personalitytype do |f| %>
+  <%= f.hidden_field :pt_tieparams, value: "" %>
+  <input type="hidden" value="1" name="fromhelp" id="fromhelp" />
+  
+  <div id="content_none">
+    <div id="upcontent_orange2" style="background-color: #FFA500;">
+      <div class="nav_title" style="font-weight: bold;">
+        <%= t 'section.Personality.title_personality_type_help' %>
+      </div>
+      <div class="nav_buttons" style="display: flex; gap: 10px;">
+        <a href="<%= new_lsd_personalitytype_path %>">
+          <img src="<%= asset_path("#{session[:locale]}/button_nav_back.gif") %>" alt="<%= t 'navigation.back' %>" title="<%= t 'navigation.back_title' %>" />
+        </a>
+        <a href="#" onclick="verifysubmit(); return false;">
+          <img src="<%= asset_path("#{session[:locale]}/button_nav_next.gif") %>" alt="<%= t 'navigation.next' %>" title="<%= t 'navigation.next_title' %>" />
+        </a>
+      </div>
+    </div>
+
+    <div class="note_orangesup_back2" style="background-color: #FFA07A;">
+      <div class="note_orangesup2" style="padding: 10px;">
+        <%= t 'section.Personality.txt_instructions_personality_type_help' %>
+        <div class="helplink" style="margin-top: 10px;">
+          <a href="#" class="lnk_carylbloombox" id="lnk_carylbloom">
+            <%= t 'section.Personality.lnk_instructions_personality_test_carylbloom' %>
+          </a>
+          &nbsp;&nbsp;&nbsp;
+          <img src="/images/arrow.gif" alt=".." style="width: 5px; height: 9px;" />
+          <a href="#" class="lnk_helpbox" id="lnk_help">
+            <%= t 'Breadcrumbs.help' %>
+          </a>
+        </div>
+      </div>
+      <div class="note_inf_orange2" style="padding: 10px;">
+        <img src="/images/down-orange2.jpg" alt=".." style="width: 543px; height: 10px;" />
+      </div>
+    </div>
+
+    <div class="content_yellow2_no_pading" style="padding: 0;">
+      <div class="space_small" style="height: 10px;"></div>
+      <div class="note_yellow2" id="checklist" style="background-color: #FFFFE0; padding: 10px;">
+        <table style="width: 522px; border: none; margin: 0 auto; cellpadding: 4px; cellspacing: 0;">
+          <% personality_checks = [
+            'chk_personalitytypehelp_efficient_organized',
+            'chk_personalitytypehelp_confident',
+            'chk_personalitytypehelp_being_sociable',
+            'chk_personalitytypehelp_systematic_logical',
+            'chk_personalitytypehelp_look_for_activities',
+            'chk_personalitytypehelp_do_what_is_expected',
+            'chk_personalitytypehelp_inspired',
+            'chk_personalitytypehelp_do_what_is_necessary',
+            'chk_personalitytypehelp_prefer_reality',
+            'chk_personalitytypehelp_gather_information',
+            'chk_personalitytypehelp_orderly_manner',
+            'chk_personalitytypehelp_follow_instructions',
+            'chk_personalitytypehelp_act_spontaneously',
+            'chk_personalitytypehelp_make_decisions_on_my_own',
+            'chk_personalitytypehelp_creative_ideas',
+            'chk_personalitytypehelp_use_my_head',
+            'chk_personalitytypehelp_cool_impartial',
+            'chk_personalitytypehelp_complete_tasks',
+            'chk_personalitytypehelp_team_player',
+            'chk_personalitytypehelp_be_the_one_in_charge',
+            'chk_personalitytypehelp_tend_to_defer',
+            'chk_personalitytypehelp_practical',
+            'chk_personalitytypehelp_see_the_essence_of_things',
+            'chk_personalitytypehelp_selfdirected'
+          ] %>
+
+          <% personality_checks.each_with_index do |check, index| %>
+            <tr>
+              <td class="line_separator" style="border-bottom: 1px solid #ddd;">
+                <%= t "section.Personality.#{check}" %>
+              </td>
+              <td align="center" valign="middle" class="line_separator" style="border-bottom: 1px solid #ddd;">
+                <input type="checkbox" value="1" name="opt<%= (index % 6) + 1 %>[]" id="opt<%= index + 1 %>" />
+              </td>
+            </tr>
+          <% end %>
+        </table>
+      </div>
+      <div class="note_inf_yellow2" style="height: 10px;"></div>
+      <div class="space_small" style="height: 10px;"></div>
+    </div>
+
+    <div id="endcontent_orange2" style="background-color: #FFA500;">
+      <div class="nav_buttons_bottom" style="display: flex; gap: 10px;">
+        <a href="<%= new_lsd_personalitytype_path %>">
+          <img src="<%= asset_path("#{session[:locale]}/button_nav_back.gif") %>" alt="<%= t 'navigation.back' %>" title="<%= t 'navigation.back_title' %>" />
+        </a>
+        <a href="#" onclick="verifysubmit(); return false;">
+          <img src="<%= asset_path("#{session[:locale]}/button_nav_next.gif") %>" alt="<%= t 'navigation.next' %>" title="<%= t 'navigation.next_title' %>" />
+        </a>
+      </div>
+    </div>
+  </div>
+<% end %>
+
+<script type="text/javascript">
+	$(document).ready(function() {
+		$('#checklist :checkbox').click(function() {
+			if(this.checked) {
+				if($('#checklist :checked').length > 11) {
+					alert('<%=t 'Alerts.txt_max_11_statements' %>');
+					this.checked = false;
+				}
+			}
+		});
+		$('#endcontent_orange2').corners('bottom 9px');
+		$('#helpdialog').find('p').html("<%=t 'Helpdialog.personality_type_test'%>");
+		$('#carylbloom').find('p').html("<%=t 'section.Personality.hlp_instructions_personality_test_carylbloom'%>");
+	});
+	function verifysubmit()	{
+		if ($('#checklist :checked').length < 7) {
+			alert('<%=t 'Alerts.txt_min_7_statements' %>');
+			return false;
+		} else 
+			$('#new_lsd_personalitytype').trigger('submit') ;		
+	}
+</script>
+

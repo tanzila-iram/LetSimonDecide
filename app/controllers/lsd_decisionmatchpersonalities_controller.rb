@@ -86,7 +86,7 @@ class LsdDecisionmatchpersonalitiesController < ApplicationController
   end
 
   def set_personality_data
-    @lsd_personality = LsdPersonalitytype.getresumerecord(session[:user_id])
+    @lsd_personality = LsdPersonalitytype.getresume_record(session[:user_id])
     @lsd_alternatives = LsdDecisionalternative.listAll(@decision_id)
     @typedetails = {
       "chk_monkey" => [ "hlp_monkey_imaginative", "hlp_monkey_creative", "hlp_monkey_crafter", "hlp_monkey_performer", "hlp_monkey_composer", "hlp_monkey_independent", "hlp_monkey_inventive", "hlp_monkey_intuitive", "hlp_monkey_inspired", "hlp_monkey_productive" ],

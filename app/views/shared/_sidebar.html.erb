@@ -1,0 +1,25 @@
+<div id="sidebar">
+  <% if session[:user_id].nil? %>
+    <div id="btsignup" style="height: 49px; background-image: url('<%= asset_path("btn_blue_normal.gif") %>')">
+      <a href="<%= new_lsd_user_path %>"><%= t 'section.Register.btn_home_new_user' %></a>
+    </div>
+    <br />
+    <%= t 'section.Register.txt_home_sign_up_free' %>
+    <div id="member">
+      <%= t 'topbar.already_member' %><br />
+      <a href="#" class="text" onclick="void(toggle_loginbox(<%= cookies[:user_token] ? 1 : 0 %>));">
+        <%= image_tag 'icon_sing.gif', border: 0 %>&nbsp;<%= t 'topbar.sign_in' %>
+      </a>
+    </div>
+  <% end %>
+    <a href="<%= session[:user_id].nil? ? new_lsd_user_path : new_lsd_decision_path %>">
+      <%= image_tag "#{@images_lang}/decision_btn_pressed.jpg", alt: t('navigation.start_new_decision'), width: 150, height: 200, class: 'hidden_item', border: 0 %>
+      <%= image_tag "#{@images_lang}/decision_btn_normal.jpg", alt: t('navigation.start_new_decision'), name: 'decision_btn', width: 150, height: 200, id: 'decision_btn', border: 0 %>
+    </a>
+    <div id="fan_facebook">
+      <fb:fan profile_id="109104300866" stream="" connections="" height="80" width="190" css="<%= asset_path('facebook_style.css?1') %>"></fb:fan>
+      <a href="http://twitter.com/LetSimonDecide" target="_blank">
+        <%= image_tag 'twitter_button.gif', alt: 'simon on twitter', style: 'padding-right:10px;' %>
+      </a>
+    </div>
+</div>

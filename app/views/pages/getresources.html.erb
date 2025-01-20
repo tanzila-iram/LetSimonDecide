@@ -1,0 +1,45 @@
+<!DOCTYPE html>
+<html lang="<%= I18n.locale %>">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+    <title><%= content_for(:title) || "Default Title" %></title>
+    <%= csrf_meta_tags %>
+    <%= csp_meta_tag %>
+  </head>
+  <body>
+    <% cont = 0 %>
+    <% if @checklist_resources.present? %>
+      <ul style="margin:0px;padding:0px">
+        <% @checklist_resources.each do |resource| %>
+          <% cont += 1 %>
+          <li style="list-style-type: none;">
+            <%= link_to (resource.name.to_s == "foo" ? resource.resource : resource.name), "http://#{resource.resource}" %>
+            <% if resource.sponsor == 1 %>
+              <%= image_tag(asset_path('small_white_star.gif'), alt: 'sponsor', width: 16, height: 17, class: 'with_tooltip', title: "#{t('pages.Resources.txt_sponsor')}" ) %>
+            <% end %>
+          </li>
+        <% end %>
+      </ul>
+    <% end %>
+
+    <% if @checklist_commissions.present? %>
+      <ul style="margin:0px;padding:0px">
+        <% @checklist_commissions.each do |commresource| %>
+          <% cont += 1 %>
+          <li style="list-style-type: none;">
+            <div class="">
+              <%= commresource.resource.gsub('target="_blank"', "") %>
+            </div>
+          </li>
+        <% end %>
+      </ul>
+    <% end %>
+
+    <% if cont == 0 %>
+      <script type="text/javascript">
+        window.location.href="noresourcesfound://x";
+      </script>
+    <% end %>
+  </body>
+</html>

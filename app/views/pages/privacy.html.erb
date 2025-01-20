@@ -1,0 +1,62 @@
+<% unless @hide_templateHeader == 1 %>
+  <script type="text/javascript">
+    $(document).ready(function() {
+      $('#simon_tooltip').html('<div><%= t "section.SimonBubble.privacy" %></div>').slideDown('slow');
+    });
+  </script>
+<% end %>
+
+<div id="content_home_left">
+  <div id="content_green">
+    <div id="upcontent_green" style="background-image: url('<%= asset_path('top-green.jpg') %>');">
+      <%= sanitize(t('pages.Privacy.title_privacy_policy')) %>
+    </div>
+    <div class="subtitle_green"><%= sanitize(t('pages.Privacy.txt_subtitle_covers')) %></div>
+    <div class="note_green" style="background-image: url('<%= asset_path('top-green2.jpg') %>');">
+      <%= sanitize(t('pages.Privacy.txt_covers_box')) %>
+      <%= sanitize(t('pages.Privacy.txt_covers_box_list')) %>
+      <%= sanitize(t('pages.Privacy.txt_covers_what_else')) %>
+    </div>
+    <div class="note_inf_green">
+      <%= image_tag 'down-green.jpg', alt: '..', width: '720', height: '11' %>
+    </div>
+
+    <% [ 
+      { subtitle: 'txt_subtitle_point1', contents: ['txt_point1_box_1', 'txt_point1_box_2', 'txt_point1_box_3'] },
+      { subtitle: 'txt_subtitle_point2', contents: ['txt_point2_box_1', 'txt_point2_box_2', 'txt_point2_box_3'] },
+      { subtitle: 'txt_subtitle_point3', contents: ['txt_point3_box_1', 'txt_point3_box_2', 'txt_point3_box_3', 'txt_point3_box_4'] },
+      { subtitle: 'txt_subtitle_point4', contents: ['txt_point4_box_1', 'company_name','txt_addr_1','txt_addr_2','txt_point4_box_2', 'txt_point4_box_3'] },
+      { subtitle: 'txt_subtitle_point5', contents: ['txt_point4_box_3'] },
+      { subtitle: 'txt_subtitle_point6', contents: ['txt_point6_box_1', 'txt_point6_box_2', 'txt_point6_box_3', 'txt_point6_box_4'] },
+      { subtitle: 'txt_subtitle_point7', contents: ['txt_point7_box_1', 'txt_point7_box_2'] },
+      { subtitle: 'txt_subtitle_point8', contents: ['txt_point8_box_1'] },
+      { subtitle: 'txt_subtitle_point9', contents: ['txt_point9_box_1'] },
+      { subtitle: 'txt_subtitle_point10', contents: ['txt_point9_box_1', 'txt_point10_box_2','company_name','txt_addr_1','txt_addr_2', 'txt_point10_box_3','contact_email' ] },
+      { subtitle: 'txt_subtitle_childrens', contents: ['txt_childrens_box'] },
+      { subtitle: 'txt_subtitle_childrens_point1', contents: ['txt_childrens_point1_box_1'] },
+      { subtitle: 'txt_subtitle_childrens_point2', contents: ['txt_childrens_point2_box_1', 'txt_childrens_point2_box_2', 'txt_childrens_point2_box_3', 'txt_childrens_point2_box_4'] },
+      { subtitle: 'txt_subtitle_childrens_point3', contents: ['txt_childrens_point3_box_1'] },
+      { subtitle: 'txt_subtitle_childrens_point4', contents: ['txt_childrens_point4_box_1'] },
+      { subtitle: 'txt_subtitle_childrens_point5', contents: ['txt_childrens_point5_box_1'] },
+      { subtitle: 'txt_subtitle_childrens_point6', contents: ['txt_childrens_point6_box_1'] },
+      { subtitle: 'txt_subtitle_childrens_point7', contents: ['txt_childrens_point7_box_1'] },
+      { subtitle: 'txt_subtitle_childrens_point8', contents: ['txt_childrens_point8_box_1'] },
+      { subtitle: 'txt_subtitle_childrens_point9', contents: ['txt_childrens_point9_box_1','company_name','txt_addr_1','txt_addr_2', 'txt_childrens_point9_box_2','contact_email'] }
+    ].each do |section| %>
+      <div class="subtitle_green"><%= sanitize(t("pages.Privacy.#{section[:subtitle]}")) %></div>
+      <div class="note_green" style="background-image: url('<%= asset_path('top-green2.jpg') %>');">
+        <% section[:contents].each do |content| %>
+          <% content_text = sanitize(t("pages.Privacy.#{content}")) %>
+          <p><%= content == 'contact_email' ? content_text.html_safe : content_text %></p>
+        <% end %>
+      </div>
+      <div class="note_inf_green">
+        <%= image_tag 'down-green.jpg', alt: '..', width: '720', height: '11' %>
+      </div>
+    <% end %>
+
+    <div id="endcontent_green" style="height: 8px;">
+      <%= image_tag(asset_path('foot-green.gif'), alt: '..',  width: 750, height: 11) %>
+    </div>
+  </div>
+</div>

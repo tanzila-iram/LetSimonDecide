@@ -1,0 +1,85 @@
+<script type="text/javascript">
+//<!--
+$(document).ready(function() {
+	$('#simon_tooltip').html('<div><%=t "section.SimonBubble.simonrules"%></div>').slideDown('slow');
+});
+
+//-->
+</script>
+<div id="content_home_left">
+  <div id="content_green">
+    <div id="upcontent_green" style="background-image: url('<%= asset_path('top-green.jpg') %>');">
+      <%=t 'pages.Rules.title_rules' %>
+    </div>
+    <div class="space"></div>
+    <div class="note_green" style="background-image: url('<%= asset_path('top-green2.jpg') %>');">
+      <%=t 'pages.Rules.txt_instructions_rules' %>
+    </div>
+    <div class="note_inf_green" style="background-image: url('<%= asset_path('top-green2.jpg') %>');">
+      <%= image_tag(asset_path('down-green.jpg'), alt: '..', style: "width: 720px; height: 11px") %>
+    </div>
+    <div class="subtitle_green">
+      <table width="690" border="0" cellspacing="0" cellpadding="0">
+        <tr>
+          <td width="32">
+           <%= image_tag "icon-yes.gif", alt: "yes", width: 32, height: 32 %>
+          </td>
+          <td><%=t 'pages.Rules.title_simon_yes' %></td>
+        </tr>
+      </table>
+    </div>
+    <div class="note_green" style="background-image: url('<%= asset_path('top-green2.jpg') %>');">
+      <table width="690" border="0" cellspacing="0" cellpadding="3">
+        <tr>
+          <td align="center" valign="top"><strong>1.</strong></td>
+          <td><%=t 'pages.Rules.txt_yes_1' %><br />
+            <br /></td>
+        </tr>
+        <tr>
+          <td align="center" valign="top"><strong>2.</strong></td>
+          <td><%=t 'pages.Rules.txt_yes_2' %><br /></td>
+        </tr>
+      </table>
+    </div>
+    <div class="note_inf_green">
+      <%= image_tag(asset_path('down-green.jpg'), alt: '..', style: "width: 720px; height: 11px") %>
+    </div>
+    <div class="subtitle_green">
+      <table width="690" border="0" cellspacing="0" cellpadding="0">
+        <tr>
+          <td width="32">
+           <%= image_tag "icon-no.gif", alt: "yes", width: 32, height: 32 %>
+          </td>
+          <td><%=t 'pages.Rules.title_simon_no' %></td>
+        </tr>
+      </table>
+    </div>
+    <div class="note_green" style="background-image: url('<%= asset_path('top-green2.jpg') %>');">
+      <table width="690" border="0" cellspacing="0" cellpadding="3">
+      	<% for i in 1..12 do %>
+        <tr>
+          <td align="center" valign="top"><strong><%=i%>.</strong></td>
+          <td><%=t "pages.Rules.txt_no_#{i}" %><br /><br /></td>
+        </tr>
+		<% end %>
+        <tr>
+          <td align="center" valign="top"><strong>13.</strong></td>
+          <td><%=t 'pages.Rules.txt_no_13' %>
+		  	<%=t 'pages.Rules.txt_no_13_examples' %></td>
+        </tr>
+        <tr>
+          <td align="center" valign="top"><strong>14.</strong></td>
+          <td><%=t 'pages.Rules.txt_no_14' %></td>
+        </tr>
+      </table>
+    </div>
+	<div class="note_inf_green">
+    <%= image_tag(asset_path('down-green.jpg'), alt: '..', style: "width: 720px; height: 11px") %>
+  </div>
+    <div id="endcontent_green" style="height: 8px;">
+      <%= image_tag(asset_path('foot-green.gif'), alt: '..',  width: 750, height: 11) %>
+    </div>
+  </div>
+
+</div>
+

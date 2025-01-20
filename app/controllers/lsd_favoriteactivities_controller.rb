@@ -1,5 +1,5 @@
 class LsdFavoriteactivitiesController < ApplicationController
-  before_action :verifyuser
+  before_action :verify_user
 
   # GET /lsd_favoriteactivities
   def index
@@ -13,7 +13,7 @@ class LsdFavoriteactivitiesController < ApplicationController
 
   # GET /lsd_favoriteactivities/new
   def new
-    if LsdFavoriteactivity.countrecords(session[:user_id]) > 0
+    if LsdFavoriteactivity.count_records(session[:user_id]) > 0
       redirect_to edit_lsd_favoriteactivity_path(session[:user_id])
     else
       @lsd_favoriteactivity = LsdFavoriteactivity.new
@@ -159,7 +159,7 @@ class LsdFavoriteactivitiesController < ApplicationController
       redirect_to lsd_decisions_path
     else
       LsdUser.updateComeback("'lsd_lifeprofiles'", session[:user_id])
-      redirect_to (LsdDecisionstyle.countrecords(session[:user_id]) > 0 ? lsd_lifeprofiles_path("/show") : new_lsd_decisionstyle_path)
+      redirect_to (LsdDecisionstyle.count_records(session[:user_id]) > 0 ? lsd_lifeprofiles_path("/show") : new_lsd_decisionstyle_path)
     end
   end
 end

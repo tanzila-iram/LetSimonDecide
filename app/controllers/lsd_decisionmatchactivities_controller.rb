@@ -114,9 +114,9 @@ class LsdDecisionmatchactivitiesController < ApplicationController
   private
 
   def verify_user
-    check = LsdUser.checkSession(session[:user_id], t("Emailer.simonURL"))
+    check = LsdUser.check_session(session[:user_id], t("Emailer.simonURL"))
     if check != 0
-      flash[:checksession] = 1
+      flash[:check_session] = 1
       redirect_to check
     end
   end
@@ -140,7 +140,7 @@ class LsdDecisionmatchactivitiesController < ApplicationController
 
     @hidden_tools = LsdDecision.hidetools(session[:user_decision])
     if @hidden_tools["hide_pointofview"] == 0
-      redirect_to LsdDecisionpointofview.countrecords(session[:user_decision]) > 0 ?
+      redirect_to LsdDecisionpointofview.count_records(session[:user_decision]) > 0 ?
         edit_lsd_decisionpointofview_path(session[:user_decision]) :
         new_lsd_decisionpointofview_path
     else

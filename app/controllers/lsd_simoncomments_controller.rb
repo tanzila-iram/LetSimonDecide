@@ -59,9 +59,9 @@ class LsdSimoncommentsController < ApplicationController
 
   # Verifies if the user session exists. If not, redirect to home
   def verify_user
-    check = LsdUser.checkSession(session[:user_id], I18n.t("Emailer.simonURL"))
+    check = LsdUser.check_session(session[:user_id], I18n.t("Emailer.simonURL"))
     if check != 0
-      flash[:checksession] = 1
+      flash[:check_session] = 1
       redirect_to check
     end
   end

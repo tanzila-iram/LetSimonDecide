@@ -1,0 +1,96 @@
+<script type="text/javascript">
+  // STAR FUNCTION
+  // Function to swap backgrounds
+  function bgpos2(val, which) {
+    if ($(which).attr("src") == "/images/big_white_star.gif") {
+      $(which).attr("src", "/images/big_red_star.gif");
+      $(which).prevAll().attr("src", "/images/big_red_star.gif");
+
+      $('#lsd_decision_d_outcome').val(val);
+    } else {
+      if (val > 1) { // At least one star is selected
+        $(which).attr("src", "/images/big_white_star.gif");
+        $(which).nextAll().attr("src", "/images/big_white_star.gif");
+
+        $('#lsd_decision_d_outcome').val(val - 1);
+      }
+      if (val == 2)
+        $('#lsd_decision_d_outcome').val(1);
+    }
+  }
+</script>
+
+<%= form_with model: @lsd_decision, method: :put, html: { class: 'content_left2' } do |f| %>
+  <%= f.hidden_field :outcome, value: "1" %>
+  <div id="upcontent_orange">
+    <div class="nav_title"><%= t 'section.Outcome.title_outcome' %></div>
+    <div class="nav_buttons">
+      <%= link_to '#', onclick: "$('##{dom_id(@lsd_decision)}').submit(); return false;" do %>
+        <%= image_tag "/images/#{session[:locale]}/button_nav_save_r.gif", alt: t('navigation.come_back_later'), title: t('navigation.back_later_title') %>
+      <% end %>
+    </div>
+  </div>
+
+  <div class="note_orangesup_back">
+    <div class="space"></div>
+    <div class="note_orangesup">
+      <%= t 'section.Outcome.txt_instructions' %><br />
+      <br /><%= t 'section.Outcome.txt_instructions_2' %><br />
+      <div class="helplink">
+        <%= image_tag "/images/arrow.gif", alt: "..", width: 5, height: 9 %>
+        <%= link_to t('Breadcrumbs.help'), '#', id: 'lnk_help', class: 'lnk_helpbox' %>
+      </div>
+    </div>
+    <div id="endcontent_orange"><%= image_tag "/images/down-orange.jpg", alt: ".." %></div>
+  </div>
+
+  <div id="content_yellow">
+    <div class="space"></div>
+    <div class="note_yellow">
+      <div align="center">
+        <% (1..@lsd_decision.d_outcome).each do |i| %>
+          <%= image_tag "/images/big_red_star.gif", id: "star_#{i}", alt: i, width: 56, height: 53, onclick: "bgpos2(#{i}, this);", class: 'rateitem stars_pointer' %>
+        <% end %>
+        <% (@lsd_decision.d_outcome+1..5).each do |i| %>
+          <%= image_tag "/images/big_white_star.gif", id: "star_#{i}", alt: i, width: 56, height: 53, onclick: "bgpos2(#{i}, this);", class: 'rateitem stars_pointer' %>
+        <% end %>
+        <%= f.hidden_field :d_outcome, value: @lsd_decision.d_outcome %>
+      </div>
+    </div>
+    <div class="note_inf_green"><%= image_tag "/images/down-yellow.jpg", alt: "..", width: 720, height: 10 %></div>
+    <div class="space"></div>
+    <div class="note_yellow_title"><strong><%= t 'section.Outcome.title_inbox_comments' %></strong></div>
+    <div class="space"></div>
+    <div class="note_yellow">
+      <%= f.text_area :d_comments, class: 'form_recommend_textarea2', rows: 4, cols: 50 %>
+    </div>
+    <div class="note_inf_green"><%= image_tag "/images/down-yellow.jpg", alt: "..", width: 720, height: 10 %></div>
+
+    <table width="750" border="0" cellpadding="0" cellspacing="15">
+      <tr>
+        <td align="right">
+          <%= button_to t('navigation.btn_cancel'), lsd_decisions_path, class: 'button_print', method: :get %>
+        </td>
+      </tr>
+    </table>
+  </div>
+
+  <div id="endcontent_yellow">
+    <div class="nav_buttons_bottom">
+      <%= link_to '#', onclick: "$('##{dom_id(@lsd_decision)}').submit(); return false;" do %>
+        <%= image_tag "/images/#{session[:locale]}/button_nav_save_r.gif", alt: t('navigation.come_back_later'), title: t('navigation.back_later_title') %>
+      <% end %>
+    </div>
+  </div>
+<% end %>
+
+<script type="text/javascript">
+  $(document).ready(function() {
+    $('#simon_tooltip').show();
+    $("#endcontent_yellow").corners("bottom 9px");
+    $('#helpdialog').find('p').html("<%= t 'Helpdialog.decision_outcome' %>");
+
+    // Hide the left menu contained in the decision layout
+    $('#menu_left').hide();
+  });
+</script>

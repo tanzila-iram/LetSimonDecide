@@ -14,7 +14,7 @@ class LsdDecisionmatchsituationsController < ApplicationController
   # GET /lsd_decisionmatchsituations/new
   def new
     @lsd_situations = LsdCurrentsituation.listAll(session[:user_id])
-    @count = LsdDecisionmatchsituation.countrecords(session[:user_decision])
+    @count = LsdDecisionmatchsituation.count_records(session[:user_decision])
 
     if @lsd_situations.size == @count
       @lsd_decisionmatchsituation = LsdDecisionmatchsituation.listAll(session[:user_decision])
@@ -35,7 +35,7 @@ class LsdDecisionmatchsituationsController < ApplicationController
   # POST /lsd_decisionmatchsituations
   def create
     @temp = params[:lsd_decisionmatchsituation][:dms_alternativesmatch] || []
-    @situationtotal = LsdCurrentsituation.countrecords(session[:user_id])
+    @situationtotal = LsdCurrentsituation.count_records(session[:user_id])
 
     params[:lsd_decisionmatchsituation][:lsd_decisions_id] = session[:user_decision]
     params[:lsd_decisionmatchsituation][:dms_alternativesmatch] = @temp.join(":") unless @temp.empty?
@@ -56,7 +56,7 @@ class LsdDecisionmatchsituationsController < ApplicationController
   def update
     @temp = params[:lsd_decisionmatchsituation][:dms_alternativesmatch] || []
     @old_alternatives = params[:matchalternatives].to_s.split(":")
-    @situationtotal = LsdCurrentsituation.countrecords(session[:user_id])
+    @situationtotal = LsdCurrentsituation.count_records(session[:user_id])
     @total = @situationtotal - (params[:cs_importance].to_i - 1)
 
     respond_to do |format|
@@ -82,9 +82,9 @@ class LsdDecisionmatchsituationsController < ApplicationController
   private
 
   def verify_user
-    check = LsdUser.checkSession(session[:user_id], t("Emailer.simonURL"))
+    check = LsdUser.check_session(session[:user_id], t("Emailer.simonURL"))
     if check != 0
-      flash[:checksession] = 1
+      flash[:check_session] = 1
       redirect_to check
     end
   end
@@ -141,7 +141,7 @@ class LsdDecisionmatchsituationsController < ApplicationController
       LsdDecision.updateComeback("'lsd_decisionmatchsituations'", session[:user_decision])
       format.html { redirect_to lsd_decisions_path }
     else
-      if LsdDecisionmatchsituation.countrecords(session[:user_decision]) == @situationtotal
+      if LsdDecisionmatchsituation.count_records(session[:user_decision]) == @situationtotal
         format.html { redirect_to new_lsd_decisionmatchpersonalities_path }
       else
         format.html { redirect_to new_lsd_decisionmatchsituation_path }
@@ -173,7 +173,7 @@ class LsdDecisionmatchsituationsController < ApplicationController
         format.html { redirect_to new_lsd_decisionmatchpersonality_path }
       end
     else
-      if LsdDecisionmatchsituation.countrecords(session[:user_decision]) < @situationtotal
+      if LsdDecisionmatchsituation.count_records(session[:user_decision]) < @situationtotal
         format.html { redirect_to new_lsd_decisionmatchsituation_path }
       else
         format.html { redirect_to edit_lsd_decisionmatchsituation_path(situations_array[situation_index + 1]) }

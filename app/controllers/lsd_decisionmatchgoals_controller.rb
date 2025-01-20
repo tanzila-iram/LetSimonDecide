@@ -1,5 +1,5 @@
 class LsdDecisionmatchgoalsController < ApplicationController
-  before_action :verifyuser
+  before_action :verify_user
   before_action :set_lsd_decisionmatchgoal, only: [ :edit, :update, :destroy ]
   before_action :set_user_goals_and_decision, only: [ :new, :edit ]
 
@@ -48,7 +48,7 @@ class LsdDecisionmatchgoalsController < ApplicationController
   # PUT /lsd_decisionmatchgoals/1
   def update
     @temp = params[:lsd_decisionmatchgoal][:dmg_alternativesmatch].presence || []
-    @goalstotal = LsdGoal.countrecords(session[:user_id])
+    @goalstotal = LsdGoal.count_records(session[:user_id])
     @old_alternatives = params[:matchalternatives].presence || []
 
     respond_to do |format|
@@ -81,13 +81,13 @@ class LsdDecisionmatchgoalsController < ApplicationController
 
   def set_user_goals_and_decision
     @lsd_usergoals = LsdGoal.listAll(session[:user_id])
-    @count = LsdDecisionmatchgoal.countrecords(session[:user_decision])
+    @count = LsdDecisionmatchgoal.count_records(session[:user_decision])
     @decision_id = session[:user_decision]
   end
 
   def handle_create_response(format)
     @temp = params[:lsd_decisionmatchgoal][:dmg_alternativesmatch].presence || []
-    @goalstotal = LsdGoal.countrecords(session[:user_id])
+    @goalstotal = LsdGoal.count_records(session[:user_id])
 
     @temp.each do |alternative|
       LsdDecisionlifematch.updateAlternativeGoalTotal(alternative, @goalstotal.to_i - (params[:g_importance].to_i - 1))
@@ -106,7 +106,7 @@ class LsdDecisionmatchgoalsController < ApplicationController
 
   def handle_update_response(format)
     @temp = params[:lsd_decisionmatchgoal][:dmg_alternativesmatch].presence || []
-    @goalstotal = LsdGoal.countrecords(session[:user_id])
+    @goalstotal = LsdGoal.count_records(session[:user_id])
     @old_alternatives = params[:matchalternatives].presence || []
 
     @total = @goalstotal.to_i - (params[:g_importance].to_i - 1)
@@ -133,7 +133,7 @@ class LsdDecisionmatchgoalsController < ApplicationController
   end
 
   def redirect_based_on_goal_count(format)
-    if LsdDecisionmatchgoal.countrecords(session[:user_decision]) == @goalstotal
+    if LsdDecisionmatchgoal.count_records(session[:user_decision]) == @goalstotal
       format.html { redirect_to new_lsd_decisionmatchsituations_path }
     else
       format.html { redirect_to new_lsd_decisionmatchgoals_path }

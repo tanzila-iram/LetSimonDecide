@@ -1,0 +1,135 @@
+<%= hidden_field_tag "lsd_decisionscorefactor[dsf_total]", "0" %>
+
+<div id="content_2cols">
+  <div id="content_yellow">
+    <div id="upcontent_orange">
+      <%= t 'section.Score_Factors.title_score_factors' %><br />
+    </div>
+    <div class="note_orangesup_back">
+      <div class="note_orangesup">
+        <%= t 'section.Score_Factors.txt_instructions_score_factors' %><br />
+      </div>
+      <div id="endcontent_orange">
+        <%= image_tag asset_path("down-orange.jpg"), alt: ".." %>
+      </div>
+    </div>
+    <div class="note_yellow">
+      <table width="657" border="0" cellspacing="10" cellpadding="0">
+        <tr>
+          <td width="25">&nbsp;</td>
+          <td height="31" colspan="3" align="center" style="background: url('<%= asset_path('background-score.jpg') %>')">
+            <h4><%= @actualAlternative_name %></h4>
+          </td>
+        </tr>
+
+        <% temp = "" %>
+        <% @lsd_decisionfactor.each do |factor| %>
+          <% temp += "|#{factor.id}" %>
+          <tr>
+            <td>
+              <%= image_tag asset_path("icon1-small.gif"), width: "21", height: "21" %>
+            </td>
+            <td width="258" height="39" style="background: url('<%= asset_path('background-score2.jpg') %>')">
+              &nbsp;&nbsp;<%= factor.df_name %>
+            </td>
+            <td width="241" align="center" style="background: url('<%= asset_path('background-score4.jpg') %>')">
+              <% 1.upto(5) do |i| %>
+                <%= image_tag asset_path(i <= @factorscores[factor.id.to_s].to_i ? "medium_red_star.gif" : "medium_white_star.gif"), width: "40", height: "31" %>
+              <% end %><br />
+              <% 1.upto(5) do |i| %>
+                <%= radio_button_tag factor.id, i, @factorscores[factor.id.to_s] == i.to_s %>
+              <% end %>
+            </td>
+            <td width="81" align="left" valign="middle" style="background: url('<%= asset_path('background-score3.jpg') %>')">
+              <strong>&nbsp;&nbsp;&nbsp;$term.Page50.text28</strong> 
+              <span class="txt_score_best">$term.Page50.text29</span>
+            </td>
+          </tr>
+        <% end %>
+
+        <tr>
+          <td colspan="4" align="center">
+            <br /><br />
+            <%= t 'section.Score_Factors.txt_check_the_logic' %>
+            <br /><br /><br />
+          </td>
+        </tr>
+        <tr>
+          <td>&nbsp;</td>
+          <td colspan="3">
+            <table width="600" border="0" cellspacing="0" cellpadding="0">
+              <tr>
+                <td width="154" height="21" align="center" style="background: url('<%= asset_path('background-score5.jpg') %>')">
+                  $term.Page50.text43
+                </td>
+                <td align="center">
+                  <%= t 'section.Score_Factors.txt_phrase_scores' %>
+                </td>
+                <td width="154" align="center" style="background: url('<%= asset_path('background-score5.jpg') %>')">
+                  $term.Page50.text45
+                </td>
+                <td width="70" align="center">
+                  <%= t 'section.Score_Factors.txt_phrase_for' %>
+                </td>
+                <td width="154" align="center" style="background: url('<%= asset_path('background-score5.jpg') %>')">
+                  $term.Page50.text47
+                </td>
+              </tr>
+            </table>
+          </td>
+        </tr>
+        <tr>
+          <td>&nbsp;</td>
+          <td colspan="3" align="right">
+            <br />
+            <table width="160" border="0" align="right" cellpadding="0" cellspacing="0">
+              <tr>
+                <td><%= t 'section.Score_Factors.hlp_did_you_know' %></td>
+                <td><%= link_to image_tag(asset_path("advice_button.jpg"), border: 0), "#" %></td>
+              </tr>
+            </table>
+          </td>
+        </tr>
+      </table>
+    </div>
+    <div class="note_inf_yellow">
+      <%= image_tag asset_path("down-yellow.jpg"), alt: "..", width: "685", height: "10" %>
+    </div>
+    <div class="space"></div>
+  </div>
+  <div id="endcontent_yellow">
+    <table width="715" border="0" cellpadding="10" cellspacing="0" bgcolor="#EB8D00">
+      <tr>
+        <td width="39" align="center">
+          <%= link_to t('navigation.back'), lsd_decisions_path + "/show/decisionprocess" %>
+        </td>
+        <td width="1" class="txt_base">
+          <%= image_tag asset_path("spacer.gif"), alt: "..", width: "1", height: "33" %>
+        </td>
+        <td width="188">
+          <%= link_to t('navigation.come_back_later'), "#" %>
+        </td>
+        <td width="2">
+          <%= image_tag asset_path("spacer.gif"), alt: "..", width: "1", height: "33" %>
+        </td>
+        <td width="279" align="right">
+          <span class="txt_base">
+            <%= t 'navigation.click_next' %><br />
+            <%= t 'section.Match_Goals.title_match_goals' %>
+          </span>
+        </td>
+        <td width="6">
+          <%= image_tag asset_path("spacer.gif"), alt: "..", width: "1", height: "33" %>
+        </td>
+        <td width="60">
+          <%= link_to t('navigation.next'), "#", onclick: "javascript:jQuery('#edit_lsd_decisionscorefactor_<%= @actualAlternative %>').trigger('submit');", class: "submit", alt: t('navigation.next') %>
+        </td>
+      </tr>
+    </table>
+    <table width="715" border="0" cellspacing="0" cellpadding="0">
+      <tr>
+        <td><%= image_tag asset_path("foot-orange2.gif"), width: "715", height: "8" %></td>
+      </tr>
+    </table>
+  </div>
+</div>

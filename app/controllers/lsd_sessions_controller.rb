@@ -8,8 +8,8 @@ class LsdSessionsController < ApplicationController
   def new
     @simonbubble = if flash[:loginunsucess].present? && flash[:loginunsucess] == 1
                      t("section.SimonBubble.login_wrongpassword")
-    elsif flash[:checksession].present?
-                     t("section.SimonBubble.login_checksession")
+    elsif flash[:check_session].present?
+                     t("section.SimonBubble.login_check_session")
     else
                      ""
     end
@@ -22,14 +22,14 @@ class LsdSessionsController < ApplicationController
 
     @text = if flash[:loginunsucess].present? && flash[:loginunsucess] == 1
               t("section.Login.txt_msg_check_capslock_key")
-    elsif flash[:checksession].present?
-              t("section.Login.txt_msg_checksession")
+    elsif flash[:check_session].present?
+              t("section.Login.txt_msg_check_session")
     else
               t("section.Login.txt_msg_login")
     end
 
     @Breadcrumbs = if flash[:loginunsucess].present? && flash[:loginunsucess] == 1
-                    t("Breadcrumbs.session_verifyuser")
+                    t("Breadcrumbs.session_verify_user")
     else
                     t("topbar.sign_in")
     end
@@ -70,7 +70,7 @@ class LsdSessionsController < ApplicationController
         @lsd_user_id = LsdUser.find_by_login(params[:login])
         session[:user_id] = @lsd_user_id.id
 
-        @profile = LsdUserprofile.getresumerecord(session[:user_id])
+        @profile = LsdUserprofile.getresume_record(session[:user_id])
         if @profile.present?
           session[:locale] = params[:locale] || @profile.up_language
           session[:user_publicname] = @profile.up_publicname

@@ -115,11 +115,11 @@ class LsdEmailer < ApplicationMailer
     @user_message = message_params[:fkmsg]
 
     # Retrieve user-specific records
-    @g = LsdGoal.getresumerecord(user_id)
-    @cs = LsdCurrentsituation.getresumerecord(user_id)
-    @pt = LsdPersonalitytype.getresumerecord(user_id)
-    @fa = LsdFavoriteactivity.getresumerecord(user_id)
-    @ds = LsdDecisionstyle.getresumerecord(user_id)
+    @g = LsdGoal.getresume_record(user_id)
+    @cs = LsdCurrentsituation.getresume_record(user_id)
+    @pt = LsdPersonalitytype.getresume_record(user_id)
+    @fa = LsdFavoriteactivity.getresume_record(user_id)
+    @ds = LsdDecisionstyle.getresume_record(user_id)
 
     @actual_personality_dominant = @pt&.pt_dominanttype
     @actual_personality_alternative = @pt&.pt_alternativetype
@@ -147,7 +147,7 @@ class LsdEmailer < ApplicationMailer
     @lsd_decision = LsdDecision.decisionresume(decision)
     @alternatives = LsdDecisionalternative.listAll(decision)
     @factors = LsdDecisionfactor.listAll(decision)
-    @lsd_personality = LsdPersonalitytype.getresumerecord(user_id)
+    @lsd_personality = LsdPersonalitytype.getresume_record(user_id)
     @lsd_decisionstyle = LsdDecisionstyle.getdecisionstyle(user_id)
 
     @user_login = login

@@ -1,0 +1,132 @@
+<%= form_with url: lsd_currentsituations_path(@user_id), 
+    method: :put, 
+    class: "edit_lsd_currentsituation", 
+    id: "edit_lsd_currentsituation_#{@user_id}" do |f| %>
+  <%= hidden_field_tag :comeback, "0", id: "comeback" %>
+  <%= hidden_field_tag "lsd_currentsituation[cs_currentsituation]" %>
+
+  <div id="content_none">
+    <!-- Orange Content -->
+    <div id="upcontent_orange2">
+      <div class="nav_title"><%= t 'section.Situation.title_your_current_situation' %></div>
+      <div class="nav_buttons">
+        <%= button_tag type: "button", onclick: "validateSubmit()", class: "btn-save" do %>
+          <%= image_tag("#{session[:locale]}/button_nav_save_r.gif", 
+            alt: t('navigation.come_back_later'), 
+            title: t('navigation.back_later_title')) %>
+        <% end %>
+      </div>
+    </div>
+
+    <!-- Orange Note -->
+    <div class="note_orangesup_back2">
+      <div class="note_orangesup2">
+        <%= t 'section.Situation.txt_instructions_your_current_situation' %>
+        <div class="helplink">
+          <%= image_tag("arrow.gif", alt: "..", width: 5, height: 9) %>
+          <%= link_to t('Breadcrumbs.help'), "#", class: "lnk_helpbox", id: "lnk_help" %>
+        </div>
+      </div>
+      <div class="note_inf_orange2">
+        <%= image_tag("down-orange2.jpg", alt: "..", width: 543, height: 10) %>
+      </div>
+    </div>
+
+    <!-- Yellow Content -->
+    <div class="content_yellow2_no_padding">
+      <div class="space_small"></div>
+      <div class="note_yellow2">
+        <table class="current-situations" align="center" cellspacing="2">
+          <% i = 0
+             @actual_situations = "" %>
+          <% @lsd_currentsituation.each_with_index do |currentsituation, index| 
+             i += 1
+             @actual_situations += "|#{currentsituation.id}" %>
+            <tr>
+              <td align="center">
+                <%= image_tag("icon#{i}.gif", alt: "..", width: 32, height: 32) %>
+              </td>
+              <td align="center">
+                <div class="current_situation2">
+                  <%= text_field_tag "lsd_currentsituation_#{currentsituation.id}", 
+                    currentsituation.cs_currentsituation, 
+                    id: "#{i}", 
+                    class: "textfield_4", 
+                    size: 30, 
+                    maxlength: 50 %>
+                </div>
+              </td>
+            </tr>
+          <% end %>
+
+          <!-- Add empty rows up to 3 -->
+          <% while i < 3 
+               i += 1 %>
+            <tr>
+              <td align="center">
+                <%= image_tag("icon#{i}.gif", alt: "..", width: 32, height: 32) %>
+              </td>
+              <td align="center">
+                <div class="current_situation2">
+                  <%= text_field_tag "new_lsd_currentsituation_#{i}", "", 
+                    id: "#{i}", 
+                    class: "textfield_4", 
+                    size: 30, 
+                    maxlength: 50 %>
+                </div>
+              </td>
+            </tr>
+          <% end %>
+        </table>
+        <%= hidden_field_tag :actual_situations, @actual_situations %>
+      </div>
+      <div class="note_inf_yellow2"></div>
+      <div class="space_small"></div>
+    </div>
+
+    <!-- Footer with Navigation Buttons -->
+    <div id="endcontent_orange2">
+      <div class="nav_buttons_bottom">
+        <%= button_tag type: "button", onclick: "validateSubmit()", class: "btn-save" do %>
+          <%= image_tag("#{session[:locale]}/button_nav_save_r.gif", 
+            alt: t('navigation.come_back_later'), 
+            title: t('navigation.back_later_title')) %>
+        <% end %>
+      </div>
+    </div>
+  </div>
+<% end %>
+
+<!-- Error Message Section -->
+<div class="errorExplanation" id="errorExplanation">
+  <h2><%= t 'section.Factors.title_alert_update_message' %></h2>
+  <p><%= t 'section.Factors.txt_alert_update_message' %></p>
+</div>
+
+<!-- JavaScript Validation -->
+<script type="text/javascript">
+  $(document).ready(function() {
+    $('#endcontent_orange2').corners("bottom 9px");
+  });
+
+  function validate_submit() {
+    filled = 0;
+    flag = true;
+    $('.textfield_4').each(function() {
+      this.value = $.trim(this.value);
+      if (this.value != "") {
+        if (!validatewords([this.value]))  flag = false; // there are restricted words
+        filled++;
+      }
+    });
+    if (flag) {
+      if (filled > 0) 
+        $('#edit_lsd_currentsituation_<%= @user_id %>').trigger('submit');
+      else 
+        alert("<%= t 'Alerts.txt_min_1_current_situation' %>");
+    } else {
+      alert("<%= t 'Alerts.txt_review_restricted_words_life' %>");
+    }
+    return false;
+  }
+</script>

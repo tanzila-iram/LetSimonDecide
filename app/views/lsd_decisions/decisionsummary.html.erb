@@ -1,0 +1,1045 @@
+<script type="module">
+  const simonbubble = [
+    "<%= j t('section.SimonBubble.summary_analytics_tie_useall') %>",
+    "<%= j t('section.SimonBubble.summary_analytics_tie_email') %>",
+    "<%= j t('section.SimonBubble.summary_analytics_1_to_10') %>",
+    "<%= j t('section.SimonBubble.summary_analytics_10_to_30') %>",
+    "<%= j t('section.SimonBubble.summary_analytics_30_more') %>"
+  ];
+</script>
+ <div id="content_2cols">
+  <div id="content_yellow">
+    <div id="upcontent_orange">
+      <div class="nav_title"><%= t 'section.Summary_Analytics.title_summary' %></div>
+      <div class="nav_buttons">
+        <%= link_to lsd_decisions_path, class: 'nav_button' do %>
+          <%= image_tag "images/#{session[:locale]}/button_nav_back_r.gif", alt: t('navigation.back'), title: t('navigation.back_title') %>
+        <% end %>
+      </div>
+    </div>
+
+    <div class="note_orangesup_back">
+      <div class="space"></div>
+      <div class="note_orangesup"><%= t 'section.Summary_Analytics.txt_instructions_summary' %></div>
+      <div id="endcontent_orange"><%= image_tag "images/down-orange.jpg", alt: ".." %></div>
+    </div>
+
+    <div class="subtitle_green">
+      <table width="705" border="0" cellspacing="0" cellpadding="1">
+        <tr>
+          <td><%= t 'section.Decision_Process.title_inbox_decision_profile' %></td>
+          <td width="75" align="right"><%= button_to t('navigation.btn_save'), '#', class: 'button_print', onclick: 'share_ajax();' %></td>
+          <td width="75" align="right"><%= button_to t('navigation.btn_email'), '#', class: 'button_print', id: 'lnk_tip' %></td>
+          <td width="75" align="right"><%= button_to t('navigation.btn_print'), '#', class: 'button_print', onclick: 'window.print();' %></td>
+        </tr>
+      </table>
+    </div>
+
+    <div class="note_yellow_content1">
+      <div class="note_yellow_left">
+        <table style="padding-left:10px; height:281px;">
+          <tr>
+            <td>
+              <strong><%= t 'section.Decision_Process.txt_inbox_decision_profile_name' %>:</strong> <%= @lsd_decision.d_name %><br />
+              <strong><%= t 'section.Summary_Analytics.lbl_decision_date' %>:</strong> <%= @decisionCreateDate %><br />
+              <strong><%= t 'section.Decision_Process.txt_inbox_decision_profile_objective' %>:</strong> <%= @lsd_decision.d_objective %><br />
+              <strong><%= t 'section.Summary_Analytics.lbl_best_alternative' %>:</strong> <%= @bestalternative %><br /><br />
+
+              <table>
+                <tr>
+                  <td><strong><%= t "section.Decision_Profile.#{@lsd_decision.d_importance}" %></strong></td>
+                </tr>
+                <tr>
+                  <td>
+                    <% case @lsd_decision.d_importance.to_s %>
+                    <% when 'opt_importance_somewhat_important' %>
+                      <%= image_tag 'images/medium_red_star.gif', width: 40, height: 31 %>
+                      <%= image_tag 'images/medium_white_star.gif', width: 40, height: 31 %>
+                      <%= image_tag 'images/medium_white_star.gif', width: 40, height: 31 %>
+                    <% when 'opt_importance_important' %>
+                      <%= image_tag 'images/medium_red_star.gif', width: 40, height: 31 %> * 2
+                      <%= image_tag 'images/medium_white_star.gif', width: 40, height: 31 %>
+                    <% when 'opt_importance_very_important' %>
+                      <%= image_tag 'images/medium_red_star.gif', width: 40, height: 31 %> * 3
+                    <% end %>
+                  </td>
+                </tr>
+              </table><br />
+
+              <!-- Personality and Decision Style -->
+              <table>
+                <% if @lsd_personality.present? %>
+                  <tr>
+                    <td><%= image_tag "images/icon-small-#{@lsd_personality.pt_dominanttype}.gif", class: 'dominanttype' %><br />
+                      <%= t 'section.Personality.txt_inbox_dominant_summary' %>
+                      <div id="dom_tt"><%= @title_domiant %></div>
+                    </td>
+                    <td><%= image_tag "images/icon-small-#{@lsd_personality.pt_alternativetype}.gif", class: 'alternativetype' %><br />
+                      <%= t 'section.Personality.txt_inbox_alternative_summary' %>
+                      <div id="alt_tt"><%= @title_alternative %></div>
+                    </td>
+                  </tr>
+                <% end %>
+              </table>
+            </td>
+          </tr>
+        </table>
+      </div>
+      <!-- Form for Save and Share -->
+      <div class="note_yellow_right">
+        <%= form_with(model: @lsd_decision) do |f| %>
+          <div class="note_yellow5_summary">
+            <table>
+              <tr>
+                <td colspan="3"><strong><%= t 'section.Save.title_save' %></strong></td>
+              </tr>
+              <tr>
+                <td colspan="3"><%= t 'section.Save.txt_data_shared' %></td>
+              </tr>
+              <tr>
+                <td><%= radio_button_tag 'lsd_decision[d_useragree]', '1', @lsd_decision.d_useragree == 1 %> <%= t 'section.Save.opt_yes' %></td>
+                <td><%= radio_button_tag 'lsd_decision[d_useragree]', '0', @lsd_decision.d_useragree == 0 %> <%= t 'section.Save.opt_no' %></td>
+                <td><%= radio_button_tag 'lsd_decision[d_useragree]', '3', @lsd_decision.d_useragree == 3 %> <%= t 'section.Save.opt_not_sure' %></td>
+              </tr>
+            </table>
+          </div>
+        <% end %>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div class="note_yellow_content3">
+  <table width="720" border="0" cellspacing="0" cellpadding="0" class="tbl_prhideimg">
+    <tr>
+      <td><%= image_tag "top-orange9.jpg", width: 350, height: 9 %></td>
+      <td><%= image_tag "space1.jpg", width: 1, height: 9 %></td>
+      <% if @hidden_tools["hide_scores"] == 0 %>
+        <td><%= image_tag "top-orange9.jpg", alt: "..", width: 350, height: 9 %></td>
+      <% end %>
+    </tr>
+    <tr>
+      <td width="350" align="center" bgcolor="#FFFFFF">
+        <table width="320" border="0" align="center" cellpadding="2" cellspacing="4" class="tbl_prlists">
+          <% @alternatives.each_with_index do |decisionalternative, index| %>
+            <tr>
+              <td width="21" align="center"><%= image_tag "icon#{index + 1}-small.gif", width: 21, height: 21 %></td>
+              <td width="100%" height="22" class="whitetextbg">&nbsp;<%= decisionalternative.da_name %></td>
+            </tr>
+          <% end %>
+        </table>
+      </td>
+      <td>&nbsp;</td>
+      <% if @hidden_tools["hide_scores"] == 0 %>
+        <td width="350" align="center" bgcolor="#FFFFFF">
+          <table width="320" border="0" align="center" cellpadding="2" cellspacing="4" class="tbl_prlists">
+            <% @factors.each_with_index do |decisionfactor, index| %>
+              <tr>
+                <td width="21" align="center"><%= image_tag "icon#{index + 1}-small.gif", width: 21, height: 21 %></td>
+                <td width="100%" height="22" class="whitetextbg">&nbsp;<%= decisionfactor.df_name %></td>
+              </tr>
+            <% end %>
+            <% if @factors.empty? %>
+              <tr>
+                <td align="center"></td>
+                <td width="100%">No ha definido factores pero tiene la herramienta My Scores activa.</td>
+              </tr>
+            <% end %>
+          </table>
+        </td>
+      <% end %>
+    </tr>
+    <tr>
+      <td><%= image_tag "down-yellow9.jpg", width: 350, height: 9 %></td>
+      <td><%= image_tag "space1.jpg", width: 1, height: 9 %></td>
+      <% if @hidden_tools["hide_scores"] == 0 %>
+        <td><%= image_tag "down-yellow9.jpg", width: 350, height: 9 %></td>
+      <% end %>
+    </tr>
+  </table>
+</div>
+ 
+<div class="subtitle_green">
+  <table width="100%">
+    <tr>
+      <td><%= t('section.Summary_Analytics.title_inbox_overall') %></td>
+      <td class="helplink">
+        <%= link_to t('section.Summary_Analytics.lnk_how_simon_calculates_result'), "/pages/calculatesresult" %>
+      </td>
+    </tr>
+  </table>
+</div>
+
+<div class="note_yellow">
+  <table width="700" border="0" align="center" cellpadding="3" cellspacing="1" bgcolor="#dbb10c">
+    <tr>
+      <td align="center" bgcolor="#FFFFFF">
+        <%= image_tag "small_red_star.gif", width: 15, height: 15, border: 0 %> 
+        <strong><%= @name[@min_to_max.last[0]] %></strong> 
+        <%= t('section.Summary_Analytics.txt_table_scored') %>
+        <strong>
+          <% temp = number_with_precision(@percentaje, precision: 2, separator: '.') %>
+          <% if @hidden_tools["hide_scores"] == 0 && @percentaje >= 0 && @percentaje < 1 %>
+            <%= t('section.Summary_Analytics.txt_table_littlebit') %>
+          <% else %>
+            <%= temp %>%
+          <% end %>
+        </strong>
+        <%= t('section.Summary_Analytics.txt_table_difference') %>
+        <strong><%= @name[@min_to_max[-2][0]] %></strong>
+      </td>
+    </tr>
+  </table>
+</div>
+
+<div class="note_inf_yellow">
+  <%= image_tag "down-yellow.jpg", alt: "", width: 720, height: 10 %>
+</div>
+
+<div class="space"></div>
+
+<div class="note_yellow">
+  <table width="700" border="0" align="center" cellpadding="3" cellspacing="1" bgcolor="#dbb10c">
+    <tr>
+      <td width="20" align="center" bgcolor="#FFFFFF">1</td>
+      <td bgcolor="#FFFFFF">
+        <%= @name[@min_to_max.last[0]] %>
+        <%= image_tag "small_red_star.gif", width: 15, height: 15, border: 0 %>
+      </td>
+      <td align="left" width="350" bgcolor="#FFFFFF">
+        <%= image_tag "Line_table.jpg", width: ((@min_to_max.last[1] * @max_bar_size_new) / @dividedby).round, height: 15 %>
+      </td>
+      <td align="center" bgcolor="#FFFFFF">
+        <%= number_with_precision(@min_to_max.last[1], precision: 2, separator: '.') %>
+      </td>
+    </tr>
+    <% i = 1 %>
+    <% (@min_to_max.size - 2).downto(0) do |alternative| %>
+      <% i += 1 %>
+      <tr>
+        <td width="20" align="center" bgcolor="#FFFFFF"><%= i %></td>
+        <td bgcolor="#FFFFFF"><%= @name[@min_to_max[alternative][0]] %></td>
+        <td align="left" width="350" bgcolor="#FFFFFF">
+          <%= image_tag "Line_table.jpg", width: ((@min_to_max[alternative][1] * @max_bar_size_new) / @dividedby).round, height: 15 %>
+        </td>
+        <td align="center" bgcolor="#FFFFFF">
+          <%= number_with_precision(@min_to_max[alternative][1], precision: 2, separator: '.') %>
+        </td>
+      </tr>
+    <% end %>
+  </table>
+</div>
+
+<div class="space"></div>
+   <div class="note_yellow">
+  <% if @tools.size > 1 %>
+    <% i = 1 %>
+    <table width="700" border="0" align="center" cellpadding="0" cellspacing="0">
+      <tr>
+        <td height="20" valign="top">
+          <strong><%= t('section.Summary_Analytics.title_result_by_tool') %></strong>
+        </td>
+      </tr>
+    </table>
+
+    <table width="700" border="0" align="center" cellpadding="3" cellspacing="1" bgcolor="#dbb10c">
+      <tr class="title_table_mydecisions">
+        <td width="20" align="center" bgcolor="#FFFFFF">&nbsp;</td>
+        <td align="center" bgcolor="#FFFFFF">&nbsp;</td>
+        <td align="center" bgcolor="#FFFFFF">
+          <img src="/images/small_red_star.gif" width="15" height="15" border="0" />
+          <strong><%= @name[@min_to_max[-1][0]] %></strong>
+        </td>
+        <td align="center" bgcolor="#FFFFFF">&nbsp;</td>
+        <td align="center" bgcolor="#FFFFFF"><%= @name[@min_to_max[-2][0]] %></td>
+        <td align="center" bgcolor="#FFFFFF">&nbsp;</td>
+        <% if @min_to_max.size - 3 >= 0 %>
+          <td align="center" bgcolor="#FFFFFF"><%= @name[@min_to_max[-3][0]] %></td>
+          <td align="center" bgcolor="#FFFFFF">&nbsp;</td>
+        <% end %>
+      </tr>
+
+      <% if @tools.include?("chk_selectedtools_myscores") && (@factorsSort.any? && @factorsScore.any?) %>
+        <tr>
+          <td align="center" bgcolor="#FFFFFF"><%= i %></td>
+          <td bgcolor="#FFFFFF"><%= t('Breadcrumbs.decision_scorefactors') %></td>
+          <td align="left" width="100" bgcolor="#FFFFFF">
+            <img src="/images/Line_table.jpg" width="<%= ((@factorsScore[@min_to_max[-1][0]] * @max_bar_size_new) / @dividedby).round %>%" height="15" />
+          </td>
+          <td align="center" bgcolor="#FFFFFF"><%= number_with_precision(@factorsScore[@min_to_max[-1][0]], precision: 2) %></td>
+          <td align="left" width="100" bgcolor="#FFFFFF">
+            <img src="/images/Line_table.jpg" width="<%= ((@factorsScore[@min_to_max[-2][0]] * @max_bar_size_new) / @dividedby).round %>%" height="15" />
+          </td>
+          <td align="center" bgcolor="#FFFFFF"><%= number_with_precision(@factorsScore[@min_to_max[-2][0]], precision: 2) %></td>
+          <% if @min_to_max.size - 3 >= 0 %>
+            <td align="left" width="100" bgcolor="#FFFFFF">
+              <img src="/images/Line_table.jpg" width="<%= ((@factorsScore[@min_to_max[-3][0]] * @max_bar_size_new) / @dividedby).round %>%" height="15" />
+            </td>
+            <td align="center" bgcolor="#FFFFFF"><%= number_with_precision(@factorsScore[@min_to_max[-3][0]], precision: 2) %></td>
+          <% end %>
+        </tr>
+        <% i += 1 %>
+      <% end %>
+
+      <% if @tools.include?("chk_selectedtools_mylifematch") %>
+        <tr>
+          <td align="center" bgcolor="#FFFFFF"><%= i %></td>
+          <td bgcolor="#FFFFFF"><%= t('Breadcrumbs.decision_lifematch') %></td>
+          <td align="left" width="100" bgcolor="#FFFFFF">
+            <img src="/images/Line_table.jpg" width="<%= ((@lifematch[@min_to_max[-1][0]] * @max_bar_size_new) / @dividedby).round %>%" height="15" />
+          </td>
+          <td align="center" bgcolor="#FFFFFF"><%= number_with_precision(@lifematch[@min_to_max[-1][0]], precision: 2) %></td>
+          <td align="left" width="100" bgcolor="#FFFFFF">
+            <img src="/images/Line_table.jpg" width="<%= ((@lifematch[@min_to_max[-2][0]] * @max_bar_size_new) / @dividedby).round %>%" height="15" />
+          </td>
+          <td align="center" bgcolor="#FFFFFF"><%= number_with_precision(@lifematch[@min_to_max[-2][0]], precision: 2) %></td>
+          <% if @min_to_max.size - 3 >= 0 %>
+            <td align="left" width="100" bgcolor="#FFFFFF">
+              <img src="/images/Line_table.jpg" width="<%= ((@lifematch[@min_to_max[-3][0]] * @max_bar_size_new) / @dividedby).round %>%" height="15" />
+            </td>
+            <td align="center" bgcolor="#FFFFFF"><%= number_with_precision(@lifematch[@min_to_max[-3][0]], precision: 2) %></td>
+          <% end %>
+        </tr>
+        <% i += 1 %>
+      <% end %>
+    </table>
+  <% end %>
+</div>
+
+<div class="note_inf_yellow">
+  <img src="/images/down-yellow.jpg" alt="" width="720" height="10" />
+</div>
+
+<div id="btn_view_detail">
+  <div class="note_yellow6">
+    <table width="690" border="0" cellspacing="0" cellpadding="0">
+      <tr>
+        <td align="center">
+          <button class="button_bytool" onclick="document.getElementById('view_detail').style.display = 'block'; document.getElementById('btn_view_detail').style.display = 'none';">
+            <%= t('section.Summary_Analytics.btn_view_detail') %>
+          </button>
+        </td>
+      </tr>
+    </table>
+  </div>
+  <div class="note_inf_yellow">
+    <img src="/images/down-yellow.jpg" alt=".." width="720" height="10" />
+  </div>
+  <div class="space"></div>
+</div>
+
+<% if @tools.size == 1 %>
+  <script type="text/javascript">
+    document.addEventListener('DOMContentLoaded', function() {
+      document.getElementById('view_detail').style.display = 'block';
+    });
+  </script>
+<% end %>
+
+<% if (@alltools == 1 || @tools.include?("chk_selectedtools_myscores")) && @factorsSort.any? && @factorsScore.any? %>
+  <div class="space"></div>
+  <div class="note_yellow">
+    <table style="width: 700px; border: 0; margin: 0 auto;" cellpadding="0" cellspacing="0">
+      <tr>
+        <td>
+          <%= image_tag(asset_path("icon-my-scores-medium.gif"), alt: t('section.Score_Factors.lnk_score_factors_menuMain'), width: 46, height: 45, class: "ticon_summary") %>
+          <div class="title_summary"><%= t('section.Score_Factors.lnk_score_factors_menuMain') %></div>
+        </td>
+      </tr>
+      <tr>
+        <td style="height: 20px; vertical-align: top;"><strong><%= t('section.Summary_Analytics.title_result_by_factor') %></strong></td>
+      </tr>
+    </table>
+    <table style="width: 700px; border: 1px solid #dbb10c; margin: 0 auto; background-color: #dbb10c;" cellpadding="3" cellspacing="1">
+      <tr class="title_table_mydecisions">
+        <td style="width: 20px; text-align: center; background-color: #FFFFFF;">&nbsp;</td>
+        <td style="text-align: center; background-color: #FFFFFF;"><%= t('section.Summary_Analytics.txt_table_factors_ranked') %></td>
+        <td style="text-align: center; background-color: #FFFFFF;">
+          <%= @star_scores[0] %><strong><%= @name[@min_to_max.last[0]] %></strong>
+        </td>
+        <td style="text-align: center; background-color: #FFFFFF;">&nbsp;</td>
+        <td style="text-align: center; background-color: #FFFFFF;">
+          <%= @star_scores[1] %><%= @name[@min_to_max[-2][0]] %>
+        </td>
+        <td style="text-align: center; background-color: #FFFFFF;">&nbsp;</td>
+        <% if @min_to_max.size - 3 >= 0 %>
+          <td style="text-align: center; background-color: #FFFFFF;">
+            <%= @star_scores[2] %><%= @name[@min_to_max[-3][0]] %>
+          </td>
+          <td style="text-align: center; background-color: #FFFFFF;">&nbsp;</td>
+        <% end %>
+      </tr>
+      <% @factors.each_with_index do |factor, i| %>
+        <tr>
+          <td style="text-align: center; background-color: #FFFFFF;"><%= i + 1 %></td>
+          <td style="background-color: #FFFFFF;"><%= factor.df_name %></td>
+          <td style="text-align: left; width: 100px; background-color: #FFFFFF;">
+            <%= image_tag(asset_path("Line_table.jpg"), width: "#{((@factorsSort["#{@min_to_max.last[0]}_#{factor.id}"] * @max_bar_size) / 75).round}%", height: 15) %>
+          </td>
+          <td style="text-align: center; background-color: #FFFFFF;"><%= @factorsSort["#{@min_to_max.last[0]}_#{factor.id}"] %></td>
+          <td style="text-align: left; width: 100px; background-color: #FFFFFF;">
+            <%= image_tag(asset_path("Line_table.jpg"), width: "#{((@factorsSort["#{@min_to_max[-2][0]}_#{factor.id}"] * @max_bar_size) / 75).round}%", height: 15) %>
+          </td>
+          <td style="text-align: center; background-color: #FFFFFF;"><%= @factorsSort["#{@min_to_max[-2][0]}_#{factor.id}"] %></td>
+          <% if @min_to_max.size - 3 >= 0 %>
+            <td style="text-align: left; width: 100px; background-color: #FFFFFF;">
+              <%= image_tag(asset_path("Line_table.jpg"), width: "#{((@factorsSort["#{@min_to_max[-3][0]}_#{factor.id}"] * @max_bar_size) / 75).round}%", height: 15) %>
+            </td>
+            <td style="text-align: center; background-color: #FFFFFF;"><%= @factorsSort["#{@min_to_max[-3][0]}_#{factor.id}"] %></td>
+          <% end %>
+        </tr>
+      <% end %>
+      <tr>
+        <td style="text-align: center; background-color: #FFFFFF;">&nbsp;</td>
+        <td style="background-color: #FFFFFF;"><strong><%= t('section.Summary_Analytics.txt_total_points') %></strong></td>
+        <td style="text-align: center; background-color: #FFFFFF;">&nbsp;</td>
+        <td style="text-align: center; background-color: #FFFFFF;"><strong><%= number_with_precision(@total_scores[0], precision: 2, separator: '.') %></strong></td>
+        <td style="text-align: center; background-color: #FFFFFF;">&nbsp;</td>
+        <td style="text-align: center; background-color: #FFFFFF;"><strong><%= number_with_precision(@total_scores[1], precision: 2, separator: '.') %></strong></td>
+        <% if @min_to_max.size - 3 >= 0 %>
+          <td style="text-align: center; background-color: #FFFFFF;">&nbsp;</td>
+          <td style="text-align: center; background-color: #FFFFFF;"><strong><%= number_with_precision(@total_scores[2], precision: 2, separator: '.') %></strong></td>
+        <% end %>
+      </tr>
+    </table>
+  </div>
+  <div class="note_inf_yellow">
+    <%= image_tag(asset_path("down-yellow.jpg"), alt: "", width: 720, height: 10) %>
+  </div>
+<% end %>
+
+<% if @alltools == 1 || @tools.include?("chk_selectedtools_mylifematch") %>
+  <div class="space"></div>
+  <div class="note_yellow">
+    <table style="width: 700px; border: 0; margin: 0 auto;" cellpadding="0" cellspacing="0">
+      <tr>
+        <td>
+          <%= image_tag asset_path('icon-my-life-match-medium.gif'), alt: t('section.Select_Tool.lnk_life_match_menu'), width: 46, height: 45, class: 'ticon_summary' %>
+          <div class="title_summary"><%= t('section.Select_Tool.lnk_life_match_menu') %></div>
+        </td>
+      </tr>
+      <tr>
+        <td style="height: 20px; vertical-align: top;">
+          <strong><%= t('section.Summary_Analytics.title_result_by_lifematch') %></strong>
+        </td>
+      </tr>
+    </table>
+    <table style="width: 700px; border: 1px solid #dbb10c; margin: 0 auto; background-color: #dbb10c;" cellpadding="3" cellspacing="1">
+      <tr class="title_table_mydecisions">
+        <td style="width: 20px; text-align: center; background-color: #FFFFFF;">&nbsp;</td>
+        <td style="text-align: center; background-color: #FFFFFF;">&nbsp;</td>
+        <td style="text-align: center; background-color: #FFFFFF;">
+          <%= @star_life[0] %>
+          <strong><%= @name[@min_to_max.last[0]] %></strong>
+        </td>
+        <td style="text-align: center; background-color: #FFFFFF;">&nbsp;</td>
+        <td style="text-align: center; background-color: #FFFFFF;">
+          <%= @star_life[1] %>
+          <%= @name[@min_to_max[-2][0]] %>
+        </td>
+        <td style="text-align: center; background-color: #FFFFFF;">&nbsp;</td>
+        <% if @min_to_max.size - 3 >= 0 %>
+          <td style="text-align: center; background-color: #FFFFFF;">
+            <%= @star_life[2] %>
+            <%= @name[@min_to_max[-3][0]] %>
+          </td>
+          <td style="text-align: center; background-color: #FFFFFF;">&nbsp;</td>
+        <% end %>
+      </tr>
+      <% @lifematch.each_with_index do |(key, value), index| %>
+        <tr>
+          <td style="text-align: center; background-color: #FFFFFF;"><%= index + 1 %></td>
+          <td style="background-color: #FFFFFF;"><%= t("section.Match_#{key}.title_match_#{key}") %></td>
+          <% 3.times do |rank| %>
+            <% break if rank >= @min_to_max.size %>
+            <td style="text-align: left; width: 100px; background-color: #FFFFFF;">
+              <%= image_tag asset_path('Line_table.jpg'), width: ((value[@min_to_max[-(rank + 1)][0]] * @max_bar_size_new) / 25).round, height: 15 %>
+            </td>
+            <td style="text-align: center; background-color: #FFFFFF;"><%= value[@min_to_max[-(rank + 1)][0]] %></td>
+          <% end %>
+        </tr>
+      <% end %>
+      <tr>
+        <td style="text-align: center; background-color: #FFFFFF;">&nbsp;</td>
+        <td style="background-color: #FFFFFF;"><strong><%= t('section.Summary_Analytics.txt_total_points') %></strong></td>
+        <td style="text-align: center; background-color: #FFFFFF;">&nbsp;</td>
+        <% 3.times do |rank| %>
+          <% break if rank >= @min_to_max.size %>
+          <td style="text-align: center; background-color: #FFFFFF;">
+            <strong><%= number_with_precision(@total_life[rank], precision: 2, separator: '.') %></strong>
+          </td>
+          <td style="text-align: center; background-color: #FFFFFF;">&nbsp;</td>
+        <% end %>
+      </tr>
+    </table>
+  </div>
+  <div class="note_inf_yellow">
+    <img src="<%= asset_path('down-yellow.jpg') %>" alt="" width="720" height="10" />
+  </div>
+<% end %> <!-- End if life match is a selected tool -->
+
+<% if @alltools == 1 || @tools.include?("chk_selectedtools_mypointsofview") %>
+  <div class="space"></div>
+  <div class="note_yellow">
+    <table width="700" border="0" align="center" cellpadding="0" cellspacing="0">
+      <tr>
+        <td>
+          <img src="<%= asset_path('icon-my-points-of-view-medium.gif') %>" alt="<%= t('section.Match_Points_of_View.lnk_pointsofview_menu') %>" width="46" height="45" class="ticon_summary" />
+          <div class="title_summary">
+            <%= t('section.Match_Points_of_View.lnk_pointsofview_menu') %>
+          </div>
+        </td>
+      </tr>
+      <tr>
+        <td height="20" valign="top">
+          <strong><%= t('section.Summary_Analytics.title_result_by_points') %></strong>
+        </td>
+      </tr>
+    </table>
+    <table width="700" border="0" align="center" cellpadding="3" cellspacing="1" bgcolor="#dbb10c">
+      <tr class="title_table_mydecisions">
+        <td width="20" align="center" bgcolor="#FFFFFF">&nbsp;</td>
+        <td align="center" bgcolor="#FFFFFF">&nbsp;</td>
+        <td align="center" bgcolor="#FFFFFF">
+          <%= @star_points[0] %><strong><%= @name[@min_to_max[-1][0].to_s] %></strong>
+        </td>
+        <td align="center" bgcolor="#FFFFFF">&nbsp;</td>
+        <td align="center" bgcolor="#FFFFFF">
+          <%= @star_points[1] %><%= @name[@min_to_max[-2][0].to_s] %>
+        </td>
+        <td align="center" bgcolor="#FFFFFF">&nbsp;</td>
+        <% if @min_to_max.size > 2 %>
+          <td align="center" bgcolor="#FFFFFF">
+            <%= @star_points[2] %><%= @name[@min_to_max[-3][0].to_s] %>
+          </td>
+          <td align="center" bgcolor="#FFFFFF">&nbsp;</td>
+        <% end %>
+      </tr>
+
+      <% ["facts", "feelings", "pessimistic", "optimistic"].each_with_index do |type, index| %>
+        <tr>
+          <td align="center" bgcolor="#FFFFFF"><%= index + 1 %></td>
+          <td bgcolor="#FFFFFF"><%= t("section.Match_Points_of_View.title_match_#{type}points") %></td>
+          <td align="left" width="100" bgcolor="#FFFFFF">
+            <img src="<%= asset_path('Line_table.jpg') %>" style="width: <%= ((@pointsofView[@min_to_max[-1][0].to_s + "_#{type}"] * @max_bar_size) / 6).round %>%;" height="15" />
+          </td>
+          <td align="center" bgcolor="#FFFFFF"><%= @pointsofView[@min_to_max[-1][0].to_s + "_#{type}"] %></td>
+          <td align="left" width="100" bgcolor="#FFFFFF">
+            <img src="<%= asset_path('Line_table.jpg') %>" style="width: <%= ((@pointsofView[@min_to_max[-2][0].to_s + "_#{type}"] * @max_bar_size) / 6).round %>%;" height="15" />
+          </td>
+          <td align="center" bgcolor="#FFFFFF"><%= @pointsofView[@min_to_max[-2][0].to_s + "_#{type}"] %></td>
+          <% if @min_to_max.size > 2 %>
+            <td align="left" width="100" bgcolor="#FFFFFF">
+              <img src="<%= asset_path('Line_table.jpg') %>" style="width: <%= ((@pointsofView[@min_to_max[-3][0].to_s + "_#{type}"] * @max_bar_size) / 6).round %>%;" height="15" />
+            </td>
+            <td align="center" bgcolor="#FFFFFF"><%= @pointsofView[@min_to_max[-3][0].to_s + "_#{type}"] %></td>
+          <% end %>
+        </tr>
+      <% end %>
+
+      <tr>
+        <td align="center" bgcolor="#FFFFFF">&nbsp;</td>
+        <td bgcolor="#FFFFFF"><strong><%= t('section.Summary_Analytics.txt_total_points') %></strong></td>
+        <td align="center" bgcolor="#FFFFFF">&nbsp;</td>
+        <td align="center" bgcolor="#FFFFFF">
+          <strong><%= number_to_human(@total_points[0], precision: 2, separator: '.') %></strong>
+        </td>
+        <td align="center" bgcolor="#FFFFFF">&nbsp;</td>
+        <td align="center" bgcolor="#FFFFFF">
+          <strong><%= number_to_human(@total_points[1], precision: 2, separator: '.') %></strong>
+        </td>
+        <% if @min_to_max.size > 2 %>
+          <td align="center" bgcolor="#FFFFFF">&nbsp;</td>
+          <td align="center" bgcolor="#FFFFFF">
+            <strong><%= number_to_human(@total_points[2], precision: 2, separator: '.') %></strong>
+          </td>
+        <% end %>
+      </tr>
+    </table>
+  </div>
+  <div class="note_inf_yellow"><img src="/images/down-yellow.jpg" alt="" width="720" height="10" /></div>
+<% end  %> <!-- end if points of view is a selected tool-->
+
+<% if(@tools.size > 1) %>
+  <div id="btn_close_detail">
+      <div class="note_yellow6">
+        <table width="690" border="0" cellspacing="0" cellpadding="0">
+          <tr>
+            <td align="center"><label>
+              <input type="submit" name="button" class="button_bytool" value="<%=t 'section.Summary_Analytics.btn_close_detail'%>" onclick="$('#view_detail').hide(); $('#btn_view_detail').show();" />
+            </label></td>
+          </tr>
+        </table>		
+      </div>
+    <div class="note_inf_yellow"><img src="/images/down-yellow.jpg" alt="" width="720" height="10" /></div>
+  </div>
+<% end %> <!--@tools.size for close btn -->
+<div class="space"></div>
+</div>
+<% if @show_resources %>
+  <div class="subtitle_green" id="summarycomments">
+    <table class="w-full">
+      <tr>
+        <td>
+          <div id="subtitle_resoruces"><%= t('section.Decision_Resources.title_resources') %></div>
+        </td>
+      </tr>
+    </table>
+  </div>
+  
+  <!-- Section Resources -->
+  <div class="note_yellow simon_resources">
+    <table class="w-full" style="width: 710px; border: 0; margin-left: auto; margin-right: auto; background-color: #FFFFFF;">
+      <tr>
+        <td>&nbsp;</td>
+      </tr>
+      
+      <% if @checklist_resources.present? %>
+        <table class="w-full" style="width: 700px; border: 0; background-color: #FFFFFF;">
+          <tr>
+            <% cambio = 0 %>
+            <% @checklist_resources.each do |resource| %>
+              <% if cambio == 3 %>
+                <%= "</tr><tr>" %>
+                <% cambio = 0 %>
+              <% end %>
+              <td style="color: #FFFFFF; width: 33%;">
+                <div id="content_resource">
+                  <%= link_to resource.name == "foo" ? resource.resource : resource.name, "http://#{resource.resource}", target: "_new" %>
+                  <% if resource.sponsor == 1 %>
+                    <img src="/images/small_white_star.gif" alt="sponsor" width="16" height="17" class="with_tooltip" title="<%= t('pages.Resources.txt_sponsor') %>" />
+                  <% end %>
+                </div>
+              </td>
+              <% cambio += 1 %>
+            <% end %>
+          </tr>
+        </table>
+      <% end %>
+
+      <tr>
+        <td>&nbsp;&nbsp;</td>
+      </tr>
+      
+      <% if @commissions_resources.present? %>
+        <table class="w-full" style="width: 700px; border: 0; background-color: #FFFFFF;">
+          <tr>
+            <% cambio = 0 %>
+            <% @commissions_resources.each do |commresource| %>
+              <% if cambio == 3 %>
+                <%= "</tr><tr>" %>
+                <% cambio = 0 %>
+              <% end %>
+              <td style="color: #FFFFFF;">
+                <div>
+                  <%= commresource.resource %>
+                </div>
+              </td>
+              <% cambio += 1 %>
+            <% end %>
+          </tr>
+        </table>
+      <% end %>
+    </table>
+  </div>
+
+  <div class="note_inf_yellow">
+    <img src="/images/down-yellow.jpg" alt="Down Arrow" width="720" height="10" />
+  </div>
+  <div class="space"></div>
+  <!-- End Section -->
+<% end %>
+
+<!-- New Table Comments -->
+<div class="subtitle_green" id="summarycomments">
+  <table class="w-full">
+    <tr>
+      <td>
+        <div id="subtitle">
+          <%= t('section.Summary_Analytics.title_section_comments') %> (<%= @total_comments %>)
+        </div>
+      </td>
+    </tr>
+  </table>
+</div>
+<!-- End -->
+
+<div class="note_yellow">
+  <!-- Sección para agregar comentarios y resumen de Likes -->
+  <table class="w-full" style="width: 700px;">
+    <tr>
+      <td align="left" valign="top">
+        <%= form_with url: "", id: "comment_form", method: :post do %>
+          <table class="w-full" style="border: 0; cellpadding: 2; cellspacing: 0;">
+            <tr>
+              <td colspan="2" align="center">
+                <input id="lsd_decisioncomments_dc_name" name="lsd_decisioncomments[dc_name]" value="<%= session[:user_publicname].nil? ? '' : session[:user_publicname] %>" type="hidden" />
+                <input id="lsd_decisioncomments_dc_email" name="lsd_decisioncomments[dc_email]" value="<%= @user_login %>" type="hidden" />
+                <textarea class="lsd_decisioncomments" id="lsd_decisioncomments_dc_message" name="lsd_decisioncomments[dc_message]" cols="40" rows="2"></textarea>
+              </td>
+            </tr>
+            <tr>
+              <td colspan="2" align="center">
+                <input id="lsd_decisioncomments_lsd_decisions_id" name="lsd_decisioncomments[lsd_decisions_id]" type="hidden" value="<%= @decisionId %>" />
+              </td>
+            </tr>
+            <tr>
+              <td colspan="2" align="center">
+                <input type="button" name="button2" class="button_green_add_comment" value="<%= t('section.Summary_Analytics.btn_add_comment_owner') %>" onclick="validateSubmit();" />
+                &nbsp;&nbsp;<input id="replyall" type="checkbox" checked />&nbsp;<small><%= t('section.Summary_Analytics.txt_check_replyall') %></small>
+              </td>
+            </tr>
+          </table>
+        <% end %>
+      </td>
+      <td width="295" align="right" valign="top">
+        <div id="messageup" class="messagelike_hidden_2"><%= t('section.Summary_Analytics.title_likes_summary') %></div>
+        <table class="w-full" style="width: 120px;" align="right">
+          <tr>
+            <td align="center">
+            <%= image_tag @like_this_decision == 1 ? asset_path('icon_like_2.jpg') : asset_path('icon_like.gif'), alt: "" %>
+            </td>
+            <td width="1"><span class="line_yellow">|</span></td>
+            <td align="center">
+              <%= image_tag @like_this_decision == 2 ? asset_path('icon_unlike_2.jpg') : asset_path('icon_unlike.gif'), alt: "" %>
+            </td>
+            <td width="1"><span class="line_yellow">|</span></td>
+            <td align="center">
+              <%= image_tag @like_this_decision == 3 ? asset_path('icon_interrogation_2.jpg') : asset_path('icon_interrogation.gif'), alt: "" %>
+            </td>
+          </tr>
+          <tr>
+            <td align="center" id="count_like" class="icon-table-home"><%= (@likes_decision_2[0].nil?) ? "0" : @likes_decision_2[0] %></td>
+            <td></td>
+            <td align="center" id="count_unlike" class="icon-table-home"><%= (@likes_decision_2[1].nil?) ? "0" : @likes_decision_2[1] %></td>
+            <td></td>
+            <td align="center" id="count_nolike" class="icon-table-home"><%= (@likes_decision_2[2].nil?) ? "0" : @likes_decision_2[2] %></td>
+          </tr>
+        </table>
+        <div id="messagelike" class="messagelike_hidden" style="display:none;">&nbsp;</div>
+      </td>
+    </tr>
+  </table>
+  <!-- div del formulario para enviar comentarios a las decisiones -->
+  <div id="addcomment_2" style="display:none;"></div>
+  <!-- end -->
+  <% if @comments.present? %>
+    <table class="w-full">
+      <tr>
+        <td valign="top">
+          <div id="last_insert_comment"></div>
+          <table class="w-full" style="width: 689px;">
+            <% @lsd_decisioncomments.each do |comment| %>
+              <tr>
+                <td align="left" valign="top">
+                  <table class="w-full" style="border: 0; cellpadding: 0; cellspacing: 0;">
+                    <tr>
+                      <td height="20" align="left" valign="top">
+                        <strong><%= comment.dc_name %><%= comment.dc_owner.to_i == 1 ? "&nbsp;(#{t('section.Summary_Analytics.txt_comment_owner')})" : "" %></strong><br />
+                        <small><%= comment.dc_creationdate.to_s[0, 10] %></small>
+                      </td>
+                      <td width="135" align="right">
+                        <% if comment.state.to_s == "active" %>
+                          <% if comment.dc_owner.to_i == 1 %>
+                            <div id="link_reportabuse_<%= comment.id %>">
+                              <%= link_to t('section.Summary_Analytics.lnk_delete_comment'), { controller: "lsd_decisions", action: "destroycommentdecision", id: comment.id }, confirm: t('section.Summary_Analytics.txt_confirm_delete') %>
+                            </div>
+                          <% else %>
+                            <div id="link_reportabuse_<%= comment.id %>">
+                              <a href="javascript:;" onclick="reportAbuseComment('<%= comment.id %>', '<%= comment.dc_message.gsub(/'/, "_") %>', '<%= @user_public_name %>', '<%= @user_login %>');"><%= t('pages.Public_Decisions.btn_report_abuse') %></a>&nbsp;&nbsp;<span class="line_yellow">|</span>&nbsp;&nbsp;<%= link_to t('section.Summary_Analytics.lnk_delete_comment'), { controller: "lsd_decisions", action: "destroycommentdecision", id: comment.id }, confirm: t('section.Summary_Analytics.txt_confirm_delete') %>
+                            </div>
+                          <% end %>
+                        <% else %>
+                          <div id="link_reportabuse_<%= comment.id %>">
+                            <%= t('section.Summary_Analytics.txt_reportedabuse_comment') %>&nbsp;&nbsp;<span class="line_yellow">|</span>&nbsp;&nbsp;<%= link_to t('section.Summary_Analytics.lnk_delete_comment'), { controller: "lsd_decisions", action: "destroycommentdecision", id: comment.id }, confirm: t('section.Summary_Analytics.txt_confirm_delete') %>
+                          </div>
+                        <% end %>
+                      </td>
+                    </tr>
+                  </table>
+                </td>
+              </tr>
+              <tr>
+                <td class="table_comments"><%= comment.dc_message %></td>
+              </tr>
+            <% end %>
+          </table>
+        </td>
+      </tr>
+    </table>
+  <% else %>
+    <div id="last_insert_comment"></div>
+    <table class="w-full" id="withoutcomment" align="center">
+      <tr>
+        <td align="center" valign="top"><%= t('section.Summary_Analytics.txt_no_comments') %></td>
+      </tr>
+    </table>
+  <% end %>
+</div>
+
+<div class="note_inf_yellow">
+  <img src="<%= asset_path('down-yellow.jpg') %>" alt="Down Arrow" width="720" height="10" />
+</div>
+<div class="space"></div>
+<div id="endcontent_yellow">
+  <div class="nav_buttons_bottom">
+   <%= link_to(image_tag(asset_path("#{session[:locale]}/button_nav_back_r.gif"), alt: t('navigation.back'), title: t('navigation.back_title')), lsd_decisions_path) %>
+  </div>
+</div>
+
+<% if @lsd_decision.d_blocked %>
+  <div id="sidebar_summary_show_content">
+    <div id="sidebar_summary_show">
+      <div align="left">
+        <%=t 'section.My_Decisions.txt_blocked_decision' %>
+        <%=link_to "#{t 'section.My_Decisions.lnk_copyfromsummary'}", 
+        lsd_decisions_path+"/show/decisiongoto?cb="
+        +@lsd_decision.d_seccioncomeback.to_s+"&d="
+        +@lsd_decision.id.to_s+"&n="
+        +@lsd_decision.d_name.to_s+"&bd="
+        +@lsd_decision.d_blocked.to_s+"&bo="
+        +@lsd_decision.d_bestoption.to_s+"&fflag="
+        +@lsd_decision.d_factorflag.to_s+"&c=1" %> 
+      </div>
+    </div>
+  </div>	
+<% end %>
+
+<% if(@percentaje.present?) 
+    @percentaje = !@percentajefactor.nil? ? @percentajefactor : ( !@percentajelifematch.nil? ? @percentajelifematch : @percentajepointsofView)
+    end %>
+  <% if @sendEmailOk ==1 %>
+  <div class="errorExplanation" id="errorExplanation"><h2><%=t 'section.Summary_Analytics.title_summary'%></h2><p><%=t 'section.Summary_Analytics.txt_send_email_alert'%></p></div>
+  <script type="text/javascript">
+  $(document).ready(function() {
+    $('#errorExplanation').append($("<div style='text-align: center'><input type='button' value='OK' class='jqmClose' /></div>"));
+    $('#errorExplanation').jqmShow();
+  });
+  </script>  
+<% end %>
+  /////
+<div id="previewframe" class="jqmPreview" style="display: none">
+	<a href="#" class="jqmClose"><%=t 'Helpdialog.close' %></a>
+	<div class="jqmnTitle"><h3><%=t 'section.Summary_Analytics.lnk_how_simon_calculates_result'%></h3></div>
+	<iframe id="previewcontent" src=""></iframe>
+</div>
+
+<div class="errorExplanation" id="alert_nextbutton">
+	<h2><%=t 'section.Summary_Analytics.title_alert_next_button' %></h2>
+	<p><%=t 'section.Summary_Analytics.txt_alert_next_button' %></p>
+	<div style='text-align: center'><input type='button' value='ok' class='jqmClose' /></div>
+</div>
+
+<div class="errorExplanation" id="alert_share_ajax">
+	<h2><%=t 'section.Summary_Analytics.title_share_summary_alert' %></h2>
+	<p><%=t 'section.Summary_Analytics.txt_share_summary' %></p>
+	<div style='text-align: center'><input type='button' value='ok' class='jqmClose' /></div>
+</div>
+
+<div id="previewframe" class="jqmPreview" style="display: none">
+	<a href="#" class="jqmClose"><%=t 'Helpdialog.close' %></a>
+	<div class="jqmnTitle"><h3><%=t 'Helpdialog.preview' %></h3></div>
+	<iframe id="previewcontent" src=""></iframe>
+</div>
+  
+<script type="text/javascript">
+	$(document).ready(function() {
+      <% if @lsd_decision.d_public.to_i == 2 %>
+        $("a:not(:radio)").click(function() {
+          window.location='<%= lsd_decisions_path+"/show/decisionsummary#upcontent_orange" %>';
+          $('#alert_nextbutton').jqm({
+                  overlay: 20,
+                  modal: true,
+                  onShow: function(h){ h.w.fadeIn('normal');},
+                  onHide: function(h){h.w.fadeOut("slow", function(){ if (h.o) h.o.remove();}); }
+          });
+          $('#alert_nextbutton').jqmShow();
+          //alert('Please, First share and agree your decision!');
+          return false;
+        });
+
+      <% end %>
+
+      /*$('#link_preview').click(function() {
+        $('#previewframe').jqmShow();
+        return false;
+      });*/
+
+      var loadInIframeModal = function(hash) {
+			var $trigger = $(hash.t);
+			var $modal = $(hash.w);
+                        var myUrl = '/decision-making/<%= (@lsd_decision.lsd_checklist_id.to_i == 0 ? (@lsd_decision.d_language.to_s=="en-US" ? "help-me-decide" : "ayudame-a-decidir") : "#{@lsd_decision.d_name.to_s.strip.gsub(/COPY-/, "").gsub(/\s/, "-").gsub(/[^\w-]/, '').downcase}") %>/<%= session[:user_decision]%>?preview=1';
+			var myTitle= 'Title';
+			var $modalContent = $("iframe", $modal);
+			$('#previewframe').css('height', '90%');
+			$modalContent.html('').attr('src', myUrl);
+			$modal.fadeIn();
+		}
+		$('#previewframe').jqm({
+			overlay: 50,
+			modal: true,
+			target: '#jqmContent',
+			onShow: loadInIframeModal,
+			onHide: function(h) {
+				h.w.fadeOut("slow",function() { if(h.o) h.o.remove(); });
+			}
+		});
+
+		//CODE FOR SUMMARY EMAIL
+		var emailclosed = true;
+		$('#emaildialog').jqDrag('.jqDrag').jqm({ 
+			overlay: 0,
+			onShow: function(t) {
+				tbpos = $('#lnk_tip').offset();
+				$('#emaildialog').css({left: parseInt(tbpos.left)-105 +'px', top: parseInt(tbpos.top)+ 28 +'px'});
+				t.w.fadeIn('slow');
+				emailclosed = !emailclosed;
+			},
+			onHide: function(t) {
+				t.w.fadeOut("slow", function() { if(t.o) t.o.remove(); }); 
+				emailclosed = !emailclosed;
+			} 
+		});
+		$('#lnk_tip').click(function() {
+			if(emailclosed) {
+				$('#emaildialog').jqmShow();
+				$('#emailfrom').trigger('blur');
+			} else {
+				$('#emaildialog').jqmHide();
+			}
+			return false;
+		});
+
+		$('.background154, .background600, .whitetextbg').corners();
+		$('#endcontent_yellow').corners("bottom 9px");
+		summary_simonbubble(<%=@percentaje%>, '<%=@lsd_decision.d_selectedtools_text%>');
+		$('#simon_tooltip').show();
+				
+		<% if @lsd_decision.d_blocked %>
+			$('#simon_tooltip').hide();
+			$('#menu_left').hide();
+			$('#sidebar_summary_show').corners("9px");
+		<% end %>
+		
+		$('.dominanttype, .alternativetype').hover(function() {
+			toggle_tip(this, 'show');
+		},
+		function() {
+			toggle_tip(this, 'hide');
+		});
+		
+		<% if @alert_nextbutton==1 %>
+			$('#alert_nextbutton').jqm({
+				overlay: 20,
+				modal: true,
+				onShow: function(h){ h.w.fadeIn('normal');},
+				onHide: function(h){h.w.fadeOut("slow", function(){ if (h.o) h.o.remove();}); }
+			});
+			$('#alert_nextbutton').jqmShow();
+		<% end %>
+	});
+	function toggle_tip(cont, action) {
+		//alert($(cont).attr('id') +' - '+ action);
+		if($(cont).is('.dominanttype'))
+			thetip = $('#dom_tt');
+		else
+			thetip = $('#alt_tt');
+		if(action == 'show') {
+			offset = $(cont).offset();
+			thetop = offset['top']+100;
+			left = offset.left - 10;
+			thetip.css({top: thetop, left: left}).fadeIn('slow');
+		} else
+			thetip.fadeOut();
+	}
+
+        function report_abuse_comment(public_name, user_login, decision_id, dc_name, dc_email, comment, id){
+          //alert(public_name+' '+user_login+' '+decision_id+' '+dc_name+' '+dc_email+' '+comment);
+          if(confirm('<%=t 'section.Summary_Analytics.txt_confirm_reportabuse'%>')){
+            $.ajax({
+              type: "POST",
+              url: "<%= url_for(:action => 'reportabusecomment', :controller => 'lsd_decisions') %>",
+              async:true,
+              data: "public_name="+public_name+"&user_login="+user_login+"&decision_id="+decision_id+"&dc_name="+dc_name+"&dc_email="+dc_email+"&comment="+comment+"&id="+id+"&authenticity_token="+encodeURIComponent(AUTH_TOKEN),
+              success: function(datos){
+                $('#link_reportabuse_'+id).html("Reported&nbsp;&nbsp;<span class=\"line_yellow\">|</span>&nbsp;&nbsp;<a href=\"/lsd_decisions/destroycommentdecision/"+id+"\" onclick=\"return confirm('Are you sure you want to delete this comment?');\">Delete</a>");
+                alert(""+datos);
+              }});
+          }
+        }
+
+        function validate_submit() {
+		twords = $('#lsd_decisioncomments_dc_message').val().split(' ');
+		if(twords.length > 1){
+      var dc_name = $("#lsd_decisioncomments_dc_name").val();
+      var dc_email = $("#lsd_decisioncomments_dc_email").val();
+      var dc_mess = $("#lsd_decisioncomments_dc_message").val();
+      var dc_id = $("#lsd_decisioncomments_lsd_decisions_id").val();
+      var replyall = "off";
+      if($('#replyall').attr('checked')){
+        replyall = "on";
+      }
+      var varpost = 'replyall='+replyall+'&lsd_decisioncomments[dc_name]='+dc_name+'&lsd_decisioncomments[dc_email]='+dc_email+'&lsd_decisioncomments[dc_message]='+dc_mess+'&lsd_decisioncomments[lsd_decisions_id]='+dc_id+'&summary=1&authenticity_token='+encodeURIComponent(AUTH_TOKEN)+''
+
+      $.ajax({
+        type: "POST",
+        url: "<%= url_for(:action => 'commentdecision', :controller => 'lsd_decisions') %>",
+        async:true,
+        data: varpost,
+        success: function(datos){
+            //$('#last_insert_comment').append(datos);
+            datos = datos.split('||');
+            $('#last_insert_comment').prepend(datos[0]);
+            $('#subtitle').html(datos[1]);
+            $('#addcomment_2').hide();
+            //$('#commenthide').hide();
+            //$('#commentshow').show();
+            $('#withoutcomment').hide();
+            $("#lsd_decisioncomments_dc_message").val('');
+            //alert(''+$('#subtitle').contains());
+        }
+    });
+      //$('#comment_form').trigger('submit');
+    }
+		else
+     alert('<%=t 'section.Summary_Analytics.txt_comment_null' %>');
+		return false;
+	}
+
+  function share_ajax(){
+    //alert(''+$(':radio[name="lsd_decision[d_useragree]"]:checked').val());
+    //if($(':radio[name="lsd_decision[d_useragree]"]:checked').length != 0){
+      if($(':radio[name="lsd_decision[d_public]"]:checked').length != 0){
+        
+        var d_public = $(':radio[name="lsd_decision[d_public]"]:checked').val();
+        var d_useragree = $(':radio[name="lsd_decision[d_useragree]"]:checked').val();
+        if (d_useragree===undefined){
+          d_useragree = 2;
+        }
+        var varpost = 'render=1&chk=0&save_decision=1&lsd_decision[d_public]='+d_public+'&lsd_decision[d_useragree]='+d_useragree+'&authenticity_token='+encodeURIComponent(AUTH_TOKEN)+''
+
+        $.ajax({
+          type: "PUT",
+          url: "<%= url_for(:action => 'update', :controller => 'lsd_decisions', :id => @lsd_decision.id ) %>",
+          async:true,
+          data: varpost,
+          success: function(datos){
+
+              window.location='<%= lsd_decisions_path %>';
+              /*$('#alert_share_ajax').jqm({
+                      overlay: 20,
+                      modal: true,
+                      onShow: function(h){ h.w.fadeIn('normal');},
+                      onHide: function(h){h.w.fadeOut("slow", function(){ if (h.o) h.o.remove(); location.reload(); }); }
+              });
+              $('#alert_share_ajax').jqmShow();*/
+          }
+        });
+      }
+      else
+        alert("<%=t 'Alerts.txt_decision_share'%>");
+    /*}
+    else
+      alert("<%=t 'Alerts.txt_decision_share'%>");*/
+  }
+</script>

@@ -8,7 +8,7 @@ class LsdTestimonial < ApplicationRecord
 
   # Home page testimonial
   def self.hometestimonial(locale)
-    testimonial = where(lang: locale, t_flag: 1).pluck(:t_testimonial, :t_author).first
-    testimonial || ""
+    res = find_by_sql(["SELECT T.t_testimonial, T.t_author FROM lsd_testimonials T WHERE T.t_flag = 1 and T.lang='"+"#{locale}"+"'"])
+    res ? res[0] : ""
   end
 end

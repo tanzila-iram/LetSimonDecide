@@ -80,10 +80,12 @@ gem "sidekiq" # Background job processing
 
 gem "dotenv-rails", groups: [ :development, :test ]
 
+
 # Development Group
 group :development do
   gem "bootsnap", require: false # Speed up boot time
   gem "web-console" # Rails console in the browser
+  gem "letter_opener"
 end
 
 # Development and Test Group

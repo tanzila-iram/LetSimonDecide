@@ -1,0 +1,164 @@
+<<%= form_with model: @lsd_personalitytype, local: true do |f| %>
+  <%= hidden_field_tag :comeback, "0" %>
+  <%= f.hidden_field :pt_dominanttype, id: "dominanttype" %>
+  <%= f.hidden_field :pt_alternativetype, id: "alternativetype" %>
+
+  <div id="content_none">
+    <div id="upcontent_orange2" style="background-color: orange; padding: 10px;">
+      <div class="nav_title" style="font-weight: bold;"><%= t 'section.Personality.title_your_personality_type' %></div>
+      <div class="nav_buttons" style="margin-top: 10px;">
+        <%= link_to image_tag(asset_path("images/#{session[:locale]}/button_nav_back.gif"), alt: t('navigation.back'), title: t('navigation.back_title'), style: "margin-right: 5px;"), new_lsd_currentsituation_path %>
+        <%= link_to image_tag(asset_path("images/#{session[:locale]}/button_nav_save.gif"), alt: t('navigation.come_back_later'), title: t('navigation.back_later_title'), style: "margin-right: 5px;"), "#", onclick: "$('#comeback').val(1);validate_submit();return false;" %>
+        <%= link_to image_tag(asset_path("images/#{session[:locale]}/button_nav_next.gif"), alt: t('navigation.next'), title: t('navigation.next_title'), style: "margin-right: 5px;"), "#", onclick: "$('#comeback').val(0);validate_submit();return false;" %>
+      </div>
+    </div>
+
+    <div class="note_orangesup_back2" style="background-color: orange; padding: 10px; margin-top: 10px;">
+      <div class="note_orangesup2">
+        <%= t 'section.Personality.txt_instructions_your_personality_type' %><br />
+        <div class="helplink" style="margin-top: 10px;">
+          <%= link_to "#{t 'section.Personality.btn_need_help_defining_your_personality'}", lsd_personalitytypes_path+"/new/helplist", style: "margin-right: 10px;" %>
+          <%= image_tag(asset_path("images/arrow.gif"), alt: "..", width: 5, height: 9, style: "vertical-align: middle; margin-right: 5px;") %>
+          <%= link_to t('Breadcrumbs.help'), "#", class: "lnk_helpbox", id: "lnk_help" %>
+        </div>
+      </div>
+      <div class="note_inf_orange2"><%= image_tag(asset_path("images/down-orange2.jpg"), alt: "..", width: 543, height: 10) %></div>
+    </div>
+
+    <div class="content_yellow2_no_pading" style="background-color: yellow; padding: 10px; margin-top: 10px;">
+      <div class="space_small" style="height: 10px;"></div>
+      <div class="note_yellow2" style="background-color: yellow; padding: 10px;">
+        <br />
+        <table style="width: 300px; margin: auto; border: 0; padding: 0;">
+          <tr>
+            <td id="cont_dominant" class="dropcontainer" style="width: 128px; height: 128px;"></td>
+            <td style="width: 50px;"></td>
+            <td id="cont_alternative" class="dropcontainer" style="width: 128px; height: 128px;"></td>
+          </tr>
+          <tr>
+            <td style="text-align: center; vertical-align: middle; height: 28px; background-color: #ccc; font-weight: bold;">
+              <%= t 'section.Personality.txt_inbox_dominant' %>
+            </td>
+            <td></td>
+            <td style="text-align: center; vertical-align: middle; background-color: #ccc; font-weight: bold;">
+              <%= t 'section.Personality.txt_inbox_alternative' %>
+            </td>
+          </tr>
+        </table>
+        <br />
+        <table style="width: 515px; border: 0; margin: auto;">
+          <% ["monkey", "squirrel", "elephant", "lion", "bear", "giraffe"].each do |animal| %>
+            <tr class="trhide">
+              <td><%= f.radio_button :pt_dominanttype, "chk_#{animal}", id: "dominanttype_#{animal}", style: "margin-right: 10px;" %></td>
+              <td><%= f.radio_button :pt_alternativetype, "chk_#{animal}", id: "alternativetype_#{animal}", style: "margin-right: 10px;" %></td>
+            </tr>
+            <tr>
+              <td><%= image_tag(asset_path("images/icon-small-chk_#{animal}.gif"), width: 71, height: 71, id: "chk_#{animal}", class: "draggableitem", style: "margin-right: 10px;") %></td>
+              <td style="text-align: left; vertical-align: top;">
+                <%= t "section.Personality.hlp_#{animal}_description" %>
+              </td>
+            </tr>
+          <% end %>
+        </table>
+      <br />
+
+    <table width="420" border="0" align="center" cellspacing="0">
+  <tr>
+    <td height="29" align="center" valign="middle" style="padding: 10px; background-color: #f4f4f4;" class="button-long">
+      <%= link_to "#{t 'section.Personality.btn_need_help_defining_your_personality'}", "#{lsd_personalitytypes_path}/new/helplist", style: "text-decoration: none; color: #000;" %>
+    </td>
+  </tr>
+</table>
+</div>
+<div style="margin-top: 10px; padding: 10px; background-color: #ffeb3b;" class="note_inf_yellow2"></div>
+<div style="height: 10px;" class="space_small"></div>
+</div>
+<div id="endcontent_orange2" style="padding: 10px; background-color: orange;">
+  <div style="text-align: center; margin-top: 10px;" class="nav_buttons_bottom">
+    <%= link_to image_tag(asset_path("images/\#{session[:locale]}/button_nav_back.gif"), alt: t('navigation.back'), title: t('navigation.back_title'), style: "margin-right: 5px;"), new_lsd_currentsituation_path %>
+    <%= link_to image_tag(asset_path("images/\#{session[:locale]}/button_nav_save.gif"), alt: t('navigation.come_back_later'), title: t('navigation.back_later_title'), style: "margin-right: 5px;"), "#", onclick: "$('#comeback').val(1);validate_submit();return false;" %>
+    <%= link_to image_tag(asset_path("images/\#{session[:locale]}/button_nav_next.gif"), alt: t('navigation.next'), title: t('navigation.next_title'), style: "margin-right: 5px;"), "#", onclick: "$('#comeback').val(0);validate_submit();return false;" %>
+  </div>
+</div>
+</div>
+
+
+<% end %>
+
+<script type="text/javascript">
+	$(document).ready(function() {
+		// Hide elements with class 'trhide' on page load
+		$('.trhide').hide();
+		
+		// Make elements with class 'draggableitem' draggable with a custom helper clone
+		$(".draggableitem").draggable({
+			helper: function() {
+				// Clone the dragged item and create a helper element
+				var clone = $(this).clone();
+				clone.css({
+					'width': $(this).width(),
+					'height': $(this).height()
+				});
+				return clone;
+			},
+			start: function(event, ui) {
+				// Ensure the helper has absolute positioning
+				ui.helper.css('position', 'absolute');
+			},
+			drag: function(event, ui) {
+				// Adjust the helper's position to follow the cursor exactly
+				ui.position.left = event.clientX - (ui.helper.width() / 2);
+				ui.position.top = event.clientY - (ui.helper.height() / 2);
+			}
+		});
+
+		// Make elements with class 'dropcontainer' droppable
+		$(".dropcontainer").droppable({
+			accept: ".draggableitem",
+			activeClass: 'dropcontainer-active',
+			hoverClass: 'dropcontainer-hover',
+			drop: function(ev, ui) {
+				var droppedItemId = $(ui.draggable).attr('id');
+				var imgSrc = '/images/icon-big-' + droppedItemId + '.gif';
+
+				if ($(this).is('#cont_dominant')) {
+					$(this).html("<img src='" + imgSrc + "' alt='dominant' />");
+					$("#dominanttype").val(droppedItemId);
+
+					// Check if the selected dominant type is the same as the alternative type
+					if ($('#alternativetype').val() == droppedItemId) {
+						$('#cont_alternative').html("");
+						$("#alternativetype").val('');
+					}
+				} else {
+					$(this).html("<img src='" + imgSrc + "' alt='alternative' />");
+					$("#alternativetype").val(droppedItemId);
+
+					// Check if the selected alternative type is the same as the dominant type
+					if ($('#alternativetype').val() == $("#dominanttype").val()) {
+						$('#cont_dominant').html("");
+						$("#dominanttype").val('');
+					}
+				}
+			}
+		});
+
+		// Apply custom corner styling using the 'corners' plugin
+		$('#endcontent_orange2').corners("bottom 9px");
+
+		// Set the help dialog text using Rails i18n translation
+		$('#helpdialog').find('p').html("<%=t 'Helpdialog.personality_type'%>");
+	});
+
+	// Validate the form submission to ensure that both personality types are selected
+	function validate_submit() {
+		if ($('#dominanttype').val() != '' && $('#alternativetype').val() != '') {
+			$('#new_lsd_personalitytype').trigger('submit');
+		} else {
+			alert("<%=t 'Alerts.txt_must_select_personality' %>");
+		}
+		return false;
+	}
+</script>
+
+

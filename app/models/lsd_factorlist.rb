@@ -2,7 +2,7 @@ class LsdFactorlist < ApplicationRecord
   # Associations
   has_many :lsd_checklists_factorlists, dependent: :destroy
   has_many :lsd_decisionfactors, foreign_key: :lsd_decisionfactorlist_id, dependent: :destroy
-  has_and_belongs_to_many :checklists, class_name: 'LsdChecklist', join_table: 'lsd_checklists_factorlists'
+  has_and_belongs_to_many :checklists, class_name: "LsdChecklist", join_table: "lsd_checklists_factorlists"
 
   # Validations
   validates :lsd_factorcategories_ids, presence: true
@@ -75,7 +75,7 @@ class LsdFactorlist < ApplicationRecord
   end
 
   def self.get_total_factors_used
-    joins(:decisionfactors)
+    joins(:lsd_decisionfactors)
       .distinct
       .count(:df_name)
   end

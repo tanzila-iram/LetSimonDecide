@@ -14,7 +14,7 @@ class LsdDecisionscorefactor < ApplicationRecord
   # Class Methods
 
   # Count records for a specific decision
-  def self.countrecords(decision_id)
+  def self.count_records(decision_id)
     for_decision(decision_id).count
   end
 

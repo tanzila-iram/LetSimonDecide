@@ -1,0 +1,308 @@
+<%= form_with(model: @lsd_decisionstyle, local: true) do |f| %>
+  <%= f.hidden_field :ds_questions, value: "txt_decision_style_car_question:txt_decistion_style_question_money:txt_decision_style_vacations:txt_decision_style_day_question:txt_decision_style_problem" %>
+  <%= hidden_field_tag :comeback, "0" %>
+  <div id="content_none">
+    <div id="upcontent_orange2">
+      <div class="nav_title"><%= t 'section.Decision_Style.title_your_decision_style' %></div>
+      <div class="nav_buttons">
+        <%= link_to image_tag(asset_path("button_nav_back.gif", locale: session[:locale]), alt: t('navigation.back'), title: t('navigation.back_title')), new_lsd_favoriteactivity_path %>
+        <%= link_to image_tag(asset_path("button_nav_save.gif", locale: session[:locale]), alt: t('navigation.come_back_later'), title: t('navigation.back_later_title')), '#', onclick: "$('#comeback').val(1);$('#new_lsd_decisionstyle').submit(); return false;" %>
+        <%= link_to image_tag(asset_path("button_nav_next.gif", locale: session[:locale]), alt: t('navigation.next'), title: t('navigation.next_title')), '#', onclick: "$('#comeback').val(0);$('#new_lsd_decisionstyle').submit(); return false;" %>
+      </div>
+    </div>
+
+    <div class="note_orangesup_back2">
+      <div class="note_orangesup2">
+        <%= t 'section.Decision_Style.txt_instructions_decision_style' %><br />
+        <div class="helplink">
+          <%= image_tag(asset_path('arrow.gif'), alt: "..", width: 5, height: 9) %>
+          <%= link_to t('Breadcrumbs.help'), '#', class: 'lnk_helpbox', id: 'lnk_help' %>
+        </div>
+      </div>
+      <div class="note_inf_orange2">
+        <%= image_tag(asset_path('down-orange2.jpg'), alt: "..", width: 543, height: 10) %>
+      </div>
+    </div>
+
+    <div class="content_yellow2_no_pading">
+      <div class="space_small"></div>
+      <div class="note_yellow2">
+        <table width="100" border="0">
+          <tr>
+            <td colspan="3" align="center"><strong><%= t 'section.Decision_Style.txt_decision_style_car_question' %></strong></td>
+          </tr>
+          <tr>
+            <td rowspan="3">
+              <table width="128" border="0" cellpadding="0" cellspacing="0">
+                <tr>
+                  <td><%= image_tag(asset_path('top-box.gif'), width: 128, height: 9) %></td>
+                </tr>
+                <tr>
+                  <td align="center" bgcolor="#daeaf1" class="tdslider sli_1 val_A">
+                    <%= image_tag(asset_path('icon-big-cars.gif'), width: 110, height: 110) %><br />
+                    <table width="110" border="0">
+                      <tr>
+                        <td align="left"><%= t 'section.Decision_Style.opt_decisionstyle_caranswer_research' %></td>
+                      </tr>
+                    </table>
+                  </td>
+                </tr>
+                <tr>
+                  <td><%= image_tag(asset_path('inf_box1.gif'), alt: "..", width: 128, height: 9) %></td>
+                </tr>
+              </table>
+            </td>
+            <td>&nbsp;</td>
+            <td rowspan="3">
+              <table width="128" border="0" cellpadding="0" cellspacing="0">
+                <tr>
+                  <td><%= image_tag(asset_path('top-box.gif'), width: 128, height: 9) %></td>
+                </tr>
+                <tr>
+                  <td align="center" bgcolor="#daeaf1" class="tdslider sli_1 val_I">
+                    <%= image_tag(asset_path('icon-big-car.gif'), width: 110, height: 110) %><br />
+                    <table width="110" border="0">
+                      <tr>
+                        <td align="left"><%= t 'section.Decision_Style.opt_decisionstyle_caranswer_looks_based' %></td>
+                      </tr>
+                    </table>
+                  </td>
+                </tr>
+                <tr>
+                  <td><%= image_tag(asset_path('inf_box1.gif'), alt: "..", width: 128, height: 9) %></td>
+                </tr>
+              </table>
+            </td>
+          </tr>
+          <tr>
+            <td>
+              <div class="ui-slider-container3">
+                <div id="theslider-1" class="ui-slider-1 ui-slider">
+                  <div id="handler-1" class='ui-slider-handle'></div>
+                </div>
+              </div>
+              <div class="trhide">
+                <%= radio_button_tag 'lsd_decisionstyle[ds_answers]', 'A', false, id: 'ds_answers1a', class: 'decstyle-1' %>
+                <%= radio_button_tag 'lsd_decisionstyle[ds_answers]', 'B', true, id: 'ds_answers1b', class: 'decstyle-1' %>
+                <%= radio_button_tag 'lsd_decisionstyle[ds_answers]', 'I', false, id: 'ds_answers1c', class: 'decstyle-1' %>
+              </div>
+            </td>
+          </tr>
+          <tr>
+            <td>
+              <table width="128" border="0" align="center" cellpadding="0" cellspacing="0">
+                <tr>
+                  <td height="51" align="center" style="background-image:url(<%= asset_path('background-box.gif') %>);" class="tdslider sli_1 val_B">
+                    <%= t 'section.Decision_Style.opt_decisionstyle_answer_both' %>
+                  </td>
+                </tr>
+              </table>
+            </td>
+          </tr>
+        </table>
+        <table width="100" border="0">
+          <tr>
+            <td colspan="3" align="center"><strong><%= t 'section.Decision_Style.txt_decision_style_day_question' %></strong></td>
+          </tr>
+          <tr>
+            <td rowspan="3" valign="top">
+              <table width="128" border="0" cellpadding="0" cellspacing="0">
+                <tr>
+                  <td><%= image_tag asset_path('top-box.gif'), width: 128, height: 9 %></td>
+                </tr>
+                <tr>
+                  <td align="center" bgcolor="#daeaf1" class="tdslider sli_4 val_A">
+                    <%= image_tag asset_path('icon-big-todo.gif'), width: 110, height: 110 %><br />
+                    <table width="110" border="0">
+                      <tr>
+                        <td align="left"><%= t 'section.Decision_Style.opt_decisionstyle_dayanswer_todo_list' %></td>
+                      </tr>
+                    </table>
+                  </td>
+                </tr>
+                <tr>
+                  <td><%= image_tag asset_path('inf_box1.gif'), alt: "..", width: 128, height: 9 %></td>
+                </tr>
+              </table>
+            </td>
+            <td>&nbsp;</td>
+            <td rowspan="3" valign="top">
+              <table width="128" border="0" cellpadding="0" cellspacing="0">
+                <tr>
+                  <td><%= image_tag asset_path('top-box.gif'), width: 128, height: 9 %></td>
+                </tr>
+                <tr>
+                  <td align="center" bgcolor="#daeaf1" class="tdslider sli_4 val_I">
+                    <%= image_tag asset_path('icon-big-woman.gif'), width: 110, height: 110 %><br />
+                    <table width="110" border="0">
+                      <tr>
+                        <td align="left"><%= t 'section.Decision_Style.opt_decisionstyle_dayanswer_no_plans' %></td>
+                      </tr>
+                    </table>
+                  </td>
+                </tr>
+                <tr>
+                  <td><%= image_tag asset_path('inf_box1.gif'), alt: "..", width: 128, height: 9 %></td>
+                </tr>
+              </table>
+            </td>
+          </tr>
+          <tr>
+            <td>
+              <div class="ui-slider-container3">
+                <div id="theslider-4" class="ui-slider-4 ui-slider">
+                  <div id="handler-4" class='ui-slider-handle'></div>
+                </div>
+              </div>
+              <div class="trhide">
+                <input type="radio" name="ds_answers4" id="ds_answers4a" value="A" class="decstyle-4" />
+                <input type="radio" name="ds_answers4" id="ds_answers4b" value="B" class="decstyle-4" checked />
+                <input type="radio" name="ds_answers4" id="ds_answers4c" value="I" class="decstyle-4" />
+              </div>
+            </td>
+          </tr>
+          <tr>
+            <td>
+              <table width="128" border="0" align="center" cellpadding="0" cellspacing="0">
+                <tr>
+                  <td height="51" align="center" background="<%= asset_path('background-box.gif') %>" class="tdslider sli_4 val_B">
+                    <%= t 'section.Decision_Style.opt_decisionstyle_answer_both' %>
+                  </td>
+                </tr>
+              </table>
+            </td>
+          </tr>
+        </table>
+       <table width="100" border="0">
+        <tr>
+          <td colspan="3" align="center"><strong><%= t 'section.Decision_Style.txt_decision_style_problem' %></strong></td>
+        </tr>
+        <tr>
+          <td rowspan="3" valign="top">
+            <table width="128" border="0" cellpadding="0" cellspacing="0">
+              <tr>
+                <td><%= image_tag asset_path('top-box.gif'), width: 128, height: 9 %></td>
+              </tr>
+              <tr>
+                <td align="center" bgcolor="#daeaf1" class="tdslider sli_5 val_A">
+                  <%= image_tag asset_path('icon-big-glasses.gif'), width: 110, height: 110 %><br />
+                  <table width="110" border="0">
+                    <tr>
+                      <td align="left"><%= t 'section.Decision_Style.opt_decisionstyle_problemanswer_research' %></td>
+                    </tr>
+                  </table>
+                </td>
+              </tr>
+              <tr>
+                <td><%= image_tag asset_path('inf_box1.gif'), alt: "..", width: 128, height: 9 %></td>
+              </tr>
+            </table>
+          </td>
+          <td>&nbsp;</td>
+          <td rowspan="3" valign="top">
+            <table width="128" border="0" cellpadding="0" cellspacing="0">
+              <tr>
+                <td><%= image_tag asset_path('top-box.gif'), width: 128, height: 9 %></td>
+              </tr>
+              <tr>
+                <td align="center" bgcolor="#daeaf1" class="tdslider sli_5 val_I">
+                  <%= image_tag asset_path('icon-big-shirt.gif'), width: 110, height: 110 %><br />
+                  <table width="110" border="0">
+                    <tr>
+                      <td align="left"><%= t 'section.Decision_Style.opt_decisionstyle_problemanswer_improvise' %></td>
+                    </tr>
+                  </table>
+                </td>
+              </tr>
+              <tr>
+                <td><%= image_tag asset_path('inf_box1.gif'), alt: "..", width: 128, height: 9 %></td>
+              </tr>
+            </table>
+          </td>
+        </tr>
+        <tr>
+          <td>
+            <div class="ui-slider-container3">
+              <div id="theslider-5" class="ui-slider-5 ui-slider">
+                <div id="handler-5" class='ui-slider-handle'></div>
+              </div>
+            </div>
+            <div class="trhide">
+              <input type="radio" name="ds_answers5" id="ds_answers5a" value="A" class="decstyle-5" />
+              <input type="radio" name="ds_answers5" id="ds_answers5b" value="B" class="decstyle-5" checked />
+              <input type="radio" name="ds_answers5" id="ds_answers5c" value="I" class="decstyle-5" />
+            </div>
+          </td>
+        </tr>
+        <tr>
+          <td>
+            <table width="128" border="0" align="center" cellpadding="0" cellspacing="0">
+              <tr>
+                <td height="51" align="center" background="<%= asset_path('background-box.gif') %>" class="tdslider sli_5 val_B">
+                  <%= t 'section.Decision_Style.opt_decisionstyle_answer_both' %>
+                </td>
+              </tr>
+            </table>
+          </td>
+        </tr>
+       </table>
+      </div>
+    </div>
+
+    <div class="note_inf_yellow2"></div>
+    <div class="space_small"></div>
+  </div>
+  <div id="endcontent_orange2">
+    <div class="nav_buttons_bottom">
+      <%= link_to new_lsd_favoriteactivity_path do %>
+        <%= image_tag asset_path("#{session[:locale]}/button_nav_back.gif"), alt: t('navigation.back'), title: t('navigation.back_title') %>
+      <% end %>
+
+      <a href="#" onclick="event.preventDefault(); $('#comeback').val(1); $('#new_lsd_decisionstyle').trigger('submit');">
+        <%= image_tag asset_path("#{session[:locale]}/button_nav_save.gif"), alt: t('navigation.come_back_later'), title: t('navigation.back_later_title') %>
+      </a>
+
+      <a href="#" onclick="event.preventDefault(); $('#comeback').val(0); $('#new_lsd_decisionstyle').trigger('submit');">
+        <%= image_tag asset_path("#{session[:locale]}/button_nav_next.gif"), alt: t('navigation.next'), title: t('navigation.next_title') %>
+      </a>
+  </div>
+</div>
+
+<% end %>
+<script type="text/javascript">
+	$(document).ready(function() {
+		$('.trhide').hide();
+		$('.ui-slider').each( function() {
+			idp = $(this).attr('id').split('-')[1];
+
+			switch( $('.decstyle-'+idp+':checked').val() ) {
+				case "B": slval = 50; break;
+				case "I": slval = 100; break;
+				default: slval = 0;
+			}
+			$(this).slider({step: 50, animate: true, value: slval, change: function(e,ui) {
+					switch( ui.value ) {
+						case 0: optval = "A"; break;
+						case 50: optval = "B"; break;
+						case 100: optval = "I"; break;
+					}
+					idx = $(this).attr('id').split('-')[1];
+					$('.decstyle-'+idx).val([optval]);
+				}
+			});
+		});
+		$('.tdslider').click(function() {
+			classes = $(this).attr('class').split(' ');
+			vl = classes[2].split('_')[1];
+			sld = classes[1].split('_')[1];
+			switch( vl ) {
+				case "B": slval = 50; break;
+				case "I": slval = 100; break;
+				case "A": slval = 0;
+			}
+			$('#theslider-'+sld).slider('value', slval);
+			$('.decstyle-'+sld).val([vl]);
+		});
+		$('#endcontent_orange2').corners("bottom 9px");
+	});
+</script>

@@ -1,0 +1,147 @@
+<div id="head">
+  <div id="language">
+    <table border="0" align="right" cellspacing="0" cellpadding="0">
+      <tr>
+        <td class="social_links" style="color:#027399"><%= t 'topbar.share_buttons' %></td>
+        <td class="social_links">
+          <%= link_to image_tag('icon-facebook-small.gif', alt: 'facebook'), 'https://www.facebook.com/your.username', onclick: 'return fbs_click()' %>
+        </td>
+        <td class="social_links">
+          <%= link_to image_tag('twitter-icon.png', alt: 'twitter', class: 'twitter-icon'), 'http://twitter.com/home?status=Let Simon Decide - Decision making site - www.letsimondecide.com', target: '_new' %>
+        </td>
+        <td class="social_links">
+          <%= link_to image_tag('icon-delicious-small.gif', alt: 'delicious'), 'http://del.icio.us/post?url=http://www.letsimondecide.com/&title=Let+Simon+Decide,+Decisions+Made+Easy', target: '_new' %>
+        </td>
+        <td class="social_links">
+          <%= link_to image_tag('icon-digg-small.gif', alt: 'digg'), 'http://www.digg.com/submit?phase=2&url=http://www.letsimondecide.com/', target: '_new' %>
+        </td>
+        <td class="social_links_last">
+          <%= link_to image_tag('icon-email-small.gif', alt: 'email', class: 'icon_gemail_class'), '#' %>
+        </td>
+        <td>
+          <% other_locales = LOCALES_AVAILABLE.clone %>
+          <% other_locales.delete(@images_lang) %>
+          <%= form_with url: "", id: "change_language", method: :get do %>
+            <%= hidden_field_tag :locale %>
+            <% other_locales.each do |locale| %>
+              <a href="#"
+                onclick="event.preventDefault(); document.getElementById('locale').value = '<%= locale %>'; document.getElementById('change_language').submit();"
+                class="textnone">
+                <%= t "topbar.#{locale}" %>
+                <img src="<%= asset_path('arrow_down.gif') %>" alt="language_arrow_down" />
+              </a>
+            <% end %>
+          <% end %>
+        </td>
+        <td style="height:23px">
+          <span class="line-header">|</span>&nbsp;&nbsp;
+          <% if session[:user_id].nil? %>
+            <%= t 'topbar.already_member' %>
+            <%= link_to image_tag('icon_sing.gif', alt: "Simon's log in option") + " #{t 'topbar.sign_in'}".html_safe, '#', class: 'text', onclick: "toggle_loginbox(#{cookies[:user_token] ? 1 : 0})" %>
+            <span class="line-header">|</span>
+            <span class="line-header">|</span>
+            <%= link_to image_tag('icon_register.gif', alt: t('topbar.register')) + " #{t 'topbar.register'}".html_safe, new_lsd_user_path, class: 'text' %>
+          <% else %>
+            <%= link_to image_tag('icon_sing.gif', alt: "Simon's user logged in") + " #{session[:user_publicname]}".html_safe, edit_lsd_userprofile_path(session[:user_id]), class: 'text' %>
+            <span class="line-header">|</span>
+            <%= link_to image_tag('icon_mylife.gif', alt: t('topbar.my_life_profile')) + " #{t 'topbar.my_life_profile'}".html_safe, lsd_lifeprofiles_path + '/show', class: 'text' %>
+          <% end %>
+        </td>
+        <td>
+          <% if session[:user_id] %>
+            <%= form_with url: lsd_session_path, id: 'delete_lsd_session', method: :delete do %>
+              <%= submit_tag t('navigation.logout'), id: 'signout', class: 'button_sigin_search', style: "background-image: url(#{asset_path('button-search-signin.gif')})" %>
+            <% end %>
+          <% end %>
+        </td>
+      </tr>
+    </table>
+  </div>
+  <div id="outer-container">
+    <div id="simon">
+      <%= image_tag 'simon.gif', alt: 'logo let simon decide decision making', name: 'simon_icon', width: '151', height: '152', id: 'simon_icon', title: 'Simon' %>
+    </div>
+
+    <div id="header_left">
+      <div id="logo">
+        <%= link_to image_tag("logo-let-simon-decide_#{I18n.locale}.gif", alt: 'let simon decide decision making', width: '361', height: '62', border: '0'), '/' %>
+      </div>
+      <%= image_tag 'exclamation_mark.gif', id: 'excmark', alt: t('topbar.simon_tip_exclamation'), onclick: 'toggle_simon_tooltip();' %>
+      <div id="simon_tooltip">
+        <div><%= @simonmessage&.show == 1 ? @simonmessage.msg : '' %></div>
+      </div>
+    </div>
+  </div>
+
+</div>
+
+<% if session[:user_id].present? %>
+  <div id="menuorange">
+    <%= image_tag 'border_mydecisions_01.gif', alt: t('topbar.my_decisions') %>
+    <%= link_to t('topbar.my_decisions'), lsd_decisions_path %>
+    <%= image_tag 'border_mydecisions_02.gif', alt: '..' %>
+  </div>
+<% end %>
+
+
+
+<style>
+  #language {
+    float: left;
+    height: 27px;
+    width: 936px;
+    padding: 8px 34px 0px 0px;
+    font-size: 11px;
+    color: #404040;
+    display: block;
+    background-image: url('<%= asset_path("bg-language.gif") %>');
+    background-repeat: no-repeat;
+
+  }
+  #language .text {
+    padding-left: 10px;
+    font-size: 11px;
+    padding-right: 10px;
+  }
+  #language .textnone {
+    font-size: 11px;
+    padding-right: 10px;
+    line-height: 16px;
+  }
+
+  #headcontent {
+    float: left;
+    width: 720px;
+    padding: 5px 30px 0px 30px ;
+    font-size: 13px;
+    text-align: right;
+    color: #80ae11;
+    font-weight: bold;
+  }
+
+  #header_left {
+    padding-top: 22px;
+  width: 750px;
+  }
+
+
+  #head {
+  float: left;
+  height: 187px;
+  width: 970px;
+  background-image: url('<%= asset_path("head.jpg") %>');
+  background-repeat: no-repeat;
+  background-position: center top;
+  }
+  #headsidebar {
+    background-image: url('<%= asset_path("head-sidebar.gif") %>');
+    height: 36px;
+    width: 150px;
+    font-size: 21px;
+    font-weight: normal;
+    color: #FFF;
+    padding-top: 10px;
+    padding-left: 20px;
+    letter-spacing: -1px;
+  }
+</style>

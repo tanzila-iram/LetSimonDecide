@@ -66,11 +66,11 @@ class ApplicationController < ActionController::Base
   end
 
   def check_session
-    check = LsdUser.checkSession(session[:user_id], t("Emailer.simonURL"))
+    check = LsdUser.check_session(session[:user_id], t("Emailer.simonURL"))
     if check.zero?
       nil
     else
-      flash[:checksession] = 1
+      flash[:check_session] = 1
       redirect_to check
     end
   end
@@ -127,7 +127,7 @@ class ApplicationController < ActionController::Base
     session[:user_login] = user.login
     session[:user_id] = user.id
 
-    @profile = LsdUserprofile.getresumerecord(user.id)
+    @profile = LsdUserprofile.getresume_record(user.id)
     if @profile
       configure_user_session_with_profile(user)
     else

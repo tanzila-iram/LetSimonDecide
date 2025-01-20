@@ -1,5 +1,5 @@
 class LsdDecisionstylesController < ApplicationController
-  before_action :verifyuser
+  before_action :verify_user
   before_action :set_lsd_decisionstyle, only: [ :show, :edit, :update, :destroy ]
 
   # GET /lsd_decisionstyles

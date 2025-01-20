@@ -1,6 +1,6 @@
 class LsdDecisionsController < ApplicationController
-  before_action :verifyuser, except: [ :show, :likedecision ]
-
+  before_action :verify_user, except: [ :show, :likedecision ]
+  before_action :set_checklist, only: [ :new, :edit]
   # agregado jucachap
   protect_from_forgery except: [ :create, :destroy, :update ]
   # end.jucachap
@@ -26,9 +26,9 @@ class LsdDecisionsController < ApplicationController
       @user_public_name = session[:user_publicname]
       @g = LsdGoal.count_records(session[:user_id])
       @cs = LsdCurrentsituation.count_records(session[:user_id])
-      @pt = LsdPersonalitytype.resume_record(session[:user_id])
+      @pt = LsdPersonalitytype.getresume_record(session[:user_id])
       @fa = LsdFavoriteactivity.count_records(session[:user_id])
-      @ds = LsdDecisionstyle.resume_record(session[:user_id])
+      @ds = LsdDecisionstyle.getresume_record(session[:user_id])
       @tips = LsdSimontip.list_all(session[:locale])
 
       @hidden_tools = {
@@ -705,7 +705,7 @@ class LsdDecisionsController < ApplicationController
     @lsd_decision = LsdDecision.decisionresume(@decisionId)
     @alternatives = LsdDecisionalternative.listAll(@decisionId)
     @factors = LsdDecisionfactor.listAll(@decisionId)
-    @lsd_personality = LsdPersonalitytype.getresumerecord(session[:user_id])
+    @lsd_personality = LsdPersonalitytype.getresume_record(session[:user_id])
   end
 
   def load_personality_data
@@ -785,7 +785,7 @@ class LsdDecisionsController < ApplicationController
     if @hidden_tools["hide_scores"] == 0
       @back_url = session[:user_decisionNavigation][4] == 1 ? lsd_decisionfactors_path("/new/importance") : new_lsd_decisionfactor_path
       @next_section = "Score_Factors.title_score_factors"
-      if LsdDecisionscorefactor.countrecords(@decisionId) > 0
+      if LsdDecisionscorefactor.count_records(@decisionId) > 0
         @lsd_decisionscorefactor = LsdDecisionscorefactor.listAll(@decisionId)
         @next_url = edit_lsd_decisionscorefactor_path(@lsd_decisionscorefactor[0][:lsd_decisionalternatives_id])
       else
@@ -803,7 +803,7 @@ class LsdDecisionsController < ApplicationController
 
   def handle_life_match_tool
     @next_section = "Match_Goals.title_match_goals"
-    if LsdDecisionmatchgoal.countrecords(@decisionId) > 0
+    if LsdDecisionmatchgoal.count_records(@decisionId) > 0
       @matchgoals = LsdDecisionmatchgoal.listAll(@decisionId)
       @next_url = edit_lsd_decisionmatchgoal_path(@matchgoals[0][:lsd_goals_id])
     else
@@ -813,7 +813,7 @@ class LsdDecisionsController < ApplicationController
 
   def handle_points_of_view_tool
     @next_section = "Match_Points_of_View.title_match_factspoints"
-    if LsdDecisionpointofview.countrecords(@decisionId) > 0
+    if LsdDecisionpointofview.count_records(@decisionId) > 0
       @next_url = edit_lsd_decisionpointofview_path(@decisionId)
     else
       @next_url = new_lsd_decisionpointofview_path
@@ -847,7 +847,7 @@ class LsdDecisionsController < ApplicationController
     @lsd_decision = LsdDecision.decisionresume(@decision_id)
     @alternatives = LsdDecisionalternative.listAll(@decision_id)
     @factors = LsdDecisionfactor.listAll(@decision_id)
-    @lsd_personality = LsdPersonalitytype.getresumerecord(session[:user_id]) if web?
+    @lsd_personality = LsdPersonalitytype.getresume_record(session[:user_id]) if web?
     @lsd_decisionstyle = LsdDecisionstyle.getdecisionstyle(session[:user_id]) if web?
     @tools = @lsd_decision.d_selectedtools_text.split(",")
   end
@@ -1123,9 +1123,9 @@ class LsdDecisionsController < ApplicationController
     @decision_name = session[:user_decisionName]
   end
 
-  def set_lsd_checklist
-    @lsd_checklist = LsdChecklist.listAll(session[:locale])
-  end
+  # def set_lsd_checklist
+  #   @lsd_checklist = LsdChecklist.listAll(session[:locale])
+  # end
 
   def set_breadcrumb
     @breadcrumb = breadcrumb_for_edit(
@@ -1354,7 +1354,7 @@ class LsdDecisionsController < ApplicationController
       LsdDecision.updateComeback("'lsd_decisions/new/tools'", session[:user_decision])
       redirect_to lsd_decisions_path
     else
-      alternative_path = LsdDecisionalternative.countrecords(session[:user_decision]).positive? ?
+      alternative_path = LsdDecisionalternative.count_records(session[:user_decision]).positive? ?
         lsd_decisionalternatives_path + "/#{session[:user_decision]}/edit" :
         lsd_decisionalternatives_path + "/new"
       redirect_to alternative_path

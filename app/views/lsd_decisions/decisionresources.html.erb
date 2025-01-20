@@ -1,0 +1,121 @@
+<div id="content_2cols">
+  <div id="content_yellow">
+    <div id="upcontent_orange">
+      <div class="nav_title"><%= t('section.Decision_Resources.title_resources') %></div>
+    </div>
+    <div class="note_orangesup_back">
+      <div class="space"></div>
+      <div class="note_orangesup">
+        <%= t('pages.Resources.txt_instructions') %>
+        <br />
+        <div class="helplink">
+          <img src="/images/arrow.gif" alt=".." width="5" height="9" />
+          <a href="#" class="lnk_helpbox" id="lnk_help"><%= t('Breadcrumbs.help') %></a>
+        </div>
+      </div>
+      <div id="endcontent_orange">
+        <img src="/images/down-orange.jpg" alt=".." />
+      </div>
+    </div>
+    <div class="space"></div>
+    <div class="note_yellow simon_resources">
+      <table width="710" border="0" align="center" cellpadding="0" cellspacing="0" bgcolor="#FFFFFF">
+        <tr>
+          <td><strong><%= @decisionName %></strong></td>
+        </tr>
+
+        <% @checklist_resources.each do |resource| %>
+          <tr>
+            <td style="color: #FFFFFF;">
+              <div class="text_wrapper">
+                <%= link_to(
+                      resource.name.to_s == "foo" ? resource.resource : resource.name,
+                      "http://#{resource.resource}",
+                      target: "_blank"
+                    ) %>
+                <% if resource.sponsor == 1 %>
+                  <img src="/images/small_white_star.gif" 
+                       alt="sponsor" 
+                       width="16" 
+                       height="17" 
+                       class="with_tooltip" 
+                       title="|<%= t('pages.Resources.txt_sponsor') %>" />
+                <% end %>
+              </div>
+            </td>
+          </tr>
+        <% end %>
+
+        <tr>
+          <td>&nbsp;&nbsp;</td>
+        </tr>
+
+        <% @commissions_resources.each do |commresource| %>
+          <tr>
+            <td style="color: #FFFFFF;">
+              <div>
+                <%= commresource.resource %>
+              </div>
+            </td>
+          </tr>
+        <% end %>
+      </table>
+    </div>
+    <div class="note_inf_yellow">
+      <img src="/images/down-yellow.jpg" alt=".." width="720" height="10" />
+    </div>
+    <div class="space"></div>
+  </div>
+
+  <div id="endcontent_yellow">
+    <div class="nav_buttons_bottom">
+      <%= link_to lsd_decisions_path + "/show/decisionsave" do %>
+        <img src="/images/<%= session[:locale] %>/button_nav_back.gif" 
+             alt="<%= t('navigation.back') %>" 
+             title="<%= t('navigation.back_title') %>" />
+      <% end %>
+      <%= link_to lsd_decisions_path do %>
+        <img src="/images/<%= session[:locale] %>/button_nav_next.gif" 
+             alt="<%= t('navigation.next') %>" 
+             title="<%= t('navigation.next_title') %>" />
+      <% end %>
+    </div>
+  </div>
+</div>
+
+<% if @lsd_decision&.d_blocked %>
+  <div id="sidebar_summary_show_content">
+    <div id="sidebar_summary_show">
+      <div>
+        <%= t('section.My_Decisions.txt_blocked_decision') %>
+        <%= link_to(
+              t('section.My_Decisions.lnk_copyfromsummary'),
+              lsd_decisions_path + "/show/decisiongoto?" +
+              {
+                cb: @lsd_decision.d_seccioncomeback,
+                d: @lsd_decision.id,
+                n: @lsd_decision.d_name,
+                bd: @lsd_decision.d_blocked,
+                bo: @lsd_decision.d_bestoption,
+                fflag: @lsd_decision.d_factorflag,
+                c: 1
+              }.to_query
+            ) %>
+      </div>
+    </div>
+  </div>
+<% end %>
+
+<script type="text/javascript">
+  document.addEventListener("DOMContentLoaded", function() {
+    document.getElementById('simon_tooltip')?.style.display = 'block';
+    $('#endcontent_yellow').corners("bottom 9px");
+    $('#helpdialog').find('p').html("<%= t('Helpdialog.decision_resources') %>");
+
+    <% if @lsd_decision&.d_blocked %>
+      document.getElementById('simon_tooltip')?.style.display = 'none';
+      document.getElementById('menu_left')?.style.display = 'none';
+      $('#sidebar_summary_show').corners("9px");
+    <% end %>
+  });
+</script>

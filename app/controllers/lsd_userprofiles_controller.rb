@@ -1,5 +1,5 @@
 class LsdUserprofilesController < ApplicationController
-  before_action :verifyuser, only: [ :edit, :update, :destroy ]
+  before_action :verify_user, only: [ :edit, :update, :destroy ]
 
   # GET /lsd_userprofiles
   def index
@@ -32,7 +32,7 @@ class LsdUserprofilesController < ApplicationController
       @yearArray = []
       LsdUserprofile.birthday_year(@yearArray)
 
-      @occupation = LsdUserprofile::OCCUPATIONS # Assuming you define this constant in your model
+      # @occupation = LsdUserprofile::OCCUPATIONS # Assuming you define this constant in your model
 
       respond_to do |format|
         format.html

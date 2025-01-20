@@ -19,12 +19,9 @@ class LsdChecklist < ApplicationRecord
 
   # Retrieve all checklists
   def self.listAll(locale)
-    joins("INNER JOIN lsd_checklisttranslations CLT ON lsd_checklists.id = CLT.id")
-      .active
-      .where.not("CLT.#{locale}" => "")
-      .select("lsd_checklists.id, lsd_checklists.category_key, lsd_checklists.grydz_script, CLT.#{locale} AS locale, CLT.desc_#{locale} AS description")
-      .order("lsd_checklists.category_key, CLT.#{locale}")
-  end
+    res = find_by_sql([ "SELECT CL.id, CL.category_key, CL.grydz_script, CLT.`#{locale}` as locale, CLT.`desc_#{locale}` as description FROM lsd_checklists CL, lsd_checklisttranslations CLT WHERE CL.id = CLT.id and CL.state = '1' and CLT.`#{locale}` != '' ORDER BY CL.category_key, CLT.`#{locale}` " ])
+    res ? res : nil
+  end # end
 
   # Check if a checklist has alternatives
   def self.has_alternative(checklist_id)

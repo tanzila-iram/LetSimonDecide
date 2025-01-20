@@ -1,0 +1,103 @@
+<%= form_with url: "#{lsd_decisionmatchsituations_path}/#{@actualSituation}", id: "edit_lsd_decisionmatchsituation_#{@actualSituation}", method: :put, local: true do %>
+  <%= hidden_field_tag :situations, @situations %>
+  <%= hidden_field_tag :matchalternatives, @matchAlternatives_list %>
+  <input type="hidden" name="lsd_decisionmatchsituation[dms_alternativesmatch][]" />
+
+  <div id="content_2cols">
+    <div id="content_yellow">
+      <div id="upcontent_orange">
+        <div class="nav_title"><%= t 'section.Match_Situations.title_match_situation' %></div>
+        <div class="nav_buttons">
+          <a href="<%= @previousGoal > 0 ? edit_lsd_decisionmatchsituation_path(@previousGoal) : new_lsd_decisionmatchgoal_path %>">
+            <img src="/images/<%= session[:locale] %>/button_nav_back.gif" alt="<%= t 'navigation.back' %>" title="<%= t 'navigation.back_title' %>" />
+          </a>
+          <a href="#" onclick="return false;">
+            <img src="/images/<%= session[:locale] %>/button_nav_save.gif" alt="<%= t 'navigation.come_back_later' %>" title="<%= t 'navigation.back_later_title' %>" />
+          </a>
+          <a href="#" onclick="$('#edit_lsd_decisionmatchsituation_<%= @actualSituation %>').trigger('submit');return false;">
+            <img src="/images/<%= session[:locale] %>/button_nav_next.gif" alt="<%= t 'navigation.next' %>" title="<%= t 'navigation.next_title' %>" />
+          </a>
+        </div>
+      </div>
+      <div class="note_orangesup_back">
+        <div class="space"></div>
+        <div class="note_orangesup"><%= t 'section.Match_Situations.txt_instructions_match_situations' %><br /></div>
+        <div id="endcontent_orange"><img src="/images/down-orange.jpg" alt=".." /></div>
+      </div>
+      <div class="space_12"></div> 
+      <div class="note_yellow"><br />
+        <table class="table_text" border="0" align="center" cellspacing="6">
+          <tr>
+            <td height="32"><img src="/images/icon<%= @count %>.gif" alt=".." width="32" height="32" /></td>
+            <td width="446" align="center" background="/images/background-alternatives.jpg">
+              <h4><%= @actualSituation_name %></h4>
+            </td>
+          </tr>
+          <tr>
+            <td height="32" colspan="2" align="right">
+              <table width="450" border="0" align="right">
+                <tr>
+                  <td align="left" with="100%">
+                    <% checkall = [] %>
+                    <% @lsd_alternatives.each_with_index do |alternative, i| %>
+                      <% checkall << alternative.id %>
+                      <label>
+                        <%= check_box_tag "lsd_decisionmatchsituation[dms_alternativesmatch][]", alternative.id, @matchAlternatives.include?(alternative.id.to_s), class: "checkalternative" %>
+                        <%= alternative.da_name %>
+                      </label>
+                    <% end %>
+                    <% if checkall.none? { |id| @matchAlternatives.include?(id.to_s) } %>
+                      <%= check_box_tag "neither", 0, true, id: "neither" %><%= t 'navigation.opt_neither' %>
+                    <% else %>
+                      <%= check_box_tag "neither", 0, false, id: "neither" %><%= t 'navigation.opt_neither' %>
+                    <% end %>
+                  </td>
+                </tr>
+              </table>
+            </td>
+          </tr>
+        </table>
+        <br />
+      </div>
+      <div class="note_inf_yellow"></div>
+      <div class="space_12"></div>  
+      <%= hidden_field_tag :alternatives, checkall.join(":") %>
+      <%= hidden_field_tag :cs_importance, @actualSituation_importance %>
+    </div>
+    <div id="endcontent_yellow">
+      <div class="nav_buttons_bottom">
+        <a href="<%= @previousGoal > 0 ? edit_lsd_decisionmatchsituation_path(@previousGoal) : new_lsd_decisionmatchgoal_path %>">
+          <img src="/images/<%= session[:locale] %>/button_nav_back.gif" alt="<%= t 'navigation.back' %>" title="<%= t 'navigation.back_title' %>" />
+        </a>
+        <a href="#" onclick="return false;">
+          <img src="/images/<%= session[:locale] %>/button_nav_save.gif" alt="<%= t 'navigation.come_back_later' %>" title="<%= t 'navigation.back_later_title' %>" />
+        </a>
+        <a href="#" onclick="$('#edit_lsd_decisionmatchsituation_<%= @actualSituation %>').trigger('submit');return false;">
+          <img src="/images/<%= session[:locale] %>/button_nav_next.gif" alt="<%= t 'navigation.next' %>" title="<%= t 'navigation.next_title' %>" />
+        </a>
+      </div>
+    </div>
+  </div>
+<% end %>
+
+<script>
+  $(document).ready(function() {
+    $('#endcontent_yellow').corners("bottom 9px");
+
+    if ($('.checkalternative:checked').length > 0) {
+      $('#neither').prop('checked', false);
+    }
+    $('#neither').on('click', function() {
+      if (this.checked) {
+        $('.checkalternative').prop('checked', false);
+      }
+    });
+    $('.checkalternative').on('click', function() {
+      if ($('.checkalternative:checked').length === 0) {
+        $('#neither').prop('checked', true);
+      } else {
+        $('#neither').prop('checked', false);
+      }
+    });
+  });
+</script>

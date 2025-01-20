@@ -1,0 +1,34 @@
+<script type="text/javascript">
+//<!--
+$(document).ready(function() {
+    $('#simon_tooltip').html('<div><%=t "section.SimonBubble.promise" %></div>').slideDown('slow');
+});
+//-->
+</script>
+
+<div id="content_home_left">
+  <div id="content_green">
+    <div id="upcontent_green">
+        Simon's Blog is Coming Soon...
+    </div>
+    <div class="space"></div>
+    <div class="note_green">
+      <table style="width: 690px; border: 0; padding: 0;" cellpadding="0" cellspacing="5">
+        <tr>
+          <td style="width: 690px;"><br /></td>
+        </tr>
+        <tr>
+          <td style="width: 690px;"></td>
+        </tr>
+      </table>
+    </div>
+    <div class="note_inf_green">
+      <%= image_tag(asset_path('down-green.jpg'), alt: '..', style: 'width: 720px; height: 10px;') %>
+    </div>
+    <div class="space"></div>
+  </div>
+
+  <div id="endcontent_yellow_pages">
+    <%= image_tag(asset_path('foot-green.gif'), alt: '..', style: 'width: auto; height: auto;') %>
+  </div>
+</div>

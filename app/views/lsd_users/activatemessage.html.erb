@@ -1,0 +1,48 @@
+<div id="content_internal">
+  <div id="content_yellow">
+    <% if flash[:notice] == "1" %>  	
+      <div id="upcontent_yellow"><%= t 'section.Login.txt_title_account_not_activated' %></div>
+      <div class="space"></div>
+      <div class="note_yellow">
+        <%= t "Emailer.welcome.txt_introduction" %><br /><br />
+        <%= t 'section.Login.txt_msg_account_not_activated_explanation' %>
+      </div>    
+    <% else %>	
+      <% if flash[:notice] == "2" %>  	
+        <div id="upcontent_yellow"><%= t 'section.Register.txt_title_code_not_found' %></div>
+        <div class="space"></div>
+        <div class="note_yellow">
+          <br /><%= t 'section.Register.txt_msg_code_not_found_explanation' %><br /><br />
+          <%= t 'section.Register.txt_msg_code_not_found_explanation_emailhelp' %> 
+          <a href="mailto:support@letsimondecide.com" alt="<%= "#{t 'navigation.email_support'}" %>">
+            <%= "#{t 'navigation.email_support'}" %>
+          </a>
+          <br /><br />
+          &nbsp;
+        </div>
+      <% else %>	
+        <div id="upcontent_yellow"><%= t 'section.Register.welcome_title' %></div>
+        <div class="space"></div>
+        <div class="note_yellow">
+          <%= t 'section.Register.welcome_email_notification' %> <%= flash[:email_to] %><br /><br />
+          <%= t 'section.Register.welcome_email_from' %> <br />
+          <%= t 'section.Register.welcome_email_subject' %> <br /><br />
+          <strong><%= t 'section.Register.welcome_email_txt_activate' %></strong> <br /><br />
+          <%= t 'section.Register.welcome_email_moreinfo_1' %> <br />
+          <ul>
+            <li><%= t 'section.Register.welcome_email_moreinfo_2' %></li>
+            <li><%= t 'section.Register.welcome_email_moreinfo_3' %></li>
+          </ul>		
+        </div>	
+      <% end %>
+    <% end %>
+
+    <div class="note_inf_green">
+      <%= image_tag("down-yellow.jpg", alt: "..", width: 720, height: 10, style: "width: 720px; height: 10px;") %><br /><br />
+    </div>
+    <div class="space"></div>
+    <div>
+      <%= image_tag("foot-yellow.gif", alt: "..", width: 750, height: 8, style: "width: 750px; height: 8px;") %>
+    </div>
+  </div> 
+</div>

@@ -8,18 +8,18 @@ class LsdFavoriteactivity < ApplicationRecord
   # Methods
 
   # Count the number of records for a specific user
-  def self.countrecords(userid)
-    where(lsd_user_id: userid).count
+  def self.count_records(userid)
+    where(lsd_users_id: userid).count
   end
 
   # Retrieve the user's favorite activities for a resume, ordered by importance
-  def self.getresumerecord(userid)
-    where(lsd_user_id: userid).order(fa_importance: :desc).pluck(:fa_name)
+  def self.getresume_record(userid)
+    where(lsd_users_id: userid).order(fa_importance: :desc).pluck(:fa_name)
   end
 
   # Retrieve all favorite activities for a user, ordered by importance
   def self.listAll(userid)
-    where(lsd_user_id: userid).order(fa_importance: :desc)
+    where(lsd_users_id: userid).order(fa_importance: :desc)
   end
 
   # Update importance for a specific activity

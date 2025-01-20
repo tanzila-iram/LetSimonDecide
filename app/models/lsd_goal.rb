@@ -1,6 +1,6 @@
 class LsdGoal < ApplicationRecord
   # Association with LsdUser model
-  belongs_to :lsd_user
+  belongs_to :lsd_user, class_name: 'LsdUser', foreign_key: 'lsd_users_id'
 
   has_many :lsd_decisionmatchgoals, dependent: :destroy
 
@@ -11,20 +11,20 @@ class LsdGoal < ApplicationRecord
   validates :g_goals, presence: true
 
   # Count records: returns the number of goals for the user
-  def self.countrecords(userid)
-    where(lsd_user_id: userid).count
+  def self.count_records(userid)
+    where(lsd_users_id: userid).count
   end
 
   # Retrieve user information for presenting a resume
-  def self.getresumerecord(userid)
-    where(lsd_user_id: userid)
+  def self.getresume_record(userid)
+    where(lsd_users_id: userid)
       .select(:id, :g_goals, :g_goalprogress)
       .first
   end
 
   # Retrieve all user goal information
   def self.listAll(userid)
-    where(lsd_user_id: userid)
+    where(lsd_users_id: userid)
       .order(g_importance: :asc)
   end
 end

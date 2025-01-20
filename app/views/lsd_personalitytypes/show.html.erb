@@ -1,0 +1,105 @@
+<div id="content_none">
+  <div id="upcontent_orange2">
+    <div class="nav_title"><%= t 'section.Personality.title_your_personality_type' %></div>
+    <div class="nav_buttons">
+      <a href="<%= @back_url %>">
+        <img src="/images/<%= session[:locale] %>/button_nav_back.gif" alt="<%= t 'navigation.back' %>" title="<%= t 'navigation.back_title' %>" />
+      </a>
+      <a href="<%= @next_url %>">
+        <img src="/images/<%= session[:locale] %>/button_nav_next.gif" alt="<%= t 'navigation.next' %>" title="<%= t 'navigation.next_title' %>" />
+      </a>
+    </div>
+  </div>
+
+  <!-- Orange Background Section -->
+  <div class="note_orangesup_back2">
+    <div class="note_orangesup2">
+      <%= t 'section.Personality.txt_instructions_personality_type_results2' %><br />
+      <div class="small_instructions">
+        <%= t 'section.Personality.txt_instructions_personality_type_results_with_test' %><br />
+        <div class="helplink">
+          <img src="/images/arrow.gif" alt=".." width="5" height="9" />
+          <a href="#" class="lnk_helpbox" id="lnk_help"><%= t 'Breadcrumbs.help' %></a>
+        </div>
+      </div>
+    </div>
+    <div class="note_inf_orange2">
+      <img src="/images/down-orange2.jpg" alt=".." width="543" height="10" />
+    </div>
+  </div>
+
+  <!-- Yellow Content Section -->
+  <div class="content_yellow2_no_pading">
+    <div class="space_small"></div>
+    <div class="note_yellow2">
+      <br />
+      <table style="width: 300px; border: 0; text-align: center; cellpadding: 0; cellspacing: 0;">
+        <tr>
+          <td style="width: 128px; height: 128px; background: url('/images/background-icons.gif')">
+            <img src="/images/icon-big-<%= h @lsd_personalitytype.pt_dominanttype %>.gif" width="128" height="128" />
+          </td>
+          <td>&nbsp;</td>
+          <td style="width: 128px; background: url('/images/background-icons.gif')">
+            <img src="/images/icon-big-<%= h @lsd_personalitytype.pt_alternativetype %>.gif" width="128" height="128" />
+          </td>
+        </tr>
+        <tr>
+          <td style="width: 128px; height: 28px; text-align: center; vertical-align: middle; background: url('/images/end-icons.gif')">
+            <strong><%= t 'section.Personality.txt_inbox_dominant' %></strong>
+          </td>
+          <td>&nbsp;</td>
+          <td style="text-align: center; vertical-align: middle; background: url('/images/end-icons.gif')">
+            <strong><%= t 'section.Personality.txt_inbox_alternative' %></strong>
+          </td>
+        </tr>
+      </table>
+
+      <br />
+      <table style="width: 250px; border: 0; text-align: center; cellpadding: 0;">
+        <tr>
+          <td style="width: 95px; text-align: left; vertical-align: top;" class="textcolumn">
+            <% @typedetails.each do |key, value| 
+              if key == @lsd_personalitytype.pt_dominanttype.to_s 
+                value.each do |typedetail| %>
+                  <%= t "section.Personality.#{typedetail}" %><br />
+            <% end
+              end 
+            end %>
+          </td>
+          <td style="width: 78px; text-align: left; vertical-align: top;" class="textcolumn">&nbsp;</td>
+          <td style="width: 69px; text-align: left; vertical-align: top;" class="textcolumn">
+            <% @typedetails.each do |key, value| 
+              if key == @lsd_personalitytype.pt_alternativetype.to_s 
+                value.each do |typedetail| %>
+                  <%= t "section.Personality.#{typedetail}" %><br />
+            <% end
+              end 
+            end %>
+          </td>
+        </tr>
+      </table>
+    </div>
+    <div class="note_inf_yellow2"></div>
+    <div class="space_small"></div>
+  </div>
+
+  <!-- Footer Section -->
+  <div id="endcontent_orange2">
+    <div class="nav_buttons_bottom">
+      <a href="<%= @back_url %>">
+        <img src="/images/<%= session[:locale] %>/button_nav_back.gif" alt="<%= t 'navigation.back' %>" title="<%= t 'navigation.back_title' %>" />
+      </a>
+      <a href="<%= @next_url %>">
+        <img src="/images/<%= session[:locale] %>/button_nav_next.gif" alt="<%= t 'navigation.next' %>" title="<%= t 'navigation.next_title' %>" />
+      </a>
+    </div>
+  </div>
+</div>
+
+<!-- JavaScript for corner effects and help dialog -->
+<script type="text/javascript">
+  $(document).ready(function() {
+    $('#endcontent_orange2').corners("bottom 9px");
+    $('#helpdialog').find('p').html("<%= t 'Helpdialog.personality_type_result' %>");
+  });
+</script>

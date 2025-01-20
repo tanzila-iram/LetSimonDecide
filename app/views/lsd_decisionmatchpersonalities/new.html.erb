@@ -1,0 +1,120 @@
+<%= form_with(model: @lsd_decisionmatchpersonality, local: true) do |f| %>
+  <%= hidden_field_tag :comeback, "0" %>
+  <%= hidden_field_tag :lsd_decisionmatchpersonality, { dmp_bestfit: "0" }, id: "dominant" %>
+  <%= hidden_field_tag :lsd_decisionmatchpersonality, { dmp_goodfit: "0" }, id: "alternative" %>
+
+  <div id="content_2cols">
+    <div id="content_yellow">
+      <div id="upcontent_orange">
+        <div class="nav_title"><%= t 'section.Match_Personality.title_match_personality' %></div>
+        <div class="nav_buttons">
+          <%= link_to image_tag("/images/#{session[:locale]}/button_nav_back.gif", alt: t('navigation.back'), title: t('navigation.back_title')), new_lsd_decisionmatchsituation_path %>
+          <%= link_to '#', onclick: "$('#comeback').val(1);validate_submit();return false;" do %>
+            <%= image_tag("/images/#{session[:locale]}/button_nav_save.gif", alt: t('navigation.come_back_later'), title: t('navigation.back_later_title')) %>
+          <% end %>
+          <%= link_to '#', onclick: "$('#comeback').val(0);validate_submit();return false;" do %>
+            <%= image_tag("/images/#{session[:locale]}/button_nav_next.gif", alt: t('navigation.next'), title: t('navigation.next_title')) %>
+          <% end %>
+        </div>
+      </div>
+
+      <div class="note_orangesup_back">
+        <div class="space"></div>
+        <div class="note_orangesup">
+          <%= t 'section.Match_Personality.txt_instructions_match_personality' %><br />
+        </div>
+        <div id="endcontent_orange">
+          <%= image_tag('/images/down-orange.jpg', alt: '..') %>
+        </div>
+      </div>
+
+      <div class="space_12"></div>
+      <div class="note_yellow">
+        <table class="table_text" width="660" border="0" align="center" cellpadding="0" cellspacing="4">
+          <tr>
+            <td colspan="2">
+              <div id="check_dominant"></div>
+              <div id="check_alternative"></div>
+            </td>
+            <td width="128" height="28" align="center" valign="top">
+              <%= image_tag("/images/icon-big-#{@actualPersonality_dominant}.gif", alt: "Dominant", name: @actualPersonality_dominant, width: 128, height: 128, class: "draggableitem dominanttype", id: @actualPersonality_dominant) %>
+              <div id="dom_tt" class="tt_left">
+                <% @typedetails[@actualPersonality_dominant.to_s]&.each do |typedetail| %>
+                  <%= t "section.Personality.#{typedetail}" %><br />
+                <% end %>
+              </div>
+            </td>
+            <td align="center" valign="top">&nbsp;</td>
+            <td width="128" align="center" valign="top">
+              <%= image_tag("/images/icon-big-#{@actualPersonality_alternative}.gif", alt: "Alternative", width: 128, height: 128, class: "draggableitem alternativetype", id: @actualPersonality_alternative) %><br />
+              <div id="alt_tt" class="tt_right">
+                <% @typedetails[@actualPersonality_alternative.to_s]&.each do |typedetail| %>
+                  <%= t "section.Personality.#{typedetail}" %><br />
+                <% end %>
+              </div>
+            </td>
+          </tr>
+
+          <tr>
+            <td width="32">&nbsp;</td>
+            <td width="338">&nbsp;</td>
+            <td width="128" height="28" align="center" valign="middle" background="/images/end-icons.gif">
+              <strong><%= t "section.Match_Personality.title_dominant" %></strong>
+            </td>
+            <td width="10" align="center" valign="middle">&nbsp;</td>
+            <td align="center" valign="middle" background="/images/end-icons.gif">
+              <strong><%= t "section.Match_Personality.title_alternative" %></strong>
+            </td>
+          </tr>
+
+          <% @lsd_alternatives.each_with_index do |alternative, i| %>
+          <tr>
+            <td><%= image_tag("/images/icon#{i + 1}.gif", alt: "..", width: 32, height: 32) %></td>
+            <td class="whitetextbg2" align="center" style="height:26px" id="alternativename_<%= alternative.id %>">
+              <%= alternative.da_name %>
+            </td>
+            <td align="center">
+              <%= check_box_tag "chb_dominant", alternative.id, false, id: "dom_#{alternative.id}", class: "chbclickimg chdominant" %>
+            </td>
+            <td align="center">&nbsp;</td>
+            <td align="center">
+              <%= check_box_tag "chb_alternative", alternative.id, false, id: "alt_#{alternative.id}", class: "chbclickimg chalternative" %>
+            </td>
+          </tr>
+          <% end %>
+
+          <tr>
+            <td></td>
+            <td align="center" class="personalitymatch_neither" id="alternativename_0">
+              <%= t 'navigation.opt_neither' %>
+            </td>
+            <td align="center">
+              <%= check_box_tag "chb_dominant", 0, true, id: "dom_0", class: "chbclickimg chdominant" %>
+            </td>
+            <td align="center">&nbsp;</td>
+            <td align="center">
+              <%= check_box_tag "chb_alternative", 0, true, id: "alt_0", class: "chbclickimg chalternative" %>
+            </td>
+          </tr>
+        </table>
+
+        <%= f.hidden_field :dmp_poorfit, value: @lsd_alternatives.map(&:id).join(":") %>
+      </div>
+
+      <div class="note_inf_yellow"></div>
+      <div class="space_12"></div>
+    </div>
+
+    <div id="endcontent_yellow">
+      <div class="nav_buttons_bottom">
+        <%= link_to image_tag("/images/#{session[:locale]}/button_nav_back.gif", alt: t('navigation.back'), title: t('navigation.back_title')), new_lsd_decisionmatchsituation_path %>
+        <%= link_to '#', onclick: "$('#comeback').val(1);validate_submit();return false;" do %>
+          <%= image_tag("/images/#{session[:locale]}/button_nav_save.gif", alt: t('navigation.come_back_later'), title: t('navigation.back_later_title')) %>
+        <% end %>
+        <%= link_to '#', onclick: "$('#comeback').val(0);validate_submit();return false;" do %>
+          <%= image_tag("/images/#{session[:locale]}/button_nav_next.gif", alt: t('navigation.next'), title: t('navigation.next_title')) %>
+        <% end %>
+      </div>
+    </div>
+  </div>
+<% end %>

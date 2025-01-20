@@ -1,0 +1,75 @@
+<div id="content_home_left">
+  <div id="content_green">
+    <div id="upcontent_green" style="background-image: url('<%= asset_path('top-green.jpg') %>');">
+      <%= t 'pages.Features.title_features' %>
+    </div>
+
+    <div class="space"></div>
+
+    <div class="note_green" style="background-image: url('<%= asset_path('top-green2.jpg') %>');">
+      <table style="width: 690px; border: 0; cellspacing: 0; cellpadding: 0;">
+        <tr>
+          <td colspan="3" class="line-table-border-dotted" style="text-align: center; vertical-align: middle;">
+            <%= image_tag(asset_path("#{@images_lang}/titlle-features.gif"), alt: "") %>
+            <table style="width: 690px; border: 0; cellpadding: 5;">
+              <tr>
+                <td class="buttons_features" style="text-align: center;">
+                  <%= link_to t('pages.Features.txt_title_1'), '#youruniquelifeprofile' %>
+                  <%= link_to t('pages.Features.txt_title_2'), '#commondecisionchecklists', class: 'buttons_features' %>
+                  <span class="border_none_menu_home">
+                    <%= link_to t('pages.Features.txt_title_3'), '#threeamazingdecisionmakingtools' %>
+                  </span><br />
+                  <%= link_to t('pages.Features.txt_title_4'), '#builtinresearchcapabilities' %>					
+                  <%= link_to t('pages.Features.txt_title_5'), '#simonssecretalgorithm' %>
+                  <span class="border_none_menu_home">
+                    <%= link_to t('pages.Features.txt_title_6'), '#collectivelearning101' %>
+                  </span><br />
+                  <%= link_to t('pages.Features.txt_title_7'), '#simonsfavoriteresources' %>
+                  <span class="border_none_menu_home">
+                    <%= link_to t('pages.Features.txt_title_8'), '#anactionplanforeverydecision', class: 'border_none_menu_home' %>
+                  </span>
+                </td>
+              </tr>
+            </table>
+          </td>
+        </tr>
+        <% # Feature Data Array %>
+        <% features = [
+          { title_key: 'pages.Features.txt_title_1', description_key: 'pages.Features.txt_description_1', image_path: 'img-features-01.jpg', anchor_name: 'youruniquelifeprofile' },
+          { title_key: 'pages.Features.txt_title_2', description_key: 'pages.Features.txt_description_2', image_path: 'img-features-02.jpg', anchor_name: 'commondecisionchecklists' },
+          { title_key: 'pages.Features.txt_title_3', description_key: 'pages.Features.txt_description_3', image_path: 'img-features-03.jpg', anchor_name: 'threeamazingdecisionmakingtools' },
+          { title_key: 'pages.Features.txt_title_4', description_key: 'pages.Features.txt_description_4', image_path: 'img-features-04.jpg', anchor_name: 'builtinresearchcapabilities' },
+          { title_key: 'pages.Features.txt_title_5', description_key: 'pages.Features.txt_description_5', image_path: 'img-features-05.jpg', anchor_name: 'simonssecretalgorithm' },
+          { title_key: 'pages.Features.txt_title_6', description_key: 'pages.Features.txt_description_6', image_path: 'img-features-06.jpg', anchor_name: 'collectivelearning101' },
+          { title_key: 'pages.Features.txt_title_7', description_key: 'pages.Features.txt_description_7', image_path: 'img-features-07.jpg', anchor_name: 'simonsfavoriteresources' },
+          { title_key: 'pages.Features.txt_title_8', description_key: 'pages.Features.txt_description_8', image_path: 'img-features-08.jpg', anchor_name: 'anactionplanforeverydecision' }
+        ] %>
+
+        <% # Loop over the features data %>
+        <% features.each do |feature| %>
+          <tr>
+            <td class="line-table-border-dotted" style="text-align: left; vertical-align: top;">
+              <%= image_tag(asset_path('small2_red_star_features.jpg'), alt: "", style: "width: 29px; height: 23px;") %>
+            </td>
+            <td class="line-table-border-dotted" style="text-align: left; vertical-align: top;">
+              <span class="title_18p"><%= t(feature[:title_key]) %></span>
+              <a name="<%= feature[:anchor_name] %>" id="<%= feature[:anchor_name] %>"></a><br />
+              <%= t(feature[:description_key]) %>
+            </td>
+            <td class="line-table-border-dotted" style="text-align: right; vertical-align: top;">
+              <%= image_tag(asset_path(feature[:image_path]), alt: "", style: "width: 306px; height: 125px;") %>
+            </td>
+          </tr>
+        <% end %>
+      </table>
+    </div>    
+
+    <div class="note_inf_green">
+      <%= image_tag(asset_path('down-green.jpg'), alt: '..', style: "width: 720px; height: 11px") %>
+    </div>
+
+    <div id="endcontent_green" style="height: 8px;">
+      <%= image_tag(asset_path('foot-green.gif'), alt: '..',  width: 750, height: 11) %>
+    </div>
+  </div>
+</div>

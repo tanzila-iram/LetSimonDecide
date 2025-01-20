@@ -1,0 +1,181 @@
+<div id="content_home_left">
+  <div id="content_gray">
+    <div id="content_yellow">
+      <div id="upcontent_orange" style="background-image: url('<%= asset_path('top-orange.jpg') %>');">
+        <div class="nav_title"><%= t 'pages.Public_Decisions.title_public_decisions' %></div>
+      </div>
+      
+      <div class="note_orangesup_back">
+        <div class="space"></div>
+        <div class="note_orangesup" style="background-image: url('<%= asset_path('top-orange4.jpg') %>');">
+          <%= t 'pages.Public_Decisions.txt_instructions' %><br />
+          <% if !session[:user_id].nil? %>
+            <div class="small_instructions"><%= t 'pages.Public_Decisions.txt_publicname' %><br /></div>
+          <% end %>
+        </div>
+        <div id="endcontent_orange">
+          <%= image_tag(asset_path('down-orange.jpg'), alt: '..') %>
+        </div>
+      </div>
+      <div class="space"></div>
+
+      <table style="width: 675px; border: 0; cellpadding: 0; cellspacing: 0; clear: both;">
+        <tr>
+          <td style="text-align: left;"><%= t 'pages.Public_Decisions.txt_lbl_search_by_decisiontype' %>: </td>
+          <td style="text-align: left;">
+            <%= form_with url: "/online-simon-community/decisions", method: :get, id: "search_by_decisiontype" do |form| %>
+              <%= form.select :list_sdt, options_for_select([["", t('pages.Public_Decisions.txt_opt_selectall')]] + @decisionTypes.map { |decisionType| [decisionType.d_name.capitalize.gsub(' i ', ' I '), decisionType.lsd_checklist_id] }, @decisiontypesearch), {}, { class: 'input7', id: 'sdt' } %>
+              <%= hidden_field_tag :sdt, @decisiontypesearch %>
+            <% end %>
+          </td>
+          <td style="text-align: right; vertical-align: bottom;">
+            <input type="button" name="button" id="lnk_abuse" class="button_report_abuse" value="<%= t 'pages.Public_Decisions.btn_report_abuse' %>" />
+          </td>
+        </tr>
+      </table>
+
+      <div class="space"></div>
+      
+      <div class="note_yellow">
+        <% if @lsd_publicdecisions.present? %>
+          <table style="width: 690px; border: 0; align: center; cellpadding: 4px; cellspacing: 0px;">
+            <tr>
+              <td style="width: 70px;" class="home_title"><%= t 'pages.Public_Decisions.txt_table_time' %></td>
+              <td class="home_title"><%= t 'pages.Public_Decisions.txt_table_decision' %></td>
+              <td class="home_title"><%= t 'pages.Public_Decisions.txt_table_bestoption' %></td>
+              <td class="home_title"><%= t 'pages.Public_Decisions.txt_table_posted_by' %></td>
+              <td class="title-table-home-comments" style="width: 45px; text-align: center; vertical-align: middle;">
+                <%= image_tag(asset_path('icon_table-pubdec.gif'), alt: t('pages.Home.alt_txt_comments')) %>
+              </td>
+              <td class="title-table-home-comments" style="width: 45px; text-align: center; vertical-align: middle;">
+                <%= image_tag(asset_path('icon_like-pubdec.gif'), alt: t('pages.Home.alt_txt_like')) %>
+              </td>
+            </tr>
+
+            <% @lsd_publicdecisions.each_with_index do |publicdecision, i| %>
+              <tr>
+                <td class="help_others_border simon_resources" style="text-align: left;">
+                  <%= timeago(publicdecision.d_publisheddate) %>
+                </td>
+                <td class="help_others_border simon_resources" style="text-align: left;">
+                  <% decision_type_url_name = if publicdecision.lsd_checklist_id > 0
+                                                @check_names[publicdecision.lsd_checklist_id]
+                                              else
+                                                publicdecision.d_language == "en-US" ? "help-me-decide" : "ayudame-a-decidir"
+                                              end %>
+                  <%= link_to publicdecision.d_name, "/decision-making/#{decision_type_url_name}/#{publicdecision.id}" %>
+                </td>
+                <td class="help_others_border" style="text-align: left;"><%= publicdecision.da_name %></td>
+                <td class="help_others_border" style="text-align: left;"><%= publicdecision.up_publicname %></td>
+                <td class="help_others_border simon_resources" style="text-align: center;">
+                  <%= @totalcommentsbypublicdecision[i][0].total %>
+                </td>
+                <td class="help_others_border simon_resources" style="text-align: center;">
+                  <%= @totallikesbypublicdecision[i][0].total %>
+                </td>
+              </tr>
+            <% end %>
+          </table>
+        <% else %>
+          <center><%= t 'pages.Checklists.txt_all_decisions_private' %></center>
+        <% end %>
+      </div>
+
+      <div class="note_inf_yellow3" id="pagination_links">
+        <%= link_to("#{t 'navigation.paginator_previous'}", { lang: params[:lang], page: @item_pages.current.previous, pdid: params[:pdid], sdt: @decisiontypesearch }) if @item_pages.current.previous %>
+        <%= pagination_links(@item_pages, params: { pdid: params[:pdid] }) %>
+        <%= link_to("#{t 'navigation.paginator_next'}", { lang: params[:lang], page: @item_pages.current.next, pdid: params[:pdid], sdt: @decisiontypesearch }) if @item_pages.current.next %>
+      </div>
+    </div>
+
+    <div class="space_yellow"></div>
+    <div id="endcontent_yellow_pages">
+      <%= image_tag(asset_path('foot-yellow.gif'), alt: '..') %>
+    </div>
+  </div>
+</div>
+
+<div id="emailabuse" class="jqmNotice" style="display:none">
+  <div class="jqmnTitle jqDrag"><h3><%= t 'pages.Public_Decisions.btn_report_abuse' %></h3></div>
+  <div class="jqmnContent">
+    <%= form_with url: "/pages/reportabuse", method: :post, id: "pages_form", class: "page" do |form| %>
+      <table style="width: 200px; border: 0; align: center; cellpadding: 2px; cellspacing: 0px;">
+        <tr>
+          <td colspan="2" align="center">
+            <%= t 'pages.Public_Decisions.txt_lbl_send_email_message' %>
+            <%= form.text_area :message, id: "abusemessage", cols: 20, rows: 5, class: "textarea_public_decisions" %>
+          </td>
+        </tr>
+        <tr>
+          <td>
+            <%= form.button :submit, t('navigation.btn_send'), class: 'button_send_green', onclick: "validate_submit();" %>
+          </td>
+        </tr>
+      </table>
+    <% end %>
+  </div>
+  <%= image_tag(asset_path('close_icon.png'), alt: 'close', class: 'jqmClose') %>
+</div>
+
+<% if @abuseemailOk == 1 %>
+  <div class="errorExplanation" id="errorExplanation"><h2><%=t 'pages.Public_Decisions.title_public_decisions'%></h2><p><%=t 'pages.Public_Decisions.txt_reportabuse_send_email_alert'%></p></div>
+  <script type="text/javascript">
+	$(document).ready(function() {
+		$('#errorExplanation').append($("<div style='text-align: center'><input type='button' value='OK' class='jqmClose' /></div>"));
+		$('#errorExplanation').jqmShow();
+	});
+  </script>
+<% end %>
+
+<script type="text/javascript">
+	$(document).ready(function() {
+		$('#simon_tooltip').html('<div><%=t "section.SimonBubble.helpothers"%></div>').slideDown('slow');
+		$('.background154, .background600, .whitetextbg').corners();
+
+		//CODE FOR REPORTING ABUSE EMAIL
+		var emailclosed = true;
+		$('#emailabuse').jqDrag('.jqDrag').jqm({
+			overlay: 0,
+			onShow: function(t) {
+				tbpos = $('#lnk_abuse').offset();
+				$('#emailabuse').css({left: parseInt(tbpos.left)-150 +'px', top: parseInt(tbpos.top)- parseInt($('#emailabuse').height())+200 +'px', width: '250px' });
+				t.w.fadeIn('slow');
+				emailclosed = !emailclosed;
+			},
+			onHide: function(t) {
+				t.w.fadeOut("slow", function() { if(t.o) t.o.remove(); });
+				emailclosed = !emailclosed;
+			}
+		});
+		$('#lnk_abuse').click(function() {
+			if(emailclosed) {
+				$('#emailabuse').jqmShow();
+			} else {
+				$('#emailabuse').jqmHide();
+			}
+			return false;
+		});
+
+		$('#sdt').change(function() {
+			if( this.value != "0" ) {
+				$("#hsdt").val($.trim(this.value));
+				$('#search_by_decisiontype').trigger('submit');
+			}
+		});
+		<% if @decisiontypesearch != "" %>
+		$("#pagination_links a").click(function() {
+			$('#search_by_decisiontype').attr('action', $(this).attr('href')).trigger('submit');
+			return false;
+		});
+		<% end %>
+	});
+	function validate_submit() {
+		//$('#pages_form').trigger('submit');
+		twords = $('#abusemessage').val().split(' ');
+		if(twords.length > 5)
+			$('#pages_form').trigger('submit');
+		else
+			alert("<%=t 'Alerts.txt_abuse_message' %>");
+		return false;
+	}
+</script>

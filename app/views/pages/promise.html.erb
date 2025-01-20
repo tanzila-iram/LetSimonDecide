@@ -1,0 +1,46 @@
+<script type="text/javascript">
+$(document).ready(function() {
+  $('#simon_tooltip').html('<div><%=t "section.SimonBubble.promise"%></div>').slideDown('slow');
+});
+</script>
+
+<div id="content_home_left">
+  <div id="content_green">
+    <div id="upcontent_green" style="background-image: url('<%= asset_path('top-green.jpg') %>');">
+      <%= t 'pages.Promise.title_promise' %>
+    </div>
+    <div class="space"></div>
+    <div class="note_green" style="background-image: url('<%= asset_path('top-green2.jpg') %>');">
+      <table width="690" border="0" cellpadding="0" cellspacing="5">
+        <tr>
+          <td class="line-table-border-dotted" align="center">
+            <%= image_tag "#{@images_lang}/titlle-why-simon.gif", alt: ".." %>
+          </td>
+        </tr>
+        <tr>
+          <td>
+            <br />
+            <% for i in 1..5 do %>
+              <%= t "pages.Promise.txt_why_#{i}" %><br /><br />
+            <% end %>
+          </td>
+        </tr>
+        <tr>
+          <td align="center">
+            <a href="http://en.wikipedia.org/wiki/Let_Simon_Decide" target="_blank">
+              <%= t "pages.Promise.lnk_wiki" %>
+            </a>
+          </td>
+        </tr>
+      </table>
+    </div>
+    <div class="note_inf_green">
+      <%= image_tag 'down-green.jpg', alt: '..', width: 720, height: 11 %>
+    </div>
+    <div class="space"></div>
+  </div>
+
+  <div id="endcontent_green" style="margin-top: -1px;">
+    <%= image_tag "foot-green.gif", alt: ".." %>
+  </div>
+</div>

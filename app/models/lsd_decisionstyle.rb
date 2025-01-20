@@ -1,11 +1,11 @@
 class LsdDecisionstyle < ApplicationRecord
   # Count records for a specific user
-  def self.countrecords(user_id)
+  def self.count_records(user_id)
     where(lsd_users_id: user_id).count
   end
 
   # Retrieve the user information for presenting a resume
-  def self.getresumerecord(user_id)
+  def self.getresume_record(user_id)
     find_by(lsd_users_id: user_id)
   end
 

@@ -15,7 +15,7 @@ class LsdDecisionpointofview < ApplicationRecord
   end
 
   # Count the number of point-of-view records for a specific decision
-  def self.countrecords(decision_id)
+  def self.count_records(decision_id)
     where(lsd_decisions_id: decision_id).count
   end
 
