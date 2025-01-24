@@ -1,0 +1,30 @@
+version: '3.9'
+services:
+  app:
+    build:
+      context: .
+    container_name: lsd_web
+    volumes:
+      - .:/app
+      - ~/Documents/workspace/LSD/let-simon-decide/db:/db # Mount SQL file directory for db dump
+    ports:
+      - "3000:3000"
+    env_file:
+      - .env
+    environment:
+      RAILS_ENV: ${RAILS_ENV}
+    depends_on:
+      - db
+      
+  db:
+    image: mysql:8.0
+    container_name: lsd_db
+    environment:
+      MYSQL_ROOT_PASSWORD: ${DB_PASSWORD}
+    volumes:
+      - ${MYSQL_DATA_PATH}:/var/lib/mysql
+    restart: unless-stopped
+    ports:
+      - "3306:3306"
+volumes:
+  mysql_data:
