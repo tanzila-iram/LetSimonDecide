@@ -1,7 +1,7 @@
 class LsdUser < ApplicationRecord
   has_many :lsd_decisionlikes, dependent: :destroy
   has_many :lsd_simoncomments, dependent: :destroy
-  has_many :lsd_goals, class_name: 'LsdGoal', foreign_key: 'lsd_users_id'
+  has_many :lsd_goals, class_name: "LsdGoal", foreign_key: "lsd_users_id"
 
   has_one :lsd_userprofile, foreign_key: :id, dependent: :destroy
   has_one :lsd_personalitytype, dependent: :destroy
@@ -111,13 +111,13 @@ class LsdUser < ApplicationRecord
   def remember_me_until(time)
     self.remember_token_expires_at = time
     self.remember_token = encrypt("#{login}--#{remember_token_expires_at}")
-    save(false)
+    save(validate: false)
   end
 
   def forget_me
     self.remember_token_expires_at = nil
     self.remember_token = nil
-    save(false)
+    save(validate: false)
   end
 
   # Generate a random password

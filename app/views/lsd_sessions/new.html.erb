@@ -1,6 +1,8 @@
 <%= form_with(url: lsd_session_path, id: "new_lsd_session1", method: :post, local: true) do |form| %>
-  <div id="content_internal" >
-    <div class="upcontent_yellow2" style="background-image: url('<%= asset_path('top-yellow4.jpg') %>');"><%= t 'section.Login.title_new_users' %></div>
+<div id="content_internal" style="padding: 0px 0px 0px 0px;">
+    <div class="upcontent_yellow2" style="background-image: url('<%= asset_path('top-yellow4.jpg') %>');">
+      <%= t 'section.Login.title_new_users' %>
+    </div>
 
     <% if flash[:alert] %>
       <div class="errorExplanation" id="alertError">
@@ -35,7 +37,7 @@
               <%= form.password_field :password, class: 'input1 required', style: 'width: 200px;' %>
             </td>
             <td>
-              <%= link_to t('topbar.forgot_password'), lsd_users_path("/show/forgotpassword"), style: 'font-size: 12px; color: #0066cc;' %>
+              <%= link_to t('topbar.forgot_password'), lsd_users_show_forgotpassword_path, style: 'font-size: 12px; color: #0066cc;' %>
             </td>
           </tr>
           <tr>
@@ -49,7 +51,7 @@
             <td style="vertical-align: top; height: 22px; text-align: right; padding-right: 10px;">&nbsp;</td>
             <td style="vertical-align: top; height: 22px; text-align: right;">
               <button type="submit" class="button_green2" name="login" 
-                  style="background-image: url('<%= asset_path('button-contactus-green.jpg') %>'); background-color: #ff6600; color: white; padding: 10px;">
+                  style="background-image: url('<%= asset_path('button-contactus-green.jpg') %>');">
                 <%= t('navigation.login') %>
               </button>
             </td>
@@ -59,10 +61,10 @@
       </div>
 
       <div class="note_inf_green2">
-        <%= image_tag "down-green3.jpg", alt: "..", width: "605", height: "10", style: 'margin-top: 20px;' %>
+        <%= image_tag "down-green3.jpg", alt: "..", width: "605", height: "11" %>
       </div>
-      <div class="endcontent_green2">
-        <%= image_tag "foot-green3.gif", alt: "..", style: 'width: 100%;' %>
+      <div class="endcontent_green2" style="height: 11px;">
+        <%= image_tag "foot-green3.gif", alt: ".." %>
       </div>
     </div>
 

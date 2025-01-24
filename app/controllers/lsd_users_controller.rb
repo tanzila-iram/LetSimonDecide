@@ -52,25 +52,45 @@ class LsdUsersController < ApplicationController
 
   # POST /lsd_users
   def create
-    if params[:disp].nil? # && params[:key].nil?
-      verify_authenticity_token
-    end
+    # Handle token verification if `params[:disp]` is nil
+    verify_authenticity_token if params[:disp].nil?
 
+    # Clear authentication cookies
     cookies.delete :auth_token
 
+    # Handle "forgot password" flow
     if params[:emailpassword] == "1"
-      @lsd_user = LsdUser.find_by_login(params[:lsd_user][:login])
-      if @lsd_user.present?
-        user_hash = { "pswd" => LsdUser.rand_password, "login" => @lsd_user.login, "salt" => "" }
-        session[:locale] ||= I18n.default_locale
-        LsdEmailer.deliver_forgotpassword(@lsd_user.login, user_hash["login"], user_hash["pswd"], t("Emailer.forgotpassword.txt_subject"), session[:locale], t("section.app_name"))
+      if params[:lsd_user].present? && params[:lsd_user][:login].present?
+        @lsd_user = LsdUser.find_by_login(params[:lsd_user][:login])
 
-        @lsd_user.update(user_password: LsdUser.encrypt_updatepswd(user_hash), salt: user_hash["salt"])
-        flash[:forgotPswdEmail] = t("Emailer.forgotpassword.txt_notitication")
-        redirect_to new_lsd_session_path
+        if @lsd_user.present?
+          # Generate a random password and update user information
+          user_hash = { "pswd" => LsdUser.rand_password, "login" => @lsd_user.login, "salt" => "" }
+          session[:locale] ||= I18n.default_locale
+
+          # Send the forgot password email
+          LsdEmailer.deliver_forgotpassword(
+            @lsd_user.login,
+            user_hash["login"],
+            user_hash["pswd"],
+            t("Emailer.forgotpassword.txt_subject"),
+            session[:locale],
+            t("section.app_name")
+          )
+
+          # Update user password
+          @lsd_user.update(user_password: LsdUser.encrypt_updatepswd(user_hash), salt: user_hash["salt"])
+
+          flash[:forgotPswdEmail] = t("Emailer.forgotpassword.txt_notitication")
+          redirect_to new_lsd_session_path
+        else
+          # User not found
+          flash[:notice] = t("Emailer.forgotpassword.txt_information_not_found")
+          @crumb = t("Breadcrumbs.forgot_password")
+          render :forgotpassword
+        end
       else
         flash[:notice] = t("Emailer.forgotpassword.txt_information_not_found")
-        @crumb = t("Breadcrumbs.forgot_password")
         render :forgotpassword
       end
     else
@@ -89,6 +109,7 @@ class LsdUsersController < ApplicationController
       end
     end
   end
+
 
   # PUT /lsd_users/update
   def update
