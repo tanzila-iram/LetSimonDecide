@@ -1,17 +1,12 @@
 <div id="content_home_left">
   <div id="content_gray">
-    <div id="upcontent_orange" style="background-image: url('<%= asset_path('top-orange.jpg') %>');">
-      <div class="nav_title"><%= t('pages.ContactUs.title_contact_us') %></div>
-    </div>
-    <div class="note_orangesup_backcontent">
+    <div id="upcontent_orange" style="background-image: url('<%= asset_path("top-orange.jpg") %>')">
+      <div class="nav_title"><%=t 'pages.ContactUs.title_contact_us' %></div>
+	  </div>
+    <div class="note_orangesup_backcontent" style="border-bottom-left-radius: 12px;border-bottom-right-radius: 12px;">
       <table style="width: 720px; border: 0; cellpadding: 0; cellspacing: 0; margin: 0 auto;">
         <tr>
-          <td style="width: 353px;"><%= image_tag(asset_path('top-orange_contact.gif'), width: 353, height: 10) %></td>
-          <td style="width: 14px;"></td>
-          <td style="width: 353px;"><%= image_tag(asset_path('top-orange_contact.gif'), width: 353, height: 10) %></td>
-        </tr>
-        <tr>
-          <td style="vertical-align: top; background-color: #FFFFFF;" class="note_orangesup_contact">
+          <td style="vertical-align: top; background-color: #FFFFFF; padding-top:10px;border-radius:10px;" >
             <table style="width: 313px; border: 0; cellpadding: 0; cellspacing: 0; margin: 0 auto;">
               <tr>
                 <td style="vertical-align: top;">
@@ -30,10 +25,9 @@
               </tr>
             </table>
           </td>
-          <td style="width: 14px; vertical-align: top;"></td>
-          <td style="vertical-align: top; background-color: #FFFFFF;" class="note_orangesup_contact">
-            <%= form_with url: '/pages/contactusemail', id: 'pages_form', class: 'page', method: :post do |f| %>
-              <table style="width: 313px; border: 0; cellpadding: 0; cellspacing: 3; margin: 0 auto;">
+          <td style="width: 8px; vertical-align: top;"></td>
+          <td style="padding-top: 10px; border-radius:10px;vertical-align: top; background-color: #FFFFFF;" class="note_orangesup_contact">
+              <%= form_with url: '/pages/contactusemail', id: 'pages_form', class: 'page', method: :post, html: { style: 'margin-bottom: 10px;' } do |f| %>              <table style="width: 313px; border: 0; cellpadding: 0; cellspacing: 3; margin: 0 auto;">
                 <tr>
                   <td><%= t('pages.ContactUs.txt_inbox_name') %>:</td>
                   <td style="text-align: right;">
@@ -72,14 +66,9 @@
             <% end %>
           </td>
         </tr>
-        <tr>
-          <td><%= image_tag(asset_path('end-orange_contact.gif'), width: 353, height: 10) %></td>
-          <td style="width: 14px;"></td>
-          <td><%= image_tag(asset_path('end-orange_contact.gif'), width: 353, height: 10) %></td>
-        </tr>
       </table>
     </div>
-  </div>
+  </div> 
 </div>
 
 <% if @contactOk == 1 %>
