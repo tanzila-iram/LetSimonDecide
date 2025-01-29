@@ -69,7 +69,7 @@
     <%= render 'shared/footer' %>
 
     <% if !session[:user_id].nil? %>
-      <%#= render 'shared/generic_email' %>
+      <%= render 'shared/generic_email' %>
     <% end %>
 
     <% if !@hide_templateHeader.nil? && @hide_templateHeader == 1 %>
