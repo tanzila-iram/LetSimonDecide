@@ -1,5 +1,5 @@
 <div id="content_internal " style="background-image: url('<%= asset_path("bg-content.jpg") %>')">
-  <%= form_with model: @lsd_user, local: true do |f| %>
+  <%= form_with model: @lsd_user, data:{ turbo: false}, local: true do |f| %>
     <%= f.hidden_field :user_lang, value: I18n.locale %>
 
     <div class="content_left">
@@ -34,59 +34,75 @@
           <tr>
             <td style="width: 170px;"><%= t 'section.Register.lbl_register_username' %>:</td>
             <td style="text-align: left;">
-              <%= f.text_field :login, required: true, class: "input1 required email with_tooltip", maxlength: 90, title: "|#{t 'section.Register.hlp_register_username'}",style: "width: 170px;" %>
-              <%= f.object.errors.full_messages_for(:login).join(", ") %>
+              <%= f.text_field :login, required: true, class: "input1 required email with_tooltip", maxlength: 90, title: "|#{t 'section.Register.hlp_register_username'}", style: "width: 170px;" %>
+              <div style="color: red;">
+                <%= f.object.errors[:login].join(", ") %>
+              </div>
             </td>
           </tr>
           <tr>
             <td><%= t 'section.Register.lbl_register_username_confirm' %>:</td>
             <td style="text-align: left;">
-              <%= text_field_tag :login_confirm, '', required: true, class: "input1 required", maxlength: 90,style: "width: 170px;" %>
+              <%= f.text_field :login_confirm, required: true, class: "input1 required email with_tooltip", maxlength: 90, style: "width: 170px;" %>
+              <div style="color: red;">
+                <%= f.object.errors[:login_confirm].join(", ") %>
+              </div>
             </td>
           </tr>
           <tr>
             <td><%= t 'section.Register.lbl_register_pswd' %>:</td>
             <td style="text-align: left;">
-              <%= f.password_field :password, required: true, class: "input6 with_tooltip", maxlength: 15, title: "|#{t 'section.Register.hlp_register_pswd'}",style: "width: 170px;" %>
-              <%= f.object.errors.full_messages_for(:password).join(", ") %>
+              <%= f.password_field :password, required: true, class: "input6 with_tooltip", maxlength: 15, title: "|#{t 'section.Register.hlp_register_pswd'}", style: "width: 170px;" %>
+              <div style="color: red;">
+                <%= f.object.errors[:password].join(", ") %>
+              </div>
             </td>
           </tr>
           <tr>
             <td><%= t 'section.Register.lbl_register_pswd_confirm' %>:</td>
             <td style="text-align: left;">
-              <%= f.password_field :password_confirmation, required: true, class: "input6 required", maxlength: 15,style: "width: 170px;" %>
-              <%= f.object.errors.full_messages_for(:password_confirmation).join(", ") %>
+              <%= f.password_field :password_confirmation, required: true, class: "input6 required", maxlength: 15, style: "width: 170px;" %>
+              <div style="color: red;">
+                <%= f.object.errors[:password_confirmation].join(", ") %>
+              </div>
             </td>
           </tr>
           <tr>
             <td valign="middle"><%= t 'section.Personal_information.lbl_publicname' %>:</td>
             <td valign="middle">
-              <%= text_field_tag 'lsd_userprofile[up_publicname]', '', required: true, class: "input1 required with_tooltip", maxlength: 28, title: "|#{t 'section.Personal_information.txt_publicname_help'}",style: "width: 170px;" %>
+              <%= text_field_tag 'lsd_userprofile[up_publicname]', '', required: true, class: "input1 required with_tooltip", maxlength: 28, title: "|#{t 'section.Personal_information.txt_publicname_help'}", style: "width: 170px;" %>
             </td>
           </tr>
           <tr>
             <td><%= t 'section.Personal_information.lbl_age' %>:</td>
             <td style="text-align: left;">
-              <%= date_field_tag 'lsd_userprofile[up_birthday]', '', required: true, class: "required with_tooltip", size: 10, title: "|#{t 'section.Personal_information.hlp_why_the_childrens_online_privacy_protection'}",style: "width: 168px;" %>
+              <%= date_field_tag 'lsd_userprofile[up_birthday]', '', 
+                required: true, 
+                class: "required with_tooltip", 
+                size: 10, 
+                title: "|#{t 'section.Personal_information.hlp_why_the_childrens_online_privacy_protection'}", 
+                style: "width: 168px;", 
+                max: Date.today.strftime('%Y-%m-%d') 
+              %>
             </td>
           </tr>
           <tr>
             <td><%= t 'section.Register.lbl_hear_about_us' %></td>
             <td style="text-align: left;">
               <%= select_tag "lsd_user[user_hearaboutus]", 
-               options_for_select([
-                 ["", ""],
-                 [t('section.Register.opt_hear_about_us_tradeshow'), "opt_hear_about_us_tradeshow"], 
-                 [t('section.Register.opt_hear_about_us_article'), "opt_hear_about_us_article"], 
-                 [t('section.Register.opt_hear_about_us_friend'), "opt_hear_about_us_friend"],
-                 [t('section.Register.opt_hear_about_us_searchengine'), "opt_hear_about_us_searchengine"],
-                 [t('section.Register.opt_hear_about_us_webadvertising'), "opt_hear_about_us_webadvertising"],
-                 [t('section.Register.opt_hear_about_us_printadvertising'), "opt_hear_about_us_printadvertising"],
-                 [t('section.Register.opt_hear_about_us_telephone'), "opt_hear_about_us_telephone"],
-                 [t('section.Register.opt_hear_about_us_email'), "opt_hear_about_us_email"],
-                 [t('section.Register.opt_hear_about_facebook'), "opt_hear_about_facebook"],
-                 [t('section.Register.opt_hear_about_us_other'), "opt_hear_about_us_other"]
-               ], class: 'required', style: 'width: 186px') 
+                options_for_select([
+                  ["", ""],
+                  [t('section.Register.opt_hear_about_us_tradeshow'), "opt_hear_about_us_tradeshow"], 
+                  [t('section.Register.opt_hear_about_us_article'), "opt_hear_about_us_article"], 
+                  [t('section.Register.opt_hear_about_us_friend'), "opt_hear_about_us_friend"],
+                  [t('section.Register.opt_hear_about_us_searchengine'), "opt_hear_about_us_searchengine"],
+                  [t('section.Register.opt_hear_about_us_webadvertising'), "opt_hear_about_us_webadvertising"],
+                  [t('section.Register.opt_hear_about_us_printadvertising'), "opt_hear_about_us_printadvertising"],
+                  [t('section.Register.opt_hear_about_us_telephone'), "opt_hear_about_us_telephone"],
+                  [t('section.Register.opt_hear_about_us_email'), "opt_hear_about_us_email"],
+                  [t('section.Register.opt_hear_about_facebook'), "opt_hear_about_facebook"],
+                  [t('section.Register.opt_hear_about_us_other'), "opt_hear_about_us_other"]
+                ], class: 'required', style: 'width: 186px') 
               %>
             </td>
           </tr>

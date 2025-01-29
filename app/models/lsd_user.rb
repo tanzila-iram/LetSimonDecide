@@ -1,4 +1,6 @@
 class LsdUser < ApplicationRecord
+  attr_accessor :login_confirm
+
   has_many :lsd_decisionlikes, dependent: :destroy
   has_many :lsd_simoncomments, dependent: :destroy
   has_many :lsd_goals, class_name: "LsdGoal", foreign_key: "lsd_users_id"
@@ -9,11 +11,14 @@ class LsdUser < ApplicationRecord
 
 
   # Validations
-  # validates :login, presence: true, uniqueness: true, format: { with: URI::MailTo::EMAIL_REGEXP, message: "must be a valid email address" }
+  validates :login, presence: true, uniqueness: true, format: { with: URI::MailTo::EMAIL_REGEXP, message: "must be a valid email address" }
   # validates :user_password, presence: true, length: { minimum: 8, maximum: 128 }, format: { with: /\A[a-zA-Z0-9!@#$%^&*()_+{}\[\]:;'"<>,.?\/\\|`~\-]+\z/, message: "must include only valid characters" }
   # validates :salt, presence: true
   # validates :user_email, presence: true, uniqueness: true, format: { with: URI::MailTo::EMAIL_REGEXP, message: "must be a valid email address" }
 
+  # Custom validation for email confirmation
+  validate :emails_should_match
+  validate :passwords_should_match
   # enum user_lang: { en_US: "en-US", es_MX: "es-MX" }, _suffix: true
   # enum user_role: { admin: "Admin", user: "User", general: "General", partner: "Partner" }, _suffix: true
 
@@ -199,5 +204,17 @@ class LsdUser < ApplicationRecord
     self.state = "active"
     self.user_activationdate = DateTime.now.to_s
     save(false)
+  end
+
+  def emails_should_match
+    if login.present? && login != login_confirm
+      errors.add(:login_confirm, "The e-mail and confirm e-mail address  must be the same")
+    end
+  end
+
+  def passwords_should_match
+    if password.present? && password != password_confirmation
+      errors.add(:password_confirmation, "The password and confirm password must be the same")
+    end
   end
 end

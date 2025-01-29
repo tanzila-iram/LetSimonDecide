@@ -156,7 +156,7 @@ class LsdUsersController < ApplicationController
 
   def lsd_user_params
     params.require(:lsd_user).permit(
-      :login, :user_password, :salt, :user_email, :user_picture,
+      :login, :login_confirm, :user_password, :salt, :user_email, :user_picture,
       :user_lang, :user_role, :user_hearaboutus, :activationcode, :state,
       :remember_token, :remember_token_expires_at,
       :user_activation_notification_count, :facebook_user_id,
