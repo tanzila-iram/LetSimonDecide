@@ -8,7 +8,7 @@ class LsdPress < ApplicationRecord
   scope :flagged, -> { where(p_flag: 1) }
 
   # Retrieve all press ordered by date descending
-  def self.listAll
+  def self.list_all
     ordered_by_date
   end
 

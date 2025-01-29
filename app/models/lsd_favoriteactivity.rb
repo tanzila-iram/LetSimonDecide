@@ -18,7 +18,7 @@ class LsdFavoriteactivity < ApplicationRecord
   end
 
   # Retrieve all favorite activities for a user, ordered by importance
-  def self.listAll(userid)
+  def self.list_all(userid)
     where(lsd_users_id: userid).order(fa_importance: :desc)
   end
 

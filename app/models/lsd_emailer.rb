@@ -145,8 +145,8 @@ class LsdEmailer < ApplicationMailer
   # send the decision summary
   def decisionsummary(recipient, message_params, decision, user_id, login, locale, tie_text, months, url_images, replyto, sent_at = Time.zone.now)
     @lsd_decision = LsdDecision.decisionresume(decision)
-    @alternatives = LsdDecisionalternative.listAll(decision)
-    @factors = LsdDecisionfactor.listAll(decision)
+    @alternatives = LsdDecisionalternative.list_all(decision)
+    @factors = LsdDecisionfactor.list_all(decision)
     @lsd_personality = LsdPersonalitytype.getresume_record(user_id)
     @lsd_decisionstyle = LsdDecisionstyle.getdecisionstyle(user_id)
 

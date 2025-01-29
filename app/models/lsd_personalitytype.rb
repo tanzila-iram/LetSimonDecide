@@ -1,5 +1,6 @@
 class LsdPersonalitytype < ApplicationRecord
   belongs_to :lsd_user
+  belongs_to :lsd_decision, class_name: 'LsdDecision', foreign_key: 'lsd_decisions_id'
 
   validates :pt_dominanttype, presence: true
   validates :pt_alternativetype, presence: true
@@ -14,9 +15,9 @@ class LsdPersonalitytype < ApplicationRecord
   end
 
   # Retrieve the decision style
-  def self.getpersonalitytype(userid)
+  def self.get_personality_type(userid)
     # Using ActiveRecord query with parameterized inputs for security
     result = where(lsd_users_id: userid).pluck(:pt_dominanttype, :pt_alternativetype, :pt_tieparams)
-    result.empty? ? nil : result
+    result.empty? ? "" : result
   end
 end

@@ -20,7 +20,7 @@ class LsdDecisionpointofview < ApplicationRecord
   end
 
   # Retrieve all decision point-of-view records for a given decision ID
-  def self.listAll(decision_id)
+  def self.list_all(decision_id)
     where(lsd_decisions_id: decision_id)
   end
 

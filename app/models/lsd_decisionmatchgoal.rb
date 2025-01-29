@@ -17,7 +17,7 @@ class LsdDecisionmatchgoal < ApplicationRecord
   end
 
   # List all goal match records for a decision
-  def self.listAll(decision_id)
+  def self.list_all(decision_id)
     for_decision(decision_id)
   end
 

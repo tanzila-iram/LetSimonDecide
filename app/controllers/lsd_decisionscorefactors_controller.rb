@@ -4,18 +4,18 @@ class LsdDecisionscorefactorsController < ApplicationController
 
   # GET /lsd_decisionscorefactors/new
   def new
-    @lsd_decisionalternative = LsdDecisionalternative.listAll(session[:user_decision])
+    @lsd_decisionalternative = LsdDecisionalternative.list_all(session[:user_decision])
     @temp_countScoreFactors = LsdDecisionscorefactor.count_records(session[:user_decision])
 
     if @temp_countScoreFactors == @lsd_decisionalternative.size
-      @lsd_decisionscorefactor = LsdDecisionscorefactor.listAll(session[:user_decision])
+      @lsd_decisionscorefactor = LsdDecisionscorefactor.list_all(session[:user_decision])
       redirect_to edit_lsd_decisionscorefactor_path(@lsd_decisionscorefactor[0][:lsd_decisionalternatives_id])
     else
       @user_login = session[:user_login]
       @decisionName = session[:user_decisionName]
       @decisionId = session[:user_decision]
       @lsd_decisionscorefactor = LsdDecisionscorefactor.new
-      @lsd_decisionfactor = LsdDecisionfactor.listAll(@decisionId)
+      @lsd_decisionfactor = LsdDecisionfactor.list_all(@decisionId)
       @count = LsdDecisionscorefactor.count_records(@decisionId)
       @actualAlternative = @lsd_decisionalternative[@count][:id]
       @actualAlternative_name = @lsd_decisionalternative[@count][:da_name]
@@ -51,8 +51,8 @@ class LsdDecisionscorefactorsController < ApplicationController
     @decisionName = session[:user_decisionName]
     @decisionId = session[:user_decision]
 
-    @lsd_alternatives = LsdDecisionalternative.listAll(@decisionId)
-    @lsd_decisionfactor = LsdDecisionfactor.listAll(@decisionId)
+    @lsd_alternatives = LsdDecisionalternative.list_all(@decisionId)
+    @lsd_decisionfactor = LsdDecisionfactor.list_all(@decisionId)
     @actualAlternative = params[:id]
     @actualAlternative_name = LsdDecisionalternative.find(@actualAlternative).da_name
     @count = 0
@@ -93,7 +93,7 @@ class LsdDecisionscorefactorsController < ApplicationController
     # Set the decision ID
     decision_id = params[:disp].present? && params[:disp] == "iphone" ? params[:dec_id] : session[:user_decision]
 
-    @lsd_decisionfactor = LsdDecisionfactor.listAll(decision_id)
+    @lsd_decisionfactor = LsdDecisionfactor.list_all(decision_id)
 
     # Build factors and total
     dsf_factorscores, dsf_total = build_factorscore_data(@lsd_decisionfactor)
@@ -161,7 +161,7 @@ class LsdDecisionscorefactorsController < ApplicationController
   def handle_iphone_update(dsf_factorscores, dsf_total)
     respond_to do |format|
       if LsdDecisionscorefactor.updateFactorsScores(dsf_total, dsf_factorscores, params[:alt_id])
-        LsdDecision.updateComeback("'lsd_decisionscorefactors'", params[:dec_id])
+        LsdDecision.update_comeback("'lsd_decisionscorefactors'", params[:dec_id])
         format.json { render json: { result: [ { dec_id: params[:dec_id], sid: "#{@cod_verify_iphone}-#{params[:sid]}" } ], status: "200" } }
       else
         format.json { render json: { result: [ { status: "500" } ] } }
@@ -174,7 +174,7 @@ class LsdDecisionscorefactorsController < ApplicationController
 
     respond_to do |format|
       if LsdDecisionscorefactor.updateFactorsScores(dsf_total, dsf_factorscores, params[:id])
-        LsdDecision.updateComeback("'lsd_decisionscorefactors'", session[:user_decision])
+        LsdDecision.update_comeback("'lsd_decisionscorefactors'", session[:user_decision])
 
         if params[:comeback].to_s == "1"
           format.html { redirect_to lsd_decisions_path }
@@ -242,7 +242,7 @@ class LsdDecisionscorefactorsController < ApplicationController
         LsdDecision.updateSectionCreated(session[:user_decisionNavigation], session[:user_decision])
 
         if params[:comeback].to_s == "1"
-          LsdDecision.updateComeback("'lsd_decisionscorefactors'", session[:user_decision])
+          LsdDecision.update_comeback("'lsd_decisionscorefactors'", session[:user_decision])
           format.html { redirect_to lsd_decisions_path }
         else
           handle_redirect_on_web_create(format)
@@ -278,7 +278,7 @@ class LsdDecisionscorefactorsController < ApplicationController
 
   def redirect_to_lifematch_or_pointofview(format)
     if LsdDecisionmatchgoal.count_records(session[:user_decision]) > 0
-      @matchgoals = LsdDecisionmatchgoal.listAll(session[:user_decision])
+      @matchgoals = LsdDecisionmatchgoal.list_all(session[:user_decision])
       format.html { redirect_to lsd_decisionmatchgoals_path(@matchgoals[0][:lsd_goals_id].to_s + "/edit") }
     else
       format.html { redirect_to new_lsd_decisionmatchgoal_path }
@@ -303,7 +303,7 @@ class LsdDecisionscorefactorsController < ApplicationController
 
   def update_come_back_and_tools(dec_id)
     if LsdDecisionscorefactor.count_records(dec_id) == LsdDecisionalternative.count_records(dec_id)
-      LsdDecision.updateComeback("'lsd_decisionscorefactors'", dec_id)
+      LsdDecision.update_comeback("'lsd_decisionscorefactors'", dec_id)
     end
     LsdDecision.updateSectionCreated([ 1, 1, 1, 1, 1, 1, 0, 0, 0, 0, 0, 0, 0, 0, 0, nil, nil ], dec_id)
   end

@@ -8,12 +8,12 @@ class LsdResource < ApplicationRecord
   validates :sponsor, numericality: { only_integer: true, allow_nil: true }
 
   # Retrieve all checklist resources
-  def self.listAll(checklist_id)
+  def self.list_all(checklist_id)
     where(lsd_checklists_id: checklist_id).select(:name, :resource, :sponsor)
   end
 
   # Retrieve all resources by checklist
-  def self.listAllResourcesByChecklist(locale)
+  def self.list_allResourcesByChecklist(locale)
     res = find_by_sql([
       "(
         SELECT lsd_resourcecommissions.resource,
@@ -40,7 +40,7 @@ class LsdResource < ApplicationRecord
   end
 
   # Retrieve all fun resources
-  def self.listAllFunResources
+  def self.list_allFunResources
     res = find_by_sql([
       "SELECT resource, sponsor, name FROM lsd_resourcesfunies"
     ])
@@ -48,7 +48,7 @@ class LsdResource < ApplicationRecord
   end
 
   # Retrieve all commission resources by checklist
-  def self.listAllCommissionResources(check)
+  def self.list_allCommissionResources(check)
     res = find_by_sql([
       "SELECT id, resource, name
        FROM lsd_resourcecommissions

@@ -58,10 +58,10 @@ class LsdGoalsController < ApplicationController
     LsdDecision.closeDecision(session[:user_id])
 
     if params[:comeback].to_s == "1"
-      LsdUser.updateComeback("'lsd_goals'", session[:user_id])
+      LsdUser.update_comeback("'lsd_goals'", session[:user_id])
       redirect_to lsd_decisions_path
     else
-      LsdUser.updateComeback("'lsd_lifeprofiles'", session[:user_id])
+      LsdUser.update_comeback("'lsd_lifeprofiles'", session[:user_id])
       redirect_to lsd_lifeprofiles_path + "/show"
     end
   end
@@ -142,7 +142,7 @@ class LsdGoalsController < ApplicationController
     # Repeat for other goals...
 
     if params[:comeback].to_s == "1"
-      LsdUser.updateComeback("'lsd_goals'", session[:user_id])
+      LsdUser.update_comeback("'lsd_goals'", session[:user_id])
       redirect_to lsd_decisions_path
     else
       redirect_to lsd_currentsituations_path + "/new"

@@ -3,13 +3,14 @@ class LsdLifeprofilehistory < ApplicationRecord
   # The table contains the goals, current situations, activities, and decision style at decision creation moment.
 
   # Associations
-  belongs_to :lsd_decision
+  # belongs_to :lsd_decision
+  belongs_to :lsd_decision, class_name: 'LsdDecision', foreign_key: 'lsd_decisions_id'
 
   # Serialize arrays for text storage with JSON coder
-  serialize :goals, Array
-  serialize :currentsituations, Array
-  serialize :activities, Array
-  serialize :personalitytype, Hash
+  # serialize :goals, Array
+  # serialize :currentsituations, Array
+  # serialize :activities, Array
+  # serialize :personalitytype, Hash
 
   validates :goals, :currentsituations, :activities, presence: true
   validates :total_goals, :total_currentsituations, :total_activities,
@@ -17,22 +18,30 @@ class LsdLifeprofilehistory < ApplicationRecord
   # Class Methods
 
   # Create a new history record
-  def self.createHistory(userid, decisionid)
+  def self.create_history(userid, decisionid)
     goals = LsdGoal.list_all(userid)
-    currentsituation = LsdCurrentsituation.list_all(userid)
+    current_situations = LsdCurrentsituation.list_all(userid)
     activities = LsdFavoriteactivity.list_all(userid)
-    personalitytype = LsdPersonalitytype.get_personality_type(userid)
+    personality_type = LsdPersonalitytype.get_personality_type(userid)
 
-    create(
+    history = LsdLifeprofilehistory.new(
       lsd_decisions_id: decisionid,
       goals: goals.presence || [],
-      currentsituations: currentsituation.presence || [],
+      currentsituations: current_situations.presence || [],
       activities: activities.presence || [],
-      personalitytype: personalitytype,
-      total_goals: goals.size,
-      total_currentsituations: currentsituation.size,
-      total_activities: activities.size
+      personalitytype: personality_type || [],
+
+      # Calculating totals
+      total_goals: goals&.size || 0,
+      total_currentsituations: current_situations&.size || 0,
+      total_activities: activities&.size || 0
     )
+    # Save the history record and handle errors
+    if history.save
+      history
+    else
+      raise ActiveRecord::RecordInvalid, history
+    end
   end
 
   # Update the history record

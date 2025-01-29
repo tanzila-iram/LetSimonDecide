@@ -12,14 +12,5 @@
       </a>
     </div>
   <% end %>
-    <a href="<%= session[:user_id].nil? ? new_lsd_user_path : new_lsd_decision_path %>">
-      <%= image_tag "#{@images_lang}/decision_btn_pressed.jpg", alt: t('navigation.start_new_decision'), width: 150, height: 200, class: 'hidden_item', border: 0 %>
-      <%= image_tag "#{@images_lang}/decision_btn_normal.jpg", alt: t('navigation.start_new_decision'), name: 'decision_btn', width: 150, height: 200, id: 'decision_btn', border: 0 %>
-    </a>
-    <div id="fan_facebook">
-      <fb:fan profile_id="109104300866" stream="" connections="" height="80" width="190" css="<%= asset_path('facebook_style.css?1') %>"></fb:fan>
-      <a href="http://twitter.com/LetSimonDecide" target="_blank">
-        <%= image_tag 'twitter_button.gif', alt: 'simon on twitter', style: 'padding-right:10px;' %>
-      </a>
-    </div>
+
 </div>

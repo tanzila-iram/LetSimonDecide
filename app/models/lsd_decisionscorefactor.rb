@@ -24,7 +24,7 @@ class LsdDecisionscorefactor < ApplicationRecord
   end
 
   # List all records for a specific decision
-  def self.listAll(decision_id)
+  def self.list_all(decision_id)
     for_decision(decision_id)
   end
 

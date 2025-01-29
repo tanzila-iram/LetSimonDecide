@@ -105,7 +105,7 @@ class LsdDecisionstylesController < ApplicationController
 
   def handle_post_save(format)
     if params[:comeback].to_s == "1"
-      LsdUser.updateComeback("'lsd_decisionstyles'", session[:user_id])
+      LsdUser.update_comeback("'lsd_decisionstyles'", session[:user_id])
       format.html { redirect_to lsd_decisions_path }
     else
       flash[:from_edit] = "yeap"
@@ -117,10 +117,10 @@ class LsdDecisionstylesController < ApplicationController
     LsdDecision.closeDecision(session[:user_id])
 
     if params[:comeback].to_s == "1"
-      LsdUser.updateComeback("'lsd_decisionstyles'", session[:user_id])
+      LsdUser.update_comeback("'lsd_decisionstyles'", session[:user_id])
       redirect_to lsd_decisions_path
     else
-      LsdUser.updateComeback("'lsd_lifeprofiles'", session[:user_id])
+      LsdUser.update_comeback("'lsd_lifeprofiles'", session[:user_id])
       flash[:from_edit] = "yeap"
       redirect_to lsd_decisionstyle_path(@lsd_decisionstyle)
     end

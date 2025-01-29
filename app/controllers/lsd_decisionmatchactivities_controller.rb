@@ -18,7 +18,7 @@ class LsdDecisionmatchactivitiesController < ApplicationController
       redirect_to edit_lsd_decisionmatchactivity_path(session[:user_decision])
     else
       @lsd_decisionmatchactivity = LsdDecisionmatchactivity.new
-      @lsd_activities = LsdFavoriteactivity.listAll(session[:user_id])
+      @lsd_activities = LsdFavoriteactivity.list_all(session[:user_id])
       @simonBubbleSays = "matchactivities"
       @jQuery = "new_lsd_decisionmatchactivity"
       @hidden_tools = LsdDecision.hidetools(session[:user_decision])
@@ -32,9 +32,9 @@ class LsdDecisionmatchactivitiesController < ApplicationController
 
   # GET /lsd_decisionmatchactivities/1/edit
   def edit
-    @lsd_decisionmatchactivity = LsdDecisionmatchactivity.listAll(params[:id])
-    @lsd_activities = LsdFavoriteactivity.listAll(session[:user_id])
-    @lsd_alternatives = LsdDecisionalternative.listAll(session[:user_decision])
+    @lsd_decisionmatchactivity = LsdDecisionmatchactivity.list_all(params[:id])
+    @lsd_activities = LsdFavoriteactivity.list_all(session[:user_id])
+    @lsd_alternatives = LsdDecisionalternative.list_all(session[:user_decision])
 
     @matchActivities = @lsd_decisionmatchactivity.each_with_object({}) do |match, hash|
       hash[match.lsd_decisionalternatives_id] = match.dma_activities
@@ -125,7 +125,7 @@ class LsdDecisionmatchactivitiesController < ApplicationController
     @user_login = session[:user_login]
     @decisionName = session[:user_decisionName]
     @decisionId = session[:user_decision]
-    @lsd_alternatives = LsdDecisionalternative.listAll(@decisionId)
+    @lsd_alternatives = LsdDecisionalternative.list_all(@decisionId)
   end
 
   def decisionmatchactivity_params

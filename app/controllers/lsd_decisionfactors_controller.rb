@@ -86,7 +86,7 @@ class LsdDecisionfactorsController < ApplicationController
     @user_login = session[:user_login]
     @decisionName = session[:user_decisionName]
     @lsd_decisionfactor = LsdDecisionfactor.find_by_lsd_decisions_id(@decisionId) # for put form
-    @lsd_decisionfactorData = LsdDecisionfactor.listAll(@decisionId)
+    @lsd_decisionfactorData = LsdDecisionfactor.list_all(@decisionId)
 
     @simonBubbleSays = "factors_importance"
     @total_factors = @lsd_decisionfactorData.size
@@ -107,7 +107,7 @@ class LsdDecisionfactorsController < ApplicationController
   end
   # GET /lsd_decisionfactors/1/edit
   def edit
-    @lsd_decisionfactor = LsdDecisionfactor.listAll(session[:user_decision])
+    @lsd_decisionfactor = LsdDecisionfactor.list_all(session[:user_decision])
 
     checklist = LsdDecision.decisionChecklistId(session[:user_decision])
     @help_factors = nil
@@ -278,10 +278,10 @@ class LsdDecisionfactorsController < ApplicationController
       LsdDecision.updateSectionCreated(session[:user_decisionNavigation], session[:user_decision])
 
       if params[:comeback] == "1"
-        LsdDecision.updateComeback("'lsd_decisionfactors'", session[:user_decision])
+        LsdDecision.update_comeback("'lsd_decisionfactors'", session[:user_decision])
         redirect_to lsd_decisions_path
       else
-        LsdDecision.updateComeback("'lsd_decisionfactors/new/importance'", session[:user_decision])
+        LsdDecision.update_comeback("'lsd_decisionfactors/new/importance'", session[:user_decision])
         redirect_to new_lsd_decisionfactor_importance_path
       end
     end
@@ -469,7 +469,7 @@ class LsdDecisionfactorsController < ApplicationController
       importance -= 1
     end
 
-    LsdDecision.updateComeback("'lsd_decisionfactors/new/importance'", session[:user_decision])
+    LsdDecision.update_comeback("'lsd_decisionfactors/new/importance'", session[:user_decision])
     navigate_after_update
   end
 

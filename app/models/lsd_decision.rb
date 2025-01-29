@@ -1,5 +1,5 @@
 class LsdDecision < ApplicationRecord
-  belongs_to :lsd_user
+  belongs_to :lsd_user, class_name: 'LsdUser', foreign_key: 'lsd_users_id'
   belongs_to :lsd_checklist
 
   has_many :lsd_decisionalternatives, dependent: :destroy
@@ -13,9 +13,10 @@ class LsdDecision < ApplicationRecord
   has_many :lsd_decisionmatchactivities, dependent: :destroy
   has_many :lsd_decisionmatchpersonalities, dependent: :destroy
   has_many :lsd_decisionmatchgoals, dependent: :destroy
+  # has_one :lsd_personalitytype, class_name: 'LsdPersonalitytype', foreign_key: 'lsd_users_id'
+  # has_one :lsd_lifeprofilehistory, class_name: 'LsdLifeprofilehistory', foreign_key: 'lsd_decisions_id'
 
   has_one :lsd_lifeprofilehistory, dependent: :destroy
-
   # enum d_language: { "en-US": "en-US", "es-MX": "es-MX" }, _suffix: true
   # enum d_importance: {
   #   opt_importance_somewhat_important: "opt_importance_somewhat_important",
@@ -57,8 +58,15 @@ class LsdDecision < ApplicationRecord
       raise ActiveRecord::RecordNotFound, "Record with ID #{id} not found" unless original
 
       duplicate = original.dup
-      duplicate.tools = tools if tools.present?
-      duplicate.exist_factors = exist_factors if exist_factors.present?
+      if tools.present?
+        # Remove any extra single quotes and format as comma-separated if multiple tools are provided
+        sanitized_tools = tools.gsub(/'|"/, '')
+        duplicate.d_selectedtools = sanitized_tools
+      end
+
+      # Uncomment and adapt if `exist_factors` is required
+      # duplicate.exist_factors = exist_factors if exist_factors.present?
+
       if duplicate.save
         duplicate
       else
@@ -224,8 +232,11 @@ class LsdDecision < ApplicationRecord
   end
 
   # Update comeback section
-  def self.updateComeback(section, decision)
-    LsdDecision.where(id: decision).update_all(d_seccioncomeback: section)
+  def self.update_comeback(section, decision_ids)
+    # Ensure the section is a plain string without additional quotes
+    sanitized_section = section.delete_prefix("'").delete_suffix("'")
+
+    LsdDecision.where(id: decision_ids).update_all(d_seccioncomeback: sanitized_section)
   end
 
   # Update section created, knowing navigation left bar options
@@ -270,7 +281,7 @@ class LsdDecision < ApplicationRecord
     LsdDecision.calculateWeights(decision, totalfactors, toolsweights, activetools)
 
     if activetools.include?("chk_selectedtools_myscores")
-      score_factors = LsdDecisionscorefactor.listAll(decision)
+      score_factors = LsdDecisionscorefactor.list_all(decision)
       if score_factors.present?
         i = 55
         score_factors.each do |alternative|
@@ -296,7 +307,7 @@ class LsdDecision < ApplicationRecord
     end
 
     if activetools.include?("chk_selectedtools_mylifematch")
-      lifeMatch = LsdDecisionlifematch.listAll(decision)
+      lifeMatch = LsdDecisionlifematch.list_all(decision)
       unless lifeMatch.nil?
         lifeMatch.each do |alternative|
           subtotal_goals = (alternative.dlm_goals_total.to_f / @toolsweights["goals_ponderate"]) * @toolsweights["goals"]
@@ -324,7 +335,7 @@ class LsdDecision < ApplicationRecord
     end
 
     if activetools.include?("chk_selectedtools_mypointsofview")
-      pointofView = LsdDecisionpointofview.listAll(decision)
+      pointofView = LsdDecisionpointofview.list_all(decision)
       unless pointofView.nil?
         pointofView.each do |alternative|
           subtotal = (alternative.dpv_total.to_f / 20) * @toolsweights["mypoints"]
@@ -437,7 +448,7 @@ class LsdDecision < ApplicationRecord
       cs = lifeprofile_history.total_currentsituations
       fa = lifeprofile_history.total_activities
 
-      temp = LsdDecisionmatchpersonality.listAll(decision_id)
+      temp = LsdDecisionmatchpersonality.list_all(decision_id)
       pt = temp.dmp_bestfit == 0 ? (temp.dmp_total).to_f : temp.dmp_bestfit.to_f
 
       toolsweights["goals"] = g

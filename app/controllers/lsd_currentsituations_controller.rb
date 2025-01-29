@@ -51,7 +51,7 @@ class LsdCurrentsituationsController < ApplicationController
   def destroy
     @lsd_currentsituation.destroy
     LsdDecision.closeDecision(session[:user_id])
-    LsdUser.updateComeback("'lsd_lifeprofiles'", session[:user_id])
+    LsdUser.update_comeback("'lsd_lifeprofiles'", session[:user_id])
     redirect_to edit_lsd_currentsituation_path(session[:user_id])
   end
 
@@ -114,7 +114,7 @@ class LsdCurrentsituationsController < ApplicationController
 
   def redirect_after_save
     if params[:comeback].to_s == "1"
-      LsdUser.updateComeback("'lsd_currentsituations'", session[:user_id])
+      LsdUser.update_comeback("'lsd_currentsituations'", session[:user_id])
       redirect_to lsd_decisions_path
     else
       redirect_to new_lsd_personalitytype_path
@@ -123,10 +123,10 @@ class LsdCurrentsituationsController < ApplicationController
 
   def redirect_after_update
     if params[:comeback].to_s == "1"
-      LsdUser.updateComeback("'lsd_currentsituations'", session[:user_id])
+      LsdUser.update_comeback("'lsd_currentsituations'", session[:user_id])
       redirect_to lsd_decisions_path
     else
-      LsdUser.updateComeback("'lsd_lifeprofiles'", session[:user_id])
+      LsdUser.update_comeback("'lsd_lifeprofiles'", session[:user_id])
       redirect_to lsd_lifeprofiles_path + "/show"
     end
   end

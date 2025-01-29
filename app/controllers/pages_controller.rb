@@ -55,9 +55,9 @@ class PagesController < ApplicationController
 
   # GET request
   def checklists
-    @lsd_checklists = LsdChecklist.listAll(I18n.locale)
+    @lsd_checklists = LsdChecklist.list_all(I18n.locale)
 
-    @lsd_checklists = LsdChecklist.listAll(I18n.locale).map do |checklist|
+    @lsd_checklists = LsdChecklist.list_all(I18n.locale).map do |checklist|
       checklist_hash = checklist.attributes.symbolize_keys
       checklist_hash[:count] = LsdDecision.countbydecision_checklist(
         LsdDecision.get_checklisttranslation_by_id(checklist[:id])
@@ -92,15 +92,15 @@ class PagesController < ApplicationController
 
   # GET request
   def resources
-    @lsd_resources = LsdResource.listAllResourcesByChecklist(I18n.locale)
-    @funresources = LsdResource.listAllFunResources
+    @lsd_resources = LsdResource.list_allResourcesByChecklist(I18n.locale)
+    @funresources = LsdResource.list_allFunResources
 
     set_resource_meta
   end
 
   # GET request
   def simonspoll
-    @lsd_simonpolls = LsdSimonpoll.listAll(I18n.locale)
+    @lsd_simonpolls = LsdSimonpoll.list_all(I18n.locale)
     @lsd_simoncomments = LsdSimoncomment.where(locale: I18n.locale).order(sc_creationdate: :desc)
 
     @comments = @lsd_simoncomments.present?
@@ -207,7 +207,7 @@ class PagesController < ApplicationController
       if params[:disp] == "iphone" && params[:dec_id].present? && params[:sid].present?
         @lsd_check = LsdDecision.find(params[:dec_id], select: "lsd_checklist_id")
         @checklist_resources = LsdResource.find_all_by_lsd_checklists_id(@lsd_check.lsd_checklist_id)
-        @checklist_commissions = LsdResource.listAllCommissionResources(@lsd_check.lsd_checklist_id)
+        @checklist_commissions = LsdResource.list_allCommissionResources(@lsd_check.lsd_checklist_id)
 
         render layout: false
       end
@@ -256,7 +256,7 @@ class PagesController < ApplicationController
   end
 
   def set_check_names
-    LsdChecklist.listAll(I18n.locale).each_with_object({}) do |checklist, hash|
+    LsdChecklist.list_all(I18n.locale).each_with_object({}) do |checklist, hash|
       hash[checklist.id] = checklist.locale.strip.parameterize
     end
   end
@@ -440,7 +440,7 @@ class PagesController < ApplicationController
 
       if params[:disp] == "iphone" && params[:dec_id].present? && params[:sid].present?
         @decisionId = params[:dec_id]
-        @lsd_decisionfactorData = LsdDecisionfactor.listAll(@decisionId) # list of factors ordered by df_importance.
+        @lsd_decisionfactorData = LsdDecisionfactor.list_all(@decisionId) # list of factors ordered by df_importance.
 
         if @lsd_decisionfactorData.present?
           @total_factors = @lsd_decisionfactorData.size
@@ -466,7 +466,7 @@ class PagesController < ApplicationController
       @json_result = "{\"result\" : [{ \"code\" : \"2\" }], \"status\" : \"500\"}"
 
       if params[:disp] == "iphone" && params[:dec_id].present? && params[:sid].present?
-        @lsd_decisionalternative = LsdDecisionalternative.listAll(params[:dec_id])
+        @lsd_decisionalternative = LsdDecisionalternative.list_all(params[:dec_id])
 
         if @lsd_decisionalternative.present?
           @json_result = ""
@@ -499,7 +499,7 @@ class PagesController < ApplicationController
         end
 
         if continue && lsd_alternatives.lsd_decisions_id.to_s == params[:dec_id].to_s
-          @lsd_decisionfactor = LsdDecisionfactor.listAll(@decisionId)
+          @lsd_decisionfactor = LsdDecisionfactor.list_all(@decisionId)
           @actualAlternative = params[:alt_id]
           @actualAlternative_name = LsdDecisionalternative.find(@actualAlternative).da_name
 

@@ -14,218 +14,266 @@
 <%= javascript_include_tag '/javascripts/jquery.cluetip.js' %>
 <div class="content_left2">
   <div id="content_green">
-    <div id="upcontent_green"><%=t 'section.My_Decisions.title_my_decisions' %></div>
-    <div class="note_green_mydecisions">
+    <div id="upcontent_green" style="background-image: url('<%= asset_path("top-green.jpg") %>')">
+      <%=t 'section.My_Decisions.title_my_decisions' %>
+    </div>
+    <div class="note_green_mydecisions" style="background-image: url('<%= asset_path("top-green2.jpg") %>')">
       <table width="720" border="0" cellpadding="3" cellspacing="0" class="borderleft">
         <tr>
           <td width="68" height="30" align="center" valign="middle">
-          	<span class="title_table_mydecisions"><%=t 'section.My_Decisions.txt_table_date' %></span>
-			<a href="<%=lsd_decisions_path%>"><img src="/images/arrow-my-decisions.gif" width="15" height="15" border="0" class="title_img_mydecisions" /></a>
-		  </td>
+            <span class="title_table_mydecisions"><%= t 'section.My_Decisions.txt_table_date' %></span>
+            <a href="<%= lsd_decisions_path %>">
+              <%= image_tag 'arrow-my-decisions.gif', width: 15, height: 15, border: 0, class: 'title_img_mydecisions' %>
+            </a>
+          </td>
           <td width="160" align="center" valign="middle">
-          	<span class="title_table_mydecisions"><%=t 'section.My_Decisions.txt_table_name' %></span>
-			<a href="<%=lsd_decisions_path+"?orderby=name"%>"><img src="/images/arrow-my-decisions.gif" width="15" height="15" border="0" class="title_img_mydecisions" /></a></td>
+            <span class="title_table_mydecisions"><%= t 'section.My_Decisions.txt_table_name' %></span>
+            <a href="<%= lsd_decisions_path + "?orderby=name" %>">
+              <%= image_tag 'arrow-my-decisions.gif', width: 15, height: 15, border: 0, class: 'title_img_mydecisions' %>
+            </a>
+          </td>
           <td width="120" align="center" valign="middle">
-          	<span class="title_table_mydecisions"><%=t 'section.My_Decisions.txt_table_result' %></span> </td>
+            <span class="title_table_mydecisions"><%= t 'section.My_Decisions.txt_table_result' %></span>
+          </td>
           <td width="90" align="center" valign="middle">
-          	<span class="title_table_mydecisions"><%=t 'section.My_Decisions.txt_table_tools_used' %></span></td>
+            <span class="title_table_mydecisions"><%= t 'section.My_Decisions.txt_table_tools_used' %></span>
+          </td>
           <td width="94" align="center" valign="middle">
-          	<span class="title_table_mydecisions"><%=t 'section.My_Decisions.txt_table_outcome' %></span>
-			<a href="<%=lsd_decisions_path+"?orderby=outcome"%>"><img src="/images/arrow-my-decisions.gif" width="15" height="15" border="0" class="title_img_mydecisions" /></a></td>
+            <span class="title_table_mydecisions"><%= t 'section.My_Decisions.txt_table_outcome' %></span>
+            <a href="<%= lsd_decisions_path + "?orderby=outcome" %>">
+              <%= image_tag 'arrow-my-decisions.gif', width: 15, height: 15, border: 0, class: 'title_img_mydecisions' %>
+            </a>
+          </td>
           <td width="152" align="center" valign="middle">
-          	<span class="title_table_mydecisions"><%=t 'section.My_Decisions.txt_table_options' %></span></td>
-        </tr>		
-<% if @lsd_decisions.size == 0 %>		
-		<tr><td colspan="6"><br /><%=t 'section.My_Decisions.txt_no_decisions'%><br />&nbsp;</td></tr>
-<% end %>
-<% for lsd_decision in @lsd_decisions 
-	 completedate = lsd_decision.d_completedate.to_s(:db).split(" ")
-%>
-        <tr>
-          <td class="lines_table"><%=completedate[0]%></td>
-          <td class="lines_table">
-	       	<% if lsd_decision.d_blocked && lsd_decision.d_bestoption != 0 %>
-				 <img src="/images/closeddecision.gif" border="0" title='|<%="#{t 'section.My_Decisions.txt_blocked_decision'} #{t 'section.My_Decisions.txt_blocked_decision_2'}"%>' class="with_tooltip">
-				<%= link_to lsd_decision.d_name, lsd_decisions_path+"/show/decisiongoto?cb="+lsd_decision.d_seccioncomeback.to_s+"&d="+lsd_decision.id.to_s+"&n="+lsd_decision.d_name.to_s+"&bd="+lsd_decision.d_blocked.to_s+"&bo="+lsd_decision.d_bestoption.to_s+"&fflag="+lsd_decision.d_factorflag.to_s+"&dlang=#{lsd_decision.d_language}", "title"=>"|#{t 'section.My_Decisions.txt_blocked_decision'} #{t 'section.My_Decisions.txt_blocked_decision_2'}", "class"=>"with_tooltip" %><%= ((lsd_decision.d_name.length < 26) ? " &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;" : "") %>
-			<% else %>
-				<%= link_to lsd_decision.d_name, lsd_decisions_path+"/show/decisiongoto?cb="+lsd_decision.d_seccioncomeback.to_s+"&d="+lsd_decision.id.to_s+"&n="+lsd_decision.d_name.to_s+"&bd="+lsd_decision.d_blocked.to_s+"&bo="+lsd_decision.d_bestoption.to_s+"&fflag="+lsd_decision.d_factorflag.to_s+"&dlang=#{lsd_decision.d_language}" %><%= ((lsd_decision.d_name.length < 26) ? " &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;" : "") %>
-			<% end %>
-                        <div class="mini_icons_cl" align="right"><small><%= (@comments_decision[lsd_decision.id].total.to_i > 0) ? "<img src=\"/images/icon_comments.jpg\" class=\"with_tooltip\" title=\"|#{t 'section.My_Decisions.txt_icon_comment'}\">" : "" %>&nbsp;<%= (@likes_decision[lsd_decision.id].total.to_i > 0) ? "<img src=\"/images/icon_like.jpg\" class=\"with_tooltip\" title=\"|#{t 'section.My_Decisions.txt_icon_like'}\">" : "" %></small></div>
-		  </td>
-          <td class="lines_table">
-          	<% if lsd_decision.d_bestoption > 0 
-				alternative = LsdDecisionalternative.find(lsd_decision.d_bestoption)
-			%>
-				<%= alternative.da_name %> 
-			<% else 
-				 if lsd_decision.d_bestoption < 0 
-			%>
-			<span class="bold"><%=t 'section.My_Decisions.txt_upps_tie' %></span>
-			<% 	 end %>
-			<% end %>&nbsp;
-		  </td>
-          <td class="lines_table" align="center">
-          	<% if(lsd_decision.d_selectedtools_text != "")
-			     @tools = lsd_decision.d_selectedtools_text.split "," 
-			   	 for tool in @tools								
-			%>
-				<img src="/images/icon-small-<%= tool %>.gif" alt='<%=t "section.Select_Tool.#{tool}"%>' width="18" height="18" hspace="2" />
-			<% 	end #if for
-			   else
-			%>
-			&nbsp;
-			<%
-			    end #end if #no tools
-			%>			
-		  </td>
-          <td align="center" valign="middle" class="lines_table">
-          	<% if lsd_decision.d_bestoption != 0  %>
-			<a href='<%="#{lsd_decisions_path}/show/decisiongoto?cb=#{lsd_decisions_path}/show/decisionoutcome&d=#{lsd_decision.id}&n=#{lsd_decision.d_name}&ap=true&dlang=#{lsd_decision.d_language}"%>'>
-			<% for i in 1..lsd_decision.d_outcome do %>
-				<img src="/images/small_red_star.gif" alt="<%=t 'section.Outcome.title_outcome'%>" width="15" height="15" border="0" />
-			<% end %>
-			<% for i in (lsd_decision.d_outcome+1)..5 do %>
-				<img src="/images/small_white_star.gif" alt="<%=t 'section.Outcome.title_outcome'%>" width="15" height="15" border="0" />
-			<% end %>
-			</a>
-			<% else %>
-			&nbsp;
-			<% end %>	   	   			
-		  </td>
-          <td align="center" class="lines_table">          	
-			<% if lsd_decision.d_bestoption != 0 %>
-			  <a href='<%="#{lsd_decisions_path}/show/decisiongoto?cb=#{lsd_decisions_path}/show/decisionsave&d=#{lsd_decision.id}&n=#{lsd_decision.d_name}&ap=true&dlang=#{lsd_decision.d_language}"%>'>
-			    <% if(lsd_decision.d_public==1) %>
-				<img src="/images/icon-save-yes.gif"  border="0" alt="" />
-				<% else %>
-				<img src="/images/icon-save-no.gif"  border="0" alt="" />
-				<% end %>
-				<%= "#{t 'section.My_Decisions.opt_options_share'}" %>
-			  </a>
-			   / 
-			  <%=link_to "#{t 'section.My_Decisions.opt_options_copy'}", lsd_decisions_path+"/show/decisiongoto?cb="+lsd_decision.d_seccioncomeback.to_s+"&d="+lsd_decision.id.to_s+"&n="+lsd_decision.d_name.to_s+"&bd="+lsd_decision.d_blocked.to_s+"&bo="+lsd_decision.d_bestoption.to_s+"&fflag="+lsd_decision.d_factorflag.to_s+"&c=1" %>	
-				<br />
-			  <% if(lsd_decision.d_actionplan) %>
-				<%= link_to "#{t 'section.My_Decisions.opt_options_actionplan'}", "#{lsd_decisions_path}/show/decisiongoto?cb=#{lsd_decisionactionplans_path}/#{lsd_decision.id}/edit&d=#{lsd_decision.id}&n=#{lsd_decision.d_name}&ap=#{lsd_decision.d_actionplan}&dlang=#{lsd_decision.d_language}" %> /
-			  <% else %>
-				<%= link_to "#{t 'section.My_Decisions.opt_options_actionplan'}", "#{lsd_decisions_path}/show/decisiongoto?cb=#{new_lsd_decisionactionplan_path}&d=#{lsd_decision.id}&n=#{lsd_decision.d_name}&ap=#{lsd_decision.d_actionplan}&dlang=#{lsd_decision.d_language}" %>/
-			  <% end %>
-			<% else %>
-				<%=t 'section.My_Decisions.opt_options_share' %>/
-				<%=t 'section.My_Decisions.opt_options_actionplan'%>/
-			<% end %>
-            <%= link_to "#{t 'navigation.lnk_delete'}", lsd_decisions_path+"/"+lsd_decision.id.to_s, :confirm => "#{t 'Alerts.qst_are_you_sure_delete_decision'}", :method => :delete %>
-		  </td>
-        </tr>        
-<% end %>		
+            <span class="title_table_mydecisions"><%= t 'section.My_Decisions.txt_table_options' %></span>
+          </td>
+        </tr>
+        <% if @lsd_decisions.size == 0 %>		
+          <tr><td colspan="6"><br /><%=t 'section.My_Decisions.txt_no_decisions'%><br />&nbsp;</td></tr>
+        <% end %>
+
+        <% @lsd_decisions.each do |lsd_decision| %>
+          <% completedate = lsd_decision.d_completedate.strftime('%Y-%m-%d %H:%M:%S').split(" ") %>
+          <tr>
+          <td class="lines_table" style="padding: 10px;"><%= completedate[0] %></td>
+            <td class="lines_table">
+              <% if lsd_decision.d_blocked && lsd_decision.d_bestoption != 0 %>
+                <%= image_tag 'closeddecision.gif', border: 0, title: "|#{t('section.My_Decisions.txt_blocked_decision')} #{t('section.My_Decisions.txt_blocked_decision_2')}", class: 'with_tooltip' %>
+                <%= link_to truncate(lsd_decision.d_name, length: 26, omission: '...'), 
+              "#{lsd_decisions_path}/show/decisiongoto?cb=#{lsd_decision.d_seccioncomeback}&d=#{lsd_decision.id}&n=#{lsd_decision.d_name}&bd=#{lsd_decision.d_blocked}&bo=#{lsd_decision.d_bestoption}&fflag=#{lsd_decision.d_factorflag}&dlang=#{lsd_decision.d_language}",
+              title: lsd_decision.d_name,
+              class: 'with_tooltip' %>
+                <%= link_to truncate(lsd_decision.d_name, length: 26, omission: '...'), 
+            "#{lsd_decisions_path}/show/decisiongoto?cb=#{lsd_decision.d_seccioncomeback}&d=#{lsd_decision.id}&n=#{lsd_decision.d_name}&bd=#{lsd_decision.d_blocked}&bo=#{lsd_decision.d_bestoption}&fflag=#{lsd_decision.d_factorflag}&dlang=#{lsd_decision.d_language}",
+            title: lsd_decision.d_name,
+            class: 'with_tooltip' %>
+
+              <% else %>
+                <%= link_to truncate(lsd_decision.d_name, length: 26, omission: '...'),
+            "#{lsd_decisions_path}/show/decisiongoto?cb=#{lsd_decision.d_seccioncomeback}&d=#{lsd_decision.id}&n=#{lsd_decision.d_name}&bd=#{lsd_decision.d_blocked}&bo=#{lsd_decision.d_bestoption}&fflag=#{lsd_decision.d_factorflag}&dlang=#{lsd_decision.d_language}",
+            title: lsd_decision.d_name %>
+
+              <% end %>
+              <div class="mini_icons_cl" align="right">
+                <small>
+                  <%= image_tag 'icon_comments.jpg', class: 'with_tooltip', title: "|#{t('section.My_Decisions.txt_icon_comment')}" if @comments_decision[lsd_decision.id].to_i > 0 %>
+                  <%= image_tag 'icon_like.jpg', class: 'with_tooltip', title: "|#{t('section.My_Decisions.txt_icon_like')}" if @likes_decision[lsd_decision.id].to_i > 0 %>
+                </small>
+              </div>
+            </td>
+            <td class="lines_table">
+              <% if lsd_decision.d_bestoption > 0 %>
+                <% alternative = LsdDecisionalternative.find(lsd_decision.d_bestoption) %>
+                <%= alternative.da_name %>
+              <% elsif lsd_decision.d_bestoption < 0 %>
+                <span class="bold"><%= t 'section.My_Decisions.txt_upps_tie' %></span>
+              <% end %>
+              &nbsp;
+            </td>
+            <td class="lines_table" align="center">
+              <% if lsd_decision.d_selectedtools_text.present? %>
+                <% @tools = lsd_decision.d_selectedtools_text.split(",") %>
+                <% @tools.each do |tool| %>
+                  <%= image_tag "icon-small-#{tool}.gif", alt: t("section.Select_Tool.#{tool}"), width: 18, height: 18, hspace: 2 %>
+                <% end %>
+              <% else %>
+                &nbsp;
+              <% end %>
+            </td>
+            <td align="center" valign="middle" class="lines_table">
+              <% if lsd_decision.d_bestoption != 0 %>
+                <a href="<%= "#{lsd_decisions_path}/show/decisiongoto?cb=#{lsd_decisions_path}/show/decisionoutcome&d=#{lsd_decision.id}&n=#{lsd_decision.d_name}&ap=true&dlang=#{lsd_decision.d_language}" %>">
+                  <% (1..lsd_decision.d_outcome).each do %>
+                    <%= image_tag 'small_red_star.gif', alt: t('section.Outcome.title_outcome'), width: 15, height: 15, border: 0 %>
+                  <% end %>
+                  <% ((lsd_decision.d_outcome + 1)..5).each do %>
+                    <%= image_tag 'small_white_star.gif', alt: t('section.Outcome.title_outcome'), width: 15, height: 15, border: 0 %>
+                  <% end %>
+                </a>
+              <% else %>
+                &nbsp;
+              <% end %>
+            </td>
+            <td align="center" class="lines_table">
+              <% if lsd_decision.d_bestoption != 0 %>
+                <a href="<%= "#{lsd_decisions_path}/show/decisiongoto?cb=#{lsd_decisions_path}/show/decisionsave&d=#{lsd_decision.id}&n=#{lsd_decision.d_name}&ap=true&dlang=#{lsd_decision.d_language}" %>">
+                  <%= image_tag (lsd_decision.d_public == 1 ? 'icon-save-yes.gif' : 'icon-save-no.gif'), border: 0, alt: '' %>
+                  <%= t 'section.My_Decisions.opt_options_share' %>
+                </a>
+                /
+                <%= link_to t('section.My_Decisions.opt_options_copy'), "#{lsd_decisions_path}/show/decisiongoto?cb=#{lsd_decision.d_seccioncomeback}&d=#{lsd_decision.id}&n=#{lsd_decision.d_name}&bd=#{lsd_decision.d_blocked}&bo=#{lsd_decision.d_bestoption}&fflag=#{lsd_decision.d_factorflag}&c=1" %>
+                <br />
+                <% if lsd_decision.d_actionplan %>
+                  <%= link_to t('section.My_Decisions.opt_options_actionplan'), "#{lsd_decisions_path}/show/decisiongoto?cb=#{lsd_decisionactionplans_path}/#{lsd_decision.id}/edit&d=#{lsd_decision.id}&n=#{lsd_decision.d_name}&ap=#{lsd_decision.d_actionplan}&dlang=#{lsd_decision.d_language}" %> /
+                <% else %>
+                  <%= link_to t('section.My_Decisions.opt_options_actionplan'), "#{lsd_decisions_path}/show/decisiongoto?cb=#{new_lsd_decisionactionplan_path}&d=#{lsd_decision.id}&n=#{lsd_decision.d_name}&ap=#{lsd_decision.d_actionplan}&dlang=#{lsd_decision.d_language}" %> /
+                <% end %>
+              <% else %>
+                <%= t 'section.My_Decisions.opt_options_share' %> /
+                <%= t 'section.My_Decisions.opt_options_actionplan' %> /
+              <% end %>
+              <%= link_to t('navigation.lnk_delete'), "#{lsd_decisions_path}/#{lsd_decision.id}", method: :delete, data: { confirm: t('Alerts.qst_are_you_sure_delete_decision') } %>
+            </td>
+          </tr>
+        <% end %>
       </table>
     </div>
-    <div class="note_inf_green"><img src="/images/down-green.jpg" alt=".." width="719" height="10" /></div>
-    <div id="endcontent_green"><img src="/images/foot-green2.gif" alt=".." /></div>
+    <div class="note_inf_green">
+      <%= image_tag(asset_path('down-green.jpg'), alt: '..', width: 719, height: 11) %>
+    </div>
+    <div id="endcontent_green">
+      <%= image_tag(asset_path('foot-green2.gif'), alt: '..', height: 10) %>
+    </div>
   </div>
-    <div class="space15"></div>
-  <div id="content_3a">  
-	  <div class="content3">
-	    <table width="347" border="0" cellspacing="4" cellpadding="0">
-          <tr>
-            <td align="right"><table width="329" border="0" cellspacing="0" cellpadding="0">
+  <div class="space15"></div>
+  <div id="content_3a" >  
+	  <div class="content3" style="background-image: url('<%= asset_path("content3.gif") %>')">
+      <table width="347" border="0" cellspacing="4" cellpadding="0">
+        <tr>
+          <td align="right">
+            <table width="329" border="0" cellspacing="0" cellpadding="0">
               <tr>
-                  <td height="27" align="left" valign="bottom"><span class="title_white"><%=t 'section.My_Decisions.title_manage_my_account' %></span></td>
+                <td height="27" align="left" valign="bottom">
+                  <span class="title_white"><%= t('section.My_Decisions.title_manage_my_account') %></span>
+                </td>
               </tr>
-              </table></td>
-          </tr>
-          <tr>
-            <td><table  width="322" border="0" align="center" cellspacing="10">
-
+            </table>
+          </td>
+        </tr>
+        <tr>
+          <td>
+            <table width="322" border="0" align="center" cellspacing="10">
               <tr>
-                <td height="33" align="left" valign="top" >
-                  <%=link_to "#{t 'section.Register.link_my_account_profile'}", edit_lsd_userprofile_path(session[:user_id]), :class=>'managebold' %>
+                <td height="33" align="left" valign="top">
+                  <%= link_to t('section.Register.link_my_account_profile'), edit_lsd_userprofile_path(session[:user_id]), class: 'managebold' %>
                 </td>
               </tr>
               <tr>
-                <td ><%= link_to "#{t 'section.Life_Profile.title_home'}", lsd_lifeprofiles_path+"/show", :class=>'managebold', :id=>'lifeprofile' %>
-                    <div id="completeprofile">
-                      <% i = 0 
-				 if(@g == 0) 
-				    i = i+1 %>
-                      <%= link_to "#{t 'section.Goals.lnk_complete_my_goals'}", new_lsd_goal_path, :id=>'lifegoals' %> <br />
-                      <% end %>
-                      <%  if(@cs == 0) 
-					i = i+1 %>
-                      <%= link_to "#{t 'section.Situation.lnk_complete_my_current_situation'}", new_lsd_currentsituation_path, :id=>'lifesituation' %> <br />
-                      <% end %>
-                      <%  if(@pt.nil?) 
-					i = i+1 %>
-                      <%= link_to "#{t 'section.Personality.lnk_complete_my_personality_type'}", new_lsd_personalitytype_path, :id=>'lifepersonality' %> <br />
-                      <%  else 
-					if(@pt.pt_tieparams.to_s != "foo" ) 
-						i = i+1 %>
-                      <%= link_to "#{t 'section.Personality.lnk_complete_my_personality_type'}", lsd_personalitytypes_path + "/new/tiebreak", :id=>'lifepersonality' %> <br />
-                      <% end %>
-                      <%  end # end personality type %>
-                      <%  if(@fa == 0) 
-					i = i+1 %>
-                      <%= link_to "#{t 'section.Activities.lnk_complete_my_favorite_activities'}", new_lsd_favoriteactivity_path, :id=>'lifeactivities' %> <br />
-                      <% end %>
-                      <%  if(@ds.nil?)
-					i = i+1 %>
-                      <%= link_to "#{t 'section.Decision_Style.lnk_complete_my_decision_style'}", new_lsd_decisionstyle_path, :id=>'lifedecisionstyle' %> <br />
-                      <% end %>
-                    </div>
-                  <% if(i == 0)%>
-                    <strong>( 100% <%=t 'section.Life_Profile.txt_percentage_complete'%> )</strong><br />
-                  <br />
-                    <% if !@pt.nil? %>
-                    <img src="/images/icon-small-<%= @pt.pt_dominanttype %>_p.gif" />&nbsp;&nbsp;&nbsp; <img src="/images/icon-small-<%= @pt.pt_alternativetype %>_p.gif" />
+                <td>
+                  <%= link_to t('section.Life_Profile.title_home'), "#{lsd_lifeprofiles_path}/show", class: 'managebold', id: 'lifeprofile' %>
+                  <div id="completeprofile">
+                    <% i = 0 %>
+                    <% if @g == 0 %>
+                      <% i += 1 %>
+                      <%= link_to t('section.Goals.lnk_complete_my_goals'), new_lsd_goal_path, id: 'lifegoals' %> <br />
                     <% end %>
-                    <% if !@ds.nil? %>
-                  &nbsp;&nbsp;&nbsp;<img src="/images/icon-small-<%= @ds.ds_style %>_p.gif"  alt='<%=t "section.Decision_Style.#{@ds.ds_style}"%>' />
-                  <% end %>
+                    <% if @cs == 0 %>
+                      <% i += 1 %>
+                      <%= link_to t('section.Situation.lnk_complete_my_current_situation'), new_lsd_currentsituation_path, id: 'lifesituation' %> <br />
+                    <% end %>
+                    <% if @pt.nil? %>
+                      <% i += 1 %>
+                      <%= link_to t('section.Personality.lnk_complete_my_personality_type'), new_lsd_personalitytype_path, id: 'lifepersonality' %> <br />
+                    <% else %>
+                      <% if @pt.pt_tieparams.to_s != 'foo' %>
+                        <% i += 1 %>
+                        <%= link_to t('section.Personality.lnk_complete_my_personality_type'), "#{lsd_personalitytypes_path}/new/tiebreak", id: 'lifepersonality' %> <br />
+                      <% end %>
+                    <% end %>
+                    <% if @fa == 0 %>
+                      <% i += 1 %>
+                      <%= link_to t('section.Activities.lnk_complete_my_favorite_activities'), new_lsd_favoriteactivity_path, id: 'lifeactivities' %> <br />
+                    <% end %>
+                    <% if @ds.nil? %>
+                      <% i += 1 %>
+                      <%= link_to t('section.Decision_Style.lnk_complete_my_decision_style'), new_lsd_decisionstyle_path, id: 'lifedecisionstyle' %> <br />
+                    <% end %>
+                  </div>
+                  <% if i == 0 %>
+                    <strong>( 100% <%= t('section.Life_Profile.txt_percentage_complete') %> )</strong><br />
+                    <br />
+                    <% if @pt.present? %>
+                      <%= image_tag "icon-small-#{@pt.pt_dominanttype}_p.gif" %>&nbsp;&nbsp;&nbsp;
+                      <%= image_tag "icon-small-#{@pt.pt_alternativetype}_p.gif" %>
+                    <% end %>
+                    <% if @ds.present? %>
+                      &nbsp;&nbsp;&nbsp;<%= image_tag "icon-small-#{@ds.ds_style}_p.gif", alt: t("section.Decision_Style.#{@ds.ds_style}") %>
+                    <% end %>
                   <% else %>
-                 <strong>
-                    (<%= ((5 - i) * 20).to_s + "% " + t('section.Life_Profile.txt_percentage_complete') %>)
-                  </strong>
+                    <strong>
+                      (<%= ((5 - i) * 20).to_s + "% " + t('section.Life_Profile.txt_percentage_complete') %>)
+                    </strong>
                   <% end %>
+                </td>
               </tr>
-            </table></td>
-          </tr>
-        </table>
-		
-	    <br />
-      <%= (((5 - i) * 20) == 0) ? " * " + t('section.Life_Profile.hlp_complete_your_life_profile') : "" %></td>
-	  </div>
+            </table>
+          </td>
+        </tr>
+      </table>
+      <br />
+      <%= (((5 - i) * 20) == 0) ? " * " + t('section.Life_Profile.hlp_complete_your_life_profile') : "" %>
+    </div>
 	 </div>
-    <div id="recommend">
+    <div id="recommend" style="background-image: url('<%= asset_path("background_blue.gif") %>')">
       <table width="360" border="0" cellspacing="10" cellpadding="0" align="center">
         <tr>
-          <td height="137" align="left" valign="top"><%=t 'section.Recommend_Simon.txt_mydecisions_recomend_simon'%></td>
+          <td height="137" align="left" valign="top">
+           <%= t('section.Recommend_Simon.txt_mydecisions_recomend_simon').html_safe %>
+          </td>
         </tr>
         <tr>
-          <td align="center"><%=link_to "#{t 'section.Recommend_Simon.title_recomend_simon'}", "#", 'id'=>'lnk_recommend' %></td>
+          <td align="center" >
+           <%= link_to t('section.Recommend_Simon.title_recomend_simon'), '#', id: 'lnk_recommend' %>
+          </td>
         </tr>
       </table>
     </div>
   </div>   
   <div id="sidebar">
-  	<a href="<%= lsd_decisions_path+'/new' %>">
-		<img src="/images/<%=@locale%>/decision_btn_pressed.jpg" alt="<%=t 'navigation.start_new_decision'%>" width="150" height="200" class="hidden_item" border="0" />
-		<img src="/images/<%=@locale%>/decision_btn_normal.jpg" alt="<%=t 'navigation.start_new_decision'%>" name="decision_btn" width="150" height="200" id="decision_btn" border="0" />
-	</a>
-	
-		
-	 
+  	<a href="<%= lsd_decisions_path + '/new' %>">
+      <%= image_tag("#{@locale}/decision_btn_pressed.jpg", 
+        alt: t('navigation.start_new_decision'), 
+        width: 150, 
+        height: 200, 
+        class: 'hidden_item', 
+        border: 0) %>
+      <%= image_tag("#{@locale}/decision_btn_normal.jpg", 
+        alt: t('navigation.start_new_decision'), 
+        name: 'decision_btn', 
+        width: 150, 
+        height: 200, 
+        id: 'decision_btn', 
+        border: 0) %>
+    </a>
 	<br />	<br /> <br />	
     <div align="center">
-			<input type="button" name="questionnaire" class="button_yellow4" value="<%=t 'section.Save.txt_btn_send'%>" class="lnk_questbox" id="lnk_quest"/></div>
-    <% if @put_button_link_accounts %>
-    <div id="facebook_connect">
-        <p><%=t 'section.Register.txt_connect_facebook'%></p>
-         <div class="light">
-           <fb:login-button size="medium" background="light" length="short" onlogin="link_using_fb();"></fb:login-button>
-         </div>
-        <p><%=t 'section.Register.txt_connect_facebook_desicion'%></p>
+			<input type="button" 
+        name="questionnaire" 
+        class="button_yellow4" 
+        style="background-image: url('<%= asset_path('button-green.jpg') %>'); width: 132px;"
+        value="<%=t 'section.Save.txt_btn_send'%>" 
+        class="lnk_questbox" id="lnk_quest"
+      />
     </div>
-    <% end %>
+      <% if @put_button_link_accounts %>
+      <div id="facebook_connect">
+          <p><%=t 'section.Register.txt_connect_facebook'%></p>
+          <div class="light">
+            <fb:login-button size="medium" background="light" length="short" onlogin="link_using_fb();"></fb:login-button>
+          </div>
+          <p><%=t 'section.Register.txt_connect_facebook_desicion'%></p>
+      </div>
+      <% end %>
     </div>
   <% if @recommendOk ==1 %>
   <div class="errorExplanation" id="errorExplanation"><h2><%=t 'section.Recommend_Simon.title_recomend_simon'%></h2><p><%=t 'section.My_Decisions.txt_recommendsimon_send_email_alert'%></p></div>
@@ -241,22 +289,22 @@
 	<div class="jqmnTitle jqDrag"><h3><%=t 'section.Save.txt_btn_send'%></h3></div>
 	<div class="jqmnContent">
 		<p>
-			<%  form_tag "", :id=>"new_lsd_emailer_your_thoughts", :class=>"new_lsd_emailer_your_thoughts", :method=> :post do %>
-			<input type="hidden" id="fk_fld" />   	
-			<table width="200" border="0" align="center" cellpadding="2" cellspacing="0">
-		        <tr>
-		          <td valign="middle">
-		          	<%=t 'section.Save.txt_poll_q1'%><br />
-					<textarea name="quest_p1" id="quest_p1" class="emailmsg lsd_decisioncomments" style="width: 211px;height: 80px; font-family:Arial, Helvetica, sans-serif; font-size: 11px;" rows="3"></textarea>
-				  </td>
-		        </tr>		        
-				<tr>
-		          <td>
-		          	<input id="btn_sendquestionaire" type="button" name="button2" class="btn_sendquestionaire button_send_green" value="<%=t 'navigation.btn_send'%>"  onclick="sendQuest()"/>
-				  </td>
-		        </tr>				
-			</table>
-  		    <% end %>
+			<% form_tag "", :id=>"new_lsd_emailer_your_thoughts", :class=>"new_lsd_emailer_your_thoughts", :method=> :post do %>
+        <input type="hidden" id="fk_fld" />   	
+        <table width="200" border="0" align="center" cellpadding="2" cellspacing="0">
+          <tr>
+            <td valign="middle">
+              <%=t 'section.Save.txt_poll_q1'%><br />
+              <textarea name="quest_p1" id="quest_p1" class="emailmsg lsd_decisioncomments" style="width: 211px;height: 80px; font-family:Arial, Helvetica, sans-serif; font-size: 11px;" rows="3"></textarea>
+            </td>
+          </tr>		        
+          <tr>
+            <td>
+              <input id="btn_sendquestionaire" type="button" name="button2" class="btn_sendquestionaire button_send_green" value="<%=t 'navigation.btn_send'%>"  onclick="sendQuest()"/>
+            </td>
+          </tr>				
+        </table>
+  		<% end %>
 			<br />
 		</p>
 	</div>
@@ -326,7 +374,7 @@
           });
     });
   </script>
-  <script type="text/javascript">
+<script type="text/javascript">
   	$(document).ready(function() {		
 		//CODE FOR RECOMMEND SIMON EMAIL
 		var emailclosed = true;
@@ -416,4 +464,3 @@
     } // end else
   }
 </script>
- 

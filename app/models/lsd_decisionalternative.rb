@@ -62,7 +62,7 @@ class LsdDecisionalternative < ApplicationRecord
     @@alter
   end
 
-  def self.setAlter(alt1)
+  def self.set_alter(alt1)
     @@alter = alt1
     true
   end

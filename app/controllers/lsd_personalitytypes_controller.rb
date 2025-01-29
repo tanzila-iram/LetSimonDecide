@@ -167,7 +167,7 @@ class LsdPersonalitytypesController < ApplicationController
   def handle_normal_submission
     @lsd_personalitytype.update(pt_tieparams: "foo")
     if @lsd_personalitytype.save
-      LsdUser.updateComeback("'lsd_personalitytypes'", session[:user_id])
+      LsdUser.update_comeback("'lsd_personalitytypes'", session[:user_id])
       redirect_to lsd_decisions_path
     else
       render :new

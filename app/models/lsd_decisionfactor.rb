@@ -23,7 +23,7 @@ class LsdDecisionfactor < ApplicationRecord
   end
 
   # List all factors ordered by importance
-  def self.listAll(decisionid)
+  def self.list_all(decisionid)
     where(lsd_decision_id: decisionid).ordered_by_importance
   end
 

@@ -16,7 +16,7 @@ class LsdDecisionmatchgoalsController < ApplicationController
   # GET /lsd_decisionmatchgoals/new
   def new
     @lsd_decisionmatchgoal = LsdDecisionmatchgoal.new
-    @lsd_alternatives = LsdDecisionalternative.listAll(session[:user_decision])
+    @lsd_alternatives = LsdDecisionalternative.list_all(session[:user_decision])
     @actual_goal = @lsd_usergoals[@count][:id]
     @actual_goal_name = @lsd_usergoals[@count][:g_goals]
     @actual_goal_importance = @lsd_usergoals[@count][:g_importance]
@@ -80,7 +80,7 @@ class LsdDecisionmatchgoalsController < ApplicationController
   end
 
   def set_user_goals_and_decision
-    @lsd_usergoals = LsdGoal.listAll(session[:user_id])
+    @lsd_usergoals = LsdGoal.list_all(session[:user_id])
     @count = LsdDecisionmatchgoal.count_records(session[:user_decision])
     @decision_id = session[:user_decision]
   end
@@ -97,7 +97,7 @@ class LsdDecisionmatchgoalsController < ApplicationController
     LsdDecision.updateSectionCreated(session[:user_decisionNavigation], session[:user_decision])
 
     if params[:comeback] == "1"
-      LsdDecision.updateComeback("'lsd_decisionmatchgoals'", session[:user_decision])
+      LsdDecision.update_comeback("'lsd_decisionmatchgoals'", session[:user_decision])
       format.html { redirect_to lsd_decisions_path }
     else
       redirect_based_on_goal_count(format)
@@ -117,7 +117,7 @@ class LsdDecisionmatchgoalsController < ApplicationController
     @old_alternatives.each { |alternative| LsdDecisionlifematch.updateAlternativeGoalTotal_set(alternative, @total) }
 
     if params[:comeback] == "1"
-      LsdDecision.updateComeback("'lsd_decisionmatchgoals'", session[:user_decision])
+      LsdDecision.update_comeback("'lsd_decisionmatchgoals'", session[:user_decision])
       format.html { redirect_to lsd_decisions_path }
     else
       redirect_based_on_goal_count(format)

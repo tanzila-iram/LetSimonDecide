@@ -27,7 +27,7 @@
 			$('#descriptiontxt').html(chk_descriptions[temp[0]])
 	}
 </script>
-<%= javascript_include_tag 'help-link-modal.js' %>
+<%#= javascript_include_tag 'help-link-modal.js' %>
 <% 
 	case @lsd_decision.d_importance.to_s
     when "opt_importance_very_important" then example="opt_importance_very_important_example"
@@ -39,8 +39,8 @@
   <%= hidden_field_tag :comeback, "0" %>
   <div id="content_2cols">
     <div id="content_yellow">
-      <div id="upcontent_orange">
-        <div class="nav_title"><%= t 'section.Decision_Profile.title_decision_profile' %></div>
+      <div id="upcontent_orange" style="background-image: url('<%= asset_path("top-orange.jpg") %>')">
+      	<div class="nav_title"><%=t 'section.Decision_Profile.title_decision_profile' %></div>
         <div class="nav_buttons">
           <%= link_to lsd_decisions_path do %>
             <%= image_tag(asset_path("#{session[:locale]}/button_nav_back.gif"), alt: t('navigation.back'), title: t('navigation.back_title')) %>
@@ -52,44 +52,56 @@
             <%= image_tag(asset_path("#{session[:locale]}/button_nav_next.gif"), alt: t('navigation.next'), title: t('navigation.next_title')) %>
           <% end %>
         </div>
-      </div>
-      <div class="note_orangesup_back">
-        <div class="space"></div>
-        <div class="note_orangesup">
-          <%= t 'section.Decision_Profile.txt_instructions' %><br />
+	    </div>      
+	   <div class="note_orangesup_back">
+      <div class="space"></div>
+        <div class="note_orangesup" style="background-image: url('<%= asset_path("top-orange4.jpg") %>')">
+            <%=t 'section.Decision_Profile.txt_instructions' %><br />
           <div id="helpdialog" class="jqmNotice" style="display:none;">
-            <div class="jqmnTitle" style="display: flex; justify-content: space-between; align-items: center;">
-              <div style="display: flex; align-items: center;">
-                <h3 style="margin-right: 10px;">Help</h3>
-              </div>
-              <%= image_tag(asset_path("close_icon.png"), alt: "close", id: "helpCloseBtn", style: "cursor: pointer;") %>
+          <div class="jqmnTitle" style="display: flex; justify-content: space-between; align-items: center;">
+            <div style="display: flex; align-items: center;">
+              <h3 style="margin-right: 10px;">Help</h3>
             </div>
+              <%= image_tag(asset_path("close_icon.png"), alt: "close", id: "helpCloseBtn", style: "cursor: pointer;") %>          </div>
             <div class="jqmnContent">
-              <p><%= t 'Helpdialog.decision_process' %></p>
-            </div>
+            <p><%= t 'Helpdialog.decision_process' %></p>
           </div>
-          <a href="#" id="lnk_help" style="float: right;">
-            <%= image_tag(asset_path("arrow.gif"), alt: "arrow", width: 5, height: 9, style: "margin-right: 5px;") %>
+        </div>
+        <a href="#" id="lnk_help" style="float: right;">
+          <%= image_tag(asset_path("arrow.gif"), alt: "arrow", width: 5, height: 9, style: "margin-right: 5px;") %>
             Help
-          </a>
+        </a>
         </div>
         <div id="endcontent_orange">
           <%= image_tag(asset_path("down-orange.jpg"), alt: "..") %>
         </div>
       </div>
-      <div class="space"></div>
-      <div class="note_yellow">
+	  <div class="space"></div>
+      <div class="note_yellow" style="background-image: url('<%= asset_path("top-yellow.jpg") %>')">
         <table width="700" border="0" cellpadding="2" cellspacing="0">
-          <tr>
+ 	      	<tr>
             <td width="355" style="padding-right:50px">
-              <strong><%= t 'section.Decision_Profile.title_inbox_type' %>:</strong><br />
+              <strong><%=t 'section.Decision_Profile.title_inbox_type' %>:</strong><br />					
             </td>
           </tr>
           <tr>
             <td width="355">
               <% category_label = "FOO" %>
               <% optgroup_text_tag = "" %>
-              <%= select_tag 'lsd_decision[lsd_checklist_id]', options_for_select([['--Select--', '0|| ']] + @lsd_checklist.map { |checklist| [checklist.locale, "#{checklist.id}||#{checklist.locale}||#{checklist.grydz_script}"] }, selected: @lsd_decision.lsd_checklist_id), class: "input5", id: "decisiontype", onchange: "decisionType_description();" %>
+              <select name="lsd_decision[lsd_checklist_id]" class="input5" id="decisiontype" onchange="decisionType_description();">
+                <option value="0|| " <%=(0==@lsd_decision.lsd_checklist_id)? "selected": ""%>><%=t 'section.Decision_Profile.opt_inbox_type'%></option>
+                <option value="-1|| "><%=t 'section.Decision_Profile.opt_inbox_other'%></option>
+                  <% for checklist in @lsd_checklist do %>
+                  <% if category_label != checklist.category_key %>
+                  <%=optgroup_text_tag%><OPTGROUP LABEL='<%=t "pages.Checklists.txt_category_#{checklist.category_key}"%>'>
+                        <% optgroup_text_tag="</OPTGROUP>"
+                  end %>
+                  <option value="<%=checklist.id%>||<%=checklist.locale%>||<%=checklist.grydz_script%>" <%=(checklist.id==@lsd_decision.lsd_checklist_id)? "selected class=\"actualselected\"": ""%>>
+                    <%=checklist.locale%>
+                    </option>
+                <% category_label = checklist.category_key %>
+                <% end %>				  
+              </select>
             </td>
           </tr>
           <tr>
@@ -97,7 +109,7 @@
               <div id="descriptiontxt"></div>
             </td>
           </tr>
-          <tr style="<%= @lsd_decision.lsd_checklist_id.zero? ? '' : 'display:none' %>" class="othertype_option">
+		      <tr style="<%= @lsd_decision.lsd_checklist_id.zero? ? '' : 'display:none' %>" class="othertype_option">
             <td align="left" width="250"><strong><%= t 'section.Decision_Profile.lbl_inbox_other_type' %>:</strong></td>
           </tr>
           <tr style="<%= @lsd_decision.lsd_checklist_id.zero? ? '' : 'display:none' %>" class="othertype_option">
@@ -106,90 +118,84 @@
             </td>
           </tr>
         </table>
+        <!-- nuevo jucachap-->
         <div class="suggestionsBox" id="suggestions" style="display: none;">
           <div class="suggestionList" id="autoSuggestionsList"></div>
         </div>
+        <!-- fin.nuevo -->
+      </div>
+
+      <div class="note_inf_yellow">
+        <%= image_tag 'down-yellow.jpg', alt: '..', width: 720, height: 11 %>
+      </div>
+	  <div class="space"></div>
+      <div class="note_yellow" style="background-image: url('<%= asset_path("top-yellow.jpg") %>')">
+        <table width="700" border="0" cellpadding="2" cellspacing="0">
+          <tr>
+            <td valign="top">
+            	<strong><%=t 'section.Decision_Profile.title_inbox_objective' %>:</strong><br />
+				      <span class="red"><%=t 'section.Decision_Profile.hlp_inbox_objective_note'%></span>
+              <br />
+              <%= f.text_field :d_objective, 'value' => @lsd_decision.d_objective, 'class'=>"textfield_3 with_tooltip", 'id'=>"objective", 'maxlength'=>"100", "title"=>"|"+(t 'section.Decision_Profile.hlp_inbox_objective') %>
+            </td>
+          </tr>
+        </table>
+      </div>     
+      <div class="note_inf_yellow">
+        <%= image_tag 'down-yellow.jpg', alt: '..', width: 720, height: 11 %>
+      </div>
+	  <div class="space"></div>
+      <div class="note_yellow" style="background-image: url('<%= asset_path("top-yellow.jpg") %>')">
+        <table width="700" border="0" cellpadding="2" cellspacing="0">
+          <tr>
+            <td width="450" valign="top">
+              <strong><%= t 'section.Decision_Profile.title_inbox_importance' %>:</strong><br />
+              <%= t 'section.Decision_Profile.hlp_inbox_importance' %><br />
+              <span class="small_text"><%= t 'section.Decision_Profile.hlp_inbox_importance_2' %></span><br />
+              <br />
+              <table width="420" border="0" align="center" cellpadding="0" cellspacing="0">
+                <tr>
+                  <td width="250" height="39" align="center" valign="middle" style="background: url(<%= asset_path('background-score4.jpg') %>) no-repeat;">
+                    <%= image_tag "medium_red_star.gif", id: "somewhat", width: "40", height: "31", onclick: "bgpos2(1, this, 2);", class: "stars_pointer" %>
+                    <%= image_tag asset_path("medium_#{(@lsd_decision.d_importance.to_s == 'opt_importance_very_important' || @lsd_decision.d_importance.to_s == 'opt_importance_important') ? 'red' : 'white'}_star.gif"), id: "important", width: "40", height: "31", onclick: "bgpos2(2, this, 1);", class: "stars_pointer" %>
+                    <%= image_tag asset_path("medium_#{(@lsd_decision.d_importance.to_s == 'opt_importance_very_important') ? 'red' : 'white'}_star.gif"), id: "very", width: "40", height: "31", onclick: "bgpos2(3, this, 0);", class: "stars_pointer" %>
+                    <%= hidden_field_tag 'lsd_decision[d_importance]', @lsd_decision.d_importance, id: 'lsd_decision_d_importance' %>
+                  </td>
+                  <td align="center">
+                    <table width="126" border="0" cellspacing="0" cellpadding="0">
+                      <tr>
+                        <td height="31" align="center" style="background: url(<%= asset_path('background-white1.jpg') %>) no-repeat;">
+                          <div id="importancetxt"><%= t "section.Decision_Profile.#{@lsd_decision.d_importance}" %></div>
+                        </td>
+                      </tr>
+                    </table>
+                  </td>
+                </tr>
+              </table>
+            </td>
+            <td align="center" valign="middle" class="newdecision_importance_example">
+              <div id="importanceexample"><%= t "section.Decision_Profile.#{example}" %></div>
+            </td>
+          </tr>
+        </table>
+      </div>
+      <div class="note_inf_yellow">
+        <%= image_tag 'down-yellow.jpg', alt: '..', width: 720, height: 11 %>
+      </div>
+      <div class="space"></div>
+    </div>
+    <div id="endcontent_yellow" style="border-bottom-left-radius: 9px; border-bottom-right-radius: 9px;">
+      <div class="nav_buttons_bottom">
+        <%= link_to "#", onclick: "$('#comeback').val(1); validate_submit(); return false;", style: "display: inline-block; margin-right: -4px;" do %>          <%= image_tag asset_path("#{session[:locale]}/button_nav_back.gif"), alt: t('navigation.back'), title: t('navigation.back_title') %>
+        <% end %>
+        <%= link_to "#", onclick: "$('#comeback').val(1); validate_submit(); return false;", style: "display: inline-block; margin-right: -4px;" do %>
+          <%= image_tag asset_path("#{session[:locale]}/button_nav_save.gif"), alt: t('navigation.come_back_later'), title: t('navigation.back_later_title') %>
+        <% end %>
+        <%= link_to "#", onclick: "$('#comeback').val(0); validate_submit(); return false;", style: "display: inline-block;" do %>          <%= image_tag asset_path("#{session[:locale]}/button_nav_next.gif"), alt: t('navigation.next'), title: t('navigation.next_title') %>
+        <% end %>
       </div>
     </div>
   </div>
-
-  <div class="note_inf_yellow"><img src="/images/down-yellow.jpg" alt=".." width="720" height="10" /></div>
-	<div class="space"></div>
-  <div class="note_yellow">
-    <table width="700" border="0" cellpadding="2" cellspacing="0">
-      <tr>
-        <td valign="top">
-          <strong><%= t 'section.Decision_Profile.title_inbox_objective' %>:</strong><br />
-          <span class="red"><%= t 'section.Decision_Profile.hlp_inbox_objective_note' %></span>
-          <br />
-          <%= f.text_field :d_objective, value: @lsd_decision.d_objective, class: "textfield_3 with_tooltip", id: "objective", maxlength: "100", title: "|#{t 'section.Decision_Profile.hlp_inbox_objective'}" %>
-        </td>
-      </tr>
-    </table>
-  </div>
-
-  <div class="note_inf_yellow">
-    <%= image_tag asset_path("down-yellow.jpg"), alt: "..", width: "720", height: "10" %>
-  </div>
-
-  <div class="space"></div>
-
-  <div class="note_yellow">
-    <table width="700" border="0" cellpadding="2" cellspacing="0">
-      <tr>
-        <td width="450" valign="top">
-          <strong><%= t 'section.Decision_Profile.title_inbox_importance' %>:</strong><br />
-          <%= t 'section.Decision_Profile.hlp_inbox_importance' %><br />
-          <span class="small_text"><%= t 'section.Decision_Profile.hlp_inbox_importance_2' %></span><br />
-          <br />
-          <table width="420" border="0" align="center" cellpadding="0" cellspacing="0">
-            <tr>
-              <td width="250" height="39" align="center" valign="middle" style="background: url(<%= asset_path('background-score4.jpg') %>) no-repeat;">
-                <%= image_tag asset_path("medium_red_star.gif"), id: "somewhat", width: "40", height: "31", onclick: "bgpos2(1, this, 2);", class: "stars_pointer" %>
-                <%= image_tag asset_path("medium_#{(@lsd_decision.d_importance.to_s == 'opt_importance_very_important' || @lsd_decision.d_importance.to_s == 'opt_importance_important') ? 'red' : 'white'}_star.gif"), id: "important", width: "40", height: "31", onclick: "bgpos2(2, this, 1);", class: "stars_pointer" %>
-                <%= image_tag asset_path("medium_#{(@lsd_decision.d_importance.to_s == 'opt_importance_very_important') ? 'red' : 'white'}_star.gif"), id: "very", width: "40", height: "31", onclick: "bgpos2(3, this, 0);", class: "stars_pointer" %>
-                <%= hidden_field_tag 'lsd_decision[d_importance]', @lsd_decision.d_importance, id: 'lsd_decision_d_importance' %>
-              </td>
-              <td align="center">
-                <table width="126" border="0" cellspacing="0" cellpadding="0">
-                  <tr>
-                    <td height="31" align="center" style="background: url(<%= asset_path('background-white1.jpg') %>) no-repeat;">
-                      <div id="importancetxt"><%= t "section.Decision_Profile.#{@lsd_decision.d_importance}" %></div>
-                    </td>
-                  </tr>
-                </table>
-              </td>
-            </tr>
-          </table>
-        </td>
-        <td align="center" valign="middle" class="newdecision_importance_example">
-          <div id="importanceexample"><%= t "section.Decision_Profile.#{example}" %></div>
-        </td>
-      </tr>
-    </table>
-  </div>
-
-  <div class="note_inf_yellow">
-    <%= image_tag asset_path("down-yellow.jpg"), alt: "..", width: "720", height: "10" %>
-  </div>
-
-  <div class="space"></div>
-
-  <div id="endcontent_yellow">
-    <div class="nav_buttons_bottom">
-      <%= link_to lsd_decisions_path do %>
-        <%= image_tag asset_path("#{session[:locale]}/button_nav_back.gif"), alt: t('navigation.back'), title: t('navigation.back_title') %>
-      <% end %>
-      <%= link_to '#', onclick: "$('#comeback').val(1);validate_submit();return false;" do %>
-        <%= image_tag asset_path("#{session[:locale]}/button_nav_save.gif"), alt: t('navigation.come_back_later'), title: t('navigation.back_later_title') %>
-      <% end %>
-      <%= link_to '#', onclick: "$('#comeback').val(0);validate_submit();return false;" do %>
-        <%= image_tag asset_path("#{session[:locale]}/button_nav_next.gif"), alt: t('navigation.next'), title: t('navigation.next_title') %>
-      <% end %>
-    </div>
-  </div>
-
-
 <% end %>
 
 <script type="text/javascript">

@@ -14,13 +14,25 @@ class LsdDecisionsController < ApplicationController
 
       @lsd_decisions = LsdDecision.user_decisions(session[:user_id], order_by)
 
-      @comments_decision = @lsd_decisions.each_with_object({}) do |decision, hash|
-        hash[decision.id] = LsdDecisioncomment.where(lsd_decisions_id: decision.id).count
-      end
+      # Preload all counts for comments and likes in a single query
+      decision_ids = @lsd_decisions.pluck(:id)
 
-      @likes_decision = @lsd_decisions.each_with_object({}) do |decision, hash|
-        hash[decision.id] = LsdDecisionlike.where(lsd_decisions_id: decision.id).count
-      end
+      # Initialize default values for all decision IDs
+      @comments_decision = Hash.new(0).merge(
+        LsdDecisioncomment
+          .where(lsd_decisions_id: decision_ids)
+          .group(:lsd_decisions_id)
+          .count
+      )
+
+      @likes_decision = Hash.new(0).merge(
+        LsdDecisionlike
+          .where(lsd_decisions_id: decision_ids)
+          .group(:lsd_decisions_id)
+          .count
+      )
+
+
 
       @user_login = session[:user_login].to_s
       @user_public_name = session[:user_publicname]
@@ -82,8 +94,40 @@ class LsdDecisionsController < ApplicationController
 
   # GET /lsd_decisions/new
   def new
-    @ch = params[:ch].presence || -1
-    @decision_profile = "#"
+    # Initialize session variables with defaults if nil
+    session[:user_decisionNavigation] ||= Array.new(17)
+    session[:user_decisionNewTools] ||= Array.new(3)
+
+    # Initialize instance variables for the view
+    @lsd_decision = LsdDecision.new
+    @lsd_checklist = LsdChecklist.list_all(I18n.locale) # Use I18n.locale for localization
+
+    @user_login = session[:user_login]
+    @decision_id = session[:user_decision]
+    @decision_user = session[:user_id]
+    @selected_decision_profile = 1
+    @jquery = "new_lsd_decision" # Use snake_case for variable names in Rails 8
+
+    # Hidden tools default values
+    @hidden_tools = {
+      hide_scores: 0,
+      hide_lifematch: 0,
+      hide_pointofview: 0
+    }
+
+    @simon_bubble_says = "decisionprofile" # Use snake_case for variable names
+
+    # Assign checklist from params if provided
+    @ch = params[:ch].present? ? params[:ch] : -1
+
+    @decision_profile = "#" # Preset to #
+
+    # Build breadcrumb navigation
+    @breadcrumb = helpers.safe_join([
+      view_context.link_to(t('Breadcrumbs.my_decisions'), lsd_decisions_path),
+      view_context.image_tag("arrow.gif", alt: "..", width: 5, height: 9),
+      view_context.link_to(t('Breadcrumbs.decision_profile'), "#")
+    ], " ")
 
     respond_to do |format|
       format.html # new.html.erb
@@ -218,7 +262,7 @@ class LsdDecisionsController < ApplicationController
       @alternativeName = alternativeSelected > 0 ? name["#{alternativeSelected}"] : (t "section.My_Decisions.txt_upps_tie")
       alternativesTie = alternativeSelected < 0 ? @alternativebestOption["alternativesTie"] : "foo"
       LsdDecision.updateSelectedAlternative(@decisionId, alternativeSelected, alternativesTie)
-      LsdDecision.updateComeback("'lsd_decisions/show/decisionsummary'", @decisionId)
+      LsdDecision.update_comeback("'lsd_decisions/show/decisionsummary'", @decisionId)
     end
 
     # Handle connection-off condition
@@ -279,18 +323,53 @@ class LsdDecisionsController < ApplicationController
 
   # GET /lsd_decisions/new/tools
   def tools
-    # Tools setup
+
+    @lsd_decision = LsdDecision.find(session[:user_decision])
+    @user_login = session[:user_login]
+    @decision_id = session[:user_decision]
+    @decision_name = session[:user_decisionName]
+    
+    # Verify if the life profile has data for using the life match tool
+    @disable_lifematch = ""
+    @hidden_tools = {}
+    LsdDecision.verifyLifematch(@decision_id, @hidden_tools, session[:user_id])
+  
+    @lifematch_user_message = ""
+    @recommended_tool = {}
+    if @hidden_tools["hide_lifematch"] == 1
+      # Life profile does not have information
+      @lifematch_user_message = t('section.Select_Tool.hlp_inbox_lifematch_message')
+      @disable_lifematch = "disabled"
+      @recommended_tool["bubble"] = "decisiontool"
+      if @lsd_decision.d_importance.to_s == "opt_importance_somewhat_important"
+        @recommended_tool["tool"] = ["pointsofview"]
+      end
+    else
+      LsdDecision.simon_bubble(session[:user_id], @lsd_decision.d_importance.to_s, @recommended_tool)
+    end
+  
+    @simon_bubble_says = @recommended_tool["bubble"]
+  
+    @breadcrumb = view_context.link_to(t('Breadcrumbs.my_decisions'), lsd_decisions_path) +
+                  view_context.tag.img(src: "/images/arrow.gif", alt: "..", width: 5, height: 9) +
+                  view_context.link_to(t('Breadcrumbs.decision_profile'), edit_lsd_decision_path(@decision_id)) +
+                  view_context.tag.img(src: "/images/arrow.gif", alt: "..", width: 5, height: 9) +
+                  view_context.link_to(t('Breadcrumbs.decision_tools'), "#")
+  
+    # Parse selected tools if available
     @tools = @lsd_decision.d_selectedtools_text&.split(",") || []
-    @back_url = lsd_decisions_path(@decision_id) + "/edit"
+  
+    @back_url = "#{lsd_decisions_path}/#{@decision_id}/edit"
     @selected_select_tools = 1
-
-    # Handle alternative setting for tools
-    LsdDecisionalternative.setAlter(params[:val1])
-
+  
+    # Retain alternatives from tools when navigating back
+    LsdDecisionalternative.set_alter(params[:val1])
+  
     respond_to do |format|
       format.html # tools.html.erb
     end
   end
+  
 
   def breadcrumb_for_tools(decisions_text, profile_text, tools_text)
     "<a href=\"#{lsd_decisions_path}\">#{decisions_text}</a><img src=\"/images/arrow.gif\" alt=\"..\" width=\"5\" height=\"9\" />
@@ -301,22 +380,98 @@ class LsdDecisionsController < ApplicationController
 
   # GET /lsd_decisions/1/edit
   def edit
+    @lsd_decision = LsdDecision.find(session[:user_decision])
+    @lsd_checklist = LsdChecklist.list_all(session[:locale])
+  
+    @user_login = session[:user_login]
+    @decision_name = session[:user_decisionName]
+    @decision_id = session[:user_decision]
+  
     @back_url = lsd_decisions_path
     @selected_decision_profile = 1
-    @jQuery = "edit_lsd_decision_#{session[:user_decision]}"
+    @jquery = "edit_lsd_decision_#{session[:user_decision]}"
+  
+    @breadcrumb = view_context.link_to(t('Breadcrumbs.my_decisions'), lsd_decisions_path) +
+              view_context.tag.img(src: "/images/arrow.gif", alt: "..", width: 5, height: 9) +
+              view_context.link_to(t('Breadcrumbs.decision_profile'), "#")
+  
+    # Verify if life profile has data for using the life match tool
+    # @hidden_tools = {}
+    # LsdDecision.hidetools(@decision_id, @hidden_tools)
+  
+    @simon_bubble_says = "decisionprofile"
     @decision_profile = "#"
   end
+  
 
   # POST /lsd_decisions
   # POST /lsd_decisions.xml
   def create
-    @lsd_decision = LsdDecision.new(lsd_decision_params)
+    # Assign user and language based on device type
 
+    if params[:disp].nil? # Web
+      verify_authenticity_token
+      # params[:lsd_decision][:lsd_users_id] = session[:user_id]
+      params[:lsd_decision][:d_language] = I18n.locale
+    else # Mobile (iPhone)
+      params[:lsd_decision][:lsd_users_id] = params[:sid]
+      params[:lsd_decision][:d_language] = params[:locale]
+      params[:lsd_decision][:d_iphone] = 1
+    end
+    # Set session language
+    session[:user_decisionLanguage] = I18n.locale
+
+    # Parse checklist parameters
+    checklist_data = params[:lsd_decision][:lsd_checklist_id].split("||")
+    if checklist_data[0].to_s == "0" # Decision doesn't come from a checklist
+      session[:user_decisionName] = params[:lsd_decision][:d_name]
+    else
+      params[:lsd_decision][:d_name] = checklist_data[1]
+      session[:user_decisionName] = checklist_data[1]
+      session[:user_decisionGrydz] = checklist_data[2] || "foo"
+    end
+    params[:lsd_decision][:lsd_checklist_id] = checklist_data[0]
+    params[:lsd_decision][:d_completedate] = DateTime.now
+
+    # Initialize new decision
+    @lsd_decision = LsdDecision.new(lsd_decision_params)
     respond_to do |format|
       if @lsd_decision.save
-        process_successful_creation(format)
+        session[:user_decision] = @lsd_decision.returnLastDecisionId
+
+        if params[:disp] == "iphone"
+          LsdDecision.add_tool_off(session[:user_decision])
+          
+          LsdLifeprofilehistory.create_history(params[:sid], session[:user_decision])
+          LsdDecision.update_comeback("'lsd_decisionalternatives'", session[:user_decision])
+
+          format.json do
+            render json: {
+              result: [
+                { dec_id: session[:user_decision], sid: "#{@cod_verify_iphone}-#{params[:sid]}" }
+              ],
+              status: "200"
+            }
+          end
+        else
+          session[:user_decisionNavigation] = Array.new(17, 0)
+          session[:user_decisionNavigation][0] = 1
+          session[:user_decisionNavigation][1] = 1
+          session[:user_decisionNewTools] = Array.new(3, 0)
+
+          LsdLifeprofilehistory.create_history(lsd_decision_params[:lsd_users_id], session[:user_decision])
+          LsdDecision.update_comeback("'lsd_decisions'", session[:user_decision])
+
+          if params[:commit] == "Save"
+            params[:comeback] = "1"
+            format.html { redirect_to lsd_decisions_path }
+          else
+            format.html { redirect_to new_tools_lsd_decisions_path }
+          end
+        end
       else
-        process_failed_creation(format)
+        format.html { render :new }
+        format.json { render json: { result: [{ code: "3" }], status: "500" }, status: :internal_server_error }
       end
     end
   end
@@ -502,6 +657,36 @@ class LsdDecisionsController < ApplicationController
     @lsd_decision = LsdDecision.find_by(id: params[:decision_id])
   end
 
+  private
+
+  def lsd_decision_params
+    params.require(:lsd_decision).permit(
+      :lsd_users_id,
+      :d_language,
+      :d_name,
+      :lsd_checklist_id,
+      :d_objective,
+      :d_importance,
+      :d_completedate,
+      :d_public,
+      :d_publisheddate,
+      :d_selectedtools,
+      :d_selectedtools_text,
+      :d_outcome,
+      :d_bestoption,
+      :d_bestoption_tie,
+      :d_useragree,
+      :d_actionplan,
+      :d_seccioncomeback,
+      :d_seccioncreated,
+      :d_newselectedtool,
+      :d_factorflag,
+      :d_blocked,
+      :d_comments,
+      :d_iphone
+    )
+  end
+
   def redirect_unless_valid_decision
     unless @lsd_decision&.d_public == 1 || params[:preview].present?
       redirect_to pages_helpothers_path
@@ -663,7 +848,7 @@ class LsdDecisionsController < ApplicationController
   def handle_standard_redirect
     if params[:fflag] == "1"
       session[:factorflag] = 1
-      @lsd_decisionscorefactor = LsdDecisionscorefactor.listAll(session[:user_decision])
+      @lsd_decisionscorefactor = LsdDecisionscorefactor.list_all(session[:user_decision])
       redirect_to lsd_decisionscorefactors_path + "/" + @lsd_decisionscorefactor[0][:lsd_decisionalternatives_id].to_s + "/edit"
     else
       redirect_based_on_cb
@@ -703,8 +888,8 @@ class LsdDecisionsController < ApplicationController
 
   def load_decision_data
     @lsd_decision = LsdDecision.decisionresume(@decisionId)
-    @alternatives = LsdDecisionalternative.listAll(@decisionId)
-    @factors = LsdDecisionfactor.listAll(@decisionId)
+    @alternatives = LsdDecisionalternative.list_all(@decisionId)
+    @factors = LsdDecisionfactor.list_all(@decisionId)
     @lsd_personality = LsdPersonalitytype.getresume_record(session[:user_id])
   end
 
@@ -786,7 +971,7 @@ class LsdDecisionsController < ApplicationController
       @back_url = session[:user_decisionNavigation][4] == 1 ? lsd_decisionfactors_path("/new/importance") : new_lsd_decisionfactor_path
       @next_section = "Score_Factors.title_score_factors"
       if LsdDecisionscorefactor.count_records(@decisionId) > 0
-        @lsd_decisionscorefactor = LsdDecisionscorefactor.listAll(@decisionId)
+        @lsd_decisionscorefactor = LsdDecisionscorefactor.list_all(@decisionId)
         @next_url = edit_lsd_decisionscorefactor_path(@lsd_decisionscorefactor[0][:lsd_decisionalternatives_id])
       else
         @next_url = new_lsd_decisionscorefactor_path
@@ -804,7 +989,7 @@ class LsdDecisionsController < ApplicationController
   def handle_life_match_tool
     @next_section = "Match_Goals.title_match_goals"
     if LsdDecisionmatchgoal.count_records(@decisionId) > 0
-      @matchgoals = LsdDecisionmatchgoal.listAll(@decisionId)
+      @matchgoals = LsdDecisionmatchgoal.list_all(@decisionId)
       @next_url = edit_lsd_decisionmatchgoal_path(@matchgoals[0][:lsd_goals_id])
     else
       @next_url = new_lsd_decisionmatchgoal_path
@@ -845,8 +1030,8 @@ class LsdDecisionsController < ApplicationController
 
   def set_tools
     @lsd_decision = LsdDecision.decisionresume(@decision_id)
-    @alternatives = LsdDecisionalternative.listAll(@decision_id)
-    @factors = LsdDecisionfactor.listAll(@decision_id)
+    @alternatives = LsdDecisionalternative.list_all(@decision_id)
+    @factors = LsdDecisionfactor.list_all(@decision_id)
     @lsd_personality = LsdPersonalitytype.getresume_record(session[:user_id]) if web?
     @lsd_decisionstyle = LsdDecisionstyle.getdecisionstyle(session[:user_id]) if web?
     @tools = @lsd_decision.d_selectedtools_text.split(",")
@@ -927,8 +1112,8 @@ class LsdDecisionsController < ApplicationController
   end
 
   def prepare_resources_and_comments
-    @checklist_resources = LsdResource.listAll(@lsd_decision.lsd_checklist_id) if @lsd_decision.lsd_checklist_id.present?
-    @commissions_resources = LsdResource.listAllCommissionResources(@lsd_decision.lsd_checklist_id) if @lsd_decision.lsd_checklist_id.present?
+    @checklist_resources = LsdResource.list_all(@lsd_decision.lsd_checklist_id) if @lsd_decision.lsd_checklist_id.present?
+    @commissions_resources = LsdResource.list_allCommissionResources(@lsd_decision.lsd_checklist_id) if @lsd_decision.lsd_checklist_id.present?
     @show_resources = @checklist_resources.present? || @commissions_resources.present?
 
     @comments = LsdDecisioncomment.where(lsd_decisions_id: @decision_id).order(dc_creationdate: :desc)
@@ -1032,11 +1217,11 @@ class LsdDecisionsController < ApplicationController
   end
 
   def load_resources
-    @checklist_resources = LsdResource.listAll(params[:chk])
+    @checklist_resources = LsdResource.list_all(params[:chk])
     @lsd_decision = LsdDecision.find(@decision_id)
 
     # new jucachap [Commission Resources]
-    @commissions_resources = LsdResource.listAllCommissionResources(params[:chk].to_i)
+    @commissions_resources = LsdResource.list_allCommissionResources(params[:chk].to_i)
     # end jucachap
   end
 
@@ -1068,7 +1253,7 @@ class LsdDecisionsController < ApplicationController
   end
 
   def set_checklist
-    @lsd_checklist = LsdChecklist.listAll(session[:locale])
+    @lsd_checklist = LsdChecklist.list_all(session[:locale])
   end
 
   def set_tools_and_breadcrumb
@@ -1124,7 +1309,7 @@ class LsdDecisionsController < ApplicationController
   end
 
   # def set_lsd_checklist
-  #   @lsd_checklist = LsdChecklist.listAll(session[:locale])
+  #   @lsd_checklist = LsdChecklist.list_all(session[:locale])
   # end
 
   def set_breadcrumb
@@ -1169,11 +1354,11 @@ class LsdDecisionsController < ApplicationController
     params[:lsd_decision][:d_iphone] = 1
   end
 
-  def lsd_decision_params
-    decision_data = params[:lsd_decision]
-    decision_data[:lsd_checklist_id], decision_data[:d_name], decision_data[:d_completedate] = process_checklist_id_and_name(decision_data)
-    decision_data
-  end
+  # def lsd_decision_params
+  #   decision_data = params[:lsd_decision]
+  #   decision_data[:lsd_checklist_id], decision_data[:d_name], decision_data[:d_completedate] = process_checklist_id_and_name(decision_data)
+  #   decision_data
+  # end
 
   def process_checklist_id_and_name(decision_data)
     checklist_data = decision_data[:lsd_checklist_id].split("||")
@@ -1192,16 +1377,16 @@ class LsdDecisionsController < ApplicationController
 
     session[:user_decision] = @lsd_decision.returnLastDecisionId
     LsdDecision.add_tool_off(session[:user_decision])
-    LsdLifeprofilehistory.createHistory(params[:sid], session[:user_decision])
-    LsdDecision.updateComeback("'lsd_decisionalternatives'", session[:user_decision])
+    LsdLifeprofilehistory.create_history(params[:sid], session[:user_decision])
+    LsdDecision.update_comeback("'lsd_decisionalternatives'", session[:user_decision])
   end
 
   def process_successful_creation(format)
     if params[:disp].nil?
       reset_navigation_and_tools
       session[:user_decision] = @lsd_decision.returnLastDecisionId
-      LsdLifeprofilehistory.createHistory(session[:user_id], session[:user_decision])
-      LsdDecision.updateComeback("'lsd_decisions'", session[:user_decision])
+      LsdLifeprofilehistory.create_history(session[:user_id], session[:user_decision])
+      LsdDecision.update_comeback("'lsd_decisions'", session[:user_decision])
 
       if params[:comeback].to_s == "1"
         format.html { redirect_to lsd_decisions_path }
@@ -1351,7 +1536,7 @@ class LsdDecisionsController < ApplicationController
 
   def redirect_to_on_save_decision
     if params[:comeback].to_s == "1"
-      LsdDecision.updateComeback("'lsd_decisions/new/tools'", session[:user_decision])
+      LsdDecision.update_comeback("'lsd_decisions/new/tools'", session[:user_decision])
       redirect_to lsd_decisions_path
     else
       alternative_path = LsdDecisionalternative.count_records(session[:user_decision]).positive? ?
@@ -1393,7 +1578,7 @@ class LsdDecisionsController < ApplicationController
   end
 
   def create_history
-    LsdLifeprofilehistory.createHistory(session[:user_id], session[:user_decision])
+    LsdLifeprofilehistory.create_history(session[:user_id], session[:user_decision][:id])
   end
 
   def update_session_data(existfactors)
@@ -1413,14 +1598,6 @@ class LsdDecisionsController < ApplicationController
     update_decision_name
 
     redirect_to lsd_decisions_path(show_decisionprocess_path)
-  end
-
-  def duplicate_decision_data(decision, existfactors)
-    session[:user_decision] = LsdDecision.duplicatedecision_complete(decision, existfactors)
-  end
-
-  def create_history
-    LsdLifeprofilehistory.createHistory(session[:user_id], session[:user_decision])
   end
 
   def update_session_data(existfactors)
@@ -1474,10 +1651,6 @@ class LsdDecisionsController < ApplicationController
       navigation[3] = existfactors if existfactors # factors (only if provided)
       navigation[4] = 1 # decision process
     end
-  end
-
-  def create_history
-    LsdLifeprofilehistory.createHistory(session[:user_id], session[:user_decision])
   end
 
   def reset_factor_flag

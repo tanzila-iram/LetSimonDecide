@@ -29,7 +29,7 @@ class LsdFavoriteactivitiesController < ApplicationController
 
   # GET /lsd_favoriteactivities/1/edit
   def edit
-    @lsd_favoriteactivity = LsdFavoriteactivity.listAll(session[:user_id])
+    @lsd_favoriteactivity = LsdFavoriteactivity.list_all(session[:user_id])
     @user_login = session[:user_login]
     @locale = session[:locale]
     @jQuery = "edit_lsd_favoriteactivity_#{session[:user_id]}"
@@ -38,7 +38,7 @@ class LsdFavoriteactivitiesController < ApplicationController
   # GET /lsd_favoriteactivities/new/importance
   def importance
     @lsd_favoriteactivity = LsdFavoriteactivity.find_by_lsd_users_id(session[:user_id])
-    @lsd_favoriteactivityData = LsdFavoriteactivity.listAll(session[:user_id])
+    @lsd_favoriteactivityData = LsdFavoriteactivity.list_all(session[:user_id])
     @user_login = session[:user_login]
     @locale = session[:locale]
     @total_activities = @lsd_favoriteactivityData.size
@@ -74,7 +74,7 @@ class LsdFavoriteactivitiesController < ApplicationController
 
     respond_to do |format|
       if params[:comeback].to_s == "1"
-        LsdUser.updateComeback("'lsd_favoriteactivities'", session[:user_id])
+        LsdUser.update_comeback("'lsd_favoriteactivities'", session[:user_id])
         format.html { redirect_to lsd_decisions_path }
       else
         format.html { redirect_to new_importance_lsd_favoriteactivity_path }
@@ -116,10 +116,10 @@ class LsdFavoriteactivitiesController < ApplicationController
       LsdDecision.closeDecision(session[:user_id])
 
       if params[:comeback].to_s == "1"
-        LsdUser.updateComeback("'lsd_favoriteactivities'", session[:user_id])
+        LsdUser.update_comeback("'lsd_favoriteactivities'", session[:user_id])
         redirect_to lsd_decisions_path
       else
-        LsdUser.updateComeback("'lsd_lifeprofiles'", session[:user_id])
+        LsdUser.update_comeback("'lsd_lifeprofiles'", session[:user_id])
         redirect_to new_importance_lsd_favoriteactivity_path
       end
     else
@@ -155,10 +155,10 @@ class LsdFavoriteactivitiesController < ApplicationController
     end
 
     if params[:comeback].to_s == "1"
-      LsdUser.updateComeback("'lsd_favoriteactivities'", session[:user_id])
+      LsdUser.update_comeback("'lsd_favoriteactivities'", session[:user_id])
       redirect_to lsd_decisions_path
     else
-      LsdUser.updateComeback("'lsd_lifeprofiles'", session[:user_id])
+      LsdUser.update_comeback("'lsd_lifeprofiles'", session[:user_id])
       redirect_to (LsdDecisionstyle.count_records(session[:user_id]) > 0 ? lsd_lifeprofiles_path("/show") : new_lsd_decisionstyle_path)
     end
   end

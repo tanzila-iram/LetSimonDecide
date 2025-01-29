@@ -18,7 +18,7 @@ class LsdChecklist < ApplicationRecord
   # Class Methods
 
   # Retrieve all checklists
-  def self.listAll(locale)
+  def self.list_all(locale)
     res = find_by_sql([ "SELECT CL.id, CL.category_key, CL.grydz_script, CLT.`#{locale}` as locale, CLT.`desc_#{locale}` as description FROM lsd_checklists CL, lsd_checklisttranslations CLT WHERE CL.id = CLT.id and CL.state = '1' and CLT.`#{locale}` != '' ORDER BY CL.category_key, CLT.`#{locale}` " ])
     res ? res : nil
   end # end

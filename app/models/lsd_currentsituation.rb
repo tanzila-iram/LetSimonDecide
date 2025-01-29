@@ -19,7 +19,7 @@ class LsdCurrentsituation < ApplicationRecord
   end
 
   # Retrieve all user information for presenting a resume
-  def self.listAll(userid)
+  def self.list_all(userid)
     where(lsd_users_id: userid)
       .order(cs_importancelevel: :asc)
   end

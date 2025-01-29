@@ -23,7 +23,7 @@ class LsdGoal < ApplicationRecord
   end
 
   # Retrieve all user goal information
-  def self.listAll(userid)
+  def self.list_all(userid)
     where(lsd_users_id: userid)
       .order(g_importance: :asc)
   end

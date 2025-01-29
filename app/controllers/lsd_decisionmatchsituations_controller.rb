@@ -13,11 +13,11 @@ class LsdDecisionmatchsituationsController < ApplicationController
 
   # GET /lsd_decisionmatchsituations/new
   def new
-    @lsd_situations = LsdCurrentsituation.listAll(session[:user_id])
+    @lsd_situations = LsdCurrentsituation.list_all(session[:user_id])
     @count = LsdDecisionmatchsituation.count_records(session[:user_decision])
 
     if @lsd_situations.size == @count
-      @lsd_decisionmatchsituation = LsdDecisionmatchsituation.listAll(session[:user_decision])
+      @lsd_decisionmatchsituation = LsdDecisionmatchsituation.list_all(session[:user_decision])
       redirect_to edit_lsd_decisionmatchsituation_path(@lsd_decisionmatchsituation[0][:lsd_currentsituations_id])
     else
       initialize_new_decision_match
@@ -98,7 +98,7 @@ class LsdDecisionmatchsituationsController < ApplicationController
     @decisionName = session[:user_decisionName]
     @decisionId = session[:user_decision]
     @lsd_decisionmatchsituation = LsdDecisionmatchsituation.new
-    @lsd_alternatives = LsdDecisionalternative.listAll(@decisionId)
+    @lsd_alternatives = LsdDecisionalternative.list_all(@decisionId)
     current_situation = @lsd_situations[@count]
     @actualSituation = current_situation[:id]
     @actualSituation_name = current_situation[:cs_currentsituation]
@@ -114,8 +114,8 @@ class LsdDecisionmatchsituationsController < ApplicationController
     @user_login = session[:user_login]
     @decisionName = session[:user_decisionName]
     @decisionId = session[:user_decision]
-    @lsd_situations = LsdCurrentsituation.listAll(session[:user_id])
-    @lsd_alternatives = LsdDecisionalternative.listAll(@decisionId)
+    @lsd_situations = LsdCurrentsituation.list_all(session[:user_id])
+    @lsd_alternatives = LsdDecisionalternative.list_all(@decisionId)
     @actualSituation = params[:id]
     situation_info = LsdCurrentsituation.find(@actualSituation)
     @actualSituation_name = situation_info.cs_currentsituation
@@ -138,7 +138,7 @@ class LsdDecisionmatchsituationsController < ApplicationController
 
   def navigate_after_save(format)
     if params[:comeback] == "1"
-      LsdDecision.updateComeback("'lsd_decisionmatchsituations'", session[:user_decision])
+      LsdDecision.update_comeback("'lsd_decisionmatchsituations'", session[:user_decision])
       format.html { redirect_to lsd_decisions_path }
     else
       if LsdDecisionmatchsituation.count_records(session[:user_decision]) == @situationtotal
@@ -165,7 +165,7 @@ class LsdDecisionmatchsituationsController < ApplicationController
   def navigate_after_update(format)
     situations_array = params[:situations].split("|")
     situation_index = situations_array.index(params[:id])
-    LsdDecision.updateComeback("'lsd_decisionmatchsituations'", session[:user_decision])
+    LsdDecision.update_comeback("'lsd_decisionmatchsituations'", session[:user_decision])
     if situation_index == situations_array.size - 1
       if LsdDecisionmatchpersonality.existrecord(session[:user_decision]).positive?
         format.html { redirect_to edit_lsd_decisionmatchpersonality_path(session[:user_decision]) }

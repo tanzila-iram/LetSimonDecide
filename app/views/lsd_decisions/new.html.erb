@@ -1,49 +1,137 @@
 <script type="text/javascript">
-	var importance = new Array();
-	importance[0]='<%="#{t 'section.Decision_Profile.opt_importance_very_important'}".to_s.gsub(/('|"|\0)/, "\\\\\\1") %>';
-	importance[1]='<%="#{t 'section.Decision_Profile.opt_importance_important'}".to_s.gsub(/('|"|\0)/, "\\\\\\1") %>';
-	importance[2]='<%="#{t 'section.Decision_Profile.opt_importance_somewhat_important'}".to_s.gsub(/('|"|\0)/, "\\\\\\1") %>';
+	// Define importance values
+const importance = [
+  "<%= j(t('section.Decision_Profile.opt_importance_very_important')) %>",
+  "<%= j(t('section.Decision_Profile.opt_importance_important')) %>",
+  "<%= j(t('section.Decision_Profile.opt_importance_somewhat_important')) %>"
+];
 
-	var importance_example = new Array();
-	importance_example[0]='<%="#{t 'section.Decision_Profile.opt_importance_very_important_example'}".to_s.gsub(/('|"|\0)/, "\\\\\\1") %>';
-	importance_example[1]='<%="#{t 'section.Decision_Profile.opt_importance_important_example'}".to_s.gsub(/('|"|\0)/, "\\\\\\1") %>';
-	importance_example[2]='<%="#{t 'section.Decision_Profile.opt_importance_somewhat_important_example'}".to_s.gsub(/('|"|\0)/, "\\\\\\1") %>';
+const importanceExample = [
+  "<%= j(t('section.Decision_Profile.opt_importance_very_important_example')) %>",
+  "<%= j(t('section.Decision_Profile.opt_importance_important_example')) %>",
+  "<%= j(t('section.Decision_Profile.opt_importance_somewhat_important_example')) %>"
+];
 
-	var importance_value = new Array();
-	importance_value[0]='opt_importance_very_important';
-	importance_value[1]='opt_importance_important';
-	importance_value[2]='opt_importance_somewhat_important';
+const importanceValue = [
+  'opt_importance_very_important',
+  'opt_importance_important',
+  'opt_importance_somewhat_important'
+];
 
-	var chk_descriptions = new Array();
-	<% for checklist in @lsd_checklist do %>
-		chk_descriptions[<%=checklist.id%>] = '<%=checklist.description.to_s.gsub(/('|"|\0)/, "\\\\\\1") %>';
-	<% end %>
+// Define checklist descriptions
+const chkDescriptions = {
+  <% @lsd_checklist.each do |checklist| %>
+    <%= checklist.id %>: "<%= j(checklist.description) %>",
+  <% end %>
+};
 
-	function decisionType_description(){
-		temp = $('#decisiontype').val().split("||");
-		if(temp[0]==0)
-			$('#descriptiontxt').html("")
-		else
-			$('#descriptiontxt').html(chk_descriptions[temp[0]])
-	}
+// Update decision type description
+const updateDecisionDescription = () => {
+  const temp = $('#decisiontype').val().split('||');
+  if (temp[0] == 0) {
+    $('#descriptiontxt').html('');
+  } else {
+    $('#descriptiontxt').html(chkDescriptions[temp[0]]);
+  }
+};
+
+// Stars decision profile function
+const updateStars = (val, which, importanceText) => {
+  const $which = $(which);
+  if ($which.attr('src').includes('medium_white_star.gif')) {
+    $which.attr('src', '/images/medium_red_star.gif');
+    $which.prevAll().attr('src', '/images/medium_red_star.gif');
+    $('#importancetxt').html(importance[importanceText]);
+    $('#importanceexample').html(importanceExample[importanceText]);
+    $('#lsd_decision_d_importance').val(importanceValue[importanceText]);
+  } else {
+    $which.nextAll().attr('src', '/images/medium_white_star.gif');
+    $('#importancetxt').html(importance[importanceText + 1]);
+    $('#importanceexample').html(importanceExample[importanceText + 1]);
+    $('#lsd_decision_d_importance').val(importanceValue[importanceText + 1]);
+  }
+};
+
+// Auto-complete functions
+const fillDecisionType = (value, id, grydz) => {
+  $('#decisiontype').val(`${id}||${value}||${grydz}`);
+  $('#othertype').val('');
+  $('#suggestions').hide();
+};
+
+const generateChecklistOptions = () => {
+  const checks = [
+    <% @lsd_checklist.each do |checklist| %>
+      `<li onclick="fillDecisionType('<%= j(checklist.locale) %>', <%= checklist.id %>, '<%= checklist.grydz_script %>')">
+        <%= j(checklist.locale) %>
+      </li>`,
+    <% end %>
+  ];
+
+  return (input) => {
+    const lowerInput = input.toLowerCase().trim();
+    return checks
+      .filter((check) => check.toLowerCase().includes(lowerInput))
+      .join('');
+  };
+};
+
+const listchecklists = generateChecklistOptions();
+
+$(document).ready(() => {
+  $('#decisiontype').change(() => {
+    const value = $('#decisiontype').val();
+    if (value !== '0|| ' && value !== '-1|| ') {
+      $('.othertype_option').hide();
+      $('#othertype').val('').removeClass('required');
+    } else if (value === '-1|| ') {
+      $('.othertype_option').show();
+      $('#othertype').val('').addClass('required');
+      $('#descriptiontxt').html('');
+    }
+  });
+
+  $('#othertype').blur(() => {
+    const value = $('#othertype').val().trim();
+    if (value) {
+      $('#decisiontype').val('0|| ');
+      $('#descriptiontxt').html('');
+    }
+  });
+
+  $('#decisiontype').focus();
+  $('#descriptiontxt').html(chkDescriptions[<%= @lsd_decision.lsd_checklist_id %>]);
+});
+
 </script>
 <%#= javascript_include_tag 'help-link-modal.js' %>
 <%= form_with model: @lsd_decision, id: 'decision_form', local: true do |f| %>
   <%= hidden_field_tag :comeback, "0", id: 'comeback' %>
+  <%= f.hidden_field :lsd_users_id, value: @decision_user %>
   <div id="content_2cols">
     <div id="content_yellow">
       <div id="upcontent_orange">
         <div class="nav_title"><%= t('section.Decision_Profile.title_decision_profile') %></div>
-        <div class="nav_buttons">
-          <%= link_to lsd_decisions_path do %>
-            <%= image_tag asset_path("#{session[:locale]}/button_nav_back.gif"), alt: t('navigation.back'), title: t('navigation.back_title') %>
-          <% end %>
-          <%= link_to '#', onclick: "$('#comeback').val(1);validate_submit();return false;" do %>
-            <%= image_tag asset_path("#{session[:locale]}/button_nav_save.gif"), alt: t('navigation.come_back_later'), title: t('navigation.back_later_title') %>
-          <% end %>
-          <%= link_to '#', onclick: "$('#comeback').val(0);validate_submit();return false;" do %>
-            <%= image_tag asset_path("#{session[:locale]}/button_nav_next.gif"), alt: t('navigation.next'), title: t('navigation.next_title') %>
-          <% end %>
+          <div class="nav_buttons">
+            <!-- Back Button -->
+            <%= link_to lsd_decisions_path, class: 'button-nav-back' do %>
+              <%= image_tag "button_nav_back.gif", alt: t('navigation.back'), title: t('navigation.back_title') %>
+            <% end %>
+
+            <!-- Save Button -->
+            <%= f.submit t('navigation.come_back_later'),
+                         name: 'commit', 
+                         formmethod: 'post', 
+                         class: 'button-nav-save',
+                         params: { comeback: "1" } %>
+ 
+            <!-- Next Button -->
+            <%= f.submit t('navigation.next'), 
+                         name: 'next',
+                         formmethod: 'post', 
+                         class: 'button-nav-next',
+                         params: { comeback: "0" } %>
+          </div>
         </div>
       </div>
       <div class="note_orangesup_back">
@@ -79,11 +167,40 @@
           </tr>
           <tr>
             <td width="355">
-              <%= select_tag 'lsd_decision[lsd_checklist_id]', options_for_select(
-                [['', 0]] + @lsd_checklist.map do |checklist|
-                  [t("pages.Checklists.txt_category_#{checklist.category_key}"), checklist.id]
-                end, @ch.to_i
-              ), class: 'input5', id: 'decisiontype', onchange: 'decisionType_description();' %>
+            <% category_label = "FOO"
+            optgroup_text_tag = ""
+         %>
+              <select name="lsd_decision[lsd_checklist_id]" class="input5" id="decisiontype" onchange="decisionType_description();">
+                <!-- Default Option -->
+                <option value="0||" <%= @ch.to_i == -1 ? "selected" : "" %>>
+                  <%= t('section.Decision_Profile.opt_inbox_type') %>
+                </option>
+                <option value="-1||">
+                  <%= t('section.Decision_Profile.opt_inbox_other') %>
+                </option>
+
+                <!-- Checklist Options -->
+                <% current_category = nil %>
+                <% @lsd_checklist.each do |checklist| %>
+                  <% if current_category != checklist.category_key %>
+                    <% if current_category %>
+                      </optgroup>
+                    <% end %>
+                    <optgroup label="<%= t("pages.Checklists.txt_category_#{checklist.category_key}") %>">
+                  <% end %>
+
+                  <option value="<%= "#{checklist.id}||#{checklist.locale}||#{checklist.grydz_script}" %>" <%= @ch.to_i == checklist.id ? "selected" : "" %>>
+                    <%= checklist.locale %>
+                  </option>
+
+                  <% current_category = checklist.category_key %>
+                <% end %>
+
+                <!-- Close the last optgroup if necessary -->
+                <% if current_category %>
+                  </optgroup>
+                <% end %>
+              </select>
             </td>
             <td align="center" width="126"></td>
           </tr>
@@ -113,9 +230,80 @@
       </div>
       <div class="note_inf_yellow"><%= image_tag asset_path('down-yellow.jpg'), alt: '..', width: 720, height: 10 %></div>
       <div class="space"></div>
-    </div>
-  </div>
-<% end %>
+        <div class="note_yellow">
+          <table width="700" border="0" cellpadding="2" cellspacing="0">
+            <tr>
+              <td valign="top">
+                <strong><%=t 'section.Decision_Profile.title_inbox_objective' %>:</strong><br />
+                <span class="red"><%=t 'section.Decision_Profile.hlp_inbox_objective_note'%></span>
+                <br />
+                        <%= f.text_field :d_objective, 'value' => "", 'class'=>"textfield_3 with_tooltip", 'id'=>"objective", 'maxlength'=>"100", "title"=>"|"+(t 'section.Decision_Profile.hlp_inbox_objective') %>
+              </td>
+            </tr>
+          </table>
+        </div>
+        <div class="note_inf_yellow"><img src="/images/down-yellow.jpg" alt=".." width="720" height="10" /></div>
+          <div class="space"></div>
+            <div class="note_yellow">
+              <table width="700" border="0" cellpadding="2" cellspacing="0">
+                <tr>
+                  <td width="450" valign="top">
+                    <strong><%=t 'section.Decision_Profile.title_inbox_importance' %>:</strong><br /><%=t 'section.Decision_Profile.hlp_inbox_importance' %><br />
+                    <span class="small_text"><%=t 'section.Decision_Profile.hlp_inbox_importance_2' %></span><br />
+                    <br />
+                      <table width="420" border="0" align="center" cellpadding="0" cellspacing="0">
+                      <tr>
+                        <td width="250" height="39" align="center" valign="middle" background="/images/background-score4.jpg">
+                          <img src="/images/medium_red_star.gif" onclick="bgpos2(1,this, 2);" id="somewhat" width="40" height="31" class="stars_pointer" />
+                          <img src="/images/medium_red_star.gif" onclick="bgpos2(2,this, 1);" id="important" width="40" height="31" class="stars_pointer" />
+                          <img src="/images/medium_white_star.gif" onclick="bgpos2(3,this, 0);" id="very" width="40" height="31" class="stars_pointer" />
+                          <%= f.hidden_field :d_importance, 'value' => "opt_importance_important" %>
+                        </td>
+                        <td align="center">
+                          <table width="126" border="0" cellspacing="0" cellpadding="0">
+                            <tr>
+                              <td height="31" align="center" background="/images/background-white1.jpg"><div id="importancetxt"><%=t 'section.Decision_Profile.opt_importance_important'%></div></td>
+                            </tr>
+                          </table>
+                        </td>
+                      </tr>
+                    </table>
+                  </td>
+                  <td align="center" valign="middle" class="newdecision_importance_example">
+                    <div id="importanceexample"><%="#{t 'section.Decision_Profile.opt_importance_important_example'}" %></div>
+                  </td>
+                </tr>
+              </table>
+            </div>
+            <div class="note_inf_yellow"><img src="/images/down-yellow.jpg" alt=".." width="720" height="10" /></div>
+            <div class="space"></div>
+          </div>
+          <div id="endcontent_yellow">
+            
+            <div class="nav_buttons_bottom">
+            <!-- Back Button -->
+            <%= link_to lsd_decisions_path, class: 'button-nav-back' do %>
+              <%= image_tag "button_nav_back.gif", alt: t('navigation.back'), title: t('navigation.back_title') %>
+            <% end %>
+
+            <!-- Save Button -->
+            <%= f.submit t('navigation.come_back_later'), 
+                         name: 'commit', 
+                         formmethod: 'post', 
+                         class: 'button-nav-save',
+                         params: { comeback: "1" } %>
+ 
+            <!-- Next Button -->
+            <%= f.submit t('navigation.next'), 
+                         name: 'next',
+                         formmethod: 'post', 
+                         class: 'button-nav-next',
+                         params: { comeback: "0" } %>
+          </div>
+          </div>
+        </div>
+      </div>
+  <% end %>
 
 <script type="text/javascript">
 	$(document).ready(function() {

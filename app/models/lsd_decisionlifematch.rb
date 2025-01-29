@@ -40,7 +40,7 @@ class LsdDecisionlifematch < ApplicationRecord
     where(lsd_decisionalternative_id: alternative).update_all(dlm_activities_total: total)
   end
 
-  def self.listAll(decision_id)
+  def self.list_all(decision_id)
     where(lsd_decisions_id: decision_id)
   end
 end
