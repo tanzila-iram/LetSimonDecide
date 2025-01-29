@@ -7,7 +7,7 @@
           <%= link_to image_tag('icon-facebook-small.gif', alt: 'facebook'), 'https://www.facebook.com/your.username', onclick: 'return fbs_click()' %>
         </td>
         <td class="social_links">
-          <%= link_to image_tag('twitter-icon.png', alt: 'twitter', class: 'twitter-icon'), 'http://twitter.com/home?status=Let Simon Decide - Decision making site - www.letsimondecide.com', target: '_new' %>
+          <%= link_to image_tag('twitter-icon.png', alt: 'twitter', class: 'twitter-icon'), 'https://x.com/letsimondecide - Decision making site - www.letsimondecide.com', target: '_new' %>
         </td>
         <td class="social_links">
           <%= link_to image_tag('icon-delicious-small.gif', alt: 'delicious'), 'http://del.icio.us/post?url=http://www.letsimondecide.com/&title=Let+Simon+Decide,+Decisions+Made+Easy', target: '_new' %>
@@ -28,7 +28,7 @@
                 onclick="event.preventDefault(); document.getElementById('locale').value = '<%= locale %>'; document.getElementById('change_language').submit();"
                 class="textnone">
                 <%= t "topbar.#{locale}" %>
-                <img src="<%= asset_path('arrow_down.gif') %>" alt="language_arrow_down" />
+                  <%= image_tag 'arrow_down.gif', alt: 'language_arrow_down' %>
               </a>
             <% end %>
           <% end %>
@@ -38,7 +38,6 @@
           <% if session[:user_id].nil? %>
             <%= t 'topbar.already_member' %>
             <%= link_to image_tag('icon_sing.gif', alt: "Simon's log in option") + " #{t 'topbar.sign_in'}".html_safe, '#', class: 'text', onclick: "toggle_loginbox(#{cookies[:user_token] ? 1 : 0})" %>
-            <span class="line-header">|</span>
             <span class="line-header">|</span>
             <%= link_to image_tag('icon_register.gif', alt: t('topbar.register')) + " #{t 'topbar.register'}".html_safe, new_lsd_user_path, class: 'text' %>
           <% else %>
