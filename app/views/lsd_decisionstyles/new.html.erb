@@ -2,7 +2,7 @@
   <%= f.hidden_field :ds_questions, value: "txt_decision_style_car_question:txt_decistion_style_question_money:txt_decision_style_vacations:txt_decision_style_day_question:txt_decision_style_problem" %>
   <%= hidden_field_tag :comeback, "0" %>
   <div id="content_none">
-    <div id="upcontent_orange2">
+    <div id="upcontent_orange2" style="background-image: url('<%= asset_path("top-orange3.jpg") %>')">
       <div class="nav_title"><%= t 'section.Decision_Style.title_your_decision_style' %></div>
       <div class="nav_buttons">
         <%= link_to image_tag(asset_path("button_nav_back.gif", locale: session[:locale]), alt: t('navigation.back'), title: t('navigation.back_title')), new_lsd_favoriteactivity_path %>
@@ -12,7 +12,7 @@
     </div>
 
     <div class="note_orangesup_back2">
-      <div class="note_orangesup2">
+      <div class="note_orangesup2" style="background-image: url('<%= asset_path("top-orange2.jpg") %>')">
         <%= t 'section.Decision_Style.txt_instructions_decision_style' %><br />
         <div class="helplink">
           <%= image_tag(asset_path('arrow.gif'), alt: "..", width: 5, height: 9) %>
@@ -20,13 +20,13 @@
         </div>
       </div>
       <div class="note_inf_orange2">
-        <%= image_tag(asset_path('down-orange2.jpg'), alt: "..", width: 543, height: 10) %>
+        <%= image_tag(asset_path('down-orange2.jpg'), alt: "..", width: 543, height: 11) %>
       </div>
     </div>
 
     <div class="content_yellow2_no_pading">
       <div class="space_small"></div>
-      <div class="note_yellow2">
+      <div class="note_yellow2" style="background-image: url('<%= asset_path("top-yellow2.jpg") %>')">
         <table width="100" border="0">
           <tr>
             <td colspan="3" align="center"><strong><%= t 'section.Decision_Style.txt_decision_style_car_question' %></strong></td>
@@ -252,20 +252,22 @@
     <div class="note_inf_yellow2"></div>
     <div class="space_small"></div>
   </div>
-  <div id="endcontent_orange2">
-    <div class="nav_buttons_bottom">
-      <%= link_to new_lsd_favoriteactivity_path do %>
-        <%= image_tag asset_path("#{session[:locale]}/button_nav_back.gif"), alt: t('navigation.back'), title: t('navigation.back_title') %>
-      <% end %>
+    <div id="endcontent_orange2" style="border-bottom-left-radius: 9px; border-bottom-right-radius: 9px;">
+      <div class="nav_buttons_bottom">
+        <%= link_to new_lsd_personalitytype_path, alt: t('navigation.back'), title: t('navigation.back_title') do %>
+          <%= image_tag("#{session[:locale]}/button_nav_back.gif") %>
+        <% end %>
 
-      <a href="#" onclick="event.preventDefault(); $('#comeback').val(1); $('#new_lsd_decisionstyle').trigger('submit');">
-        <%= image_tag asset_path("#{session[:locale]}/button_nav_save.gif"), alt: t('navigation.come_back_later'), title: t('navigation.back_later_title') %>
-      </a>
+        <%= link_to "#", onclick: "$('#comeback').val(1); validate_submit(); return false;", alt: t('navigation.come_back_later'), title: t('navigation.back_later_title') do %>
+          <%= image_tag("#{session[:locale]}/button_nav_save.gif") %>
+        <% end %>
 
-      <a href="#" onclick="event.preventDefault(); $('#comeback').val(0); $('#new_lsd_decisionstyle').trigger('submit');">
-        <%= image_tag asset_path("#{session[:locale]}/button_nav_next.gif"), alt: t('navigation.next'), title: t('navigation.next_title') %>
-      </a>
-  </div>
+        <%= link_to "#", onclick: "$('#comeback').val(0); validate_submit(); return false;", alt: t('navigation.next'), title: t('navigation.next_title') do %>
+          <%= image_tag("#{session[:locale]}/button_nav_next.gif") %>
+        <% end %>
+      </div>
+
+    </div>
 </div>
 
 <% end %>

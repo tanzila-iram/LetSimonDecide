@@ -18,6 +18,10 @@
       <%=t 'section.My_Decisions.title_my_decisions' %>
     </div>
     <div class="note_green_mydecisions" style="background-image: url('<%= asset_path("top-green2.jpg") %>')">
+    <div id="upcontent_green" style="background-image: url('<%= asset_path("top-green.jpg") %>')">
+      <%=t 'section.My_Decisions.title_my_decisions' %>
+    </div>
+    <div class="note_green_mydecisions" style="background-image: url('<%= asset_path("top-green2.jpg") %>')">
       <table width="720" border="0" cellpadding="3" cellspacing="0" class="borderleft">
         <tr>
           <td width="68" height="30" align="center" valign="middle">
@@ -51,33 +55,23 @@
         <% if @lsd_decisions.size == 0 %>		
           <tr><td colspan="6"><br /><%=t 'section.My_Decisions.txt_no_decisions'%><br />&nbsp;</td></tr>
         <% end %>
-
         <% @lsd_decisions.each do |lsd_decision| %>
-          <% completedate = lsd_decision.d_completedate.strftime('%Y-%m-%d %H:%M:%S').split(" ") %>
+          <% completedate = lsd_decision.d_completedate.to_s(:db).split(" ") %>
           <tr>
-          <td class="lines_table" style="padding: 10px;"><%= completedate[0] %></td>
+            <td class="lines_table"><%= completedate[0] %></td>
             <td class="lines_table">
               <% if lsd_decision.d_blocked && lsd_decision.d_bestoption != 0 %>
                 <%= image_tag 'closeddecision.gif', border: 0, title: "|#{t('section.My_Decisions.txt_blocked_decision')} #{t('section.My_Decisions.txt_blocked_decision_2')}", class: 'with_tooltip' %>
-                <%= link_to truncate(lsd_decision.d_name, length: 26, omission: '...'), 
-              "#{lsd_decisions_path}/show/decisiongoto?cb=#{lsd_decision.d_seccioncomeback}&d=#{lsd_decision.id}&n=#{lsd_decision.d_name}&bd=#{lsd_decision.d_blocked}&bo=#{lsd_decision.d_bestoption}&fflag=#{lsd_decision.d_factorflag}&dlang=#{lsd_decision.d_language}",
-              title: lsd_decision.d_name,
-              class: 'with_tooltip' %>
-                <%= link_to truncate(lsd_decision.d_name, length: 26, omission: '...'), 
-            "#{lsd_decisions_path}/show/decisiongoto?cb=#{lsd_decision.d_seccioncomeback}&d=#{lsd_decision.id}&n=#{lsd_decision.d_name}&bd=#{lsd_decision.d_blocked}&bo=#{lsd_decision.d_bestoption}&fflag=#{lsd_decision.d_factorflag}&dlang=#{lsd_decision.d_language}",
-            title: lsd_decision.d_name,
-            class: 'with_tooltip' %>
-
+                <%= link_to lsd_decision.d_name, "#{lsd_decisions_path}/show/decisiongoto?cb=#{lsd_decision.d_seccioncomeback}&d=#{lsd_decision.id}&n=#{lsd_decision.d_name}&bd=#{lsd_decision.d_blocked}&bo=#{lsd_decision.d_bestoption}&fflag=#{lsd_decision.d_factorflag}&dlang=#{lsd_decision.d_language}", title: "|#{t('section.My_Decisions.txt_blocked_decision')} #{t('section.My_Decisions.txt_blocked_decision_2')}", class: 'with_tooltip' %>
+                <%= "&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;" if lsd_decision.d_name.length < 26 %>
               <% else %>
-                <%= link_to truncate(lsd_decision.d_name, length: 26, omission: '...'),
-            "#{lsd_decisions_path}/show/decisiongoto?cb=#{lsd_decision.d_seccioncomeback}&d=#{lsd_decision.id}&n=#{lsd_decision.d_name}&bd=#{lsd_decision.d_blocked}&bo=#{lsd_decision.d_bestoption}&fflag=#{lsd_decision.d_factorflag}&dlang=#{lsd_decision.d_language}",
-            title: lsd_decision.d_name %>
-
+                <%= link_to lsd_decision.d_name, "#{lsd_decisions_path}/show/decisiongoto?cb=#{lsd_decision.d_seccioncomeback}&d=#{lsd_decision.id}&n=#{lsd_decision.d_name}&bd=#{lsd_decision.d_blocked}&bo=#{lsd_decision.d_bestoption}&fflag=#{lsd_decision.d_factorflag}&dlang=#{lsd_decision.d_language}" %>
+                <%= "&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;" if lsd_decision.d_name.length < 26 %>
               <% end %>
               <div class="mini_icons_cl" align="right">
                 <small>
-                  <%= image_tag 'icon_comments.jpg', class: 'with_tooltip', title: "|#{t('section.My_Decisions.txt_icon_comment')}" if @comments_decision[lsd_decision.id].to_i > 0 %>
-                  <%= image_tag 'icon_like.jpg', class: 'with_tooltip', title: "|#{t('section.My_Decisions.txt_icon_like')}" if @likes_decision[lsd_decision.id].to_i > 0 %>
+                  <%= image_tag 'icon_comments.jpg', class: 'with_tooltip', title: "|#{t('section.My_Decisions.txt_icon_comment')}" if @comments_decision[lsd_decision.id].total.to_i > 0 %>
+                  <%= image_tag 'icon_like.jpg', class: 'with_tooltip', title: "|#{t('section.My_Decisions.txt_icon_like')}" if @likes_decision[lsd_decision.id].total.to_i > 0 %>
                 </small>
               </div>
             </td>

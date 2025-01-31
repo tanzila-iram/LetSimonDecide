@@ -1,7 +1,7 @@
 <%= form_with url: lsd_favoriteactivities_path + "/" + session[:user_id].to_s, method: :put, class: "edit_lsd_favoriteactivity", id: "edit_lsd_favoriteactivity_#{session[:user_id]}" do |f| %>
   <%= hidden_field_tag :comeback, "0" %>
   <div id="content_none">
-    <div id="upcontent_orange2">
+    <div id="upcontent_orange2" style="background-image: url('<%= asset_path("top-orange3.jpg") %>')">
       <div class="nav_title"><%= t('section.Activities.title_your_favorite_activities') %></div>
       <div class="nav_buttons">
         <a href="#" onclick="$('#comeback').val(0);validate_submit();return false;">
@@ -26,44 +26,40 @@
       <div class="note_yellow2">
         <table border="0" align="center" cellpadding="0" cellspacing="0">
           <tr>
-            <td height="25" colspan="2" align="center" valign="middle">
-              <strong><%= t('section.Activities.title_your_favorite_activities_selected') %>:</strong>
+            <td height="25" colspan="3" align="center" valign="middle">
+              <strong><%= t 'section.Activities.title_your_favorite_activities_selected' %>:</strong>
             </td>
           </tr>
           <tr>
-            <td align="center">
-              <table border="0" align="center" cellpadding="0" cellspacing="0">
-                <tr>
-                  <% i = 0 %>
-                  <% @activities = "_|" %>
-                  <% @lsd_favoriteactivity.each_with_index do |activity, index| %>
-                    <% @activities += "#{activity.id}|" %>
-                    <% i += 1 %>
-                    <td width="16">&nbsp;</td>
-                    <td width="188" height="36" align="center" class="actfld">
-                      <%= text_field_tag "activity_#{activity.id}", activity.fa_name, id: "activity#{i}", class: "textfield_2 #{'required' if i == 1}", maxlength: 25 %>
-                    </td>
-                    <% if i.even? %>
-                      </tr><tr>
-                    <% end %>
-                  <% end %>
-                  <% (i + 1..6).each do |j| %>
-                    <td width="16">&nbsp;</td>
-                    <td width="188" height="36" align="center" class="actfld">
-                      <%= text_field_tag "activity#{j}", "", id: "activity#{j}", class: "textfield_2", maxlength: 25 %>
-                    </td>
-                    <% if j.even? %>
-                      </tr><tr>
-                    <% end %>
-                  <% end %>
-                </tr>
-              </table>
+            <td width="188" height="36" align="center" class="actfld" style="background-image: url('<%= asset_path("background-textoactivities.gif") %>')">
+              <%= f.text_field :fa_name, value: "", class: "required textfield_2", id: 'activity1', maxlength: 25 %>
+            </td>
+            <td width="16">&nbsp;</td>
+            <td width="188" height="36" align="center" class="actfld" style="background-image: url('<%= asset_path("background-textoactivities.gif") %>')">
+              <%= text_field_tag :activity2, '', class: 'textfield_2', maxlength: 25 %>
+            </td>
+          </tr>
+          <tr>
+            <td height="36" align="center" class="actfld" style="background-image: url('<%= asset_path("background-textoactivities.gif") %>')">
+              <%= text_field_tag :activity3, '', class: 'textfield_2', maxlength: 25 %>
+            </td>
+            <td>&nbsp;</td>
+            <td height="36" align="center" class="actfld" style="background-image: url('<%= asset_path("background-textoactivities.gif") %>')">
+              <%= text_field_tag :activity4, '', class: 'textfield_2', maxlength: 25 %>
+            </td>
+          </tr>
+          <tr>
+            <td height="36" align="center" class="actfld" style="background-image: url('<%= asset_path("background-textoactivities.gif") %>')">
+              <%= text_field_tag :activity5, '', class: 'textfield_2', maxlength: 25 %>
+            </td>
+            <td>&nbsp;</td>
+            <td height="36" align="center" class="actfld" style="background-image: url('<%= asset_path("background-textoactivities.gif") %>')">
+              <%= text_field_tag :activity6, '', class: 'textfield_2', maxlength: 25 %>
             </td>
           </tr>
         </table>
         <%= hidden_field_tag :activities, @activities %>
         <%= hidden_field_tag "lsd_favoriteactivity[fa_name]" %>
-      ///////////////////////////////////
         <table width="513" border="0" cellpadding="0" cellspacing="0" id="activitylist">
           <tr>
             <td align="center" valign="middle">&nbsp;</td>

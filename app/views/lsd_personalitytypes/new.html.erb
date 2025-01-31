@@ -1,164 +1,265 @@
-<<%= form_with model: @lsd_personalitytype, local: true do |f| %>
+<%= form_with model: @lsd_personalitytype, local: true do |f| %>
   <%= hidden_field_tag :comeback, "0" %>
   <%= f.hidden_field :pt_dominanttype, id: "dominanttype" %>
   <%= f.hidden_field :pt_alternativetype, id: "alternativetype" %>
 
   <div id="content_none">
-    <div id="upcontent_orange2" style="background-color: orange; padding: 10px;">
+    <div id="upcontent_orange2" style="background-image: url('<%= asset_path("top-orange3.jpg") %>')">
       <div class="nav_title" style="font-weight: bold;"><%= t 'section.Personality.title_your_personality_type' %></div>
-      <div class="nav_buttons" style="margin-top: 10px;">
-        <%= link_to image_tag(asset_path("images/#{session[:locale]}/button_nav_back.gif"), alt: t('navigation.back'), title: t('navigation.back_title'), style: "margin-right: 5px;"), new_lsd_currentsituation_path %>
-        <%= link_to image_tag(asset_path("images/#{session[:locale]}/button_nav_save.gif"), alt: t('navigation.come_back_later'), title: t('navigation.back_later_title'), style: "margin-right: 5px;"), "#", onclick: "$('#comeback').val(1);validate_submit();return false;" %>
-        <%= link_to image_tag(asset_path("images/#{session[:locale]}/button_nav_next.gif"), alt: t('navigation.next'), title: t('navigation.next_title'), style: "margin-right: 5px;"), "#", onclick: "$('#comeback').val(0);validate_submit();return false;" %>
+      <div class="nav_buttons">
+        <%= link_to image_tag("#{session[:locale]}/button_nav_back.gif", alt: t('navigation.back'), title: t('navigation.back_title')), new_lsd_goal_path %>
+        <%= link_to '#', onclick: "$('#comeback').val(1);validate_submit();return false;" do %>
+          <%= image_tag("#{session[:locale]}/button_nav_save.gif", alt: t('navigation.come_back_later'), title: t('navigation.back_later_title')) %>
+        <% end %>
+        <%= link_to '#', onclick: "$('#comeback').val(0);validate_submit();return false;" do %>
+          <%= image_tag("#{session[:locale]}/button_nav_next.gif", alt: t('navigation.next'), title: t('navigation.next_title')) %>
+        <% end %>
       </div>
     </div>
 
-    <div class="note_orangesup_back2" style="background-color: orange; padding: 10px; margin-top: 10px;">
-      <div class="note_orangesup2">
-        <%= t 'section.Personality.txt_instructions_your_personality_type' %><br />
-        <div class="helplink" style="margin-top: 10px;">
-          <%= link_to "#{t 'section.Personality.btn_need_help_defining_your_personality'}", lsd_personalitytypes_path+"/new/helplist", style: "margin-right: 10px;" %>
-          <%= image_tag(asset_path("images/arrow.gif"), alt: "..", width: 5, height: 9, style: "vertical-align: middle; margin-right: 5px;") %>
-          <%= link_to t('Breadcrumbs.help'), "#", class: "lnk_helpbox", id: "lnk_help" %>
+    <div class="note_orangesup_back2">
+      <div class="note_orangesup2" style="background-image: url('<%= asset_path("top-orange2.jpg") %>')">
+        <%= t 'section.Situation.txt_instructions_your_current_situation' %><br />
+        <div class="helplink">
+          <%= image_tag('arrow.gif', alt: '..', width: 5, height: 9) %>
+          <%= link_to t('Breadcrumbs.help'), '#', class: 'lnk_helpbox', id: 'lnk_help' %>
         </div>
       </div>
-      <div class="note_inf_orange2"><%= image_tag(asset_path("images/down-orange2.jpg"), alt: "..", width: 543, height: 10) %></div>
+      <div class="note_inf_orange2">
+        <%= image_tag('down-orange2.jpg', alt: '..', width: 543, height: 11) %>
+      </div>
     </div>
 
-    <div class="content_yellow2_no_pading" style="background-color: yellow; padding: 10px; margin-top: 10px;">
+    <div class="content_yellow2_no_pading">
       <div class="space_small" style="height: 10px;"></div>
-      <div class="note_yellow2" style="background-color: yellow; padding: 10px;">
+      <div class="note_yellow2" style="background-image: url('<%= asset_path("top-yellow2.jpg") %>')">
         <br />
         <table style="width: 300px; margin: auto; border: 0; padding: 0;">
           <tr>
-            <td id="cont_dominant" class="dropcontainer" style="width: 128px; height: 128px;"></td>
+            <td id="cont_dominant" class="dropcontainer" style="background-image: url('<%= asset_path("background-icons.gif") %>'); width: 150px; "></td>
             <td style="width: 50px;"></td>
-            <td id="cont_alternative" class="dropcontainer" style="width: 128px; height: 128px;"></td>
+            <td id="cont_alternative" class="dropcontainer" style="background-image: url('<%= asset_path("background-icons.gif") %>'); width: 150px; height: 125px;"></td>
           </tr>
           <tr>
-            <td style="text-align: center; vertical-align: middle; height: 28px; background-color: #ccc; font-weight: bold;">
-              <%= t 'section.Personality.txt_inbox_dominant' %>
+            <td width="128" height="28" align="center" valign="middle" class="background128x28" style="background-image: url('<%= asset_path("end-icons.gif") %>')">
+              <strong>
+                <%=t 'section.Personality.txt_inbox_dominant' %>
+              </strong>
             </td>
             <td></td>
-            <td style="text-align: center; vertical-align: middle; background-color: #ccc; font-weight: bold;">
-              <%= t 'section.Personality.txt_inbox_alternative' %>
-            </td>
+            <td align="center" valign="middle" class="background128x28" style="background-image: url('<%= asset_path("end-icons.gif") %>')">
+              <strong>
+                <%=t 'section.Personality.txt_inbox_alternative' %>
+                </strong>
+              </td>
           </tr>
         </table>
         <br />
-        <table style="width: 515px; border: 0; margin: auto;">
-          <% ["monkey", "squirrel", "elephant", "lion", "bear", "giraffe"].each do |animal| %>
-            <tr class="trhide">
-              <td><%= f.radio_button :pt_dominanttype, "chk_#{animal}", id: "dominanttype_#{animal}", style: "margin-right: 10px;" %></td>
-              <td><%= f.radio_button :pt_alternativetype, "chk_#{animal}", id: "alternativetype_#{animal}", style: "margin-right: 10px;" %></td>
-            </tr>
-            <tr>
-              <td><%= image_tag(asset_path("images/icon-small-chk_#{animal}.gif"), width: 71, height: 71, id: "chk_#{animal}", class: "draggableitem", style: "margin-right: 10px;") %></td>
-              <td style="text-align: left; vertical-align: top;">
-                <%= t "section.Personality.hlp_#{animal}_description" %>
-              </td>
-            </tr>
-          <% end %>
-        </table>
+       <table width="515" border="0" cellspacing="0">
+        <tr class="trhide">
+          <td valign="middle"><input type="radio" name="lsd_personalitytype[pt_dominanttype]" id="dominanttype_monkey" value="chk_monkey" /></td>
+          <td valign="middle"><input type="radio" name="lsd_personalitytype[pt_dominanttype]" id="dominanttype_squirrel" value="chk_squirrel" /></td>
+          <td valign="middle"><input type="radio" name="lsd_personalitytype[pt_dominanttype]" id="dominanttype_elephant" value="chk_elephant" /></td>
+          <td valign="middle"><input type="radio" name="lsd_personalitytype[pt_dominanttype]" id="dominanttype_lion" value="chk_lion" /></td>
+          <td valign="middle"><input type="radio" name="lsd_personalitytype[pt_dominanttype]" id="dominanttype_bear" value="chk_bear" /></td>
+          <td valign="middle"><input type="radio" name="lsd_personalitytype[pt_dominanttype]" id="dominanttype_giraffe" value="chk_giraffe" /></td>
+        </tr>
+	    	<tr class="trhide">
+          <td valign="middle"><input type="radio" name="lsd_personalitytype[pt_alternativetype]" id="alternativetype_monkey" value="chk_monkey" /></td>
+          <td valign="middle"><input type="radio" name="lsd_personalitytype[pt_alternativetype]" id="alternativetype_squirrel" value="chk_squirrel" /></td>
+          <td valign="middle"><input type="radio" name="lsd_personalitytype[pt_alternativetype]" id="alternativetype_elephant" value="chk_elephant" /></td>
+          <td valign="middle"><input type="radio" name="lsd_personalitytype[pt_alternativetype]" id="alternativetype_lion" value="chk_lion" /></td>
+          <td valign="middle"><input type="radio" name="lsd_personalitytype[pt_alternativetype]" id="alternativetype_bear" value="chk_bear" /></td>
+          <td valign="middle"><input type="radio" name="lsd_personalitytype[pt_alternativetype]" id="alternativetype_giraffe" value="chk_giraffe" /></td>
+        </tr>
+		    <tr>
+          <td valign="middle"><%= image_tag("icon-small-chk_monkey.gif", width: 71, height: 71, id: "chk_monkey", class: "draggableitem") %></td>
+          <td valign="middle"><%= image_tag("icon-small-chk_squirrel.gif", width: 71, height: 71, id: "chk_squirrel", class: "draggableitem") %></td>
+          <td valign="middle"><%= image_tag("icon-small-chk_elephant.gif", width: 71, height: 71, id: "chk_elephant", class: "draggableitem") %></td>
+          <td valign="middle"><%= image_tag("icon-small-chk_lion.gif", width: 71, height: 71, id: "chk_lion", class: "draggableitem") %></td>
+          <td valign="middle"><%= image_tag("icon-small-chk_bear.gif", width: 71, height: 71, id: "chk_bear", class: "draggableitem") %></td>
+          <td width="71" valign="middle"><%= image_tag("icon-small-chk_giraffe.gif", width: 71, height: 71, id: "chk_giraffe", class: "draggableitem") %></td>
+        </tr>
+        <tr>
+          <td align="left" valign="top" class="textcolumn">
+            <%=t 'section.Personality.hlp_monkey_imaginative' %><br />
+            <%=t 'section.Personality.hlp_monkey_creative' %><br />
+            <%=t 'section.Personality.hlp_monkey_crafter' %><br />
+            <%=t 'section.Personality.hlp_monkey_performer' %><br />
+            <%=t 'section.Personality.hlp_monkey_composer' %><br />
+            <%=t 'section.Personality.hlp_monkey_independent' %><br />
+            <%=t 'section.Personality.hlp_monkey_inventive' %><br />
+            <%=t 'section.Personality.hlp_monkey_intuitive' %><br />
+            <%=t 'section.Personality.hlp_monkey_inspired' %><br />
+            <%=t 'section.Personality.hlp_monkey_productive' %>
+          </td>
+          <td align="left" valign="top" class="textcolumn">
+          	<%=t 'section.Personality.hlp_squirrel_careful' %><br />
+            <%=t 'section.Personality.hlp_squirrel_controlled' %><br />
+            <%=t 'section.Personality.hlp_squirrel_conscientious' %><br />
+            <%=t 'section.Personality.hlp_squirrel_disciplined' %><br />
+            <%=t 'section.Personality.hlp_squirrel_pragmatic' %><br />
+            <%=t 'section.Personality.hlp_squirrel_orderly' %><br />
+            <%=t 'section.Personality.hlp_squirrel_cautious' %><br />
+            <%=t 'section.Personality.hlp_squirrel_structured' %><br />
+            <%=t 'section.Personality.hlp_squirrel_reliable' %><br />
+            <%=t 'section.Personality.hlp_squirrel_perfectionist' %>
+          </td>
+          <td align="left" valign="top" class="textcolumn">
+          	<%=t 'section.Personality.hlp_elephant_analytical' %><br />
+            <%=t 'section.Personality.hlp_elephant_methodical' %><br />
+            <%=t 'section.Personality.hlp_elephant_practical' %><br />
+            <%=t 'section.Personality.hlp_elephant_scientific' %><br />
+            <%=t 'section.Personality.hlp_elephant_inventor' %><br />
+            <%=t 'section.Personality.hlp_elephant_critical_thinker' %><br />
+            <%=t 'section.Personality.hlp_elephant_rational' %><br />
+            <%=t 'section.Personality.hlp_elephant_logical' %><br />
+            <%=t 'section.Personality.hlp_elephant_calculating' %><br />
+            <%=t 'section.Personality.hlp_elephant_consistent' %>
+          </td>
+          <td align="left" valign="top" class="textcolumn">
+          	<%=t 'section.Personality.hlp_lion_gregarious' %><br />
+            <%=t 'section.Personality.hlp_lion_impulsive' %><br />
+            <%=t 'section.Personality.hlp_lion_competitive' %><br />
+            <%=t 'section.Personality.hlp_lion_assertive' %><br />
+            <%=t 'section.Personality.hlp_lion_shrewd' %><br />
+            <%=t 'section.Personality.hlp_lion_outgoing' %><br />
+            <%=t 'section.Personality.hlp_lion_ambitious' %><br />
+            <%=t 'section.Personality.hlp_lion_sociable' %><br />
+            <%=t 'section.Personality.hlp_lion_communicative' %><br />
+            <%=t 'section.Personality.hlp_lion_dominant' %>
+          </td>
+          <td align="left" valign="top" class="textcolumn">
+          	<%=t 'section.Personality.hlp_bear_respectful' %><br />
+            <%=t 'section.Personality.hlp_bear_selfdirected' %><br />
+            <%=t 'section.Personality.hlp_bear_private' %><br />
+            <%=t 'section.Personality.hlp_bear_stoic' %><br />
+            <%=t 'section.Personality.hlp_bear_solitary' %><br />
+            <%=t 'section.Personality.hlp_bear_thoughtful' %><br />
+            <%=t 'section.Personality.hlp_bear_dependable' %><br />
+            <%=t 'section.Personality.hlp_bear_cooperative' %><br />
+            <%=t 'section.Personality.hlp_bear_solicitous' %><br />
+            <%=t 'section.Personality.hlp_bear_conventional' %>
+          </td>
+          <td align="left" valign="top" class="textcolumn">
+            <%=t 'section.Personality.hlp_giraffe_pleasure_seeking' %><br />
+            <%=t 'section.Personality.hlp_giraffe_flexible' %><br />
+            <%=t 'section.Personality.hlp_giraffe_adventurous' %><br />
+            <%=t 'section.Personality.hlp_giraffe_nonconforming' %><br />
+            <%=t 'section.Personality.hlp_giraffe_friendly' %><br />
+            <%=t 'section.Personality.hlp_giraffe_impetuous' %><br />
+            <%=t 'section.Personality.hlp_giraffe_impulsive' %><br />
+            <%=t 'section.Personality.hlp_giraffe_casual' %><br />
+            <%=t 'section.Personality.hlp_giraffe_unconcerned' %><br />
+            <%=t 'section.Personality.hlp_giraffe_relaxed' %>
+          </td>
+        </tr>
+       </table>
       <br />
 
     <table width="420" border="0" align="center" cellspacing="0">
   <tr>
-    <td height="29" align="center" valign="middle" style="padding: 10px; background-color: #f4f4f4;" class="button-long">
-      <%= link_to "#{t 'section.Personality.btn_need_help_defining_your_personality'}", "#{lsd_personalitytypes_path}/new/helplist", style: "text-decoration: none; color: #000;" %>
+    <td height="29" align="center" valign="middle" class="button-long" style="background-image: url('<%= asset_path("button-long.jpg") %>');">
+      <%= link_to "#{t 'section.Personality.btn_need_help_defining_your_personality'}", "#{lsd_personalitytypes_path}/new/helplist" %>
     </td>
   </tr>
 </table>
 </div>
-<div style="margin-top: 10px; padding: 10px; background-color: #ffeb3b;" class="note_inf_yellow2"></div>
+<div class="note_inf_yellow2" style="background-image: url('<%= asset_path("down-yellow2.jpg") %>')">
+
+</div>
 <div style="height: 10px;" class="space_small"></div>
 </div>
-<div id="endcontent_orange2" style="padding: 10px; background-color: orange;">
-  <div style="text-align: center; margin-top: 10px;" class="nav_buttons_bottom">
-    <%= link_to image_tag(asset_path("images/\#{session[:locale]}/button_nav_back.gif"), alt: t('navigation.back'), title: t('navigation.back_title'), style: "margin-right: 5px;"), new_lsd_currentsituation_path %>
-    <%= link_to image_tag(asset_path("images/\#{session[:locale]}/button_nav_save.gif"), alt: t('navigation.come_back_later'), title: t('navigation.back_later_title'), style: "margin-right: 5px;"), "#", onclick: "$('#comeback').val(1);validate_submit();return false;" %>
-    <%= link_to image_tag(asset_path("images/\#{session[:locale]}/button_nav_next.gif"), alt: t('navigation.next'), title: t('navigation.next_title'), style: "margin-right: 5px;"), "#", onclick: "$('#comeback').val(0);validate_submit();return false;" %>
-  </div>
+    <div id="endcontent_orange2" style="border-bottom-left-radius: 9px; border-bottom-right-radius: 9px;">
+      <div class="nav_buttons_bottom">
+        <%= link_to image_tag("#{session[:locale]}/button_nav_back.gif", alt: t('navigation.back'), title: t('navigation.back_title')), new_lsd_goal_path %>
+        <%= link_to '#', onclick: "$('#comeback').val(1);validate_submit();return false;" do %>
+          <%= image_tag("#{session[:locale]}/button_nav_save.gif", alt: t('navigation.come_back_later'), title: t('navigation.back_later_title')) %>
+        <% end %>
+        <%= link_to '#', onclick: "$('#comeback').val(0);validate_submit();return false;" do %>
+          <%= image_tag("#{session[:locale]}/button_nav_next.gif", alt: t('navigation.next'), title: t('navigation.next_title')) %>
+        <% end %>
+      </div>
+    </div>
 </div>
-</div>
-
 
 <% end %>
 
 <script type="text/javascript">
-	$(document).ready(function() {
-		// Hide elements with class 'trhide' on page load
-		$('.trhide').hide();
-		
-		// Make elements with class 'draggableitem' draggable with a custom helper clone
-		$(".draggableitem").draggable({
-			helper: function() {
-				// Clone the dragged item and create a helper element
-				var clone = $(this).clone();
-				clone.css({
-					'width': $(this).width(),
-					'height': $(this).height()
-				});
-				return clone;
-			},
-			start: function(event, ui) {
-				// Ensure the helper has absolute positioning
-				ui.helper.css('position', 'absolute');
-			},
-			drag: function(event, ui) {
-				// Adjust the helper's position to follow the cursor exactly
-				ui.position.left = event.clientX - (ui.helper.width() / 2);
-				ui.position.top = event.clientY - (ui.helper.height() / 2);
-			}
-		});
+  document.addEventListener('DOMContentLoaded', function () {
+    // Hide elements with class 'trhide' on page load
+    document.querySelectorAll('.trhide').forEach(function (el) {
+      el.style.display = 'none';
+    });
 
-		// Make elements with class 'dropcontainer' droppable
-		$(".dropcontainer").droppable({
-			accept: ".draggableitem",
-			activeClass: 'dropcontainer-active',
-			hoverClass: 'dropcontainer-hover',
-			drop: function(ev, ui) {
-				var droppedItemId = $(ui.draggable).attr('id');
-				var imgSrc = '/images/icon-big-' + droppedItemId + '.gif';
+    // Initialize draggable functionality for elements with class 'draggableitem'
+    $(".draggableitem").draggable({
+      helper: function () {
+        // Clone the dragged item and create a helper element
+        const clone = $(this).clone();
+        clone.css({
+          width: $(this).width(),
+          height: $(this).height(),
+        });
+        return clone;
+      },
+      start: function (event, ui) {
+        // Ensure the helper has absolute positioning
+        ui.helper.css('position', 'absolute');
+      },
+      drag: function (event, ui) {
+        // Adjust the helper's position to follow the cursor exactly
+        ui.position.left = event.clientX - ui.helper.width() / 2;
+        ui.position.top = event.clientY - ui.helper.height() / 2;
+      },
+    });
 
-				if ($(this).is('#cont_dominant')) {
-					$(this).html("<img src='" + imgSrc + "' alt='dominant' />");
-					$("#dominanttype").val(droppedItemId);
+    // Initialize droppable functionality for elements with class 'dropcontainer'
+    $(".dropcontainer").droppable({
+      accept: ".draggableitem",
+      activeClass: 'dropcontainer-active',
+      hoverClass: 'dropcontainer-hover',
+      drop: function (ev, ui) {
+        const droppedItemId = $(ui.draggable).attr('id');
+        const imgSrc = `/images/icon-big-${droppedItemId}.gif`;
 
-					// Check if the selected dominant type is the same as the alternative type
-					if ($('#alternativetype').val() == droppedItemId) {
-						$('#cont_alternative').html("");
-						$("#alternativetype").val('');
-					}
-				} else {
-					$(this).html("<img src='" + imgSrc + "' alt='alternative' />");
-					$("#alternativetype").val(droppedItemId);
+        if ($(this).is('#cont_dominant')) {
+          $(this).html(`<img src='${imgSrc}' alt='dominant' />`);
+          $("#dominanttype").val(droppedItemId);
 
-					// Check if the selected alternative type is the same as the dominant type
-					if ($('#alternativetype').val() == $("#dominanttype").val()) {
-						$('#cont_dominant').html("");
-						$("#dominanttype").val('');
-					}
-				}
-			}
-		});
+          // Reset the alternative type if it matches the dominant type
+          if ($('#alternativetype').val() === droppedItemId) {
+            $('#cont_alternative').html("");
+            $("#alternativetype").val('');
+          }
+        } else {
+          $(this).html(`<img src='${imgSrc}' alt='alternative' />`);
+          $("#alternativetype").val(droppedItemId);
 
-		// Apply custom corner styling using the 'corners' plugin
-		$('#endcontent_orange2').corners("bottom 9px");
+          // Reset the dominant type if it matches the alternative type
+          if ($('#dominanttype').val() === droppedItemId) {
+            $('#cont_dominant').html("");
+            $("#dominanttype").val('');
+          }
+        }
+      },
+    });
 
-		// Set the help dialog text using Rails i18n translation
-		$('#helpdialog').find('p').html("<%=t 'Helpdialog.personality_type'%>");
-	});
+    // Rails i18n translation for help dialog (use data attributes for dynamic content)
+    const helpDialogText = document.getElementById('helpdialog').dataset.translation;
+    document.querySelector('#helpdialog p').innerHTML = helpDialogText;
+  });
 
-	// Validate the form submission to ensure that both personality types are selected
-	function validate_submit() {
-		if ($('#dominanttype').val() != '' && $('#alternativetype').val() != '') {
-			$('#new_lsd_personalitytype').trigger('submit');
-		} else {
-			alert("<%=t 'Alerts.txt_must_select_personality' %>");
-		}
-		return false;
-	}
+  // Validate the form submission to ensure both personality types are selected
+  function validateSubmit() {
+    const dominantType = document.getElementById('dominanttype').value;
+    const alternativeType = document.getElementById('alternativetype').value;
+
+    if (dominantType && alternativeType) {
+      document.getElementById('new_lsd_personalitytype').submit();
+    } else {
+      alert(document.getElementById('new_lsd_personalitytype').dataset.alertMessage);
+    }
+    return false;
+  }
 </script>
-
-

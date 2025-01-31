@@ -1,0 +1,202 @@
+<!DOCTYPE html >
+<html >
+<head>
+  <%= stylesheet_link_tag 'style' %>
+  <%= javascript_include_tag '/javascripts/jquery.js' %>
+  <%= javascript_include_tag '/javascripts/jquery.dimensions.js' %>
+  <%= javascript_include_tag '/javascripts/jquery.corners.js' %>
+  <%= javascript_include_tag '/javascripts/jquery.jqmodal.js' %>
+  <%= javascript_include_tag '/javascripts/lsd_functions-converted.js' %>
+</head>
+
+<body>
+  <%= render 'shared/header' %>
+
+	<div id="submenucontent" style="background-image: url('<%= asset_path("back-menu.jpg") %>')">
+    <a href="/"><%= t 'Breadcrumbs.home' %></a> 
+    <%= image_tag "arrow.gif", alt: "..", width: 5, height: 9 %>
+    <%= link_to "#{t 'Breadcrumbs.my_life_profile'}", lsd_lifeprofiles_path + '/show' %>
+    <%= image_tag "arrow.gif", alt: "..", width: 5, height: 9 %>
+    <a href="#"><%= t 'Breadcrumbs.my_life_profile' %></a>
+  </div>
+	<div id="content_internal" style="background-image: url('<%= asset_path("bg-content.jpg") %>')">
+    <% unless current_page?(lsd_lifeprofiles_path) %>
+      <div id="menu_left" style="background-image: url('<%= asset_path("left-menu-sup.gif") %>')">
+        <p class="title_menuleft"><%= t 'section.where_you_are' %></p>
+        <div id="note_menu" >
+          <ul>
+            <li class="lititle">
+              <%= link_to "#{t 'section.Life_Profile.lnk_life_profile_menu'}", lsd_lifeprofiles_path, class: 'lisubtitle' %>
+            </li>
+            <li>
+              <%= link_to "#{t 'section.Goals.title_your_goals'}", lsd_goals_path + '/new' %>
+            </li>
+            <li class="liselected">
+              <%= link_to "#{t 'section.Situation.title_your_current_situation'}", lsd_currentsituations_path + '/new' %>
+            </li>
+            <li>
+              <%= link_to "#{t 'section.Personality.title_your_personality_type'}", lsd_personalitytypes_path + '/new' %>
+            </li>
+            <li>
+              <%= link_to "#{t 'section.Activities.title_your_favorite_activities'}", lsd_favoriteactivities_path + '/new' %>
+            </li>
+            <li>
+              <%= link_to "#{t 'section.Decision_Style.title_your_decision_style'}", lsd_decisionstyles_path + '/new' %>
+            </li>
+            <li>
+              <%= link_to "#{t 'section.Life_Profile.title_life_profile_summary'}", lsd_lifeprofiles_path + '/show' %>
+            </li>
+          </ul>
+        </div>
+        <div style="height:11px;">
+          <%= image_tag "left-menu-inf.jpg", alt: "..", width: 170, height: 25 %>
+        </div>
+      </div>
+    <% end %>
+
+  <%= yield %>
+
+</div>
+
+<%= render 'shared/footer' %>
+
+
+<div class="errorExplanation" id="alert_gemail"><h2><%=t 'bottombar.title_generic_email'%></h2><p></p></div>
+  <div id="helpdialog" class="jqmNotice" style="display:none;">
+      <div class="jqmnTitle" style="display: flex; justify-content: space-between; align-items: center;">
+        <div style="display: flex; align-items: center;">
+          <h3 style="margin-right: 10px;">Help</h3>
+        </div>
+        <img src="/images/close_icon.png" alt="close" id="helpCloseBtn" style="cursor: pointer;" />
+      </div>
+      <div class="jqmnContent">
+        <p><%= t 'Helpdialog.lifeprofile' %></p>
+      </div>
+  </div>
+</div>
+ <% if @sendEmailOk ==1 %>
+    <div class="errorExplanation" id="errorExplanation"><h2><%=t 'section.Life_Profile.title_life_profile_summary'%></h2><p><%=t 'section.Life_Profile.txt_send_email_alert'%></p></div>
+    <script type="text/javascript">
+    $(document).ready(function() {
+      $('#errorExplanation').append($("<div style='text-align: center'><input type='button' value='OK' class='jqmClose' /></div>"));
+      $('#errorExplanation').jqmShow();
+    });
+    </script>
+  <% end %>
+
+  <div class="errorExplanation" id="alert_gemail"><h2><%=t 'bottombar.title_generic_email'%></h2><p></p></div>
+  <div id="emaildialog" class="jqmNotice" style="display:none">
+    <div class="jqmnTitle jqDrag"><h3><%=t 'section.Life_Profile.txt_title_send_email' %></h3></div>
+    <div class="jqmnContent">
+      <p>
+        <%  form_tag "/lsd_emailer/lifeprofile/new", :id=>"new_lsd_emailer", :class=>"new_lsd_emailer", :action=>"lifeprofile", :method=> :post do %>
+        <input type="hidden" id="fk_fld" />   	
+        <table width="200" border="0" align="center" cellpadding="2" cellspacing="0">
+              <tr>
+                <td valign="middle">
+                  <%=t 'Emailer.txt_lbl_send_email_from'%>&nbsp;<%=t 'Emailer.email_from_name'%><br />
+            <%=t 'Emailer.txt_lbl_send_email_subject_form'%>
+            <%=@user_public_name.nil? ? "_":@user_public_name%> <%=t 'section.Life_Profile.txt_title_send_email_subject'%>
+            </td>
+              </tr>
+                <td valign="middle">
+                  <%=t 'Emailer.txt_lbl_send_email_to'%><br />
+                  <input name="email[to]" type="text" id="emailto" class="required emailto" value="" style="width: 211px; font-face: Arial; font-size:11px;" />
+            </td>
+              </tr>		        
+                <td colspan="2" align="left">		          	
+              <%=t 'Emailer.txt_lbl_send_email_message'%><br />
+                  <textarea name="email[fkmsg]" id="fk_emailmsg" class="emailmsg lsd_decisioncomments" style="width: 211px;height: 80px; font-face: Arial; font-size: 11px;"" rows="3"></textarea>
+            <input type="hidden" name="email[message]" id="emailmsg" value="" />
+            </td>
+              </tr>
+          <tr>
+                <td>
+                  <input id="btn_sendsummary" type="submit" name="button2" class="button_send_green" value="<%=t 'navigation.btn_send'%>" />
+            </td>
+              </tr>				
+        </table>
+            <% end %>				
+      </p>	
+    </div>
+    <img src="/images/close_icon.png" alt="close" class="jqmClose" />
+  </div>
+
+  <div id="generic_email" class="jqmNotice" style="display:none">
+    <div class="jqmnTitle jqDrag"><h3><%=t 'bottombar.title_generic_email'%></h3></div>
+    <div class="jqmnContent">
+      <p>
+        <%  form_tag "/lsd_emailer/genericemail/new", :id=>"new_lsd_generic_email", :class=>"new_lsd_generic_email", :action=>"genericemail", :method=> :post do %>
+        <input type="hidden" id="fk_fld" />   	
+        <table width="200" border="0" align="center" cellpadding="2" cellspacing="0">
+              <tr>
+            <td valign="middle">
+                  <%=t 'Emailer.txt_lbl_send_email_from'%><%=t 'Emailer.email_from_name'%><br />					
+            <%=t 'Emailer.txt_lbl_send_email_subject_form'%><%=session[:user_publicname]+ " "+(t "bottombar.txt_generic_email_subject")%><br />
+            </td>
+              </tr>
+          <tr>
+                <td valign="middle">
+                  <%=t 'Emailer.txt_lbl_send_email_to'%><br />
+                  <input name="email[to]" type="text" id="gemail_to" class="emailto" value="" style="width: 211px; font-family: Arial, Helvetica, sans-serif; font-size:11px;" />
+            </td>
+              </tr>		        
+                <td colspan="2" align="left">		          	
+              <%=t 'Emailer.txt_lbl_send_email_message'%><br />
+                  <textarea name="email[msg]" id="gemail_msg" class="emailmsg lsd_decisioncomments" style="width: 211px;height: 80px; font-family: Arial, Helvetica, sans-serif; font-size: 11px;" rows="3"></textarea>
+            </td>
+              </tr>
+          <tr>
+                <td>
+                  <input id="btn_gemail" type="button" name="button2" class="button_send_green" value="<%=t 'navigation.btn_send'%>" onclick="sendgEmail('<%='/lsd_emailer/sendgemail/new'%>', '<%=t 'Alerts.txt_min_1_recipient'%>', '<%=t 'Alerts.txt_provide_valid_emails'%>', '<%=t 'bottombar.txt_msg_email_ok'%>' )" />
+            </td>
+              </tr>				
+        </table>
+            <% end %>				
+      </p>	
+    </div>
+    <img src="/images/close_icon.png" alt="close" class="jqmClose" />
+  </div>
+    <script type="text/javascript">
+      $(document).ready(function() {
+        //CODE FOR EMAIL
+        var emailclosed = true;
+        $('#emaildialog').jqDrag('.jqDrag').jqm({ 
+          overlay: 0,
+          onShow: function(t) {
+            tbpos = $('#lnk_tip').offset();
+            $('#emaildialog').css({left: parseInt(tbpos.left)-105 +'px', top: parseInt(tbpos.top)+ 28 +'px'});
+            t.w.fadeIn('slow');
+            emailclosed = !emailclosed;
+          },
+          onHide: function(t) {
+            t.w.fadeOut("slow", function() { if(t.o) t.o.remove(); }); 
+            emailclosed = !emailclosed;
+          } 
+        });
+        $('#lnk_tip').click(function() {
+          if(emailclosed) {
+            $('#emaildialog').jqmShow();
+            $('#emailfrom').trigger('blur');
+          } else {
+            $('#emaildialog').jqmHide();
+          }
+          return false;
+        });
+      });
+    </script>
+
+    <script type="text/javascript">
+      var gaJsHost = (("https:" == document.location.protocol) ? "https://ssl." : "http://www.");
+      document.write(unescape("%3Cscript src='" + gaJsHost + "google-analytics.com/ga.js' type='text/javascript'%3E%3C/script%3E"));
+    </script>
+    <script type="text/javascript">
+      try {
+      var pageTracker = _gat._getTracker("UA-3020179-5");
+      pageTracker._trackPageview();
+      }
+      catch(err) {}
+    </script>
+
+  </body>
+</html>

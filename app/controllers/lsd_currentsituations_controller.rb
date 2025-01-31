@@ -1,6 +1,5 @@
 class LsdCurrentsituationsController < ApplicationController
-  before_action :verify_user
-  before_action :set_lsd_currentsituation, only: [ :show, :edit, :update, :destroy ]
+  before_action :set_user_session, only: %i[new edit update]
 
   # GET /lsd_currentsituations
   def index
@@ -14,120 +13,125 @@ class LsdCurrentsituationsController < ApplicationController
 
   # GET /lsd_currentsituations/new
   def new
-    if LsdCurrentsituation.count_records(session[:user_id]) > 0
+    if LsdCurrentsituation.count_records(session[:user_id]).positive?
       redirect_to edit_lsd_currentsituation_path(session[:user_id])
     else
       @lsd_currentsituation = LsdCurrentsituation.new
+
+      respond_to do |format|
+        format.html # new.html.erb
+      end
     end
   end
 
   # GET /lsd_currentsituations/1/edit
   def edit
+    @lsd_currentsituation = LsdCurrentsituation.getresume_record(@user_id) || []
   end
 
   # POST /lsd_currentsituations
   def create
-    @lsd_currentsituation = LsdCurrentsituation.new(lsd_currentsituation_params)
-    @lsd_currentsituation.lsd_users_id = session[:user_id]
-    @lsd_currentsituation.cs_importancelevel = 1
+    @lsd_currentsituation = LsdCurrentsituation.new(currentsituation_params.merge(lsd_users_id: session[:user_id], cs_importancelevel: 1))
 
-    if @lsd_currentsituation.save
-      handle_additional_situations
-      redirect_after_save
-    else
-      render :new
+    if params[:new_from_edit].blank?
+      create_additional_situations
     end
-  end
 
-  # PATCH/PUT /lsd_currentsituations/1
-  def update
-    update_actual_situations
-    create_new_situations
-    LsdDecision.closeDecision(session[:user_id])
-    redirect_after_update
-  end
+    respond_to do |format|
+      if @lsd_currentsituation.save
+        save_additional_situations if params[:new_from_edit].blank?
 
-  # DELETE /lsd_currentsituations/1
-  def destroy
-    @lsd_currentsituation.destroy
-    LsdDecision.closeDecision(session[:user_id])
-    LsdUser.update_comeback("'lsd_lifeprofiles'", session[:user_id])
-    redirect_to edit_lsd_currentsituation_path(session[:user_id])
-  end
-
-  private
-
-  def verify_user
-    check = LsdUser.check_session(session[:user_id], t("Emailer.simonURL"))
-    if check == 0
-      flash[:check_session] = 1
-      redirect_to check
-    end
-  end
-
-  def set_lsd_currentsituation
-    @lsd_currentsituation = LsdCurrentsituation.find(params[:id])
-  end
-
-  def lsd_currentsituation_params
-    params.require(:lsd_currentsituation).permit(:lsd_users_id, :cs_currentsituation, :cs_importancelevel)
-  end
-
-  def handle_additional_situations
-    (2..3).each do |i|
-      next unless params["situation#{i}"].present?
-
-      situation = LsdCurrentsituation.new(
-        lsd_currentsituation_params.merge(
-          cs_currentsituation: params["situation#{i}"].strip,
-          cs_importancelevel: i,
-          lsd_users_id: session[:user_id]
-        )
-      )
-      situation.save
-    end
-  end
-
-  def update_actual_situations
-    params[:actual_situations].split("|").reject(&:blank?).each_with_index do |id, index|
-      situation = LsdCurrentsituation.find(id)
-      situation_params = params.require(":lsd_currentsituation_#{id}").permit(:cs_currentsituation)
-      if situation_params[:cs_currentsituation].blank?
-        situation.destroy
+        if params[:comeback].to_s == "1"
+          LsdUser.updateComeback("'lsd_currentsituations'", session[:user_id])
+          format.html { redirect_to lsd_decisions_path }
+        else
+          format.html { redirect_to new_lsd_personalitytype_path }
+        end
       else
-        situation.update(cs_currentsituation: situation_params[:cs_currentsituation], cs_importancelevel: index + 1)
+        format.html { render :new }
       end
     end
   end
 
-  def create_new_situations
-    (1..3).each do |i|
-      next unless params[":new_lsd_currentsituation_#{i}"].present?
+  # PUT /lsd_currentsituations/1
+  def update
+    actual_situations = params[:actual_situations].split("|").drop(1)
+    update_existing_situations(actual_situations)
+    create_new_situations(actual_situations.size + 1)
 
-      LsdCurrentsituation.create(
-        lsd_users_id: session[:user_id],
-        cs_currentsituation: params[":new_lsd_currentsituation_#{i}"].strip,
-        cs_importancelevel: i
+    LsdDecision.closeDecision(session[:user_id])
+
+    if params[:comeback].to_s == "1"
+      LsdUser.updateComeback("'lsd_currentsituations'", session[:user_id])
+      redirect_to lsd_decisions_path
+    else
+      LsdUser.updateComeback("'lsd_lifeprofiles'", session[:user_id])
+      redirect_to "#{lsd_lifeprofiles_path}/show"
+    end
+  end
+
+  # DELETE /lsd_currentsituations/1
+  def destroy
+    LsdCurrentsituation.find(params[:id]).destroy
+    LsdDecision.closeDecision(session[:user_id])
+    LsdUser.updateComeback("'lsd_lifeprofiles'", session[:user_id])
+
+    respond_to do |format|
+      format.html { redirect_to edit_lsd_currentsituation_path(session[:user_id]) }
+      format.xml { head :ok }
+    end
+  end
+
+  private
+
+  def set_user_session
+    @user_id = session[:user_id]
+    @user_login = session[:user_login]
+    @locale = session[:locale]
+  end
+
+  def currentsituation_params
+    params.require(:lsd_currentsituation).permit(:cs_currentsituation, :cs_importancelevel, :lsd_users_id)
+  end
+
+  def create_additional_situations
+    %w[situation2 situation3].each_with_index do |situation, index|
+      next if params[situation].strip.blank?
+
+      new_situation = LsdCurrentsituation.new(currentsituation_params.merge(cs_currentsituation: params[situation], cs_importancelevel: index + 2))
+      instance_variable_set("@lsd_currentsituation#{index + 2}", new_situation)
+    end
+  end
+
+  def save_additional_situations
+    [ @lsd_currentsituation2, @lsd_currentsituation3 ].each do |situation|
+      situation&.save
+    end
+  end
+
+  def update_existing_situations(actual_situations)
+    actual_situations.each_with_index do |situation, index|
+      lsd_situation = LsdCurrentsituation.find(situation)
+      if params["lsd_currentsituation_#{situation}"].strip.blank?
+        lsd_situation.destroy
+        LsdDecision.closeDecision(session[:user_id])
+      else
+        lsd_situation.update!(cs_currentsituation: params["lsd_currentsituation_#{situation}"], cs_importancelevel: index + 1)
+      end
+    end
+  end
+
+  def create_new_situations(start_index)
+    (start_index..3).each do |i|
+      next if params["new_lsd_currentsituation_#{i}"].strip.blank?
+
+      LsdCurrentsituation.create!(
+        currentsituation_params.merge(
+          lsd_users_id: session[:user_id],
+          cs_currentsituation: params["new_lsd_currentsituation_#{i}"],
+          cs_importancelevel: i
+        )
       )
-    end
-  end
-
-  def redirect_after_save
-    if params[:comeback].to_s == "1"
-      LsdUser.update_comeback("'lsd_currentsituations'", session[:user_id])
-      redirect_to lsd_decisions_path
-    else
-      redirect_to new_lsd_personalitytype_path
-    end
-  end
-
-  def redirect_after_update
-    if params[:comeback].to_s == "1"
-      LsdUser.update_comeback("'lsd_currentsituations'", session[:user_id])
-      redirect_to lsd_decisions_path
-    else
-      LsdUser.update_comeback("'lsd_lifeprofiles'", session[:user_id])
-      redirect_to lsd_lifeprofiles_path + "/show"
     end
   end
 end

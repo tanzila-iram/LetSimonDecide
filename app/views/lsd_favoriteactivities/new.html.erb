@@ -2,31 +2,35 @@
   <%= hidden_field_tag :comeback, "0" %>
   
   <div id="content_none">
-    <div id="upcontent_orange2">
+    <div id="upcontent_orange2" style="background-image: url('<%= asset_path("top-orange3.jpg") %>')">
       <div class="nav_title"><%= t 'section.Activities.title_your_favorite_activities' %></div>
       <div class="nav_buttons">
-        <%= link_to(image_tag(asset_path("images/#{session[:locale]}/button_nav_back.gif")), new_lsd_personalitytype_path, alt: t('navigation.back'), title: t('navigation.back_title')) %>
-        <%= link_to(image_tag(asset_path("images/#{session[:locale]}/button_nav_save.gif")), "#", onclick: "$('#comeback').val(1); validate_submit(); return false;", alt: t('navigation.come_back_later'), title: t('navigation.back_later_title')) %>
-        <%= link_to(image_tag(asset_path("images/#{session[:locale]}/button_nav_next.gif")), "#", onclick: "$('#comeback').val(0); validate_submit(); return false;", alt: t('navigation.next'), title: t('navigation.next_title')) %>
+        <%= link_to image_tag("#{session[:locale]}/button_nav_back.gif", alt: t('navigation.back'), title: t('navigation.back_title')), new_lsd_goal_path %>
+        <%= link_to '#', onclick: "$('#comeback').val(1);validate_submit();return false;" do %>
+          <%= image_tag("#{session[:locale]}/button_nav_save.gif", alt: t('navigation.come_back_later'), title: t('navigation.back_later_title')) %>
+        <% end %>
+        <%= link_to '#', onclick: "$('#comeback').val(0);validate_submit();return false;" do %>
+          <%= image_tag("#{session[:locale]}/button_nav_next.gif", alt: t('navigation.next'), title: t('navigation.next_title')) %>
+        <% end %>
       </div>
     </div>
 
     <div class="note_orangesup_back2">
-      <div class="note_orangesup2">
-        <%= t 'section.Activities.txt_instructions_favorite_activities' %><br />
+      <div class="note_orangesup2" style="background-image: url('<%= asset_path("top-orange2.jpg") %>')">
+        <%= t 'section.Situation.txt_instructions_your_current_situation' %><br />
         <div class="helplink">
-          <%= image_tag(asset_path('images/arrow.gif'), alt: '..', width: 5, height: 9) %>
-          <%= link_to t('Breadcrumbs.help'), "#", class: "lnk_helpbox", id: "lnk_help" %>
+          <%= image_tag('arrow.gif', alt: '..', width: 5, height: 9) %>
+          <%= link_to t('Breadcrumbs.help'), '#', class: 'lnk_helpbox', id: 'lnk_help' %>
         </div>
       </div>
       <div class="note_inf_orange2">
-        <%= image_tag(asset_path('images/down-orange2.jpg'), alt: '..', width: 543, height: 10) %>
+        <%= image_tag('down-orange2.jpg', alt: '..', width: 543, height: 11) %>
       </div>
     </div>
 
     <div class="content_yellow2_no_pading">
       <div class="space_small"></div>
-      <div class="note_yellow2">
+      <div class="note_yellow2" style="background-image: url('<%= asset_path("top-yellow2.jpg") %>')">
         <table border="0" align="center" cellpadding="0" cellspacing="0">
           <tr>
             <td height="25" colspan="3" align="center" valign="middle">
@@ -34,29 +38,29 @@
             </td>
           </tr>
           <tr>
-            <td width="188" height="36" align="center" class="actfld">
+            <td width="188" height="36" align="center" class="actfld" style="background-image: url('<%= asset_path("background-textoactivities.gif") %>')">
               <%= f.text_field :fa_name, value: "", class: "required textfield_2", id: 'activity1', maxlength: 25 %>
             </td>
             <td width="16">&nbsp;</td>
-            <td width="188" height="36" align="center" class="actfld">
+            <td width="188" height="36" align="center" class="actfld" style="background-image: url('<%= asset_path("background-textoactivities.gif") %>')">
               <%= text_field_tag :activity2, '', class: 'textfield_2', maxlength: 25 %>
             </td>
           </tr>
           <tr>
-            <td height="36" align="center" class="actfld">
+            <td height="36" align="center" class="actfld" style="background-image: url('<%= asset_path("background-textoactivities.gif") %>')">
               <%= text_field_tag :activity3, '', class: 'textfield_2', maxlength: 25 %>
             </td>
             <td>&nbsp;</td>
-            <td height="36" align="center" class="actfld">
+            <td height="36" align="center" class="actfld" style="background-image: url('<%= asset_path("background-textoactivities.gif") %>')">
               <%= text_field_tag :activity4, '', class: 'textfield_2', maxlength: 25 %>
             </td>
           </tr>
           <tr>
-            <td height="36" align="center" class="actfld">
+            <td height="36" align="center" class="actfld" style="background-image: url('<%= asset_path("background-textoactivities.gif") %>')">
               <%= text_field_tag :activity5, '', class: 'textfield_2', maxlength: 25 %>
             </td>
             <td>&nbsp;</td>
-            <td height="36" align="center" class="actfld">
+            <td height="36" align="center" class="actfld" style="background-image: url('<%= asset_path("background-textoactivities.gif") %>')">
               <%= text_field_tag :activity6, '', class: 'textfield_2', maxlength: 25 %>
             </td>
           </tr>
@@ -70,30 +74,19 @@
                 <td colspan="12" align="left" valign="middle">&nbsp;</td>
               </tr>
               <tr>
-                <td height="40" colspan="12" align="left" valign="middle"><table width="100%" border="0" cellspacing="0" cellpadding="0">
-                  <tr>
-                    <td align="center" class="bg_activities"><%=t 'section.Activities.title_your_favorite_activities_sports' %></td>
-                    <td align="center" class="bg_activities"><%=t 'section.Activities.title_your_favorite_activities_adventures' %></td>
-                    <td align="center" class="bg_activities"><%=t 'section.Activities.title_your_favorite_activities_social' %></td>
-                    <td align="center" class="bg_activities"><%=t 'section.Activities.title_your_favorite_activities_artistic' %></td>
-                    <td align="center" class="bg_activities"><%=t 'section.Activities.title_your_favorite_activities_cultural' %></td>
-                    <td align="center" class="bg_activities"><%=t 'section.Activities.title_your_favorite_activities_leisure' %></td>
-                  </tr>
-                </table></td>
-              </tr>
-              <tr>
-                <td align="left" valign="middle">&nbsp;</td>
-                <td align="left" valign="middle">&nbsp;</td>
-                <td align="left" valign="middle">&nbsp;</td>
-                <td align="left" valign="middle">&nbsp;</td>
-                <td align="left" valign="middle">&nbsp;</td>
-                <td align="left" valign="middle">&nbsp;</td>
-                <td align="left" valign="middle">&nbsp;</td>
-                <td align="left" valign="middle">&nbsp;</td>
-                <td align="left" valign="middle">&nbsp;</td>
-                <td align="left" valign="middle">&nbsp;</td>
-                <td align="left" valign="middle">&nbsp;</td>
-                <td align="left" valign="middle">&nbsp;</td>
+                <td height="40" colspan="12" align="left" valign="middle">
+                  <table width="100%" border="0" cellspacing="0" cellpadding="0">
+                    <tr>
+                      <% activities = %w[sports adventures social artistic cultural leisure] %>
+                      <% activities.each do |activity| %>
+                        <td align="center" class="bg_activities" style="background-image: url('<%= asset_path("background-activities.jpg") %>')">
+                          <%= t "section.Activities.title_your_favorite_activities_#{activity}" %>
+                        </td>
+                      <% end %>
+                    </tr>
+                  </table>
+
+                </td>
               </tr>
               <tr>
                 <td align="left" valign="middle"><input type="checkbox" value="<%=t 'section.Activities.chk_favoriteactivities_sports_running' %>" name="checkbox" id="checkbox" /></td>
@@ -257,12 +250,21 @@
     <div class="note_inf_yellow2"></div>
     <div class="space_small"></div>
     </div>
-    <div id="endcontent_orange2">
+    <div id="endcontent_orange2" style="border-bottom-left-radius: 9px; border-bottom-right-radius: 9px;">
       <div class="nav_buttons_bottom">
-        <%= link_to(image_tag(asset_path("images/#{session[:locale]}/button_nav_back.gif")), new_lsd_personalitytype_path, alt: t('navigation.back'), title: t('navigation.back_title')) %>
-        <%= link_to(image_tag(asset_path("images/#{session[:locale]}/button_nav_save.gif")), "#", onclick: "$('#comeback').val(1); validate_submit(); return false;", alt: t('navigation.come_back_later'), title: t('navigation.back_later_title')) %>
-        <%= link_to(image_tag(asset_path("images/#{session[:locale]}/button_nav_next.gif")), "#", onclick: "$('#comeback').val(0); validate_submit(); return false;", alt: t('navigation.next'), title: t('navigation.next_title')) %>
+        <%= link_to new_lsd_personalitytype_path, alt: t('navigation.back'), title: t('navigation.back_title') do %>
+          <%= image_tag("#{session[:locale]}/button_nav_back.gif") %>
+        <% end %>
+
+        <%= link_to "#", onclick: "$('#comeback').val(1); validate_submit(); return false;", alt: t('navigation.come_back_later'), title: t('navigation.back_later_title') do %>
+          <%= image_tag("#{session[:locale]}/button_nav_save.gif") %>
+        <% end %>
+
+        <%= link_to "#", onclick: "$('#comeback').val(0); validate_submit(); return false;", alt: t('navigation.next'), title: t('navigation.next_title') do %>
+          <%= image_tag("#{session[:locale]}/button_nav_next.gif") %>
+        <% end %>
       </div>
+
     </div>
 
   </div>

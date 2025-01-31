@@ -44,16 +44,56 @@ class LsdUserprofilesController < ApplicationController
   def edit
     @lsd_userprofile = LsdUserprofile.find(session[:user_id])
     @countries = LsdCountry.all
-    @date_array = @lsd_userprofile.up_birthday.to_s(:db).split("-")
     @user_login = session[:user_login]
+
     @jQuery = "edit_lsd_userprofile_#{session[:user_id]}"
-    @disable_navegation = false
+
+    # Allows the user to navigate the application
+    @disable_navegation = 0
+
     @yearArray = []
     LsdUserprofile.birthday_year(@yearArray)
 
-    @occupation = LsdUserprofile::OCCUPATIONS
+    occupation_temp = {
+      "opt_occupation_accounting_finance" => t("section.Additional_Information.opt_occupation_accounting_finance"),
+      "opt_occupation_advertising_public_relations" => t("section.Additional_Information.opt_occupation_advertising_public_relations"),
+      "opt_occupation_arts_entertainment_publishing" => t("section.Additional_Information.opt_occupation_arts_entertainment_publishing"),
+      "opt_occupation_banking_mortgage" => t("section.Additional_Information.opt_occupation_banking_mortgage"),
+      "opt_occupation_clerical_administrative" => t("section.Additional_Information.opt_occupation_clerical_administrative"),
+      "opt_occupation_construction_facilities" => t("section.Additional_Information.opt_occupation_construction_facilities"),
+      "opt_occupation_customer_service" => t("section.Additional_Information.opt_occupation_customer_service"),
+      "opt_occupation_education_training" => t("section.Additional_Information.opt_occupation_education_training"),
+      "opt_occupation_engineering_architecture" => t("section.Additional_Information.opt_occupation_engineering_architecture"),
+      "opt_occupation_government_military" => t("section.Additional_Information.opt_occupation_government_military"),
+      "opt_occupation_healthcare" => t("section.Additional_Information.opt_occupation_healthcare"),
+      "opt_occupation_hospitality_travel" => t("section.Additional_Information.opt_occupation_hospitality_travel"),
+      "opt_occupation_human_resources" => t("section.Additional_Information.opt_occupation_human_resources"),
+      "opt_occupation_insurance" => t("section.Additional_Information.opt_occupation_insurance"),
+      "opt_occupation_internet_new_media" => t("section.Additional_Information.opt_occupation_internet_new_media"),
+      "opt_occupation_law_enforcement_security" => t("section.Additional_Information.opt_occupation_law_enforcement_security"),
+      "opt_occupation_legal" => t("section.Additional_Information.opt_occupation_legal"),
+      "opt_occupation_management_consulting" => t("section.Additional_Information.opt_occupation_management_consulting"),
+      "opt_occupation_manufacturing_operations" => t("section.Additional_Information.opt_occupation_manufacturing_operations"),
+      "opt_occupation_marketing" => t("section.Additional_Information.opt_occupation_marketing"),
+      "opt_occupation_non_profit_volunteer" => t("section.Additional_Information.opt_occupation_non_profit_volunteer"),
+      "opt_occupation_pharmaceutical_biotech" => t("section.Additional_Information.opt_occupation_pharmaceutical_biotech"),
+      "opt_occupation_real_estate" => t("section.Additional_Information.opt_occupation_real_estate"),
+      "opt_occupation_restaurant_food_service" => t("section.Additional_Information.opt_occupation_restaurant_food_service"),
+      "opt_occupation_retail" => t("section.Additional_Information.opt_occupation_retail"),
+      "opt_occupation_sales" => t("section.Additional_Information.opt_occupation_sales"),
+      "opt_occupation_technology" => t("section.Additional_Information.opt_occupation_technology"),
+      "opt_occupation_telecommunications" => t("section.Additional_Information.opt_occupation_telecommunications"),
+      "opt_occupation_transportation_logistics" => t("section.Additional_Information.opt_occupation_transportation_logistics"),
+      "opt_occupation_student" => t("section.Additional_Information.opt_occupation_student"),
+      "opt_occupation_executive" => t("section.Additional_Information.opt_occupation_executive"),
+      "opt_occupation_manager" => t("section.Additional_Information.opt_occupation_manager"),
+      "opt_occupation_fullmother" => t("section.Additional_Information.opt_occupation_fullmother"),
+      "opt_occupation_other" => t("section.Additional_Information.opt_occupation_other")
+    }
 
-    # Identifier if Facebook connect exists
+    @occupation = occupation_temp.sort_by { |k, v| v }
+
+    # Check if Facebook connect exists
     @lsd_user = LsdUser.find(session[:user_id])
     @put_button_link_accounts = @lsd_user.facebook_user_id.blank?
   end

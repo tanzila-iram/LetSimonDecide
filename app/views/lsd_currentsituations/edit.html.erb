@@ -37,46 +37,48 @@
       <div class="space_small"></div>
       <div class="note_yellow2">
         <table class="current-situations" align="center" cellspacing="2">
-          <% i = 0
-             @actual_situations = "" %>
-          <% @lsd_currentsituation.each_with_index do |currentsituation, index| 
-             i += 1
-             @actual_situations += "|#{currentsituation.id}" %>
-            <tr>
-              <td align="center">
-                <%= image_tag("icon#{i}.gif", alt: "..", width: 32, height: 32) %>
-              </td>
-              <td align="center">
-                <div class="current_situation2">
-                  <%= text_field_tag "lsd_currentsituation_#{currentsituation.id}", 
-                    currentsituation.cs_currentsituation, 
-                    id: "#{i}", 
-                    class: "textfield_4", 
-                    size: 30, 
-                    maxlength: 50 %>
-                </div>
-              </td>
-            </tr>
-          <% end %>
+            <% i = 0 %>
+            <% @actual_situations = "" %>
 
-          <!-- Add empty rows up to 3 -->
-          <% while i < 3 
-               i += 1 %>
-            <tr>
-              <td align="center">
-                <%= image_tag("icon#{i}.gif", alt: "..", width: 32, height: 32) %>
-              </td>
-              <td align="center">
-                <div class="current_situation2">
-                  <%= text_field_tag "new_lsd_currentsituation_#{i}", "", 
-                    id: "#{i}", 
-                    class: "textfield_4", 
-                    size: 30, 
-                    maxlength: 50 %>
-                </div>
-              </td>
-            </tr>
-          <% end %>
+            <% if @lsd_currentsituation.present? %>
+              <% @lsd_currentsituation.each_with_index do |currentsituation, index| %>
+                <% i += 1 %>
+                <% @actual_situations += "|#{currentsituation.id}" %>
+                <tr>
+                  <td align="center">
+                    <%= image_tag("icon#{i}.gif", alt: "..", width: 32, height: 32) %>
+                  </td>
+                  <td align="center">
+                    <div class="current_situation2">
+                      <%= text_field_tag "lsd_currentsituation_#{currentsituation.id}", 
+                        currentsituation.cs_currentsituation, 
+                        id: "#{i}", 
+                        class: "textfield_4", 
+                        size: 30, 
+                        maxlength: 50 %>
+                    </div>
+                  </td>
+                </tr>
+              <% end %>
+            <% end %>
+            <!-- Ensure at least 3 rows exist -->
+            <% while i < 3 %>
+              <% i += 1 %>
+              <tr>
+                <td align="center">
+                  <%= image_tag("icon#{i}.gif", alt: "..", width: 32, height: 32) %>
+                </td>
+                <td align="center">
+                  <div class="current_situation2">
+                    <%= text_field_tag "new_lsd_currentsituation_#{i}", "", 
+                      id: "#{i}", 
+                      class: "textfield_4", 
+                      size: 30, 
+                      maxlength: 50 %>
+                  </div>
+                </td>
+              </tr>
+            <% end %>
         </table>
         <%= hidden_field_tag :actual_situations, @actual_situations %>
       </div>

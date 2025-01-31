@@ -1,22 +1,22 @@
-<div id="upcontent_orange" style="background-color: orange;">
+<div id="content_internal" style="padding: 0px 0px 0px 0px;">
   <%= form_with(model: @lsd_userprofile, html: { class: "cmxform" }) do |f| %>
     <%= hidden_field_tag :comeback, "0" %>
 
-    <div id="sidebar3" style="background-color: yellow;">
+   
+    <div id="sidebar3" style="border-radius: 10px;">
       <div align="left">
         <%= t 'section.Personal_information.hlp_top_yellow_box' %><br />
       </div>
     </div>
-
-    <div id="facebook_sidebar" style="background-color: #f0f0f0;">
+    <div id="facebook_sidebar">
       <% if @put_button_link_accounts %>
-        <div id="facebook_connect" style="padding: 10px; background-color: #e0e0e0;">
-          <p><%= t 'section.Register.txt_connect_facebook' %></p>
-          <div class="light" style="background-color: #d0d0d0;">
+        <div id="facebook_connect">
+          <p><%=t 'section.Register.txt_connect_facebook'%></p>
+          <div class="light">
             <fb:login-button size="medium" background="light" length="short" onlogin="link_using_fb();"></fb:login-button>
           </div>
-          <p><%= t 'section.Register.txt_connect_facebook_desicion' %></p>
-        </div>
+          <p><%=t 'section.Register.txt_connect_facebook_desicion'%></p>
+        </div>	   	   
       <% end %>
     </div>
 
@@ -24,10 +24,12 @@
       <tr>
         <td width="750">
           <div id="content_gray" style="background-color: #f5f5f5;">
-            <div id="upcontent_green" style="background-color: green; color: white;"><%= t 'section.Personal_information.title_personal_information' %></div>
+            <div id="upcontent_green" style="background-image: url('<%= asset_path("top-green.jpg") %>')">
+              <%= t 'section.Personal_information.title_personal_information' %>
+            </div>
             <div class="space_green" style="height: 20px;"></div>
-            <div class="note_green_back" style="background-color: lightgreen;">
-              <div class="note_green" style="background-color: #b0e0a8;">
+            <div class="note_green_back">
+              <div class="note_green" style="background-image: url('<%= asset_path('top-green2.jpg') %>');">
                 <table width="654" border="0" cellspacing="2" cellpadding="1">
                   <tr>
                     <td><%= t 'section.Login.lbl_login_username' %>:</td>
@@ -56,7 +58,7 @@
                   </tr>
                   <tr>
                     <td><%= t 'section.Personal_information.lbl_gender' %>:</td>
-                    <td><%= f.select :up_gender, options_for_select([["#{t 'section.Personal_information.opt_gender_not_specified'}", "opt_gender_not_specified"], ["#{t 'section.Personal_information.opt_gender_female'}", "opt_gender_female"], ["#{t 'section.Personal_information.opt_gender_male'}", "opt_gender_male"]], @lsd_userprofile.up_gender) %></td>
+                    <td><%= f.select :up_gender, options_for_select([["#{t 'section.Personal_information.opt_gender_not_specified'}", "opt_gender_not_specified"], ["#{t 'section.Personal_information.opt_gender_female'}", "opt_gender_female"], ["#{t 'section.Personal_information.opt_gender_male'}", "opt_gender_male"]], @lsd_userprofile.up_gender) ,style: "width: 202px;" %></td>
                     <td align="left" rowspan="2"><%= t 'section.Personal_information.lbl_postal_code' %> <%= t 'section.Personal_information.hlp_or' %><br /><%= t 'section.Personal_information.lbl_city' %>:</td>
                     <td valign="top" rowspan="2">
                       <%= f.text_field :up_postalcode, class: "input2 citypost", size: "28", maxlength: "10" %><br />
@@ -95,15 +97,19 @@
                   </tr>
                 </table>
               </div>
-              <div class="note_inf_green"><%= image_tag("down-green.jpg", alt: "..", width: "720", height: "10") %></div>
+              <div class="note_inf_green"><%= image_tag("down-green.jpg", alt: "..", width: "720", height: "11") %></div>
             </div>
-            <div class="endcontent_2"><%= image_tag("foot-green.gif", alt: "..", width: "750", height: "8") %></div>
+            <div class="endcontent_2" style="height: 11px;">
+              <%= image_tag("foot-green.gif", alt: "..", width: "750", height: "11") %>
+            </div>
             <div class="space"></div>
 
-            <div class="endcontent_2"><%= image_tag("top-green.gif", alt: "..", width: "750", height: "8") %></div>
+            <div class="endcontent_2" style="height: 11px;">
+              <%= image_tag("top-green.gif", alt: "..", width: "750", height: "11") %>
+            </div>
             <div class="note_green_back">
               <div class="note_title2"><%= t 'section.Personal_information.hlp_type_only_if_you_want_to_modify' %></div>
-              <div class="note_green">
+              <div class="note_green" style="background-image: url('<%= asset_path('top-green2.jpg') %>');">
                 <table width="654" border="0" cellspacing="2" cellpadding="1">
                   <tr>
                     <td valign="top"><%= t 'section.Personal_information.lbl_change_password' %>:</td>
@@ -121,15 +127,21 @@
                   </tr>
                 </table>
               </div>
-              <div class="note_inf_green"><%= image_tag("down-green.jpg", alt: "..", width: "720", height: "10") %></div>
+              <div class="note_inf_green">
+                <%= image_tag("down-green.jpg", alt: "..", width: "720", height: "11") %>
+              </div>
             </div>
-            <div class="endcontent_2"><%= image_tag("foot-green.gif", alt: "..", width: "750", height: "8") %></div>
+            <div class="endcontent_2" style="height: 11px;">
+              <%= image_tag("foot-green.gif", alt: "..", width: "750", height: "11") %>
+            </div>
             <div class="space"></div>
           
-            <div class="endcontent_2"><%= image_tag("top-green.gif", alt: "..", width: "750", height: "8") %></div>
+            <div class="endcontent_2" style="height: 11px;">
+              <%= image_tag("top-green.gif", alt: "..", width: "750", height: "11") %>
+            </div>
             <div class="note_green_back">
               <div class="note_title2"><%= t 'section.Additional_Information.title_additional_information' %></div>
-              <div class="note_green">
+              <div class="note_green" style="background-image: url('<%= asset_path('top-green2.jpg') %>');">
                 <table width="654" border="0" cellspacing="2" cellpadding="1">
                   <tr>
                     <td colspan="4"><%= t 'section.Additional_Information.hlp_this_information_will_help_simon' %></td>
@@ -204,14 +216,16 @@
                   </tr>
                 </table>
               </div>
-              <div class="note_inf_green"><%= image_tag("down-green.jpg", alt: "..", width: "720", height: "10") %></div>
+              <div class="note_inf_green">
+                <%= image_tag("down-green.jpg", alt: "..", width: "720", height: "11") %>
+              </div>
             </div>
             <div class="space_green"></div>
 
             <div id="endcontent_yellow">
               <div class="nav_buttons_bottom">
                 <a href="#" onclick="$('#edit_lsd_userprofile_<%= session[:user_id] %>').trigger('submit'); return false;">
-                  <%= image_tag("button_nav_save_r.gif", alt: t('navigation.come_back_later'), title: t('navigation.come_back_later')) %>
+                  <%= image_tag("button_nav_save.gif", alt: t('navigation.come_back_later'), title: t('navigation.come_back_later')) %>
                 </a>
               </div>
             </div>

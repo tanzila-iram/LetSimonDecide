@@ -28,11 +28,26 @@ class LsdPersonalitytypesController < ApplicationController
 
   # GET /lsd_personalitytypes/new
   def new
+    # Retrieve personality type for the current session user
     @personality = LsdPersonalitytype.get_personality_type(session[:user_id])
-    if @personality.present?
-      redirect_to appropriate_redirect_path
+
+    # Check if personality data exists and is valid
+    if @personality.present? && @personality.is_a?(Array) && @personality.any?
+      if @personality[0].pt_tieparams != "foo"
+        redirect_to "#{lsd_personalitytypes_path}/new/tiebreak" and return
+      else
+        redirect_to "#{lsd_personalitytypes_path}/show" and return
+      end
     else
+      # Initialize a new LsdPersonalitytype object if no valid personality data is found
       @lsd_personalitytype = LsdPersonalitytype.new
+      @user_login = session[:user_login]
+      @locale = session[:locale]
+      @simonBubbleSays = "personality_type"
+
+      respond_to do |format|
+        format.html # Renders new.html.erb
+      end
     end
   end
 
