@@ -139,17 +139,22 @@ class LsdDecision < ApplicationRecord
   end
 
   # Get decision tools data
-  def self.decisionTools(decision_id)
+  def self.decision_tools(decision_id)
     where(id: decision_id).pluck(:d_selectedtools_text).first
   end
 
   # Returns the hide tools for menus
-  def self.hidetools(decision_id, hidden_tools)
-    selected_tools = decision_tools(decision_id)&.split(",") || []
+  def self.hide_tools(decision_id, hidden_tools)
+    # Retrieve selected tools
+    selected_tools = LsdDecision.decision_tools(decision_id)&.split(",") || []
 
-    hidden_tools["hide_scores"] = selected_tools.include?("chk_selectedtools_myscores") ? 0 : 1
-    hidden_tools["hide_lifematch"] = selected_tools.include?("chk_selectedtools_mylifematch") ? 0 : 1
-    hidden_tools["hide_pointofview"] = selected_tools.include?("chk_selectedtools_mypointsofview") ? 0 : 1
+    # Initialize hidden tools
+    hidden_tools.transform_values! { 0 }
+
+    # Set hidden tool values based on selection
+    hidden_tools["hide_scores"] = 1 unless selected_tools.include?("chk_selectedtools_myscores")
+    hidden_tools["hide_lifematch"] = 1 unless selected_tools.include?("chk_selectedtools_mylifematch")
+    hidden_tools["hide_pointofview"] = 1 unless selected_tools.include?("chk_selectedtools_mypointsofview")
   end
 
   # Return Simon's Bubble text

@@ -21,7 +21,7 @@ class LsdDecisionmatchactivitiesController < ApplicationController
       @lsd_activities = LsdFavoriteactivity.list_all(session[:user_id])
       @simonBubbleSays = "matchactivities"
       @jQuery = "new_lsd_decisionmatchactivity"
-      @hidden_tools = LsdDecision.hidetools(session[:user_decision])
+      @hidden_tools = LsdDecision.hide_tools(session[:user_decision])
       @next_section = @hidden_tools["hide_pointofview"] == 0 ? "Match_Points_of_View.title_match_factspoints" : "Decision_Processing.title_goTo"
 
       respond_to do |format|
@@ -42,7 +42,7 @@ class LsdDecisionmatchactivitiesController < ApplicationController
 
     @simonBubbleSays = "matchactivities"
     @jQuery = "edit_lsd_decisionmatchactivity_#{session[:user_decision]}"
-    @hidden_tools = LsdDecision.hidetools(session[:user_decision])
+    @hidden_tools = LsdDecision.hide_tools(session[:user_decision])
   end
 
   # POST /lsd_decisionmatchactivities
@@ -138,7 +138,7 @@ class LsdDecisionmatchactivitiesController < ApplicationController
       LsdDecision.updateDecisionNewTools(session[:user_decisionNewTools], session[:user_decision])
     end
 
-    @hidden_tools = LsdDecision.hidetools(session[:user_decision])
+    @hidden_tools = LsdDecision.hide_tools(session[:user_decision])
     if @hidden_tools["hide_pointofview"] == 0
       redirect_to LsdDecisionpointofview.count_records(session[:user_decision]) > 0 ?
         edit_lsd_decisionpointofview_path(session[:user_decision]) :

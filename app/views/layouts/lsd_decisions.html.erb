@@ -171,7 +171,7 @@
       //-->
     </script>
   </head>
-  <body>
+  <body style="background-image: url('<%= asset_path("background.gif") %>')">
     <% if (!@selected_simon_says.nil? && @selected_simon_says==1) %>
       <%= yield  %>
 
@@ -215,11 +215,16 @@
           <div class="main_menu">
             <ul>
               <% if !session[:user_decisionNavigation][0].nil? && session[:user_decisionNavigation][0] == 1 %>
-                <li <%=(!@selected_decision_profile.nil?) ? "class=\"liselected2\"" : "" %>>
-                  <a href="<%= edit_lsd_decision_path(@decisionId) %>" <%=(!@selected_decision_profile.nil?) ? "" : "class=\"lititle\"" %>>
+                <li <%= @selected_decision_profile.present? ? "class=\"liselected2\"" : "" %>>
+                  <% if @lsd_decision&.id.present? %>
+                    <a href="<%= edit_lsd_decision_path(@lsd_decision.id) %>" <%= @selected_decision_profile.present? ? "" : "class=\"lititle\"" %>>
+                  <% else %>
+                    <a class="<%= @selected_decision_profile.present? ? "" : "lititle" %>">
+                  <% end %>
                     <%= t 'section.Decision_Profile.lnk_decision_profile_menu' %>
                   </a>
                 </li>
+
               <% else %>
                 <li <%=(!@selected_decision_profile.nil?) ? "class=\"liselected2\"" : "" %>>
                   <a href="#" <%=(!@selected_decision_profile.nil?) ? "" : "class=\"lititle\"" %>>
@@ -238,7 +243,7 @@
 
               <% if !session[:user_decisionNavigation][2].nil? && session[:user_decisionNavigation][2] == 1 %>
                 <li>
-                  <a href="<%= edit_lsd_decisionalternative_path(@decisionId) %>" class="lititle">
+                  <a href="<%= edit_lsd_decisionalternative_path(@lsd_decision.id) %>" class="lititle">
                     <%= t 'section.Alternatives.lnk_alternatives_menu' %>
                   </a>
                 </li>
@@ -246,7 +251,7 @@
 
               <% if @hidden_tools["hide_scores"] == 0 && session[:user_decisionNavigation][3] == 1 %>
                 <li>
-                  <a href="<%= edit_lsd_decisionfactor_path(@decisionId) %>" class="lititle">
+                  <a href="<%= edit_lsd_decisionfactor_path(@lsd_decision.id) %>" class="lititle">
                     <%= t 'section.Factors.lnk_factors_menu' %>
                   </a>
                 </li>
@@ -312,7 +317,7 @@
             <div class="main_menu">
               <ul>
                 <li>
-                  <a href="<%= edit_lsd_decisionpointofview_path(@decisionId) %>" class="lititle">
+                  <a href="<%= edit_lsd_decisionpointofview_path(@lsd_decision.id) %>" class="lititle">
                     <%= t 'section.Match_Points_of_View.lnk_pointsofview_menu' %>
                   </a>
                 </li>

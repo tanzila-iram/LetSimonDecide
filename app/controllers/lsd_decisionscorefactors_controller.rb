@@ -25,7 +25,7 @@ class LsdDecisionscorefactorsController < ApplicationController
       @jQuery = "new_lsd_decisionscorefactor"
 
       @hidden_tools = Hash.new
-      LsdDecision.hidetools(@decisionId, @hidden_tools)
+      LsdDecision.hide_tools(@decisionId, @hidden_tools)
 
       checklistId = LsdDecision.decisionChecklistId(@decisionId)
       @checklistTips = checklistId > 0 ? LsdScorefactortip.getAllCheckListTips(checklistId, session[:locale]) : nil
@@ -74,7 +74,7 @@ class LsdDecisionscorefactorsController < ApplicationController
     @jQuery = "edit_lsd_decisionscorefactor_#{@actualAlternative}"
 
     @hidden_tools = Hash.new
-    LsdDecision.hidetools(@decisionId, @hidden_tools)
+    LsdDecision.hide_tools(@decisionId, @hidden_tools)
 
     checklistId = LsdDecision.decisionChecklistId(@decisionId)
     @checklistTips = checklistId > 0 ? LsdScorefactortip.getAllCheckListTips(checklistId, session[:locale]) : nil
@@ -268,7 +268,7 @@ class LsdDecisionscorefactorsController < ApplicationController
     end
 
     @hidden_tools = Hash.new
-    LsdDecision.hidetools(session[:user_decision], @hidden_tools)
+    LsdDecision.hide_tools(session[:user_decision], @hidden_tools)
     if @hidden_tools["hide_lifematch"] == 0
       redirect_to_lifematch_or_pointofview(format)
     else

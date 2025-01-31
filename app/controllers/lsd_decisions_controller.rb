@@ -1,6 +1,7 @@
 class LsdDecisionsController < ApplicationController
   before_action :verify_user, except: [ :show, :likedecision ]
   before_action :set_checklist, only: [ :new, :edit]
+  before_action :set_lsd_decision, only: [ :show, :edit, :update, :destroy ]
   # agregado jucachap
   protect_from_forgery except: [ :create, :destroy, :update ]
   # end.jucachap
@@ -98,7 +99,7 @@ class LsdDecisionsController < ApplicationController
     session[:user_decisionNavigation] ||= Array.new(17)
     session[:user_decisionNewTools] ||= Array.new(3)
 
-    # Initialize instance variables for the view
+    # Initialize instance variabl+es for the view
     @lsd_decision = LsdDecision.new
     @lsd_checklist = LsdChecklist.list_all(I18n.locale) # Use I18n.locale for localization
 
@@ -303,7 +304,7 @@ class LsdDecisionsController < ApplicationController
   def decisionsave
     # verify if life profile has data for using the life match tool
     @hidden_tools = {}
-    LsdDecision.hidetools(@decision_id, @hidden_tools)
+    LsdDecision.hide_tools(@decision_id, @hidden_tools)
 
     @selected_save_decision = 1
     @back_url = lsd_decisions_path("/show/decisionsummary")
@@ -312,7 +313,7 @@ class LsdDecisionsController < ApplicationController
   def decisionoutcome
     # verify if life profile has data for using the life match tool
     @hidden_tools = {}
-    LsdDecision.hidetools(@decision_id, @hidden_tools)
+    LsdDecision.hide_tools(@decision_id, @hidden_tools)
   end
 
   def breadcrumb_for_decision(decisions_text, profile_text)
@@ -380,6 +381,7 @@ class LsdDecisionsController < ApplicationController
 
   # GET /lsd_decisions/1/edit
   def edit
+    
     @lsd_decision = LsdDecision.find(session[:user_decision])
     @lsd_checklist = LsdChecklist.list_all(session[:locale])
   
@@ -396,8 +398,8 @@ class LsdDecisionsController < ApplicationController
               view_context.link_to(t('Breadcrumbs.decision_profile'), "#")
   
     # Verify if life profile has data for using the life match tool
-    # @hidden_tools = {}
-    # LsdDecision.hidetools(@decision_id, @hidden_tools)
+    @hidden_tools = {}
+    LsdDecision.hide_tools(@decision_id, @hidden_tools)
   
     @simon_bubble_says = "decisionprofile"
     @decision_profile = "#"
@@ -461,9 +463,7 @@ class LsdDecisionsController < ApplicationController
 
           LsdLifeprofilehistory.create_history(lsd_decision_params[:lsd_users_id], session[:user_decision])
           LsdDecision.update_comeback("'lsd_decisions'", session[:user_decision])
-
-          if params[:commit] == "Save"
-            params[:comeback] = "1"
+          if params[:comeback] == "1"
             format.html { redirect_to lsd_decisions_path }
           else
             format.html { redirect_to new_tools_lsd_decisions_path }
@@ -1228,7 +1228,7 @@ class LsdDecisionsController < ApplicationController
   def set_tools_and_breadcrumb
     # verify if life profile has data for using the life match tool
     @hidden_tools = {}
-    LsdDecision.hidetools(@decision_id, @hidden_tools)
+    LsdDecision.hide_tools(@decision_id, @hidden_tools)
 
     @breadcrumb = breadcrumb_for_decision(@decision_name, t("Breadcrumbs.decision_resources"))
   end
@@ -1326,7 +1326,7 @@ class LsdDecisionsController < ApplicationController
 
   def set_life_match_tools
     @hidden_tools = {}
-    LsdDecision.hidetools(@decision_id, @hidden_tools)
+    LsdDecision.hide_tools(@decision_id, @hidden_tools)
     @simonBubbleSays = "decisionprofile"
   end
   # end edit method/lsd_decisions/1/edit

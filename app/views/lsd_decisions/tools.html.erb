@@ -6,19 +6,7 @@
     <div id="content_yellow">
       <div id="upcontent_orange" style="background-image: url('<%= asset_path("top-orange.jpg") %>')">
       	<div class="nav_title"><%=t 'section.Select_Tool.title_select_tools' %></div>
-				<div class="nav_buttons">
-          <%= link_to @back_url do %>
-            <%= image_tag "#{session[:locale]}/button_nav_back.gif", alt: t('navigation.back'), title: t('navigation.back_title') %>
-          <% end %>
-
-          <%= link_to "#", onclick: "$('#comeback').val(1);validate_submit();return false;" do %>
-            <%= image_tag "#{session[:locale]}/button_nav_save.gif", alt: t('navigation.come_back_later'), title: t('navigation.back_later_title') %>
-          <% end %>
-
-          <%= link_to "#", onclick: "$('#comeback').val(0);validate_submit();return false;" do %>
-            <%= image_tag "#{session[:locale]}/button_nav_next.gif", alt: t('navigation.next'), title: t('navigation.next_title') %>
-          <% end %>
-        </div>
+        <%= render partial: 'shared/nav_buttons', locals: { f: f, to_navigate: lsd_decisions_path, formethod: 'patch', redirect_url: "lsd_decisions_path" } %>
 		  </div>
       <div class="note_orangesup_back">
       <div class="space"></div>
@@ -73,7 +61,7 @@
           </tr>
         </table>
       </div>
-      
+
       <div class="note_inf_yellow-tools">
         <%= image_tag "down-yellow-tools.jpg", alt: "..", width: 639, height: 11 %>
       </div>

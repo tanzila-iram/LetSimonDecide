@@ -51,7 +51,7 @@ class LsdDecisionfactorsController < ApplicationController
 
       # verify if life profile has data for using the life match tool
       @hidden_tools = Hash.new
-      LsdDecision.hidetools(@decisionId, @hidden_tools)
+      LsdDecision.hide_tools(@decisionId, @hidden_tools)
 
       @result_set = REXML::Document.new
 
@@ -97,7 +97,7 @@ class LsdDecisionfactorsController < ApplicationController
 
     # verify if life profile has data for using the life match tool
     @hidden_tools = {}
-    LsdDecision.hidetools(@decisionId, @hidden_tools)
+    LsdDecision.hide_tools(@decisionId, @hidden_tools)
 
     @factorList = @lsd_decisionfactorData.map { |factor| factor[:id].to_s }.join("|")
 
@@ -139,7 +139,7 @@ class LsdDecisionfactorsController < ApplicationController
 
     # verify if life profile has data for using the life match tool
     @hidden_tools = {}
-    LsdDecision.hidetools(@decisionId, @hidden_tools)
+    LsdDecision.hide_tools(@decisionId, @hidden_tools)
 
     @result_set = REXML::Document.new()
 

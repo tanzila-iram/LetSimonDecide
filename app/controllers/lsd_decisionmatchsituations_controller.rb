@@ -106,7 +106,7 @@ class LsdDecisionmatchsituationsController < ApplicationController
     @simonBubbleSays = "matchsituations"
     @jQuery = "new_lsd_decisionmatchsituation"
     @hidden_tools = {}
-    LsdDecision.hidetools(@decisionId, @hidden_tools)
+    LsdDecision.hide_tools(@decisionId, @hidden_tools)
     @back_url = @count.zero? ? new_lsd_decisionmatchgoal_path : edit_lsd_decisionmatchsituation_path(@lsd_situations[@count - 1][:id])
   end
 
@@ -125,7 +125,7 @@ class LsdDecisionmatchsituationsController < ApplicationController
     @simonBubbleSays = "matchsituations"
     @jQuery = "edit_lsd_decisionmatchsituation_#{@actualSituation}"
     @hidden_tools = {}
-    LsdDecision.hidetools(@decisionId, @hidden_tools)
+    LsdDecision.hide_tools(@decisionId, @hidden_tools)
   end
 
   def process_alternatives_match(temp, situationtotal)

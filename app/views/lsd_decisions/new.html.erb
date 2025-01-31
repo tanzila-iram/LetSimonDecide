@@ -108,36 +108,17 @@ $(document).ready(() => {
 <%= form_with model: @lsd_decision, id: 'decision_form', local: true do |f| %>
   <%= hidden_field_tag :comeback, "0", id: 'comeback' %>
   <%= f.hidden_field :lsd_users_id, value: @decision_user %>
-  <div id="content_2cols">
+  <div id="content_2cols" style="background-color: #ecc013 !important; width: 750px; border-radius: 10px;">
     <div id="content_yellow">
-      <div id="upcontent_orange">
+      <div id="upcontent_orange" style="background-image: url('<%= asset_path("top-orange.jpg") %>')">
         <div class="nav_title"><%= t('section.Decision_Profile.title_decision_profile') %></div>
-          <div class="nav_buttons">
-            <!-- Back Button -->
-            <%= link_to lsd_decisions_path, class: 'button-nav-back' do %>
-              <%= image_tag "button_nav_back.gif", alt: t('navigation.back'), title: t('navigation.back_title') %>
-            <% end %>
-
-            <!-- Save Button -->
-            <%= f.submit t('navigation.come_back_later'),
-                         name: 'commit', 
-                         formmethod: 'post', 
-                         class: 'button-nav-save',
-                         params: { comeback: "1" } %>
- 
-            <!-- Next Button -->
-            <%= f.submit t('navigation.next'), 
-                         name: 'next',
-                         formmethod: 'post', 
-                         class: 'button-nav-next',
-                         params: { comeback: "0" } %>
-          </div>
+        <%= render partial: 'shared/nav_buttons', locals: { f: f, to_navigate: lsd_decisions_path, formethod: 'post', redirect_url: lsd_decisions_path } %>
         </div>
       </div>
-      <div class="note_orangesup_back">
+      <div class="note_orangesup_back" style="padding-bottom: 0px;">
         <div class="space"></div>
-        <div class="note_orangesup" style="background-image: url('<%= asset_path("top-orange4.jpg") %>')">
-          <%= t('section.Decision_Profile.txt_instructions') %><br />
+        <div class="note_orangesup" style="background-image: url('<%= asset_path("top-orange4.jpg") %>'); border-radius: 10px; padding: 15px;">  
+           <%= t('section.Decision_Profile.txt_instructions') %><br />
           <div id="helpdialog" class="jqmNotice" style="display:none;">
             <div class="jqmnTitle" style="display: flex; justify-content: space-between; align-items: center;">
               <div style="display: flex; align-items: center;">
@@ -155,7 +136,6 @@ $(document).ready(() => {
           </a>
         </div>
         <div id="endcontent_orange" style="height: 11px;">
-          <%= image_tag asset_path('down-orange.jpg'), alt: '..' %>
         </div>
       </div>
       <div class="space"></div>
@@ -234,43 +214,46 @@ $(document).ready(() => {
         <%= image_tag asset_path('down-yellow.jpg'), alt: '..', width: 720, height: 11 %>
       </div>
       <div class="space"></div>
-      <div class="note_yellow" style="background-image: url('<%= asset_path('top-yellow.jpg') %>')">
-        <table width="700" border="0" cellpadding="2" cellspacing="0">
-          <tr>
-            <td valign="top">
-              <strong><%=t 'section.Decision_Profile.title_inbox_objective' %>:</strong><br />
-              <span class="red"><%=t 'section.Decision_Profile.hlp_inbox_objective_note'%></span>
-              <br />
-                      <%= f.text_field :d_objective, 'value' => "", 'class'=>"textfield_3 with_tooltip", 'id'=>"objective", 'maxlength'=>"100", "title"=>"|"+(t 'section.Decision_Profile.hlp_inbox_objective') %>
-            </td>
-          </tr>
-        </table>
-      </div>
-      <div class="note_inf_yellow">
-        <%= image_tag 'down-yellow.jpg', alt: '..', width: 720, height: 11 %>
-      </div>
-      <div class="space"></div>
-      <div class="note_yellow" style="background-image: url('<%= asset_path('top-yellow.jpg') %>')">
-        <table width="700" border="0" cellpadding="2" cellspacing="0">
-          <tr>
-            <td width="450" valign="top">
-              <strong><%=t 'section.Decision_Profile.title_inbox_importance' %>:</strong><br /><%=t 'section.Decision_Profile.hlp_inbox_importance' %><br />
-              <span class="small_text"><%=t 'section.Decision_Profile.hlp_inbox_importance_2' %></span><br />
-              <br />
-                <table width="420" border="0" align="center" cellpadding="0" cellspacing="0">
+        <div class="note_yellow" style="background-image: url('<%= asset_path("top-yellow.jpg") %>')">
+          <table width="700" border="0" cellpadding="2" cellspacing="0">
+            <tr>
+              <td valign="top">
+                <strong><%=t 'section.Decision_Profile.title_inbox_objective' %>:</strong><br />
+                <span class="red"><%=t 'section.Decision_Profile.hlp_inbox_objective_note'%></span>
+                <br />
+                  <%= f.text_field :d_objective, 'value' => "", 'class'=>"textfield_3 with_tooltip", 'id'=>"objective", 'maxlength'=>"100", "title"=>"|"+(t 'section.Decision_Profile.hlp_inbox_objective') %>
+              </td>
+            </tr>
+          </table>
+        </div>
+        <div class="note_inf_yellow">
+          <%= image_tag 'down-yellow.jpg', alt: '..', width: 720, height: 11 %>
+        </div>
+          <div class="space"></div>
+            <div class="note_yellow" style="background-image: url('<%= asset_path("top-yellow.jpg") %>')">
+              <table width="700" border="0" cellpadding="2" cellspacing="0">
                 <tr>
-                  <td width="250" height="39" align="center" valign="middle" style="background: url(<%= image_path('background-score4.jpg') %>);">
-                    <%= image_tag 'medium_red_star.gif', onclick: "bgpos2(1,this, 2);", id: "somewhat", width: 40, height: 31, class: "stars_pointer" %>
-                    <%= image_tag 'medium_red_star.gif', onclick: "bgpos2(2,this, 1);", id: "important", width: 40, height: 31, class: "stars_pointer" %>
-                    <%= image_tag 'medium_white_star.gif', onclick: "bgpos2(3,this, 0);", id: "very", width: 40, height: 31, class: "stars_pointer" %>
-                    <%= f.hidden_field :d_importance, value: "opt_importance_important" %>
-                  </td>
-                  <td align="center">
-                    <table width="126" border="0" cellspacing="0" cellpadding="0">
+                  <td width="450" valign="top">
+                    <strong><%=t 'section.Decision_Profile.title_inbox_importance' %>:</strong><br /><%=t 'section.Decision_Profile.hlp_inbox_importance' %><br />
+                    <span class="small_text"><%=t 'section.Decision_Profile.hlp_inbox_importance_2' %></span><br />
+                    <br />
+                      <table width="420" border="0" align="center" cellpadding="0" cellspacing="0">
                       <tr>
-                        <td height="31" align="center" style="background: url(<%= image_path('background-white1.jpg') %>);">
-                          <div id="importancetxt"><%=t 'section.Decision_Profile.opt_importance_important'%>
-                          </div>
+                        <td width="250" height="39" align="center" valign="middle" style="background: url(<%= image_path('background-score4.jpg') %>);">
+                          <%= image_tag 'medium_red_star.gif', onclick: "bgpos2(1,this, 2);", id: "somewhat", width: 40, height: 31, class: "stars_pointer" %>
+                          <%= image_tag 'medium_red_star.gif', onclick: "bgpos2(2,this, 1);", id: "important", width: 40, height: 31, class: "stars_pointer" %>
+                          <%= image_tag 'medium_white_star.gif', onclick: "bgpos2(3,this, 0);", id: "very", width: 40, height: 31, class: "stars_pointer" %>
+                          <%= f.hidden_field :d_importance, value: "opt_importance_important" %>
+                        </td>
+                        <td align="center">
+                          <table width="126" border="0" cellspacing="0" cellpadding="0">
+                            <tr>
+                              <td height="31" align="center" style="background: url(<%= image_path('background-white1.jpg') %>);">
+                                <div id="importancetxt"><%=t 'section.Decision_Profile.opt_importance_important'%>
+                                </div>
+                              </td>
+                            </tr>
+                          </table>
                         </td>
                       </tr>
                     </table>
@@ -281,31 +264,23 @@ $(document).ready(() => {
                 </tr>
               </table>
             </div>
-            <div class="note_inf_yellow"><img src="/images/down-yellow.jpg" alt=".." width="720" height="10" /></div>
+            <div class="note_inf_yellow">
+              <%= image_tag 'down-yellow.jpg', alt: '..', width: 720, height: 11 %>
+            </div>
             <div class="space"></div>
-          </div>
-          <div id="endcontent_yellow">
-            
-            <div class="nav_buttons_bottom">
-            <!-- Back Button -->
-            <%= link_to lsd_decisions_path, class: 'button-nav-back' do %>
-              <%= image_tag "button_nav_back.gif", alt: t('navigation.back'), title: t('navigation.back_title') %>
-            <% end %>
-
-            <!-- Save Button -->
-            <%= f.submit t('navigation.come_back_later'), 
-                         name: 'commit', 
-                         formmethod: 'post', 
-                         class: 'button-nav-save',
-                         params: { comeback: "1" } %>
- 
-            <!-- Next Button -->
-            <%= f.submit t('navigation.next'), 
-                         name: 'next',
-                         formmethod: 'post', 
-                         class: 'button-nav-next',
-                         params: { comeback: "0" } %>
-          </div>
+              <div id="endcontent_yellow" style="border-bottom-left-radius: 9px; border-bottom-right-radius: 9px;"> 
+                <div class="nav_buttons_bottom">
+                  <%= link_to lsd_decisions_path do %>
+                    <%= image_tag "#{session[:locale]}/button_nav_back.gif", alt: t('navigation.back'), title: t('navigation.back_title') %>
+                  <% end %>
+                  <%= link_to '#', onclick: "$('#comeback').val(1); validate_submit(); return false;" do %>
+                    <%= image_tag "#{session[:locale]}/button_nav_save.gif", alt: t('navigation.come_back_later'), title: t('navigation.back_later_title') %>
+                  <% end %>
+                  <%= link_to '#', onclick: "$('#comeback').val(0); validate_submit(); return false;" do %>
+                    <%= image_tag "#{session[:locale]}/button_nav_next.gif", alt: t('navigation.next'), title: t('navigation.next_title') %>
+                  <% end %>
+                </div>
+              </div>
           </div>
         </div>
       </div>
