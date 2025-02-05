@@ -80,7 +80,11 @@ class LsdGoalsController < ApplicationController
   end
 
   def set_lsd_goal
-    @lsd_goal = LsdGoal.find(params[:id])
+    @lsd_goal = LsdGoal.find_by(id: params[:id])
+    unless @lsd_goal
+      flash[:alert] = "The requested goal does not exist."
+      redirect_to new_lsd_goal_url
+    end
   end
 
   def set_user_session_info
