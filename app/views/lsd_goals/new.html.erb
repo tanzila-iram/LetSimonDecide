@@ -39,7 +39,7 @@
           </div>
         </div>
         <div class="note_inf_orange2">
-          <%= image_tag 'down-orange2.jpg', alt: '..', width: 543, height: 11 %>
+          <%= image_tag 'down-orange2.jpg', alt: '..', width: 543, height: 12 %>
         </div>
       </div>
       <div class="content_yellow2_no_pading">
@@ -50,7 +50,7 @@
           <td>
             <%= image_tag 'icon1.gif', alt: '..', width: '32', height: '32' %>
           </td>
-          <td width="446" align="center" class="whitetextbg2" style="height:30px;">
+          <td width="446" align="center" class="whitetextbg2" style="height:30px; border-radius: 5px;">
             <%= f.text_field :g_goals, 'class'=>"textfield_1 required", 'id'=>'user_goal1', 'maxlength'=>"45" %>
           </td>
           </tr>
@@ -62,13 +62,13 @@
               <td colspan="5" align="center">
                 <div class="ui-slider-container" style="background-image: url('<%= asset_path("slider.jpg") %>')">
                   <div id="theslider-1" class="ui-slider-1 ui-slider">
-                    <div id="handler-1" class='ui-slider-handle' style="background-image: url('<%= asset_path("slider-handler.png") %>')">
-
+                    <div id="handler-1" class="ui-slider-handle" style="background-image: url('<%= asset_path("slider-handler.png") %>')">
                     </div>
                   </div>
                 </div>
               </td>
             </tr>
+
             <tr class="trhide">
               <td width="20%" align="right"><input type="radio" name="lsd_goal[g_goalprogress]" id="goalprogress_1a" value="opt_goal_progress_far" class="goal-1" /></td>
               <td width="20%" align="center"><input type="radio" name="lsd_goal[g_goalprogress]" id="goalprogress_1b" value="opt_goal_progress_justbegun" class="goal-1" /></td>
@@ -91,7 +91,7 @@
           <td width="30">
             <%= image_tag 'icon2.gif', alt: '..', width: '32', height: '32' %>
           </td>
-          <td align="center" class="whitetextbg2" style="height:30px;">          	
+          <td align="center" class="whitetextbg2" style="height:30px; border-radius: 5px;">          	
             <input name="user_goal2" type="text" class="textfield_1" id="user_goal2" maxlength="45" />
           </td>
           </tr>
@@ -131,7 +131,7 @@
           <td>
             <%= image_tag 'icon3.gif', alt: '..', width: '32', height: '32' %>
           </td>
-          <td align="center" class="whitetextbg2" style="height:30px;">
+          <td align="center" class="whitetextbg2" style="height:30px; border-radius: 5px;">
             <input name="user_goal3" type="text" class="textfield_1" id="user_goal3" maxlength="45" />
           </td>
           </tr>
@@ -171,7 +171,7 @@
           <td>
             <%= image_tag 'icon4.gif', alt: '..', width: '32', height: '32' %>
           </td>
-          <td align="center" class="whitetextbg2" style="height:30px;">
+          <td align="center" class="whitetextbg2" style="height:30px; border-radius: 5px;">
             <input name="user_goal4" type="text" class="textfield_1" id="user_goal4" maxlength="45" />
           </td>
           </tr>
@@ -211,7 +211,7 @@
           <td>
             <%= image_tag 'icon5.gif', alt: '..', width: '32', height: '32' %>
           </td>
-          <td align="center" class="whitetextbg2" style="height:30px;">
+          <td align="center" class="whitetextbg2" style="height:30px; border-radius: 5px;">
             <input name="user_goal5" type="text" class="textfield_1" id="user_goal5" maxlength="45" />
           </td>
           </tr>
@@ -251,7 +251,7 @@
           <td>
             <%= image_tag 'icon6.gif', alt: '..', width: '32', height: '32' %>
           </td>
-          <td align="center" class="whitetextbg2" style="height:30px;">
+          <td align="center" class="whitetextbg2" style="height:30px; border-radius: 5px;">
             <input name="user_goal6" type="text" class="textfield_1" id="user_goal6" maxlength="45" />
           </td>
           </tr>
@@ -332,9 +332,9 @@
 
 <div id="helplist" class="goals_helplist">  
   <div class="note_orangesup_back2">
-    <div class="note_orangesup2" style="border-radius: 10px; padding-bottom: 10px;">
-      <%= t 'section.Goals.txt_instructions_more_goals' %>
-    </div>
+    <div class="note_orangesup2" style="background-image: url('<%= asset_path("top-orange2.jpg") %>')">
+      <%= t 'section.Goals.txt_instructions_more_goals' %></div>
+    <div class="note_inf_orange2"><%= image_tag "down-orange2.jpg", alt: "..", width: 543, height: 11 %></div>
   </div>
   
   <div class="content_yellow2_no_pading">
@@ -448,6 +448,117 @@
   });
 </script>
 
+<script>
+  document.addEventListener('DOMContentLoaded', () => {
+  // Loop through sliders 1 to 6
+  for (let i = 1; i <= 6; i++) {
+    const slider = document.getElementById(`theslider-${i}`);
+    const handler = document.getElementById(`handler-${i}`);
+    const container = document.querySelector('.ui-slider-container');
+    const min = 0;
+    const max = 100;
+    const initialValue = 50;
+
+    // Set initial value
+    let currentValue = initialValue;
+
+    // Function to update the value based on the handle position
+    function updateValue(event) {
+      const rect = slider.getBoundingClientRect();
+      const offsetX = event.clientX - rect.left;
+      const percentage = Math.min(Math.max(offsetX / rect.width, 0), 1);
+      currentValue = Math.round(percentage * (max - min)) + min;
+      
+      // Update the handle's position
+      handler.style.left = `${percentage * 100}%`;
+
+      // Optional: Update any value display or handle event
+      console.log(`Slider ${i} Value:`, currentValue);
+    }
+
+    // Mouse down event to start dragging
+    handler.addEventListener('mousedown', (e) => {
+      e.preventDefault();
+      
+      // Listen for mouse move to update the slider
+      const onMouseMove = (moveEvent) => {
+        updateValue(moveEvent);
+      };
+
+      // Stop listening to mousemove when mouse is released
+      const onMouseUp = () => {
+        document.removeEventListener('mousemove', onMouseMove);
+        document.removeEventListener('mouseup', onMouseUp);
+      };
+
+      document.addEventListener('mousemove', onMouseMove);
+      document.addEventListener('mouseup', onMouseUp);
+    });
+
+    // Allow clicking on the slider to move the handle (without dragging)
+    slider.addEventListener('click', (e) => {
+      updateValue(e);
+    });
+
+    // Optionally, you can add touch events for mobile devices
+    handler.addEventListener('touchstart', (e) => {
+      e.preventDefault();
+
+      const onTouchMove = (touchEvent) => {
+        updateValue(touchEvent);
+      };
+
+      const onTouchEnd = () => {
+        document.removeEventListener('touchmove', onTouchMove);
+        document.removeEventListener('touchend', onTouchEnd);
+      };
+
+      document.addEventListener('touchmove', onTouchMove);
+      document.addEventListener('touchend', onTouchEnd);
+    });
+
+    // Set initial position and value
+    updateValue({ clientX: container.getBoundingClientRect().left + (currentValue / max) * container.offsetWidth });
+  }
+ });
+</script>
+
+<script>
+  function showHelpList(event) {
+    event.preventDefault(); // Prevent default link behavior
+
+    // Hide and update the tooltip content
+    const simonTooltip = document.getElementById('simon_tooltip');
+    if (simonTooltip) {
+      simonTooltip.style.display = 'none';
+      simonTooltip.innerHTML = '<div>' + title_2 + '</div>';
+    }
+
+    // Show the help list
+    const helpList = document.getElementById('helplist');
+    if (helpList) {
+      helpList.style.display = 'block';
+    }
+
+    // Make head content visible
+    const headContent = document.getElementById('headcontent');
+    if (headContent) {
+      headContent.style.visibility = 'visible';
+    }
+
+    // Hide the goals form
+    const goalsForm = document.getElementById('goalsform');
+    if (goalsForm) {
+      goalsForm.style.display = 'none';
+    }
+
+    // Hide the endcontent_orange2 when helplist is shown
+    const endContent = document.getElementById('endcontent_orange2');
+    if (endContent) {
+      endContent.style.display = 'none';
+    }
+  }
+</script>
 <script type="text/javascript">
   document.addEventListener("DOMContentLoaded", function () {
       // Hide elements with the class 'trhide'

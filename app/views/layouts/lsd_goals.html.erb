@@ -15,20 +15,8 @@
     <a href="#"><%= t 'Breadcrumbs.my_goals' %></a>
   </div>
 
-  <div id="content_internal" style="background-image: url('<%= asset_path("bg-content.jpg") %>');">
-    <div id="sidebar_right" style="float: right;">
-      <a href="<%= lsd_decisions_path + '/new' %>">
-        <%= image_tag "#{@locale}/decision_btn_pressed.jpg", alt: t('navigation.start_new_decision'), width: 150, height: 200, class: "hidden_item", border: 0 %>
-        <%= image_tag "#{@locale}/decision_btn_normal.jpg", alt: t('navigation.start_new_decision'), name: "decision_btn", width: 150, height: 200, id: "decision_btn", border: 0 %>
-      </a>
-      <div id="fan_facebook">
-        <fb:fan profile_id="109104300866" stream="" connections="" height="80" width="190" css="http://www.letsimondecide.com/stylesheets/facebook_style.css?1"></fb:fan>
-        <div style="font-size:8px; padding-left:10px"></div>
-        <a href="http://twitter.com/LetSimonDecide" target="_blank">
-          <%= image_tag "twitter_button.gif", alt: "simon on twitter", style: "padding-right:10px;" %>
-        </a>
-      </div>
-    </div>
+  <div id="content_internal" style="background-image: url('<%= asset_path("bg-content.jpg") %>');" >
+    <%= render 'shared/sidebar_right' %>
     <div id="menu_left" style="background-image: url('<%= asset_path("left-menu-sup.gif") %>')">
       <p class="title_menuleft"><%= t 'section.where_you_are' %></p>
       <div id="note_menu" >
@@ -62,6 +50,7 @@
     </div>
 
     <%= yield %>
+
   </div>
 
   <%= render 'shared/footer' %>
