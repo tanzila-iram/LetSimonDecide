@@ -1,17 +1,9 @@
-<script type="text/javascript">
-	var pair = 2;
-	var nalts = new Array();
-	var nchecks = new Array();
-	var curvalue = "";
-</script>
-
 <%= link_to "removedecision", "#{lsd_decisions_path}/#{@decisionId}", method: :delete, style: "display:none", id: "removeform" %>
-
-<% form_for(@lsd_decisionalternative) do |f| %>
+<%= form_with(model: @lsd_decisionalternative, local: true ) do |f| %>
   <%= hidden_field_tag :comeback, "0" %>
   <%= hidden_field_tag :count_alternatives, @count_alternatives %>
 
-  <div id="content_2cols">
+  <div id="content_2cols" data-controller="alternatives">
     <div id="content_yellow">
       <div id="upcontent_orange">
         <div class="nav_title"><%= t 'section.Alternatives.title_alternatives' %></div>
@@ -26,7 +18,9 @@
         <div class="note_orangesup"><%= t 'section.Alternatives.txt_instructions_alternatives' %><br />
           <div class="helplink">
             <% if @help_alternatives.present? && @help_alternatives.any? %>
-              <%= link_to t('section.Alternatives.txt_instructions_alternatives_link_to_help'), "#helplist", onclick: "$('#alternativeshelp').show(); helplist_display=1;" %>
+              <%= link_to t('section.Alternatives.txt_instructions_alternatives_link_to_help'),
+                  "#helplist",
+                  data: { action: "click->alternatives#toggleHelp" } %>
               &nbsp;&nbsp;&nbsp;
             <% end %>
             <img src="/images/arrow.gif" alt=".." width="5" height="9" />
@@ -40,53 +34,62 @@
 
       <div class="note_yellow">
         <table width="521" border="0" align="center" cellpadding="0" cellspacing="11">
-          <tr>
-            <td align="center"><img src="/images/icon1.gif" alt=".." width="32" height="32" /></td>
-            <td width="448" height="32" align="center" background="/images/background-factors.jpg">
-              <%= f.text_field :da_name, id: 'alternative_1', value: @val1, class: 'textfield_1 required', maxlength: 70 %>
-              <%= hidden_field_tag :alternative_list_1, 0 %>
-            </td>
-          </tr>
-          <tr>
-            <td align="center"><img src="/images/icon2.gif" alt=".." width="32" height="32" /></td>
-            <td height="32" align="center" background="/images/background-factors.jpg">
-              <%= text_field_tag :alternative2, nil, class: 'textfield_1 required', id: 'alternative_2', maxlength: 70 %>
-              <%= hidden_field_tag :alternative_list_2, 0 %>
-            </td>
-          </tr>
-          <!-- Add more rows here as needed, following the same pattern -->
+          <% (1..10).each do |i| %>
+            <tr class="pair_<%= i %>" style="display: <%= i > 1 ? 'none' : 'table-row' %>">
+              <td align="center"><%= image_tag "icon#{i}.gif", alt: "..", width: 32, height: 32 %></td>
+              <td width="448" height="32" align="center" style="background-image: url(<%= asset_path('background-factors.jpg') %>);">
+                <%= text_field_tag "alternative#{i}", nil,
+                      class: 'textfield_1 required',
+                      id: "alternative_#{i}",
+                      maxlength: 70,
+                      data: { alternatives_target: "textfield", action: "input->alternatives#textFieldChanged" } %>
+                <%= hidden_field_tag "alternative_list_#{i}", 0,
+                      data: { alternatives_target: "alternativeList" } %>
+              </td>
+            </tr>
+          <% end %>
           <tr>
             <td align="right">&nbsp;</td>
             <td height="30" align="right">
-              <%= button_tag t('section.Alternatives.btn_add_more'), class: 'button_yellow2', onclick: "$('.pair_' + pair).show(); pair++; if(pair == 10) $(this).hide();" %>
+              <%= button_tag t('section.Alternatives.btn_add_more'),id: 'btn_addmore', class: 'button_yellow2', style: "background: url(#{asset_path('button-yellow2.gif')}) no-repeat center;", type: 'button', data: { action: "click->alternatives#addAlternative" } %>
             </td>
           </tr>
 
           <% if @help_alternatives.present? && @help_alternatives.any? %>
             <tr>
               <td align="right">&nbsp;</td>
-              <td height="69" align="center" valign="middle" background="/images/background_define_your_factor.jpg">
+              <td height="69" align="center" valign="middle" style="background-image: url(<%= asset_path('background_define_your_factor.jpg') %>);">
                 <div class="space-padding1"><%= t('section.Alternatives.lbl_having_trouble') %></div>
-                <%= button_tag t('section.Factors.btn_consider_this'), class: 'button_yellow3b', id: 'showalternativeshelp' %>
+              <button id="showalternativeshelp" data-alternatives-target="helpToggle" data-action="click->alternatives#toggleHelp">
+                <%= t('section.Factors.btn_consider_this') %>
+              </button>
               </td>
             </tr>
             <tr>
               <td></td>
               <td>
-                <div id="alternativeshelp" style="display:none">
+                <div id="alternativeshelp" style="display:none" data-alternatives-target="helpContent">
                   <div class="note_yellow6_alternatives">
                     <table width="428" border="0" cellspacing="0" cellpadding="0">
                       <tr>
                         <td align="center">&nbsp;</td>
-                        <td height="20" align="left" id="helplist">
-                          <% @help_alternatives.each do |alternative| %>
-                            <% if alternative[@locale].present? %>
-                              <label>
-                                <%= check_box_tag "check_alt_#{alternative.id}", "#{alternative.id}_#{alternative[@locale]}", false, class: 'checkalternative' %>
-                                <%= alternative[@locale] %>
-                              </label>
+                        <td height="20" align="left">
+                          <div id="helplist" data-alternatives-target="helplist">
+                            <% @help_alternatives.each do |alternative| %>
+                              <% localized_value = alternative.read_attribute(session[:locale]) %>
+                              <% if localized_value.present? %>
+                                <label>
+                                  <%= check_box_tag "check_alt_#{alternative.id}",
+                                        "#{alternative.id}_#{localized_value}",
+                                        false,
+                                        class: 'checkalternative',
+                                        data: { alternatives_target: "checkbox", action: "change->alternatives#checkBoxChanged" }
+                                        %>
+                                  <%= localized_value %>
+                                </label>
+                              <% end %>
                             <% end %>
-                          <% end %>
+                          </div>
                         </td>
                         <td align="right">&nbsp;</td>
                       </tr>
@@ -94,6 +97,7 @@
                   </div>
                   <div class="endcontent_yellow_alternatives"></div>
                 </div>
+              </div>
               </td>
             </tr>
           <% end %>
@@ -112,125 +116,3 @@
     </div>
   </div>
 <% end %>
-
-<script type="text/javascript">
-	var helplist_display = 0;
-	$(document).ready(function() {
-		$('.textfield_1').focus(function() {
-			curvalue = this.value;
-		}).blur(function() {
-			if (this.value != curvalue) {
-				if (this.value != '') {
-					soptions = $('#helplist input:checkbox');
-					found = false;
-					for (i = 0; i < soptions.length; i++) {
-						option = soptions[i].value.split('_');
-						if (this.value.toLowerCase() == option[2].toLowerCase()) {
-							$(soptions[i]).attr('checked', 'checked');
-							$('#alternative_list_' + $(this).attr('id').split('_')[1]).val(option[0]);
-							nchecks.push(option[2]);
-							found = true;
-							break;
-						}
-					}
-					if (!found) {
-						salts = $(".textfield_1");
-						for (i = 0; i < salts.length; i++) {
-							if (!$(salts[i]).is('#' + $(this).attr('id'))) {
-								if (this.value.toLowerCase() == salts[i].value.toLowerCase()) {
-									alert("<%=t 'Alerts.txt_item_already_in_list' %>");
-									this.value = curvalue;
-									found = true;
-									return;
-								}
-							}
-						}
-
-						if (!found) {
-							index = $.inArray(curvalue, nalts);
-							if (index != -1)
-								nalts.splice(index, 1);
-							nalts.push(this.value);
-							$('#alternative_list_' + $(this).attr('id').split('_')[1]).val(0);
-						}
-					}
-				}
-				if (curvalue != '') {
-					index = $.inArray(curvalue, nalts);
-					if (index != -1)
-						nalts.splice(index, 1);
-					else {
-						soptions = $("#helplist :checked");
-						for (i = 0; i < soptions.length; i++) {
-							if (curvalue.toLowerCase() == soptions[i].value.toLowerCase().split('_')[2]) {
-								$(soptions[i]).removeAttr('checked');
-								if(this.value == '')
-									$('#alternative_list_' + $(this).attr('id').split('_')[1]).val('');
-								nchecks.splice($.inArray(curvalue, nchecks), 1);
-								break;
-							}
-						}
-					}
-				}
-			}
-		});
-
-		$('#helplist input:checkbox').click(function() {
-			option = this.value.split('_');
-			if(this.checked == true) {
-				if(nchecks.length + nalts.length == 10) {
-					alert('<%=t 'Alerts.txt_max_10_options' %>');
-					this.checked = false;
-				} else {
-					nchecks.push(option[2]);
-					if(Math.ceil((nchecks.length+nalts.length) / 2) >= pair) {
-						limit = Math.ceil((nchecks.length+nalts.length) / 2);
-						for(pair=2; pair<=limit; pair++) {
-							$('.pair_'+pair).show();
-						}
-						if(pair==6) $('#btn_addmore').hide();
-					}
-					tfield = $(".textfield_1[value='']").eq(0);
-					tfield.val(option[2]);
-					$('#alternative_list_'+tfield.attr('id').split('_')[1]).val(option[0]);
-				}
-			} else {
-				nchecks.splice($.inArray(option[2], nchecks), 1);
-				salts = $(".textfield_1");
-				for(i=0; i<salts.length; i++ ) {
-					if (option[2].toLowerCase() == salts[i].value.toLowerCase()) {
-						salts[i].value = "";
-						$('#alternative_list_'+$(salts[i]).attr('id').split('_')[1]).val('');
-						break;
-					}
-				}
-			}
-		});
-
-		$('#showalternativeshelp').click(function() {
-			if (helplist_display == 0) {
-				$('#alternativeshelp').show();
-				helplist_display = 1;
-			}
-			else {
-				$('#alternativeshelp').hide();
-				helplist_display = 0;
-			}
-		});
-
-		$('#endcontent_yellow').corners("bottom 9px");
-
-                //se posiciona el foco en el primer campo para escribir una alternativa
-                $('#alternative_1').focus();
-	});
-
-        function add_href(){
-
-          alt1 = $('#alternative_1').val();
-
-          dir = $('#back_link').attr("href");
-          $('#back_link').attr("href", dir+"?val1="+alt1);
-        }
-</script>
-
-

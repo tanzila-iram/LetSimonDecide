@@ -69,18 +69,18 @@ class LsdDecisionalternativesController < ApplicationController
     @user_login = session[:user_login]
     @decision_name = session[:user_decisionName]
     @decision_id = session[:user_decision]
-    checklist = LsdDecision.decision_checklist_id(@decision_id)
+    checklist = LsdDecision.decisionChecklistId(@decision_id)
 
     @help_alternatives = if checklist > 0 && LsdChecklist.has_alternative(checklist)
-                           LsdAlternative.where(lsd_checklists_id: checklist, status: "1").order(session[:locale])
+                           LsdAlternative.where(lsd_checklists_id: checklist, status: "1")
     end
 
     @lsd_decisionalternative = LsdDecisionalternative.new
     @simon_bubble_says = "alternatives_new"
     @jQuery = "new_lsd_decisionalternative"
-    @hidden_tools = LsdDecision.hidden_tools(@decision_id)
+    # @hidden_tools = LsdDecision.hidden_tools(@decision_id)
 
-    setup_search_results(checklist)
+    # setup_search_results(checklist)
 
     respond_to do |format|
       format.html
@@ -94,12 +94,12 @@ class LsdDecisionalternativesController < ApplicationController
     @decision_id = session[:user_decision]
     @simon_bubble_says = "alternatives_edit"
     @jQuery = "edit_lsd_decisionalternative_#{@decision_id}"
-    @hidden_tools = LsdDecision.hidden_tools(@decision_id)
+    # @hidden_tools = LsdDecision.hidden_tools(@decision_id)
     @back_url = new_lsd_decision_tools_path
 
-    checklist = LsdDecision.decision_checklist_id(@decision_id)
+    checklist = LsdDecision.decisionChecklistId(@decision_id)
     @help_alternatives = if checklist > 0 && LsdChecklist.has_alternative(checklist)
-                           LsdAlternative.where(lsd_checklists_id: checklist, status: "1").order(session[:locale])
+                           LsdAlternative.where(lsd_checklists_id: checklist, status: "1")
     end
 
     setup_search_results(checklist)
