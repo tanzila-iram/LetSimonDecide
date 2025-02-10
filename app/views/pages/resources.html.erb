@@ -25,7 +25,7 @@
                       <% else %>
                         <%= link_to left_resource[:name] == "foo" ? left_resource[:resource] : left_resource[:name], "http://" + left_resource[:resource].to_s, target: "_new" %>
                         <% if left_resource[:sponsor] == 1 %>
-                          <%= image_tag "/images/small_white_star.gif", alt: "sponsor", class: "with_tooltip", title: "|#{t 'pages.Resources.txt_sponsor'}" %>
+                          <%= image_tag "small_white_star.gif", alt: "sponsor", class: "with_tooltip", title: "|#{t 'pages.Resources.txt_sponsor'}" %>
                         <% end %>
                       <% end %>
                     </div>
@@ -52,7 +52,7 @@
                         <% else %>
                           <%= link_to right_resource[:name] == "foo" ? right_resource[:resource] : right_resource[:name], "http://" + right_resource[:resource].to_s, target: "_new" %>
                           <% if right_resource[:sponsor] == 1 %>
-                            <%= image_tag "/images/small_white_star.gif", alt: "sponsor", class: "with_tooltip", title: "|#{t 'pages.Resources.txt_sponsor'}" %>
+                            <%= image_tag "small_white_star.gif", alt: "sponsor", class: "with_tooltip", title: "|#{t 'pages.Resources.txt_sponsor'}" %>
                           <% end %>
                         <% end %>
                       </div>
@@ -83,7 +83,7 @@
                 <div class="text_wrapper">
                   <%= link_to fres[:name].to_s, "http://" + fres[:resource].to_s, target: "_new" %>
                   <% if fres[:sponsor] == 1 %>
-                    <%= image_tag "/images/small_white_star.gif", alt: "sponsor", class: "with_tooltip", title: "|#{t 'pages.Resources.txt_sponsor'}" %>
+                    <%= image_tag "small_white_star.gif", alt: "sponsor", class: "with_tooltip", title: "|#{t 'pages.Resources.txt_sponsor'}" %>
                   <% end %>
                 </div>
               <% end %>
