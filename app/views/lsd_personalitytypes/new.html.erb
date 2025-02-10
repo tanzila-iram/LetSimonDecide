@@ -21,6 +21,7 @@
       <div class="note_orangesup2" style="background-image: url('<%= asset_path("top-orange2.jpg") %>')">
         <%= t 'section.Situation.txt_instructions_your_current_situation' %><br />
         <div class="helplink">
+          <%= link_to "#{t 'section.Personality.btn_need_help_defining_your_personality'}", lsd_personalitytypes_path+"/new/helplist" %>
           <%= image_tag('arrow.gif', alt: '..', width: 5, height: 9) %>
           <%= link_to t('Breadcrumbs.help'), '#', class: 'lnk_helpbox', id: 'lnk_help' %>
         </div>
@@ -185,81 +186,72 @@
 
 <% end %>
 
-<script type="text/javascript">
-  document.addEventListener('DOMContentLoaded', function () {
-    // Hide elements with class 'trhide' on page load
-    document.querySelectorAll('.trhide').forEach(function (el) {
-      el.style.display = 'none';
+<script>
+    var backgroundImagePath = "<%= asset_path('background-icons.gif') %>";
+  document.addEventListener("DOMContentLoaded", function () {
+      const draggableItems = document.querySelectorAll(".draggableitem");
+      const dropContainers = document.querySelectorAll(".dropcontainer");
+      const trHideElements = document.querySelectorAll('.trhide');
+
+    // Loop through the selected elements and set their display style to 'none'
+    trHideElements.forEach(function(element) {
+        element.style.display = 'none';
     });
 
-    // Initialize draggable functionality for elements with class 'draggableitem'
-    $(".draggableitem").draggable({
-      helper: function () {
-        // Clone the dragged item and create a helper element
-        const clone = $(this).clone();
-        clone.css({
-          width: $(this).width(),
-          height: $(this).height(),
-        });
-        return clone;
-      },
-      start: function (event, ui) {
-        // Ensure the helper has absolute positioning
-        ui.helper.css('position', 'absolute');
-      },
-      drag: function (event, ui) {
-        // Adjust the helper's position to follow the cursor exactly
-        ui.position.left = event.clientX - ui.helper.width() / 2;
-        ui.position.top = event.clientY - ui.helper.height() / 2;
-      },
-    });
 
-    // Initialize droppable functionality for elements with class 'dropcontainer'
-    $(".dropcontainer").droppable({
-      accept: ".draggableitem",
-      activeClass: 'dropcontainer-active',
-      hoverClass: 'dropcontainer-hover',
-      drop: function (ev, ui) {
-        const droppedItemId = $(ui.draggable).attr('id');
-        const imgSrc = `/images/icon-big-${droppedItemId}.gif`;
+      draggableItems.forEach(item => {
+          item.setAttribute("draggable", "true");
 
-        if ($(this).is('#cont_dominant')) {
-          $(this).html(`<img src='${imgSrc}' alt='dominant' />`);
-          $("#dominanttype").val(droppedItemId);
+          item.addEventListener("dragstart", function (event) {
+              event.dataTransfer.setData("id", event.target.id);
+              event.dataTransfer.setData("text/plain", event.target.src);
+          });
+      });
 
-          // Reset the alternative type if it matches the dominant type
-          if ($('#alternativetype').val() === droppedItemId) {
-            $('#cont_alternative').html("");
-            $("#alternativetype").val('');
-          }
-        } else {
-          $(this).html(`<img src='${imgSrc}' alt='alternative' />`);
-          $("#alternativetype").val(droppedItemId);
+      dropContainers.forEach(container => {
+          container.addEventListener("dragover", function (event) {
+              event.preventDefault();
+          });
 
-          // Reset the dominant type if it matches the alternative type
-          if ($('#dominanttype').val() === droppedItemId) {
-            $('#cont_dominant').html("");
-            $("#dominanttype").val('');
-          }
-        }
-      },
-    });
+          container.addEventListener("drop", function (event) {
+              event.preventDefault();
+              const droppedItemId = event.dataTransfer.getData("id");
 
-    // Rails i18n translation for help dialog (use data attributes for dynamic content)
-    const helpDialogText = document.getElementById('helpdialog').dataset.translation;
-    document.querySelector('#helpdialog p').innerHTML = helpDialogText;
+              if (!droppedItemId) return;
+
+              let imgSrc = event.dataTransfer.getData("text/plain");
+
+              // Clear previous content
+              container.innerHTML = "";
+
+              // Remove background image
+              container.style.backgroundImage = "none";
+
+              // Create image element
+              const img = document.createElement("img");
+              img.src = imgSrc;
+              img.alt = droppedItemId;
+              img.style.width = "100%";
+              img.style.height = "100%";
+
+              container.appendChild(img);
+
+              if (container.id === "cont_dominant") {
+                  document.getElementById("dominanttype").value = droppedItemId;
+
+                  if (document.getElementById("alternativetype").value === droppedItemId) {
+                      document.getElementById("cont_alternative").innerHTML = "";
+                      document.getElementById("alternativetype").value = "";
+                      document.getElementById("cont_alternative").style.backgroundImage = "url('" + backgroundImagePath + "')";                  }
+              } else {
+                  document.getElementById("alternativetype").value = droppedItemId;
+
+                  if (document.getElementById("dominanttype").value === droppedItemId) {
+                      document.getElementById("cont_dominant").innerHTML = "";
+                      document.getElementById("dominanttype").value = "";
+                      document.getElementById("cont_dominant").style.backgroundImage = "url('" + backgroundImagePath + "')";                  }
+              }
+          });
+      });
   });
-
-  // Validate the form submission to ensure both personality types are selected
-  function validateSubmit() {
-    const dominantType = document.getElementById('dominanttype').value;
-    const alternativeType = document.getElementById('alternativetype').value;
-
-    if (dominantType && alternativeType) {
-      document.getElementById('new_lsd_personalitytype').submit();
-    } else {
-      alert(document.getElementById('new_lsd_personalitytype').dataset.alertMessage);
-    }
-    return false;
-  }
 </script>
