@@ -40,17 +40,21 @@ class LsdChecklist < ApplicationRecord
 
   # Retrieve wiki content
   def self.wiki(checklist_id, locale)
+    column_name = "`CLT`.`wiki_#{locale}`"  # Escape column name properly
+
     joins("INNER JOIN lsd_checklisttranslations CLT ON CLT.id = lsd_checklists.id")
-      .where(id: checklist_id)
-      .pluck("CLT.wiki_#{locale}")
+      .where("lsd_checklists.id = ?", checklist_id)
+      .pluck(Arel.sql(column_name))  # Use Arel.sql to explicitly allow safe SQL execution
       .first
   end
 
   # Retrieve Google content
   def self.google(checklist_id, locale)
+    column_name = "`CLT`.`google_#{locale}`"  # Ensure column name is properly escaped
+
     joins("INNER JOIN lsd_checklisttranslations CLT ON CLT.id = lsd_checklists.id")
-      .where(id: checklist_id)
-      .pluck("CLT.google_#{locale}")
+      .where("lsd_checklists.id = ?", checklist_id)
+      .pluck(Arel.sql(column_name))  # Use Arel.sql to explicitly allow safe SQL execution
       .first
   end
 

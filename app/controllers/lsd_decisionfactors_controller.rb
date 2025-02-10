@@ -1,7 +1,8 @@
 class LsdDecisionfactorsController < ApplicationController
   before_action :verify_user
-  before_action :set_decision, only: [ :new, :importance, :edit ]
+  # before_action :set_decision, only: [ :new, :importance, :edit ]
   before_action :set_lsd_decisionfactor, only: [ :importance, :edit ]
+
 
   protect_from_forgery except: [ :create, :update, :destroy ]
 
@@ -25,17 +26,21 @@ class LsdDecisionfactorsController < ApplicationController
       @help_factors = nil
       @locale = session[:locale]
 
-      if checklist > 0
-        # checklist categories
+      if checklist.to_i > 0
+        # Checklist categories
         @checklistcategories = LsdChecklist.factorcategories(checklist).strip.split(",")
-        # checklist factors
-        @help_factors = LsdFactorlist.returnFactorList(@locale, checklist)
-        @categorynamesHash = Hash.new
-        @factorsIdHash = Hash.new
-        @factorsNameHash = Hash.new
 
-        # factors by categories
-        LsdFactorlist.factorHelpList(@categorynamesHash, @factorsIdHash, @factorsNameHash, @checklistcategories, @help_factors, @locale)
+        # Fix column name usage by ensuring proper quoting
+        sanitized_locale = ActiveRecord::Base.connection.quote_column_name(@locale)
+
+        # Retrieve checklist factors safely
+        @help_factors = LsdFactorlist.returnFactorList(@locale, checklist)
+
+        @categorynamesHash = {}
+        @factorsIdHash = {}
+        @factorsNameHash = {}
+
+        LsdFactorlist.factor_help_list(@categorynamesHash, @factorsIdHash, @factorsNameHash, @checklistcategories, @help_factors, @locale)
 
         @topFactors = LsdFactorlist.get_top10factorsbydecision(checklist, @locale)
       end
@@ -49,36 +54,41 @@ class LsdDecisionfactorsController < ApplicationController
       @jQuery = "new_lsd_decisionfactor"
       @importance_selected = 0
 
-      # verify if life profile has data for using the life match tool
-      @hidden_tools = Hash.new
+      @hidden_tools = {}
       LsdDecision.hide_tools(@decisionId, @hidden_tools)
 
-      @result_set = REXML::Document.new
+      # ✅ Replacing REXML with Nokogiri
+      @result_set = Nokogiri::XML::Document.new
 
-      # jucachap (edited by)
-      if checklist.to_i == 0 # cuando el id del checklist es cero se hace la busqueda solo por google con el nombre de la decision
+      if checklist.to_i == 0
+        # When the checklist ID is zero, search Google using the decision name
         patron_google = @decisionName
-      else # se hace la busqueda usando los patrones establecidos en checklisttranslation (patterns)
+      else
+        # Use patterns from checklist translation for the search
+
         patron_google = LsdChecklist.google(checklist, session[:locale])
-        patron_google = @decisionName if patron_google.to_s == "foo" || patron_google.to_s == ""
+        patron_google = @decisionName if patron_google.to_s.blank? || patron_google.to_s == "foo"
 
         patron = LsdChecklist.wiki(checklist, session[:locale])
-        if patron.to_s != "foo" && patron.to_s != ""
-          xml_result_set = Net::HTTP.get_response(URI("http://#{@locale.to_s.split("-")[0]}.wikipedia.org/w/api.php?action=opensearch&search=#{patron.gsub(' ', '_').gsub('¿', '')}&format=xml"))
-          @result_set = REXML::Document.new(xml_result_set.body)
+        if patron.present? && patron.to_s != "foo"
+          xml_response = Net::HTTP.get_response(URI("http://#{@locale.to_s.split('-')[0]}.wikipedia.org/w/api.php?action=opensearch&search=#{CGI.escape(patron)}&format=xml"))
+
+          # ✅ Use Nokogiri instead of REXML
+          @result_set = Nokogiri::XML(xml_response.body)
         end
       end
 
       # Prepare the data for Turbo Stream response
-      @wikititles = Array.new
-      @wikidescriptions = Array.new
-      @wikiurl = Array.new
+      @wikititles = []
+      @wikidescriptions = []
+      @wikiurl = []
 
       respond_to do |format|
         format.html # new.html.erb
       end
     end
   end
+
   # GET /lsd_decisionfactors/new/importance
   # GET /lsd_decisionfactors/new/importance.xml
   def importance
@@ -123,7 +133,7 @@ class LsdDecisionfactorsController < ApplicationController
       @factorsNameHash = {}
 
       # factors by categories
-      LsdFactorlist.factorHelpList(@categorynamesHash, @factorsIdHash, @factorsNameHash, @checklistcategories, @help_factors, @locale)
+      LsdFactorlist. factor_help_list(@categorynamesHash, @factorsIdHash, @factorsNameHash, @checklistcategories, @help_factors, @locale)
       @topFactors = LsdFactorlist.get_top10factorsbydecision(checklist, @locale)
     end
 

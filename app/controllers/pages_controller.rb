@@ -380,7 +380,7 @@ class PagesController < ApplicationController
         @factorsIdHash = {}
         @factorsNameHash = {}
 
-        LsdFactorlist.factorHelpList(@categorynamesHash, @factorsIdHash, @factorsNameHash, @checklistcategories, @factors, @locale)
+        LsdFactorlist. factor_help_list(@categorynamesHash, @factorsIdHash, @factorsNameHash, @checklistcategories, @factors, @locale)
 
         json_factors = @checklistcategories.map do |category|
           { id: category, name: @categorynamesHash[category] }

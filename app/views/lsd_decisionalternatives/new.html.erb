@@ -8,9 +8,13 @@
       <div id="upcontent_orange">
         <div class="nav_title"><%= t 'section.Alternatives.title_alternatives' %></div>
         <div class="nav_buttons">
-          <%= link_to image_tag("/images/#{session[:locale]}/button_nav_back.gif", alt: t('navigation.back'), title: t('navigation.back_title')), lsd_decisions_path("/new/tools") %>
-          <%= link_to image_tag("/images/#{session[:locale]}/button_nav_save.gif", alt: t('navigation.come_back_later'), title: t('navigation.back_later_title')), '#', onclick: "$('#comeback').val(1); validate_submit(); return false;" %>
-          <%= link_to image_tag("/images/#{session[:locale]}/button_nav_next.gif", alt: t('navigation.next'), title: t('navigation.next_title')), '#', onclick: "$('#comeback').val(0); validate_submit(); return false;" %>
+        <%= render partial: 'shared/nav_buttons', locals: {
+          f: f,
+          to_navigate: lsd_decisions_path,
+          formethod: 'get',
+          redirect_url: new_lsd_decisionfactor_path,
+          back_url: lsd_decisions_path+"/new/tools"
+      } %>
         </div>
       </div>
       <div class="note_orangesup_back">

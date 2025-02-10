@@ -1,5 +1,5 @@
 <div class="nav_buttons" style="display: flex; justify-content: center; align-items: center; gap: 0;">
-  <%= link_to "#{to_navigate}" do %>
+<%= link_to "#{back_url}" do %>
     <%= image_tag "#{session[:locale]}/button_nav_back.gif", alt: t('navigation.back'), title: t('navigation.back_title'), style: "margin: 0; padding: 0;" %>
   <% end %>
   <%= f.submit 'Save',

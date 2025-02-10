@@ -14,17 +14,17 @@ class LsdDecisionfactor < ApplicationRecord
 
   # Count records for a given decision
   def self.count_records(decisionid)
-    where(lsd_decision_id: decisionid).count
+    where(lsd_decisions_id: decisionid).count
   end
 
   # Fetch factor IDs for a given decision
   def self.factorsId(decisionid)
-    where(lsd_decision_id: decisionid).pluck(:id)
+    where(lsd_decisions_id: decisionid).pluck(:id)
   end
 
   # List all factors ordered by importance
   def self.list_all(decisionid)
-    where(lsd_decision_id: decisionid).ordered_by_importance
+    where(lsd_decisions_id: decisionid).ordered_by_importance
   end
 
   # Update importance for the selected factor
@@ -34,14 +34,14 @@ class LsdDecisionfactor < ApplicationRecord
 
   # Reduce the importance value (-1) for all factors' decision
   def self.updateimportancevalues(decision_id, importance_deleted)
-    where(lsd_decision_id: decision_id)
+    where(lsd_decisions_id: decision_id)
       .where("df_importance > ?", importance_deleted)
       .update_all("df_importance = df_importance - 1")
   end
 
   # Retrieve the list of factor IDs and names from the DB
   def self.getActualDBFactors(decision_id)
-    factors = where(lsd_decision_id: decision_id).pluck(:id, :df_name)
+    factors = where(lsd_decisions_id: decision_id).pluck(:id, :df_name)
     { "id" => factors.map(&:first), "name" => factors.map(&:second) }
   end
 

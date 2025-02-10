@@ -112,7 +112,7 @@ $(document).ready(() => {
     <div id="content_yellow">
       <div id="upcontent_orange" style="background-image: url('<%= asset_path("top-orange.jpg") %>')">
         <div class="nav_title"><%= t('section.Decision_Profile.title_decision_profile') %></div>
-        <%= render partial: 'shared/nav_buttons', locals: { f: f, to_navigate: lsd_decisions_path, formethod: 'post', redirect_url: lsd_decisions_path } %>
+        <%= render partial: 'shared/nav_buttons', locals: { f: f, to_navigate: lsd_decisions_path, formethod: 'post', redirect_url: lsd_decisions_path, back_url: @back_url } %>
         </div>
       </div>
       <div class="note_orangesup_back" style="padding-bottom: 0px;">
