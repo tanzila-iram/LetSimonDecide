@@ -1,5 +1,5 @@
 <%= javascript_tag "var AUTH_TOKEN = #{form_authenticity_token.inspect};" if protect_against_forgery? %>
-
+<%= render 'shared/sidebar_right' %>
 <div id="content_home_left">
   <div id="content_gray">
     <table width="690" border="0" align="center" cellpadding="0" cellspacing="0">

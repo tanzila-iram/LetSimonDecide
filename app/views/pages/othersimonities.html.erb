@@ -1,3 +1,4 @@
+  <%= render 'shared/sidebar_right' %>
 <div id="content_home_left">
   <div id="content_green">
     <div id="upcontent_green" style="background-image: url('<%= asset_path('top-green.jpg') %>');">
@@ -8,11 +9,11 @@
       <table style="width: 660px; border: 0; margin: 0 auto; cellpadding: 0; cellspacing: 0;">
         <% @lsd_testimonials.each do |testimonial| %>
           <tr>
-            <td class="opinion_others_border" style="padding: 10px 0;">
+            <td class="opinion_others_border" style="font-style:italic; font-size:14px; ">
               <br />
               <table style="width: 660px; border: 0; cellspacing: 0; cellpadding: 0;">
                 <tr>
-                  <td><%= testimonial.t_testimonial %></td>
+                  <td><%= testimonial.t_testimonial.html_safe %></td>
                 </tr>
               </table>
               <table style="width: 660px; border: 0; cellspacing: 0; cellpadding: 0;">
