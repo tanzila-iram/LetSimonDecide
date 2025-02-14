@@ -27,7 +27,7 @@ class LsdFactorlist < ApplicationRecord
       .select(:id, :lsd_factorcategories_ids, column_arel)
       .order(column_arel)
   end
-  
+
 
   def self.returnFactorList_ws(locale, checklist)
     # column_arel = Arel.sql("`#{locale}`")
@@ -46,41 +46,47 @@ class LsdFactorlist < ApplicationRecord
       .order(locale => :asc)
   end
 
-  def self.factor_help_list(categorynames_hash, factors_id_hash, factors_name_hash, checklistcategories, help_factors, language)
-    categories = get_factor_categories_names(checklistcategories, language)
+  def self.factor_help_list(categorynames_hash, factors_id_hash, factors_name_hash, checklist_categories, help_factors, language)
+    categories = get_factor_categories_names(checklist_categories, language)
+
     categories.each do |category|
-      categorynames_hash[category[:id].to_s] = category[language]
-      factors_id_hash[category[:id].to_s] = ""
-      factors_name_hash[category[:id].to_s] = ""
+      categorynames_hash[category.id.to_s] = category[language.to_sym]
+      factors_id_hash[category.id.to_s] = ""
+      factors_name_hash[category.id.to_s] = ""
     end
 
-    column = ActiveRecord::Base.connection.quote_column_name(language)  # Properly escape column
+    # help_factors is the checklist factors
     help_factors.each do |factor|
-      factor.lsd_factorcategories_ids.strip.split(" ").each do |category|
-        if factors_id_hash[category.to_s].present?
-          factors_id_hash[category.to_s] += ";#{factor.id}"
-          factors_name_hash[category.to_s] += "_&&_#{factor[language]}"  # Use language as a string
+      factor_categories_ids = factor.lsd_factorcategories_ids.to_s.strip.split(" ")
+
+      factor_categories_ids.each do |category_id|
+        if factors_id_hash[category_id]
+          factors_id_hash[category_id] += ";#{factor.id}"
+          factors_name_hash[category_id] += "_&&_#{factor[language.to_sym]}"
         end
       end
     end
   end
-  
+
   def self.get_factor_categories_names(categories, language)
-    where(id: categories)
-      .pluck(:id,  Arel.sql("`#{language}`"))  # Alias column as 'localized_name'
-      .map { |id, name| { id: id, language => name } }
+    column_name = Arel.sql("`#{language}`") # ✅ Safe reference
+    LsdFactorCategory.where(id: categories).select(:id, column_name) # ✅ Returns objects instead of arrays
   end
-  
 
   def self.get_top10factorsbydecision(checklist, locale)
-    joins(:lsd_decisionfactors)
-      .joins("INNER JOIN lsd_decisions ON lsd_decisionfactors.lsd_decisions_id = lsd_decisions.id")
-      .where(status: '1')
-      .where(lsd_decisions: { lsd_checklist_id: checklist, d_language: locale })
-      .group("lsd_factorlists.id")
-      .select("COUNT(lsd_factorlists.id) AS total, lsd_factorlists.id, ANY_VALUE(lsd_decisionfactors.df_name) AS df_name")
-      .order(Arel.sql("total DESC"))
-      .limit(10)
+    LsdFactorlist
+      .select("lsd_factorlists.id, MAX(lsd_decisionfactors.df_name) AS df_name")  # ✅ Include df_name
+      .joins("INNER JOIN lsd_decisionfactors
+                 ON lsd_factorlists.id = lsd_decisionfactors.lsd_decisionfactorlist_id")
+      .joins("INNER JOIN lsd_decisions
+                 ON lsd_decisionfactors.lsd_decisions_id = lsd_decisions.id")
+      .where("lsd_factorlists.status = ?
+              AND lsd_decisions.lsd_checklist_id = ?
+              AND lsd_decisions.d_language = ?",
+             '1', checklist.to_i, locale)
+      .group("lsd_factorlists.id")  # ✅ Correct grouping
+      .order("COUNT(lsd_decisionfactors.id) DESC")  # ✅ Order by occurrence
+      .limit(5)
   end
 
   def self.get_factors_iphone_ws(checklist, locale)
