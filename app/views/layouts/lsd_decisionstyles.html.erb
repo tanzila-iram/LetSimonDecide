@@ -67,6 +67,9 @@
 </div>
 
 <%= render 'shared/footer' %>
+  <% if !session[:user_id].nil? %>
+    <%= render 'shared/generic_email' %>
+  <% end %>
 
 <div class="errorExplanation" id="alert_gemail"><h2><%=t 'bottombar.title_generic_email'%></h2><p></p></div>
 
