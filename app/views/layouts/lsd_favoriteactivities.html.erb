@@ -4,6 +4,7 @@
 <meta http-equiv="Content-Type" content="text/html; charset=utf-8" />
 <title>Let Simon Decide</title>
 <%= stylesheet_link_tag 'style' %>
+<%= javascript_importmap_tags %>
 
 </head>
 <body>
@@ -68,12 +69,16 @@
 
 <div class="errorExplanation" id="alert_gemail"><h2><%=t 'bottombar.title_generic_email'%></h2><p></p></div>
 
-<div id="helpdialog" class="jqmNotice" style="display:none">
-    <div class="jqmnTitle jqDrag"><h3><%=t 'Helpdialog.help' %></h3></div>
-	<div class="jqmnContent">
-		<p><%=t 'Helpdialog.activities' %></p>
-	</div>
-	<img src="/images/close_icon.png" alt="close" class="jqmClose" />
+<div id="helpdialog" class="jqmNotice jqmID3" style="display:none; background-image: url('<%= asset_path("bg_help1.jpg") %>'); top:436px; margin-left: 500px;">
+  <div class="jqmnTitle" style="display: flex; justify-content: space-between; align-items: center;">
+    <div style="display: flex; align-items: center;">
+      <h3 style="margin-right: 10px;">Help</h3>
+    </div>
+    <%= image_tag asset_path('close_icon.png'), alt: 'close', id: 'helpCloseBtn', style: 'cursor: pointer;' %>
+  </div>
+  <div class="jqmnContent">
+    <p><%= t('Helpdialog.activities') %></p>
+  </div>
 </div>
 
 <div id="generic_email" class="jqmNotice" style="display:none">
