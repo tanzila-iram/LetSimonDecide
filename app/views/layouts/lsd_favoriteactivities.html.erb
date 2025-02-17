@@ -36,7 +36,9 @@
         <li><%= link_to "#{t 'section.Goals.title_your_goals'}", lsd_goals_path + '/new' %></li>
         <li><%= link_to "#{t 'section.Situation.title_your_current_situation'}", lsd_currentsituations_path + '/new' %></li>
         <li><%= link_to "#{t 'section.Personality.title_your_personality_type'}", lsd_personalitytypes_path + '/new' %></li>
-        <li class="liselected"><%= link_to "#{t 'section.Activities.title_your_favorite_activities'}", lsd_favoriteactivities_path + '/new' %></li>
+        <li class="liselected" style="background-image: url('<%= asset_path("bullet.gif") %>')">
+          <%= link_to "#{t 'section.Activities.title_your_favorite_activities'}", lsd_favoriteactivities_path + '/new' %>
+        </li>
         <li><%= link_to "#{t 'section.Decision_Style.title_your_decision_style'}", lsd_decisionstyles_path + '/new' %></li>
         <li><%= link_to "#{t 'section.Life_Profile.title_life_profile_summary'}", lsd_lifeprofiles_path + '/show' %></li>        
       </ul>

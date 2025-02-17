@@ -42,7 +42,7 @@
         <li>
           <%= link_to "#{t 'section.Activities.title_your_favorite_activities'}", lsd_favoriteactivities_path + "/#{session[:user_id]}/edit" %>
         </li>
-        <li class="liselected">
+        <li class="liselected" style="background-image: url('<%= asset_path("bullet.gif") %>')">
           <%= link_to "#{t 'section.Decision_Style.title_your_decision_style'}", lsd_decisionstyles_path + '/new' %>
         </li>
         <li>

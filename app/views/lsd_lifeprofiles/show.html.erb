@@ -25,7 +25,6 @@
     
     <div class="subtitle_yellow2">
       <%= t('section.Goals.title_your_goals') %>
-      <input type="button" name="button2" id="lnk_tip" class="button_print_life_profile_summary" value="<%= t('navigation.btn_email') %>" />
     </div>
     <div class="space_small"></div>
 
@@ -131,7 +130,7 @@
             <% if File.exist?("#{Rails.root}/public/#{dominant_image_path}") %>
               <%= image_tag(asset_path(dominant_image_path), style: 'width: 71px; height: 71px;') %>
             <% else %>
-              <%= image_tag('icon-small-chk_lion.gif', alt: 'Placeholder Image', style: 'width: 71px; height: 71px;') %>
+              <%= image_tag 'placeholder1.png', alt: 'Placeholder Image', style: 'border-radius: 6px; width: 71px; height: 71px;' %>
             <% end %>
           </td>
           <td style="width: 80px; text-align: right; vertical-align: top;">
@@ -140,7 +139,7 @@
             <% if File.exist?("#{Rails.root}/public/#{alternative_image_path}") %>
               <%= image_tag(asset_path(alternative_image_path), style: 'width: 71px; height: 71px;') %>
             <% else %>
-              <%= image_tag('icon-small-chk_bear.gif', alt: 'Placeholder Image', style: 'width: 71px; height: 71px;') %>
+              <%= image_tag 'placeholder1.png', alt: 'Placeholder Image', style: 'border-radius: 6px; width: 71px; height: 71px;' %>
             <% end %>
           </td>
         </tr>
