@@ -62,14 +62,13 @@
       <table style="width: 513px; border: none;">
         <tr>
           <td style="text-align: left; vertical-align: top;">
-            <% if @cs&.empty? %>
-              <% noemail += 1 %>
-              <%= link_to t('section.Situation.lnk_complete_my_current_situation'), @situation_link %>
-            <% else %>
-              <% @cs&.each do |situation| %>
-                <%= "#{situation.cs_currentsituation}<br />" %>
+            <% if @lsd_currentsituation&.any? %>
+              <% @lsd_currentsituation.each do |situation| %>
+                <div><%= situation.cs_currentsituation %></div>
               <% end %>
-              <%= link_to t('navigation.update'), @situation_link %>
+              <div><%= link_to t('navigation.update'), @situation_link %></div>
+            <% else %>
+              <div><%= link_to t('section.Situation.lnk_complete_my_current_situation'), @situation_link %></div>
             <% end %>
           </td>
           <td style="width: 80px; text-align: right; vertical-align: top;">

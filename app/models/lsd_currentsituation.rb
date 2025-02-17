@@ -1,7 +1,7 @@
 class LsdCurrentsituation < ApplicationRecord
   # Association with LsdUser model (assuming LsdUser exists)
-  belongs_to :lsd_user
-  has_many :lsd_decisionmatchsituations, dependent: :destroy
+    belongs_to :lsd_user, foreign_key: 'lsd_users_id'
+    has_many :lsd_decisionmatchsituations, dependent: :destroy
 
   # Validations
   validates :cs_currentsituation, :cs_importancelevel, presence: true

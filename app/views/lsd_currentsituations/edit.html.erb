@@ -1,82 +1,76 @@
-<%= form_with url: lsd_currentsituations_path(@user_id), 
-    method: :put, 
+<%= form_with url: lsd_currentsituation_path(@user_id), 
     class: "edit_lsd_currentsituation", 
-    id: "edit_lsd_currentsituation_#{@user_id}" do |f| %>
-  <%= hidden_field_tag :comeback, "0", id: "comeback" %>
-  <%= hidden_field_tag "lsd_currentsituation[cs_currentsituation]" %>
+    id: "edit_lsd_currentsituation_#{@user_id}", 
+    method: :put do |f| %>
+  <%= hidden_field_tag :comeback, "0" %>
+  <input type="hidden" name="lsd_currentsituation[cs_currentsituation]" />
 
-  <div id="content_none" style="border-radius: 10px; background-color: #ECC013;">
+  <div id="content_none">
     <!-- Orange Content -->
     <div id="upcontent_orange2" style="background-image: url('<%= asset_path("top-orange3.jpg") %>')">
       <div class="nav_title"><%= t 'section.Situation.title_your_current_situation' %></div>
-      <div class="nav_buttons">
-       <%= link_to '#', onclick: "$('#comeback').val(1);validate_submit();return false;" do %>
-          <%= image_tag("#{session[:locale]}/button_nav_save.gif", alt: t('navigation.come_back_later'), title: t('navigation.back_later_title')) %>
-        <% end %>
-      </div>
+        <div class="nav_buttons">
+          <%= f.submit 'Save',
+            name: 'commit',
+            class: 'button-nav-save',
+            style: "background: url(#{asset_path("#{session[:locale]}/button_nav_save_r.gif")}) no-repeat center;
+              border: none;
+              margin: 0;
+              padding: 0;
+              width: 70px; /* Adjust width to match image size */
+              height: 27px; /* Adjust height to match image size */;
+              text-indent: -9999px;" 
+          %>
+        </div>
     </div>
 
     <!-- Orange Note -->
     <div class="note_orangesup_back2">
-      <div class="note_orangesup2" style="background-image: url('<%= asset_path("top-orange2.jpg") %>')">
+      <div class="note_orangesup2" style="border-radius:10px;">
         <%= t 'section.Situation.txt_instructions_your_current_situation' %>
         <div class="helplink">
-          <%= image_tag("arrow.gif", alt: "..", width: 5, height: 9) %>
-          <%= link_to t('Breadcrumbs.help'), "#", class: "lnk_helpbox", id: "lnk_help" %>
+            <%= image_tag "arrow.gif", alt: "..", width: 5, height: 9 %>
+          <a href="#" class="lnk_helpbox" id="lnk_help"><%= t 'Breadcrumbs.help' %></a>
         </div>
-      </div>
-      <div class="note_inf_orange2">
-        <%= image_tag("down-orange2.jpg", alt: "..", width: 543, height: 11) %>
       </div>
     </div>
 
     <!-- Yellow Content -->
-    <div class="content_yellow2_no_padding" style="background-color: #ECC013;">
+    <div class="content_yellow2_no_pading">
       <div class="space_small"></div>
-      <div class="note_yellow2" style="border-radius: 10px;">
-        <table class="current-situations" align="center" cellspacing="2" style="padding-bottom: 10px;">
-            <% i = 0 %>
-            <% @actual_situations = "" %>
-
-            <% if @lsd_currentsituation.present? %>
-              <% @lsd_currentsituation.each_with_index do |currentsituation, index| %>
-                <% i += 1 %>
-                <% @actual_situations += "|#{currentsituation.id}" %>
-                <tr>
-                  <td align="center">
-                    <%= image_tag("icon#{i}.gif", alt: "..", width: 32, height: 32) %>
-                  </td>
-                  <td align="center">
-                    <div class="current_situation2" style="background-image: url('<%= asset_path("background-situation.gif") %>')">
-                      <%= text_field_tag "lsd_currentsituation_#{currentsituation.id}", 
-                        currentsituation.cs_currentsituation, 
-                        id: "#{i}", 
-                        class: "textfield_4", 
-                        size: 30, 
-                        maxlength: 50 %>
-                    </div>
-                  </td>
-                </tr>
-              <% end %>
-            <% end %>
-            <!-- Ensure at least 3 rows exist -->
-            <% while i < 3 %>
+      <div class="note_yellow2" style="background-image: url('<%= asset_path("top-yellow2.jpg") %>')">
+        <table style="padding-bottom:12px">
+          <% i = 0
+            @actual_situations = ""
+            @lsd_currentsituation.each do |currentsituation| %>
               <% i += 1 %>
+              <% @actual_situations += "|#{currentsituation.id}" %>
               <tr>
-                <td align="center">
-                  <%= image_tag("icon#{i}.gif", alt: "..", width: 32, height: 32) %>
+                <td height="37" align="center" valign="bottom">
+                  <%= image_tag "icon#{i}.gif", alt: "..", width: 32, height: 32 %>
                 </td>
-                <td align="center">
+                <td width="460" align="center" valign="middle">
                   <div class="current_situation2" style="background-image: url('<%= asset_path("background-situation.gif") %>')">
-                    <%= text_field_tag "new_lsd_currentsituation_#{i}", "", 
-                      id: "#{i}", 
-                      class: "textfield_4", 
-                      size: 30, 
-                      maxlength: 50 %>
+                    <%= text_field_tag "lsd_currentsituation_#{currentsituation.id}", currentsituation.cs_currentsituation, class: "textfield_4", size: 30, maxlength: 50 %>
                   </div>
                 </td>
               </tr>
-            <% end %>
+          <% end %>
+          
+          <!-- Fill empty rows to ensure there are 3 -->
+          <% while i < 3
+              i = i + 1 %>
+            <tr>
+              <td height="37" align="center" valign="bottom">
+                <%= image_tag "icon#{i}.gif", alt: "..", width: 32, height: 32 %>
+              </td>
+              <td width="460" align="center" valign="middle">
+                <div class="current_situation2" style="background-image: url('<%= asset_path("background-situation.gif") %>')">
+                  <input name="new_lsd_currentsituation_<%= i %>" type="text" id="<%= i %>" value="" class="textfield_4" size="30" maxlength="50" />
+                </div>
+              </td>
+            </tr>
+          <% end %>
         </table>
         <%= hidden_field_tag :actual_situations, @actual_situations %>
       </div>
@@ -85,16 +79,26 @@
 
     <!-- Footer with Navigation Buttons -->
     <div id="endcontent_orange2" style="border-bottom-left-radius: 9px; border-bottom-right-radius: 9px;">
-      <div class="nav_buttons_bottom">
-        <%= link_to '#', onclick: "$('#comeback').val(1);validate_submit();return false;" do %>
-          <%= image_tag("#{session[:locale]}/button_nav_save.gif", alt: t('navigation.come_back_later'), title: t('navigation.back_later_title')) %>
-        <% end %>
+      <div class="nav_buttons_bottom">  
+        <%= f.submit 'Save',
+          name: 'commit',
+          class: 'button-nav-save',
+          style: "background: url(#{asset_path("#{session[:locale]}/button_nav_save_r.gif")}) no-repeat center;
+            border: none;
+            margin: 0;
+            padding: 0;
+            width: 70px; /* Adjust width to match image size */
+            height: 27px; /* Adjust height to match image size */;
+            text-indent: -9999px;" 
+        %>    
       </div>
     </div>
+
   </div>
+
 <% end %>
 
-<!-- Error Message Section -->
+<!-- Error message section -->
 <div class="errorExplanation" id="errorExplanation">
   <h2><%= t 'section.Factors.title_alert_update_message' %></h2>
   <p><%= t 'section.Factors.txt_alert_update_message' %></p>
