@@ -4,14 +4,7 @@
 <meta http-equiv="Content-Type" content="text/html; charset=utf-8" />
 <title>Let Simon Decide</title>
 <%= stylesheet_link_tag 'style' %>
-<%= javascript_include_tag '/javascripts/jquery.js' %>
-<%= javascript_include_tag '/javascripts/jquery.dimensions.js' %>
-<%= javascript_include_tag '/javascripts/jquery.validate.js' %>
-<%= javascript_include_tag '/javascripts/jquery.ui.js' %>
-<%= javascript_include_tag '/javascripts/jquery.ui.interaction.js' %>
-<%= javascript_include_tag '/javascripts/jquery.corners.js' %>
-<%= javascript_include_tag '/javascripts/jquery.jqmodal.js' %>
-<%= javascript_include_tag '/javascripts/lsd_functions-converted.js' %>
+<%= javascript_importmap_tags %>
 
 </head>
 <body>
@@ -36,10 +29,10 @@
         <li>
           <%= link_to "#{t 'section.Goals.title_your_goals'}", lsd_goals_path + '/new' %>
         </li>
-        <li class="liselected">
+        <li>
           <%= link_to "#{t 'section.Situation.title_your_current_situation'}", lsd_currentsituations_path + '/new' %>
         </li>
-        <li>
+        <li class="liselected" style="background-image: url('<%= asset_path("bullet.gif") %>')">
           <%= link_to "#{t 'section.Personality.title_your_personality_type'}", lsd_personalitytypes_path + '/new' %>
         </li>
         <li>
@@ -76,14 +69,13 @@
 </div>
 
 <%= render 'shared/footer' %>
+<% if !session[:user_id].nil? %>
+  <%= render 'shared/generic_email' %>
+<% end %>
 
 <div class="errorExplanation" id="alert_gemail"><h2><%=t 'bottombar.title_generic_email'%></h2><p></p></div>
 
-<div id="helpdialog" class="jqmNotice" style="display:none">
-    <div class="jqmnTitle jqDrag"><h3><%=t 'Helpdialog.help' %></h3></div>
-	<div class="jqmnContent"><p></p></div>
-	<img src="/images/close_icon.png" alt="close" class="jqmClose" />
-</div>
+
 <div id="carylbloom" class="jqmNotice" style="display:none">
 	<div class="jqmnTitle jqDrag"><h3><%=t 'section.Personality.hlp_title_personality_test_carylbloom'%></h3></div>
 	<div class="jqmnContent"><p></p></div>

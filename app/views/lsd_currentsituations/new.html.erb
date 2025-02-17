@@ -1,34 +1,62 @@
-<%= form_with(model: @lsd_currentsituation, local: true) do |f| %>
-  <%= hidden_field_tag :comeback, "0" %>
+<%= form_with(model: @lsd_currentsituation, id: "current_situation_form", data: { turbo: true }) do |f| %>
+  <%= hidden_field_tag :comeback, "0", id: "comeback" %>
   <div id="content_none">
     <div id="upcontent_orange2" style="background-image: url('<%= asset_path("top-orange3.jpg") %>')">
       <div class="nav_title"><%= t 'section.Situation.title_your_current_situation' %></div>
-      <div class="nav_buttons">
-        <%= link_to image_tag("#{session[:locale]}/button_nav_back.gif", alt: t('navigation.back'), title: t('navigation.back_title')), new_lsd_goal_path %>
-        <%= link_to '#', onclick: "$('#comeback').val(1);validate_submit();return false;" do %>
-          <%= image_tag("#{session[:locale]}/button_nav_save.gif", alt: t('navigation.come_back_later'), title: t('navigation.back_later_title')) %>
-        <% end %>
-        <%= link_to '#', onclick: "$('#comeback').val(0);validate_submit();return false;" do %>
-          <%= image_tag("#{session[:locale]}/button_nav_next.gif", alt: t('navigation.next'), title: t('navigation.next_title')) %>
-        <% end %>
+      <div class="nav_buttons" style="display: flex; gap: 0; align-items: center;">
+        <%= link_to image_tag("#{session[:locale]}/button_nav_back.gif", alt: t('navigation.back'), title: t('navigation.back_title')), new_lsd_goal_path, style: "display: inline-block; margin: 0; padding: 0; border: none;" %>
+        <%= f.submit 'Save',
+          name: 'commit',
+          class: 'button-nav-save',
+          style: "background: url(#{asset_path("#{session[:locale]}/button_nav_save.gif")}) no-repeat center;
+            border: none;
+            margin: 0;
+            padding: 0;
+            width: 70px;
+            height: 27px;
+            text-indent: -9999px;
+            display: inline-block;" 
+        %>
+        <%= f.submit 'Next',
+          name: 'next',
+          class: 'button-nav-next',
+          params: { comeback: "0" },
+          style: "background: url(#{asset_path("#{session[:locale]}/button_nav_next.gif")}) no-repeat center;
+            border: none;
+            margin: 0;
+            padding: 0;
+            width: 70px;
+            height: 27px;
+            text-indent: -9999px;
+            display: inline-block;" 
+        %>
       </div>
     </div>
+     <!-- Orange Note -->
     <div class="note_orangesup_back2">
       <div class="note_orangesup2" style="background-image: url('<%= asset_path("top-orange2.jpg") %>')">
         <%= t 'section.Situation.txt_instructions_your_current_situation' %><br />
-        <div class="helplink">
-          <%= image_tag('arrow.gif', alt: '..', width: 5, height: 9) %>
-          <%= link_to t('Breadcrumbs.help'), '#', class: 'lnk_helpbox', id: 'lnk_help' %>
-        </div>
-      </div>
-      <div class="note_inf_orange2">
-        <%= image_tag('down-orange2.jpg', alt: '..', width: 543, height: 11) %>
+          <div id="helpdialog" class="jqmNotice jqmID3" style="display:none; background-image: url('<%= asset_path("bg_help1.jpg") %>'); margin-left:270px;" >
+            <div class="jqmnTitle" style="display: flex; justify-content: space-between; align-items: center;">
+              <div style="display: flex; align-items: center;">
+                <h3 style="margin-right: 10px;">Help</h3>
+              </div>
+              <%= image_tag asset_path('close_icon.png'), alt: 'close', id: 'helpCloseBtn', style: 'cursor: pointer;' %>
+            </div>
+            <div class="jqmnContent">
+              <p><%= t('Helpdialog.usersituation') %></p>
+            </div>
+          </div>
+          <a href="#" id="lnk_help" style="float: right;">
+            <%= image_tag asset_path('arrow.gif'), alt: 'arrow', width: 5, height: 9, style: 'margin-right: 5px;' %>
+            Help
+          </a>
       </div>
     </div>
     <div class="content_yellow2_no_pading">
       <div class="space_small"></div>
       <div class="note_yellow2" style="background-image: url('<%= asset_path("top-yellow2.jpg") %>')">
-        <table width="522" border="0" align="center" cellpadding="0" cellspacing="2">
+        <table style="padding-bottom:10px;">
           <tr>
             <td width="32" height="37" align="center" valign="bottom">
               <%= image_tag('icon1.gif', alt: '..', width: 32, height: 32) %>
@@ -45,7 +73,7 @@
             </td>
             <td width="460" align="center" valign="middle">
               <div class="current_situation2" style="background-image: url('<%= asset_path("background-situation.gif") %>')">
-                <%= text_field_tag :situation2, nil, size: '64', class: 'textfield_1', maxlength: '50' %>
+                <%= f.text_field :situation2, size: '64', class: 'textfield_1', maxlength: '50' %>
               </div>
             </td>
           </tr>
@@ -55,59 +83,54 @@
             </td>
             <td width="460" align="center" valign="middle">
               <div class="current_situation2" style="background-image: url('<%= asset_path("background-situation.gif") %>')">
-                <%= text_field_tag :situation3, nil, size: '64', class: 'textfield_1', maxlength: '50' %>
+                <%= f.text_field :situation3, size: '64', class: 'textfield_1', maxlength: '50' %>
               </div>
             </td>
           </tr>
         </table>
       </div>
-      <div class="note_inf_yellow2" style="background-image: url('<%= asset_path("down-yellow2.jpg") %>')">
-      </div>
-      <div class="space_small"></div>
     </div>
+    
     <div id="endcontent_orange2" style="border-bottom-left-radius: 9px; border-bottom-right-radius: 9px;">
-      <div class="nav_buttons_bottom">
-        <%= link_to image_tag("#{session[:locale]}/button_nav_back.gif", alt: t('navigation.back'), title: t('navigation.back_title')), new_lsd_goal_path %>
-        <%= link_to '#', onclick: "$('#comeback').val(1);validate_submit();return false;" do %>
-          <%= image_tag("#{session[:locale]}/button_nav_save.gif", alt: t('navigation.come_back_later'), title: t('navigation.back_later_title')) %>
-        <% end %>
-        <%= link_to '#', onclick: "$('#comeback').val(0);validate_submit();return false;" do %>
-          <%= image_tag("#{session[:locale]}/button_nav_next.gif", alt: t('navigation.next'), title: t('navigation.next_title')) %>
-        <% end %>
+      <div class="nav_buttons" style="display: flex; gap: 0; align-items: center;">
+        <%= link_to image_tag("#{session[:locale]}/button_nav_back.gif", alt: t('navigation.back'), title: t('navigation.back_title')), new_lsd_goal_path, style: "display: inline-block; margin: 0; padding: 0; border: none;" %>
+        <%= f.submit 'Save',
+          name: 'commit',
+          class: 'button-nav-save',
+          style: "background: url(#{asset_path("#{session[:locale]}/button_nav_save.gif")}) no-repeat center;
+            border: none;
+            margin: 0;
+            padding: 0;
+            width: 70px;
+            height: 27px;
+            text-indent: -9999px;
+            display: inline-block;" 
+        %>
+        <%= f.submit 'Next',
+          name: 'next',
+          class: 'button-nav-next',
+          params: { comeback: "0" },
+          style: "background: url(#{asset_path("#{session[:locale]}/button_nav_next.gif")}) no-repeat center;
+            border: none;
+            margin: 0;
+            padding: 0;
+            width: 70px;
+            height: 27px;
+            text-indent: -9999px;
+            display: inline-block;" 
+        %>
       </div>
     </div>
   </div>
 <% end %>
 
-<script type="text/javascript">
-  $(document).ready(function() {
-    $('#endcontent_orange2').corners("bottom 9px");
-  });
-
-  function validate_submit() {
-    let flag = true;
-    let filled = 0;
-
-    $('.textfield_1').each(function() {
-      this.value = $.trim(this.value);
-      if (this.value !== "") {
-        if (!validatewords([this.value])) {
-          flag = false; // There are restricted words
-        }
-        filled++;
-      }
+<script>
+  document.addEventListener("DOMContentLoaded", function () {
+    document.querySelectorAll(".save-btn, .next-btn").forEach(button => {
+      button.addEventListener("click", function () {
+        document.getElementById("comeback").value = this.dataset.comeback;
+        document.getElementById("current_situation_form").requestSubmit();
+      });
     });
-
-    if (flag) {
-      if (filled > 0) {
-        $('#new_lsd_currentsituation').trigger('submit');
-      } else {
-        alert("<%= t 'Alerts.txt_min_1_current_situation' %>");
-      }
-    } else {
-      alert("<%= t 'Alerts.txt_review_restricted_words_life' %>");
-    }
-
-    return false;
-  }
+  });
 </script>

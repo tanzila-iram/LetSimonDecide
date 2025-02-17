@@ -1,6 +1,7 @@
 class LsdUser < ApplicationRecord
   attr_accessor :login_confirm
 
+  has_many :lsd_currentsituations, class_name: 'LsdCurrentsituation', foreign_key: 'lsd_users_id'
   has_many :lsd_decisionlikes, dependent: :destroy
   has_many :lsd_simoncomments, dependent: :destroy
   has_many :lsd_goals, class_name: "LsdGoal", foreign_key: "lsd_users_id"
@@ -137,11 +138,10 @@ class LsdUser < ApplicationRecord
     encrypt(user_hash["pswd"], user_hash["salt"])
   end
 
-  # Update user comeback status
-  def self.update_comeback(section, user)
-    update_all(user_sectioncomeback: section, id: user.to_s)
-  end
-
+  def self.updateComeback(section, user)
+    where(id: user).update_all(user_sectioncomeback: section.to_s)
+  end  
+  
   def recently_activated?
     @activated
   end

@@ -2,14 +2,7 @@
 <html>
 <head>
 <%= stylesheet_link_tag 'style' %>
-<%= javascript_include_tag '/javascripts/jquery-132.min.js' %>
-<%= javascript_include_tag '/javascripts/jquery.dimensions.js' %>
-<%= javascript_include_tag '/javascripts/jquery.validate.js' %>
-<%= javascript_include_tag '/javascripts/lsd_functions-converted.js' %>
-<%= javascript_include_tag '/javascripts/jquery-ui-171.min.js' %>
-<%= javascript_include_tag '/javascripts/jquery.corners.js' %>
-<%= javascript_include_tag '/javascripts/jquery-ui-171.widgets.min.js' %>
-<%= javascript_include_tag '/javascripts/jquery.jqmodal.js' %>
+<%= javascript_importmap_tags %>
 
 </head>
 <body>
@@ -42,7 +35,7 @@
         <li>
           <%= link_to "#{t 'section.Activities.title_your_favorite_activities'}", lsd_favoriteactivities_path + "/#{session[:user_id]}/edit" %>
         </li>
-        <li class="liselected">
+        <li class="liselected" style="background-image: url('<%= asset_path("bullet.gif") %>')">
           <%= link_to "#{t 'section.Decision_Style.title_your_decision_style'}", lsd_decisionstyles_path + '/new' %>
         </li>
         <li>
@@ -74,17 +67,24 @@
 </div>
 
 <%= render 'shared/footer' %>
+  <% if !session[:user_id].nil? %>
+    <%= render 'shared/generic_email' %>
+  <% end %>
 
 <div class="errorExplanation" id="alert_gemail"><h2><%=t 'bottombar.title_generic_email'%></h2><p></p></div>
 
 <div class="errorExplanation" id="alert_gemail"><h2><%=t 'bottombar.title_generic_email'%></h2><p></p></div>
   
-<div id="helpdialog" class="jqmNotice" style="display:none">
-	<div class="jqmnTitle jqDrag"><h3><%=t 'Helpdialog.help' %></h3></div>
-	<div class="jqmnContent">
-		<p><%=t 'Helpdialog.decisionstyle' %></p>
-	</div>
-	<img src="/images/close_icon.png" alt="close" class="jqmClose" />
+<div id="helpdialog" class="jqmNotice jqmID3" style="display:none; background-image: url('<%= asset_path("bg_help1.jpg") %>'); top:400px; margin-left: 500px;">
+<div class="jqmnTitle" style="display: flex; justify-content: space-between; align-items: center;">
+  <div style="display: flex; align-items: center;">
+    <h3 style="margin-right: 10px;">Help</h3>
+  </div>
+  <%= image_tag asset_path('close_icon.png'), alt: 'close', id: 'helpCloseBtn', style: 'cursor: pointer;' %>
+</div>
+<div class="jqmnContent">
+  <p><%= t('Helpdialog.decisionstyle') %></p>
+</div>
 </div>
 
  <%= render 'shared/generic_email' %>

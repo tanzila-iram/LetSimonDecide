@@ -4,15 +4,7 @@
 <meta http-equiv="Content-Type" content="text/html; charset=utf-8" />
 <title>Let Simon Decide</title>
 <%= stylesheet_link_tag 'style' %>
-<%= javascript_include_tag '/javascripts/jquery.js' %>
-<%= javascript_include_tag '/javascripts/jquery.dimensions.js' %>
-<%= javascript_include_tag '/javascripts/jquery.validate.js' %>
-<%= javascript_include_tag '/javascripts/jquery.corners.js' %>
-<%= javascript_include_tag '/javascripts/jquery.checkimg.favactivities.js' %>
-<%= javascript_include_tag '/javascripts/jquery.jqmodal.js' %>
-<%= javascript_include_tag '/javascripts/jquery.ui.js' %>
-<%= javascript_include_tag '/javascripts/jquery.ui.interaction.js' %>
-<%= javascript_include_tag '/javascripts/lsd_functions-converted.js' %>
+<%= javascript_importmap_tags %>
 
 </head>
 <body>
@@ -36,7 +28,9 @@
         <li><%= link_to "#{t 'section.Goals.title_your_goals'}", lsd_goals_path + '/new' %></li>
         <li><%= link_to "#{t 'section.Situation.title_your_current_situation'}", lsd_currentsituations_path + '/new' %></li>
         <li><%= link_to "#{t 'section.Personality.title_your_personality_type'}", lsd_personalitytypes_path + '/new' %></li>
-        <li class="liselected"><%= link_to "#{t 'section.Activities.title_your_favorite_activities'}", lsd_favoriteactivities_path + '/new' %></li>
+        <li class="liselected" style="background-image: url('<%= asset_path("bullet.gif") %>')">
+          <%= link_to "#{t 'section.Activities.title_your_favorite_activities'}", lsd_favoriteactivities_path + '/new' %>
+        </li>
         <li><%= link_to "#{t 'section.Decision_Style.title_your_decision_style'}", lsd_decisionstyles_path + '/new' %></li>
         <li><%= link_to "#{t 'section.Life_Profile.title_life_profile_summary'}", lsd_lifeprofiles_path + '/show' %></li>        
       </ul>
@@ -72,15 +66,22 @@
 </div>
 
   <%= render 'shared/footer' %>
+  <% if !session[:user_id].nil? %>
+      <%= render 'shared/generic_email' %>
+  <% end %>
 
 <div class="errorExplanation" id="alert_gemail"><h2><%=t 'bottombar.title_generic_email'%></h2><p></p></div>
 
-<div id="helpdialog" class="jqmNotice" style="display:none">
-    <div class="jqmnTitle jqDrag"><h3><%=t 'Helpdialog.help' %></h3></div>
-	<div class="jqmnContent">
-		<p><%=t 'Helpdialog.activities' %></p>
-	</div>
-	<img src="/images/close_icon.png" alt="close" class="jqmClose" />
+<div id="helpdialog" class="jqmNotice jqmID3" style="display:none; background-image: url('<%= asset_path("bg_help1.jpg") %>'); top:436px; margin-left: 500px;">
+  <div class="jqmnTitle" style="display: flex; justify-content: space-between; align-items: center;">
+    <div style="display: flex; align-items: center;">
+      <h3 style="margin-right: 10px;">Help</h3>
+    </div>
+    <%= image_tag asset_path('close_icon.png'), alt: 'close', id: 'helpCloseBtn', style: 'cursor: pointer;' %>
+  </div>
+  <div class="jqmnContent">
+    <p><%= t('Helpdialog.activities') %></p>
+  </div>
 </div>
 
 <div id="generic_email" class="jqmNotice" style="display:none">

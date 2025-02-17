@@ -20,11 +20,22 @@
     <div class="note_orangesup_back2">
       <div class="note_orangesup2" style="background-image: url('<%= asset_path("top-orange2.jpg") %>')">
         <%= t 'section.Situation.txt_instructions_your_current_situation' %><br />
-        <div class="helplink">
-          <%= link_to "#{t 'section.Personality.btn_need_help_defining_your_personality'}", lsd_personalitytypes_path+"/new/helplist" %>
-          <%= image_tag('arrow.gif', alt: '..', width: 5, height: 9) %>
-          <%= link_to t('Breadcrumbs.help'), '#', class: 'lnk_helpbox', id: 'lnk_help' %>
-        </div>
+        <%= link_to "#{t 'section.Personality.btn_need_help_defining_your_personality'}", lsd_personalitytypes_path+"/new/helplist", style:"margin-left:170px;" %>
+          <div id="helpdialog" class="jqmNotice jqmID3" style="display:none; background-image: url('<%= asset_path("bg_help1.jpg") %>'); margin-left: 270px;">
+            <div class="jqmnTitle" style="display: flex; justify-content: space-between; align-items: center;">
+              <div style="display: flex; align-items: center;">
+                <h3 style="margin-right: 10px;">Help</h3>
+              </div>
+              <%= image_tag asset_path('close_icon.png'), alt: 'close', id: 'helpCloseBtn', style: 'cursor: pointer;' %>
+            </div>
+            <div class="jqmnContent">
+              <p><%= t('Helpdialog.personality_type') %></p>
+            </div>
+          </div>
+          <a href="#" id="lnk_help" style="float: right;">
+            <%= image_tag asset_path('arrow.gif'), alt: 'arrow', width: 5, height: 9, style: 'margin-right: 5px;' %>
+            Help
+          </a>
       </div>
       <div class="note_inf_orange2">
         <%= image_tag('down-orange2.jpg', alt: '..', width: 543, height: 11) %>

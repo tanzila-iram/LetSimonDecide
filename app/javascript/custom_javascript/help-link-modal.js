@@ -1,45 +1,52 @@
-// app/javascript/help-link-modal.js
-
 document.addEventListener("DOMContentLoaded", function () {
-    const helpDialog = document.getElementById('helpdialog');
-    const helpLink = document.getElementById('lnk_help');
-    const closeButton = document.getElementById('helpCloseBtn');
+    const helpDialog = document.getElementById("helpdialog");
+    const helpText = document.getElementById("helpText");
+    const helpLink = document.getElementById("lnk_help");
+    const carylBloom = document.getElementById("lnk_carylbloom");
+    const closeButton = document.getElementById("helpCloseBtn");
     let hpclosed = true;
 
-    // Check if relevant elements are present
-    if (!helpDialog || !helpLink || !closeButton) {
-        return; // Exit if elements are missing
-    }
+    // Get the translations from data-attributes
+    const defaultHelpText = helpLink ? helpLink.getAttribute("data-content") : "";
+    const carylBloomText = carylBloom ? carylBloom.getAttribute("data-content") : "";
 
     // Function to show the modal
-    function showHelpDialog() {
-        const helpButtonPos = helpLink.getBoundingClientRect(); // Get position of the link
-        helpDialog.style.display = 'block'; // Show dialog
-        helpDialog.style.position = 'absolute'; // Position it manually
-        helpDialog.style.left = (helpButtonPos.left - 205) + 'px';
-        helpDialog.style.top = (helpButtonPos.top + 28) + 'px';
-        helpDialog.style.width = '250px';
+    function showHelpDialog(content) {
+        helpDialog.style.display = "block";
+        helpText.innerHTML = content; // Set the correct content
         hpclosed = false;
     }
 
     // Function to hide the modal
     function hideHelpDialog() {
-        helpDialog.style.display = 'none'; // Hide dialog
+        helpDialog.style.display = "none";
         hpclosed = true;
     }
 
-    // Event listener to open/close the modal
-    helpLink.addEventListener('click', function (event) {
-        event.preventDefault(); // Prevent default anchor behavior
-        if (hpclosed) {
-            showHelpDialog(); // Show the modal
-        } else {
-            hideHelpDialog(); // Hide the modal
-        }
-    });
+    // Event listener for clicking CarylBloom link
+    if (carylBloom) {
+        carylBloom.addEventListener("click", function (event) {
+            event.preventDefault();
+            showHelpDialog(carylBloomText);
+        });
+    }
 
-    // Event listener to close the modal when clicking the close icon
-    closeButton.addEventListener('click', function () {
-        hideHelpDialog(); // Hide dialog when close button is clicked
-    });
+    // Event listener for clicking Help link
+    if (helpLink) {
+        helpLink.addEventListener("click", function (event) {
+            event.preventDefault();
+            if (hpclosed) {
+                showHelpDialog(defaultHelpText);
+            } else {
+                hideHelpDialog();
+            }
+        });
+    }
+
+    // Event listener to close the modal
+    if (closeButton) {
+        closeButton.addEventListener("click", function () {
+            hideHelpDialog();
+        });
+    }
 });
