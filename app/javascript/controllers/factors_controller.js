@@ -1,7 +1,7 @@
 import { Controller } from "@hotwired/stimulus";
 
 export default class extends Controller {
-  static targets = ["button"];
+  static targets = ["button", "checkbox", "textfield"];
 
   connect() {
     console.log("Factors controller connected!");
@@ -24,6 +24,37 @@ export default class extends Controller {
 
     if (content) {
       content.style.display = content.style.display === "block" ? "none" : "block";
+    }
+  }
+
+  updateTextField(event) {
+    const checkbox = event.target; // The checkbox that was clicked
+    const value = checkbox.value.split("_&&_")[1]; // Extract factor name
+
+    console.log("Checkbox clicked. Value:", value);
+    console.log("Available text fields:", this.textfieldTargets);
+
+    if (this.textfieldTargets.length === 0) {
+      console.error("No text fields found! Check your HTML.");
+      return;
+    }
+
+    if (checkbox.checked) {
+      // Find the first empty text field and set its value
+      for (let textField of this.textfieldTargets) {
+        if (textField.value.trim() === "") {
+          textField.value = value;
+          return;
+        }
+      }
+    } else {
+      // If unchecked, remove its value from the text field
+      for (let textField of this.textfieldTargets) {
+        if (textField.value === value) {
+          textField.value = "";
+          return;
+        }
+      }
     }
   }
 }
