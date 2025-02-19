@@ -34,7 +34,7 @@ class LsdDecisionfactorsController < ApplicationController
         sanitized_locale = ActiveRecord::Base.connection.quote_column_name(@locale)
 
         # Retrieve checklist factors safely
-        @help_factors = LsdFactorlist.returnFactorList(@locale, checklist)
+        @help_factors = LsdFactorlist.returnFactorList(@locale, checklist).to_a
 
         @categorynamesHash = {}
         @factorsIdHash = {}
