@@ -1,4 +1,4 @@
-<%= form_with(model: @lsd_decision, local: true ) do |f| %>
+<%= form_with(model: @lsd_decision, url: tool_update_lsd_decision_path(@lsd_decision), method: :patch, local: true ) do |f| %>
   <%= hidden_field_tag :submit_decisiontools, value: 1 %>
   <%= hidden_field_tag :comeback, "0" %>
   <%= hidden_field_tag :actualtools, @tools.join(",").to_s %>
@@ -10,7 +10,7 @@
           f: f,
           to_navigate: lsd_decisions_path,
           formethod: 'patch',
-          redirect_url: new_lsd_decisionalternative_path,
+          redirect_url: tool_update_lsd_decision_path(@lsd_decision),
           back_url: @back_url
       } %>
 		  </div>

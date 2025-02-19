@@ -105,7 +105,7 @@ $(document).ready(() => {
 
 </script>
 <%#= javascript_include_tag 'help-link-modal.js' %>
-<%= form_with model: @lsd_decision, id: 'decision_form', local: true do |f| %>
+<%= form_with(model: @lsd_decision, url: lsd_decisions_path, method: :post, id: 'decision_form', local: true) do |f| %>
   <%= hidden_field_tag :comeback, "0", id: 'comeback' %>
   <%= f.hidden_field :lsd_users_id, value: @decision_user %>
   <div id="content_2cols" style="background-color: #ecc013 !important; width: 750px; border-radius: 10px;">
@@ -117,7 +117,7 @@ $(document).ready(() => {
       </div>
       <div class="note_orangesup_back" style="padding-bottom: 0px;">
         <div class="space"></div>
-        <div class="note_orangesup" style="background-image: url('<%= asset_path("top-orange4.jpg") %>'); border-radius: 10px; padding: 15px;">  
+        <div class="note_orangesup" style="background-image: url('<%= asset_path("top-orange4.jpg") %>'); border-radius: 10px; padding: 15px;">
            <%= t('section.Decision_Profile.txt_instructions') %><br />
           <div id="helpdialog" class="jqmNotice" style="display:none;">
             <div class="jqmnTitle" style="display: flex; justify-content: space-between; align-items: center;">
@@ -149,8 +149,8 @@ $(document).ready(() => {
           </tr>
           <tr>
             <td width="355">
-            <% category_label = "FOO" 
-             optgroup_text_tag = "" 
+            <% category_label = "FOO"
+             optgroup_text_tag = ""
             %>
               <select name="lsd_decision[lsd_checklist_id]" class="input5" id="decisiontype" onchange="decisionType_description();">
                 <!-- Default Option -->
@@ -268,7 +268,7 @@ $(document).ready(() => {
               <%= image_tag 'down-yellow.jpg', alt: '..', width: 720, height: 11 %>
             </div>
             <div class="space"></div>
-              <div id="endcontent_yellow" style="border-bottom-left-radius: 9px; border-bottom-right-radius: 9px;"> 
+              <div id="endcontent_yellow" style="border-bottom-left-radius: 9px; border-bottom-right-radius: 9px;">
                 <div class="nav_buttons_bottom">
                   <%= link_to lsd_decisions_path do %>
                     <%= image_tag "#{session[:locale]}/button_nav_back.gif", alt: t('navigation.back'), title: t('navigation.back_title') %>
