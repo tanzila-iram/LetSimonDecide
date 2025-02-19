@@ -110,6 +110,7 @@ class LsdDecision < ApplicationRecord
 
   # Update the selected tools field
   def self.updateTools(tools, decision)
+    tools = tools.gsub(/^'|'$/, '')
     temp = tools == "chk_selectedtools_all" ? "chk_selectedtools_myscores,chk_selectedtools_mylifematch,chk_selectedtools_mypointsofview" : tools
     where(id: decision).update_all(d_selectedtools: tools, d_selectedtools_text: temp)
   end
