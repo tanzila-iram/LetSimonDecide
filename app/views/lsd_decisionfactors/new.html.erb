@@ -88,8 +88,6 @@
 												<div id="factorshelp" data-factors-target="factorshelp" style="display:none">
 														<div class="note_yellow6_alternatives">
 														<% topIds = Array.new %>
-
-
 														<ul class="ui-accordion-container" id="helplist">
 													<% if !@topFactors.empty? %>
 														<li>
@@ -153,8 +151,10 @@
 														<label>
 														<input type="checkbox"
 														value="<%= "#{id}_&&_#{factorsNameHash_array[index]}" %>"
-														id="check_alt_<%= id %>"
-														class="checkalternative" />
+														id="check_alt_<%= "#{topfactor.id}" %>"
+														class="checkalternative"
+														data-factors-target="checkbox"
+														data-action="change->factors#updateTextField" />
 														<%= factorsNameHash_array[index] %>
 														</label>
 														<% end %>
