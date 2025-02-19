@@ -329,12 +329,12 @@ class LsdDecisionsController < ApplicationController
     @user_login = session[:user_login]
     @decision_id = session[:user_decision]
     @decision_name = session[:user_decisionName]
-    
+
     # Verify if the life profile has data for using the life match tool
     @disable_lifematch = ""
     @hidden_tools = {}
     LsdDecision.verifyLifematch(@decision_id, @hidden_tools, session[:user_id])
-  
+
     @lifematch_user_message = ""
     @recommended_tool = {}
     if @hidden_tools["hide_lifematch"] == 1
@@ -348,29 +348,29 @@ class LsdDecisionsController < ApplicationController
     else
       LsdDecision.simon_bubble(session[:user_id], @lsd_decision.d_importance.to_s, @recommended_tool)
     end
-  
+
     @simon_bubble_says = @recommended_tool["bubble"]
-  
+
     @breadcrumb = view_context.link_to(t('Breadcrumbs.my_decisions'), lsd_decisions_path) +
                   view_context.tag.img(src: "/images/arrow.gif", alt: "..", width: 5, height: 9) +
                   view_context.link_to(t('Breadcrumbs.decision_profile'), edit_lsd_decision_path(@decision_id)) +
                   view_context.tag.img(src: "/images/arrow.gif", alt: "..", width: 5, height: 9) +
                   view_context.link_to(t('Breadcrumbs.decision_tools'), "#")
-  
+
     # Parse selected tools if available
     @tools = @lsd_decision.d_selectedtools_text&.split(",") || []
-  
+
     @back_url = "#{lsd_decisions_path}/#{@decision_id}/edit"
     @selected_select_tools = 1
-  
+
     # Retain alternatives from tools when navigating back
     LsdDecisionalternative.set_alter(params[:val1])
-  
+
     respond_to do |format|
       format.html # tools.html.erb
     end
   end
-  
+
 
   def breadcrumb_for_tools(decisions_text, profile_text, tools_text)
     "<a href=\"#{lsd_decisions_path}\">#{decisions_text}</a><img src=\"/images/arrow.gif\" alt=\"..\" width=\"5\" height=\"9\" />
@@ -381,30 +381,30 @@ class LsdDecisionsController < ApplicationController
 
   # GET /lsd_decisions/1/edit
   def edit
-    
+
     @lsd_decision = LsdDecision.find(session[:user_decision])
     @lsd_checklist = LsdChecklist.list_all(session[:locale])
-  
+
     @user_login = session[:user_login]
     @decision_name = session[:user_decisionName]
     @decision_id = session[:user_decision]
-  
+
     @back_url = lsd_decisions_path
     @selected_decision_profile = 1
     @jquery = "edit_lsd_decision_#{session[:user_decision]}"
-  
+
     @breadcrumb = view_context.link_to(t('Breadcrumbs.my_decisions'), lsd_decisions_path) +
               view_context.tag.img(src: "/images/arrow.gif", alt: "..", width: 5, height: 9) +
               view_context.link_to(t('Breadcrumbs.decision_profile'), "#")
-  
+
     # Verify if life profile has data for using the life match tool
     @hidden_tools = {}
     LsdDecision.hide_tools(@decision_id, @hidden_tools)
-  
+
     @simon_bubble_says = "decisionprofile"
     @decision_profile = "#"
   end
-  
+
 
   # POST /lsd_decisions
   # POST /lsd_decisions.xml
@@ -443,7 +443,7 @@ class LsdDecisionsController < ApplicationController
 
         if params[:disp] == "iphone"
           LsdDecision.add_tool_off(session[:user_decision])
-          
+
           LsdLifeprofilehistory.create_history(params[:sid], session[:user_decision])
           LsdDecision.update_comeback("'lsd_decisionalternatives'", session[:user_decision])
 
@@ -484,6 +484,10 @@ class LsdDecisionsController < ApplicationController
       verify_authenticity_token if params[:submit_decisiontools].nil?
       handle_tools_update if params[:submit_decisiontools]
     end
+  end
+
+  def tool_update
+    handle_tools_update
   end
 
   # DELETE /lsd_decisions/1
@@ -1444,13 +1448,15 @@ class LsdDecisionsController < ApplicationController
     update_selected_tools(selected_tools)
     update_session_navigation(selected_tools)
 
-    redirect_to_url = determine_redirect_url(selected_tools)
-    handle_redirect(redirect_to_url) || save_and_redirect(selected_tools)
+    # redirect_to_url = determine_redirect_url(selected_tools) #Should work for edit tools, will fix later
+    # handle_redirect(redirect_to_url) || save_and_redirect(selected_tools)
+    save_and_redirect(selected_tools)
   end
 
   def update_selected_tools(selected_tools)
     tools_str = selected_tools.join(",")
     params[:lsd_decision][:d_selectedtools] = "'#{tools_str}'"
+    LsdDecision.updateTools(params[:lsd_decision][:d_selectedtools], session[:user_decision])
   end
 
   def update_session_navigation(selected_tools)
@@ -1500,7 +1506,7 @@ class LsdDecisionsController < ApplicationController
   end
 
   def save_and_redirect(selected_tools)
-    blocksave = selected_tools.any? { |tool| update_new_tools_for(tool) }
+    blocksave, redirect_to_str = selected_tools.any? { |tool| update_new_tools_for(tool) }
 
     if blocksave && !redirect_to_str.nil?
       finalize_session_navigation
@@ -1524,14 +1530,23 @@ class LsdDecisionsController < ApplicationController
     case tool
     when "chk_selectedtools_myscores"
       session[:user_decisionNewTools][0] = 1
+      redirect_to_str ||= new_lsd_decisionfactor_path
+
     when "chk_selectedtools_mylifematch"
       session[:user_decisionNewTools][1] = 1
+      if session[:user_decisionNavigation][5] == 1 || session[:user_decisionNavigation][9] == 1
+        redirect_to_str ||= new_lsd_decisionmatchgoal_path
+      end
+
     when "chk_selectedtools_mypointsofview"
       session[:user_decisionNewTools][2] = 1
+    if session[:user_decisionNavigation][5] == 1 || session[:user_decisionNavigation][8] == 1
+      redirect_to_str ||= new_lsd_decisionpointofview_path
+    end
     else
       return false
     end
-    true
+    [true, redirect_to_str]
   end
 
   def redirect_to_on_save_decision
@@ -1570,7 +1585,7 @@ class LsdDecisionsController < ApplicationController
     create_history
     update_session_data(existfactors)
 
-    redirect_to edit_lsd_decisionalternative_path(decision)
+    edit_lsd_decisionalternative_path(decision)
   end
 
   def duplicate_decision_data(decision, tools, existfactors)

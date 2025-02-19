@@ -95,7 +95,7 @@ class LsdDecisionalternativesController < ApplicationController
     @simon_bubble_says = "alternatives_edit"
     @jQuery = "edit_lsd_decisionalternative_#{@decision_id}"
     # @hidden_tools = LsdDecision.hidden_tools(@decision_id)
-    @back_url = new_lsd_decision_tools_path
+    @back_url = new_tools_lsd_decisions_path
 
     checklist = LsdDecision.decisionChecklistId(@decision_id)
     @help_alternatives = if checklist > 0 && LsdChecklist.has_alternative(checklist)

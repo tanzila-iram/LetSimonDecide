@@ -50,6 +50,7 @@ Rails.application.routes.draw do
     end
     member do
       get "/decision-making/:decision_name/:decision_id", action: :show
+      patch :tool_update
     end
   end
 
