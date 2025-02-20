@@ -150,7 +150,9 @@ class LsdDecision < ApplicationRecord
     selected_tools = LsdDecision.decision_tools(decision_id)&.split(",") || []
 
     # Initialize hidden tools
-    hidden_tools.transform_values! { 0 }
+    hidden_tools["hide_scores"] = 0
+    hidden_tools["hide_lifematch"] = 0
+    hidden_tools["hide_pointofview"] = 0
 
     # Set hidden tool values based on selection
     hidden_tools["hide_scores"] = 1 unless selected_tools.include?("chk_selectedtools_myscores")
