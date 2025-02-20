@@ -5,21 +5,19 @@
 
   <div id="content_2cols" data-controller="alternatives">
     <div id="content_yellow">
-      <div id="upcontent_orange">
+    <div id="upcontent_orange" style="background-image: url('<%= asset_path("top-orange.jpg") %>')">
         <div class="nav_title"><%= t 'section.Alternatives.title_alternatives' %></div>
-        <div class="nav_buttons">
-        <%= render partial: 'shared/nav_buttons', locals: {
-          f: f,
-          to_navigate: lsd_decisions_path,
-          formethod: 'get',
-          redirect_url: new_lsd_decisionfactor_path,
-          back_url: lsd_decisions_path+"/new/tools"
-      } %>
-        </div>
+          <%= render partial: 'shared/nav_buttons', locals: {
+            f: f,
+            to_navigate: lsd_decisions_path,
+            formethod: 'get',
+            redirect_url: new_lsd_decisionfactor_path,
+            back_url: lsd_decisions_path+"/new/tools"
+          } %>
       </div>
       <div class="note_orangesup_back">
         <div class="space"></div>
-        <div class="note_orangesup"><%= t 'section.Alternatives.txt_instructions_alternatives' %><br />
+        <div class="note_orangesup" style="border-radius:10px;"><%= t 'section.Alternatives.txt_instructions_alternatives' %><br />
           <div class="helplink">
             <% if @help_alternatives.present? && @help_alternatives.any? %>
               <%= link_to t('section.Alternatives.txt_instructions_alternatives_link_to_help'),
@@ -27,19 +25,18 @@
                   data: { action: "click->alternatives#toggleHelp" } %>
               &nbsp;&nbsp;&nbsp;
             <% end %>
-            <img src="/images/arrow.gif" alt=".." width="5" height="9" />
+            <%= image_tag asset_path('arrow.gif'), alt: 'arrow', width: 5, height: 9, style: 'margin-right: 5px;' %>
             <%= link_to t('Breadcrumbs.help'), '#', class: "lnk_helpbox", id: "lnk_help" %>
           </div>
         </div>
-        <div id="endcontent_orange"><img src="/images/down-orange.jpg" alt=".." /></div>
         <div class="space_6"></div>
       </div>
       <div class="space_12"></div>
 
-      <div class="note_yellow">
+      <div class="note_yellow" style="border-radius: 10px;">
         <table width="521" border="0" align="center" cellpadding="0" cellspacing="11">
           <% (1..10).each do |i| %>
-            <tr class="pair_<%= i %>" style="display: <%= i > 1 ? 'none' : 'table-row' %>">
+            <tr class="pair_<%= i %>" style="display: <%= i > 2 ? 'none' : 'table-row' %>">
               <td align="center"><%= image_tag "icon#{i}.gif", alt: "..", width: 32, height: 32 %></td>
               <td width="448" height="32" align="center" style="background-image: url(<%= asset_path('background-factors.jpg') %>);">
                 <%= text_field_tag "alternative#{i}", nil,
@@ -64,7 +61,10 @@
               <td align="right">&nbsp;</td>
               <td height="69" align="center" valign="middle" style="background-image: url(<%= asset_path('background_define_your_factor.jpg') %>);">
                 <div class="space-padding1"><%= t('section.Alternatives.lbl_having_trouble') %></div>
-              <button id="showalternativeshelp" data-alternatives-target="helpToggle" data-action="click->alternatives#toggleHelp">
+              <button class="button_yellow3b"
+               id="showalternativeshelp" data-alternatives-target="helpToggle" data-action="click->alternatives#toggleHelp"
+                style="background-image: url('<%= asset_path('button-orange3.gif') %>'); "
+              >
                 <%= t('section.Factors.btn_consider_this') %>
               </button>
               </td>
@@ -111,12 +111,14 @@
       <div class="space_12"></div>
     </div>
 
-    <div id="endcontent_yellow">
-      <div class="nav_buttons_bottom">
-        <%= link_to image_tag("/images/en-US/button_nav_back.gif", alt: t('navigation.back'), title: t('navigation.back_title')), lsd_decisions_path("/new/tools"), id: "back_link", onclick: "add_href();" %>
-        <%= link_to image_tag("/images/#{session[:locale]}/button_nav_save.gif", alt: t('navigation.come_back_later'), title: t('navigation.back_later_title')), '#', onclick: "$('#comeback').val(1); validate_submit(); return false;" %>
-        <%= link_to image_tag("/images/#{session[:locale]}/button_nav_next.gif", alt: t('navigation.next'), title: t('navigation.next_title')), '#', onclick: "$('#comeback').val(0); validate_submit(); return false;" %>
-      </div>
+    <div id="endcontent_yellow" style="border-bottom-left-radius: 9px;border-bottom-right-radius: 9px;">
+      <%= render partial: 'shared/nav_buttons', locals: {
+        f: f,
+        to_navigate: lsd_decisions_path,
+        formethod: 'get',
+        redirect_url: new_lsd_decisionfactor_path,
+        back_url: lsd_decisions_path+"/new/tools"
+      } %>
     </div>
   </div>
 <% end %>

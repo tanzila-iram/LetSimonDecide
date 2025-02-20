@@ -1,10 +1,3 @@
-<script type="text/javascript">
-	var pair = <%=@lsd_decisionfactor.size+1%>;
-	var nalts = new Array();
-	var nchecks = new Array();
-	var curvalue = "";
-</script>
-
 <%= link_to "removedecision", lsd_decisions_path(@decisionId), method: :delete, style: "display:none", id: "removeform" %>
 
 <%= form_with url: lsd_decisionfactors_path(@decisionId), class: "edit_lsd_decisionfactor", id: "edit_lsd_decisionfactor_#{@decisionId}", method: :put do %>
@@ -12,23 +5,25 @@
   <%= hidden_field_tag :totalfactors, @lsd_decisionfactor.size %>
   <div id="content_2cols">
     <div id="content_yellow">
-      <div id="upcontent_orange">
+		  <div id="upcontent_orange" style="background-image: url('<%= asset_path("top-orange.jpg") %>')">
         <div class="nav_title"><%= t 'section.Factors.title_factors' %></div>
-        <div class="nav_buttons">
-          <%= link_to image_tag("/images/#{session[:locale]}/button_nav_back.gif", alt: t('navigation.back'), title: t('navigation.back_title')), edit_lsd_decisionalternative_path(@decisionId) %>
-          <%= link_to image_tag("/images/#{session[:locale]}/button_nav_save.gif", alt: t('navigation.come_back_later'), title: t('navigation.back_later_title')), "#", onclick: "$('#totalfactors').val(nchecks.length+nalts.length); $('#comeback').val(1); #{@js_alert} return false;" %>
-          <%= link_to image_tag("/images/#{session[:locale]}/button_nav_next.gif", alt: t('navigation.next'), title: t('navigation.next_title')), "#", onclick: "$('#totalfactors').val(nchecks.length+nalts.length); $('#comeback').val(0); #{@js_alert} return false;" %>
-        </div>
+        <%= render partial: 'shared/nav_buttons', locals: {
+          f: f,
+          to_navigate: lsd_decisions_path,
+          formethod: 'get',
+          redirect_url: new_importance_lsd_decisionfactors_path,
+          back_url: edit_lsd_decisionalternative_path(@decisionId)
+        } %>
       </div>
       <div class="note_orangesup_back">
         <div class="space"></div>
-        <div class="note_orangesup">
+        <div class="note_orangesup" style="border-radius:10px;">
           <%= t 'section.Factors.txt_instructions_factors' %><br />
           <div class="helplink">
             <% if @help_factors.present? %>
               <%= link_to t('section.Factors.txt_instructions_factors_link_to_factors'), "#helplist", onclick: "$('#factorshelp').show();helplist_display=1;" %>&nbsp;&nbsp;&nbsp;
             <% end %>
-            <img src="/images/arrow.gif" alt=".." width="5" height="9" />
+          <%= image_tag asset_path('arrow.gif'), alt: 'arrow', width: 5, height: 9, style: 'margin-right: 5px;' %>
             <a href="#" class="lnk_helpbox" id="lnk_help"><%= t 'Breadcrumbs.help' %></a>
           </div>
         </div>
@@ -36,13 +31,13 @@
         <div class="space_6"></div>
       </div>
       <div class="space_12"></div>
-      <div class="note_yellow">
+      <div class="note_yellow" style="border-radius: 10px;">
         <table class="table_text" border="0" align="center" cellpadding="0" cellspacing="11">
           <% actualFactors = @lsd_decisionfactor.map { |factor| factor.id.to_s }.join('|') %>
           <% @lsd_decisionfactor.each_with_index do |decisionfactor, i| %>
             <tr>
-              <td align="center"><img src="/images/icon<%= i+1 %>.gif" alt=".." width="32" height="32" /></td>
-              <td width="448" height="32" align="center" valign="middle" background="/images/background-factors.jpg">
+              <td align="center"><%= image_tag("icon#{i+1}.gif", alt: "..", width: 32, height: 32) %></td>
+              <td width="448" height="32" align="center" valign="middle" style="background-image: url(<%= asset_path('background-factors.jpg') %>);">
                 <%= text_field_tag "lsd_decisionfactor_#{decisionfactor.id}", decisionfactor.df_name, class: "textfield_1", maxlength: 80 %>
                 <%= hidden_field_tag "factor_list_#{decisionfactor.id}", decisionfactor.lsd_decisionfactorlist_id %>
               </td>
@@ -52,8 +47,8 @@
           
           <% (15 - @lsd_decisionfactor.size).times do |i| %>
             <tr class="pair_<%= i + @lsd_decisionfactor.size + 1 %>" style="display: none">
-              <td align="center"><img src="/images/icon<%= i + @lsd_decisionfactor.size + 1 %>.gif" alt=".." width="32" height="32" /></td>
-              <td height="32" align="center" valign="middle" background="/images/background-factors.jpg">
+              <td align="center"><%= image_tag("icon#{i + @lsd_decisionfactor.size + 1}.gif", alt: "..", width: 32, height: 32) %></td>
+              <td height="32" align="center" valign="middle" style="background-image: url(<%= asset_path('background-factors.jpg') %>);">
                 <%= text_field_tag "new_lsd_decisionfactor_#{i + @lsd_decisionfactor.size + 1}", nil, class: "textfield_1", maxlength: 80 %>
                 <%= hidden_field_tag "new_factor_list_#{i + @lsd_decisionfactor.size + 1}", 0 %>
               </td>
@@ -64,14 +59,14 @@
           <tr>
             <td align="center">&nbsp;</td>
             <td height="30" align="right">
-              <%= button_tag t('section.Factors.btn_add_more'), id: "btn_addmore", class: "button_yellow2", onclick: "$('.pair_'+pair).show(); pair++;$('.pair_'+pair).show(); pair++; if(pair==16)$(this).hide();" %>
+             <%= button_tag t('section.Alternatives.btn_add_more'),id: 'btn_addmore', class: 'button_yellow2', style: "background: url(#{asset_path('button-yellow2.gif')}) no-repeat center;", type: 'button', data: { action: "click->alternatives#addAlternative" } %>
             </td>
           </tr>
 
           <% if @help_factors.present? %>
             <tr>
               <td align="center" width="30">&nbsp;</td>
-              <td height="69" width="448" align="center" background="/images/background_define_your_factor.jpg">
+              <td height="69" width="448" align="center" style="background-image: url(<%= asset_path('background-factors.jpg') %>);">
                 <div class="space-padding1"><%= t 'section.Factors.hlp_checklist' %></div>
                 <%= button_tag t('section.Factors.btn_consider_this'), class: "button_yellow3b", id: "showfactorshelp" %>
               </td>
@@ -137,12 +132,14 @@
       <%= hidden_field_tag :actual_factors, actualFactors %>
       <%= hidden_field_tag 'lsd_decisionfactor[df_name]' %>
     </div>
-    <div id="endcontent_yellow">
-      <div class="nav_buttons_bottom">
-        <%= link_to image_tag("/images/#{session[:locale]}/button_nav_back.gif", alt: t('navigation.back'), title: t('navigation.back_title')), edit_lsd_decisionalternative_path(@decisionId) %>
-        <%= link_to image_tag("/images/#{session[:locale]}/button_nav_save.gif", alt: t('navigation.come_back_later'), title: t('navigation.back_later_title')), "#", onclick: "$('#totalfactors').val(nchecks.length+nalts.length); $('#comeback').val(1); #{@js_alert} return false;" %>
-        <%= link_to image_tag("/images/#{session[:locale]}/button_nav_next.gif", alt: t('navigation.next'), title: t('navigation.next_title')), "#", onclick: "$('#totalfactors').val(nchecks.length+nalts.length); $('#comeback').val(0); #{@js_alert} return false;" %>
-      </div>
+    <div id="endcontent_yellow" style="border-bottom-left-radius: 9px;border-bottom-right-radius: 9px;">
+      <%= render partial: 'shared/nav_buttons', locals: {
+        f: f,
+        to_navigate: lsd_decisions_path,
+        formethod: 'get',
+        redirect_url: new_importance_lsd_decisionfactors_path,
+        back_url: lsd_decisions_path+"/new/tools"
+      } %>
     </div>
   </div>
 <% end %>

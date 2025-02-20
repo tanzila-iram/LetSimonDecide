@@ -1,26 +1,22 @@
-<script type="text/javascript">
-  var more = <%= @lsd_decisionalternative.size+1 %>;
-  var nalts = new Array();
-  var nchecks = new Array();
-  var curvalue = "";
-</script>
-
 <%= link_to "removedecision", lsd_decisions_path(@decisionId), method: :delete, style: "display:none", id: "removeform" %>
-
 <div id="content_2cols">
   <div id="content_yellow">
-    <div id="upcontent_orange">
+    <div id="upcontent_orange" style="background-image: url('<%= asset_path("top-orange.jpg") %>')">
       <div class="nav_title"><%= t 'section.Alternatives.title_alternatives' %></div>
-      <div class="nav_buttons">
-        <%= link_to image_tag("/images/#{session[:locale]}/button_nav_back.gif", alt: t('navigation.back'), title: t('navigation.back_title')), @back_url %>
-        <%= link_to image_tag("/images/#{session[:locale]}/button_nav_save.gif", alt: t('navigation.come_back_later'), title: t('navigation.back_later_title')), "#", data: { action: 'submit', form_id: "edit_lsd_decisionalternative_#{@decisionId}" } %>
-        <%= link_to image_tag("/images/#{session[:locale]}/button_nav_next.gif", alt: t('navigation.next'), title: t('navigation.next_title')), "#", data: { action: 'validate_submit' } %>
-      </div>
+        <div class="nav_buttons">
+          <%= render partial: 'shared/nav_buttons', locals: {
+            f: f,
+            to_navigate: lsd_decisions_path,
+            formethod: 'get',
+            redirect_url: new_lsd_decisionfactor_path,
+            back_url: lsd_decisions_path+"/new/tools"
+          } %>
+        </div>
     </div>
 
     <div class="note_orangesup_back">
       <div class="space"></div>
-      <div class="note_orangesup">
+      <div class="note_orangesup" style="border-radius:10px;">
         <%= t 'section.Alternatives.txt_instructions_alternatives' %><br />
         <div class="helplink">
           <% if @help_alternatives.present? %>
@@ -36,14 +32,14 @@
     <%= form_with url: lsd_decisionalternatives_path(@decisionId), method: :put, id: "edit_lsd_decisionalternative_#{@decisionId}", class: "edit_lsd_decisionalternative", local: true do |f| %>
       <%= hidden_field_tag :comeback, "0" %>
       <div class="space_12"></div>
-      <div class="note_yellow">
+      <div class="note_yellow" style="border-radius: 10px;">
         <table border="0" align="center" cellpadding="0" cellspacing="11">
           <% i = 0; @actual_alternatives = "" %>
           <% @lsd_decisionalternative.each do |decisionalternative| %>
             <% i += 1; @actual_alternatives += "|#{decisionalternative.id}" %>
             <tr>
               <td align="center"><%= image_tag("icon#{i}.gif", alt: "..", width: 32, height: 32) %></td>
-              <td width="448" height="32" align="center" style="background: url('/images/background-factors.jpg')">
+              <td width="448" height="32" align="center" style="background-image: url(<%= asset_path('background-factors.jpg') %>);">
                 <%= f.text_field :da_name, value: decisionalternative.da_name, class: "textfield_1", size: 28, maxlength: 70, name: "lsd_decisionalternative_#{decisionalternative.id}" %>
                 <%= hidden_field_tag "alternative_list_#{decisionalternative.id}", decisionalternative.lsd_alternatives_id %>
               </td>
@@ -59,7 +55,7 @@
             <% (i+1..10).each do |j| %>
               <tr class="obj_<%= j %>" style="<%= 'display:none;' if j >= 3 %>">
                 <td align="center"><%= image_tag("icon#{j}.gif", alt: "..", width: 32, height: 32) %></td>
-                <td width="448" height="32" align="center" style="background: url('/images/background-factors.jpg')">
+                <td width="448" height="32" align="center" style="background-image: url(<%= asset_path('background-factors.jpg') %>);">
                   <%= f.text_field :da_name, class: "textfield_1", maxlength: 70, name: "new_lsd_decisionalternative_#{j}" %>
                   <%= hidden_field_tag "new_alternative_list_#{j}", 0 %>
                 </td>
@@ -69,7 +65,7 @@
             <tr>
               <td align="right">&nbsp;</td>
               <td height="30" align="right">
-                <%= button_tag t('section.Alternatives.btn_add_more'), type: 'button', class: 'button_yellow2', onclick: "$('.obj_' + more).show(); more++; if(more == 11) $(this).hide();" %>
+                <%= button_tag t('section.Alternatives.btn_add_more'),id: 'btn_addmore', class: 'button_yellow2', style: "background: url(#{asset_path('button-yellow2.gif')}) no-repeat center;", type: 'button', data: { action: "click->alternatives#addAlternative" } %>
               </td>
             </tr>
           <% end %>
@@ -79,7 +75,12 @@
               <td align="center" width="30">&nbsp;</td>
               <td height="69" width="448" align="center" class="bg_tools">
                 <div class="space-padding1"><%= t 'section.Alternatives.lbl_having_trouble' %></div>
-                <%= button_tag t('section.Factors.btn_consider_this'), type: 'button', class: 'button_yellow3b', id: 'showalternativeshelp' %>
+               <button class="button_yellow3b"
+                id="showalternativeshelp" data-alternatives-target="helpToggle" data-action="click->alternatives#toggleHelp"
+                  style="background-image: url('<%= asset_path('button-orange3.gif') %>'); "
+                >
+                  <%= t('section.Factors.btn_consider_this') %>
+                </button> 
               </td>
             </tr>
 
@@ -120,14 +121,17 @@
     <%= hidden_field_tag "lsd_decisionalternative[da_name]" %>
   </div>
 
-  <div id="endcontent_yellow">
-    <div class="nav_buttons_bottom">
-      <%= link_to image_tag("/images/#{session[:locale]}/button_nav_back.gif", alt: t('navigation.back'), title: t('navigation.back_title')), @back_url %>
-      <%= link_to image_tag("/images/#{session[:locale]}/button_nav_save.gif", alt: t('navigation.come_back_later'), title: t('navigation.back_later_title')), "#", data: { action: 'submit', form_id: "edit_lsd_decisionalternative_#{@decisionId}" } %>
-      <%= link_to image_tag("/images/#{session[:locale]}/button_nav_next.gif", alt: t('navigation.next'), title: t('navigation.next_title')), "#", data: { action: 'validate_submit' } %>
+  <div id="endcontent_yellow" style="border-bottom-left-radius: 9px;border-bottom-right-radius: 9px;">
+      <%= render partial: 'shared/nav_buttons', locals: {
+        f: f,
+        to_navigate: lsd_decisions_path,
+        formethod: 'get',
+        redirect_url: new_lsd_decisionfactor_path,
+        back_url: lsd_decisions_path+"/new/tools"
+      } %>
     </div>
   </div>
-</div>
+  
 <script type="text/javascript">
 	var helplist_display = 0;
 	$(document).ready(function() {

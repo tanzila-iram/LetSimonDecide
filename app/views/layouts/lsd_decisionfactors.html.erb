@@ -1,0 +1,281 @@
+<!DOCTYPE html>
+<html>
+<head>
+
+<%= stylesheet_link_tag 'style' %>
+
+<script type="text/javascript">
+  $(document).ready(function() {
+    var hpclosed = true;
+    $('#helpdialog').jqDrag('.jqDrag').jqm({ 
+      overlay: 0,
+      onShow: function(h) {
+        /* callback executed when a trigger click. Show notice */
+          hbpos = $('#lnk_help').offset();
+          $('#helpdialog').css({left: parseInt(hbpos.left)-205 +'px', top: parseInt(hbpos.top)+28 +'px', width: '250px' });
+          h.w.slideDown();
+          hpclosed = !hpclosed;
+      },
+      onHide: function(h) {
+        /* callback executed on window hide. Hide notice, overlay. */
+        h.w.slideUp("slow",function() { if(h.o) h.o.remove(); }); 
+        hpclosed = !hpclosed;
+      } 
+    });
+    $('#lnk_help').click(function() {
+      if(hpclosed) {
+        $('#helpdialog').jqmShow();
+      } else {
+        $('#helpdialog').jqmHide();
+      }
+      return false;
+    });
+    
+    $('#errorExplanation').jqm({ 
+      overlay: 70,
+      modal: true,
+      onShow: function(h) {
+          h.w.fadeIn('normal');
+      },
+      onHide: function(h) {
+        h.w.fadeOut("slow",function() { if(h.o) h.o.remove(); }); 
+      } 
+    });
+  });
+
+  function validate_submit() {
+    $("#<%= @jQuery %>").trigger('submit');
+    return false;
+  }
+</script>
+</head>
+<body>
+  <%= render 'shared/header' %>
+
+  <div id="submenucontent" style="background-image: url('<%= asset_path("back-menu.jpg") %>')">
+  	<a href="/"><%=t 'Breadcrumbs.home'%></a><%= image_tag "arrow.gif", alt: "..", width: 5, height: 9 %>
+	  <%=link_to "#{t 'Breadcrumbs.my_decisions'}", lsd_decisions_path %><%= image_tag "arrow.gif", alt: "..", width: 5, height: 9 %>
+    <%=link_to "#{t 'Breadcrumbs.decision_profile'}", edit_lsd_decision_path(@decisionId) %>
+    <%= image_tag "arrow.gif", alt: "..", width: 5, height: 9 %>
+    <%=link_to "#{t 'Breadcrumbs.decision_tools'}", lsd_decisions_path+"/new/tools" %> 
+    <%= image_tag "arrow.gif", alt: "..", width: 5, height: 9 %>
+	  <%=link_to "#{t 'Breadcrumbs.decision_alternatives'}", "#" %>
+    <%= image_tag "arrow.gif", alt: "..", width: 5, height: 9 %>
+    <%=link_to "#{t 'Breadcrumbs.decision_factors'}", "#" %>
+  </div>
+
+<div id="content_internal" style="background-image: url('<%= asset_path("bg-content.jpg") %>')">
+  <div id="menu_left_plus_externalresources">
+    <div id="menu_left" style="background-image: url('<%= asset_path("left-menu-sup.gif") %>')">
+      <p class="title_menuleft"><%=t 'section.where_you_are' %></p>
+      <div class="main_menu">
+        <ul>
+          <li><a href="<%=edit_lsd_decision_path(@decisionId) %>" class="lititle"><%=t 'section.Decision_Profile.lnk_decision_profile_menu' %></a></li>
+          <li><a href="<%=lsd_decisions_path+'/new/tools'%>" class="lititle"><%=t 'section.Select_Tool.lnk_select_tools_menu' %></a></li>
+          <li><a href="<%=edit_lsd_decisionalternative_path(@decisionId)%>" class="lititle"><%=t 'section.Alternatives.lnk_alternatives_menu' %></a></li>
+          <li style="background-image: url('<%= asset_path("bullet.gif") %>')" class="<%=@importance_selected==0? 'liselected2' : 'lisubtitle' %>"><a href="<%=@importance_selected==1? edit_lsd_decisionfactor_path(@decisionId):'#' %>" <%=@importance_selected==0? '' : 'class="lititle"' %>><%=t 'section.Factors.lnk_factors_menu' %></a></li>		
+          <% if session[:user_decisionNavigation][3]==1 %>
+            <li <%=@importance_selected==1? "class=\"liselected2\"" : "" %>><a href="<%=lsd_decisionfactors_path+'/new/importance'%>"><%=t 'section.Score_Factors.lnk_score_factors_importance_menu' %></a></li>
+          <% end %>
+        </ul>
+      </div>
+      <% if(session[:user_decisionNavigation][5]==1) %>
+          <div class="main_menu">
+            <ul>
+              <li class="lititle"><%=t 'section.Score_Factors.lnk_score_factors_menuMain'%></li>
+          <li><a href="<%=new_lsd_decisionscorefactor_path%>"><%=t 'section.Score_Factors.title_score_factors' %></a></li>
+            </ul>
+          </div>
+      <% end %>
+      <% if(@hidden_tools["hide_lifematch"]==0 && session[:user_decisionNavigation][6]==1 && session[:user_decisionNewTools][0]==0) %>	
+          <div class="main_menu">
+            <ul>
+              <li class="lititle"><%=t 'section.Select_Tool.lnk_life_match_menu'%></li>
+        <% if session[:user_decisionNavigation][6]==1 %>	
+          <li class="limenutitle"><a href="<%=new_lsd_decisionmatchgoal_path%>"><%=t 'section.Match_Goals.lnk_match_goals_menu' %></a></li>		
+        <% end %>
+        <% if session[:user_decisionNavigation][7]==1 %>	
+              <li class="limenutitle"><a href="<%=new_lsd_decisionmatchsituation_path%>"><%=t 'section.Match_Situations.lnk_match_situations_menu' %></a></li>
+        <% end %>
+        <% if session[:user_decisionNavigation][8]==1 %>	
+              <li class="limenutitle"><a href="<%=new_lsd_decisionmatchpersonality_path%>"><%=t 'section.Match_Personality.lnk_match_personality_menu' %></a></li>
+        <% end %>
+        <% if session[:user_decisionNavigation][9]==1 %>	
+              <li class="limenutitle"><a href="<%=new_lsd_decisionmatchactivity_path%>"><%=t 'section.Match_Activities.lnk_match_activities_menu' %></a></li>	
+        <% end %>
+            </ul>
+          </div>
+      <% end %>	
+      <% if(@hidden_tools["hide_pointofview"]==0 && session[:user_decisionNavigation][10]==1 && session[:user_decisionNewTools][0]==0 && session[:user_decisionNewTools][1]==0) %>	
+          <div class="main_menu">
+            <ul>
+              <li><a href="<%=edit_lsd_decisionpointofview_path(session[:user_decision])%>" class="lititle">
+          <%=t 'section.Match_Points_of_View.lnk_pointsofview_menu'%></a> </li>
+            </ul>
+          </div>
+      <% end %>	
+      <% if session[:user_decisionNavigation][11]==1 && session[:user_decisionNewTools][0]==0 && session[:user_decisionNewTools][1]==0  && session[:user_decisionNewTools][2]==0 %>  
+          <div class="main_menu">
+            <ul>
+              <li><a href="<%=(session[:factorflag]==0)? lsd_decisions_path+'/show/simonsays' : '#'%>" <%=(@selected_simon_says.nil?)? 'class="lititle"':'' %>>
+                <%=t 'section.Decision_Processing.title_simon_says'%></a></li>
+            </ul>
+          </div>
+      <% end %>
+      <% if session[:user_decisionNavigation][12]==1 && session[:user_decisionNewTools][0]==0 && session[:user_decisionNewTools][1]==0  && session[:user_decisionNewTools][2]==0  %>	
+        <div class="main_menu">
+            <ul>
+              <li><a href="<%=(session[:factorflag]==0)? lsd_decisions_path+'/show/decisionsummary' : '#'%>" <%=(@selected_summary_analytics.nil?)? 'class="lititle"':'' %>>
+            <%=t 'section.Summary_Analytics.title_summary'%></a></li>
+            </ul>
+          </div>
+      <% end %>
+      <div style="height: 11px;">
+        <%= image_tag "left-menu-inf.jpg", alt: "..", width: 170, height: 25 %>
+      </div>
+    </div>
+      
+    <% if @importance_selected==0 %>  
+      <%  i = 0
+      @result_set.elements.each('SearchSuggestion/Section/Item/Text') do | element |
+          @wikititles << element
+        @wikidescriptions[i]=@result_set.elements['SearchSuggestion/Section'][i][1] 
+        @wikiurl[i]=@result_set.elements['SearchSuggestion/Section'][i][2][0]
+        i=i+1
+        end
+    %>
+  <div class="simonExternResources">
+      <% if !@gsearch.nil? || @wikititles.length >0 %>
+      <div id="smart_search_title"><h2><%=t 'section.simon_smart_searches'%></h2></div>
+    <% end %>
+      <% if !@gsearch.nil? %><a href="#note_yellow_google"><img src="/images/bt_google.gif" id="googleWidget" border="0"/></a><% end %>
+      <% if @wikititles.length >0 %><a href="#note_yellow_wiki"><img src="/images/bt_wiki.gif" id="wikiWidget" /></a><% end %>
+  </div>
+  <% end %>
+</div>
+
+<%= yield  %>
+
+<% if @importance_selected==0 %>
+<% if !@gsearch.nil? %>
+<div class="content_yellow_externalResources" id="note_yellow_google">
+	<div class="note_yellow_google">
+		<div align="center"><img src="/images/logo_google.gif"></div>
+		<% for resultGoogle in @gsearchYAML['responseData']['results'] do %>
+			<%=link_to( resultGoogle['titleNoFormatting'], resultGoogle['unescapedUrl'], :class=>'title_menuleft', :target => "_new")%> <br />
+			<%
+			resultGoogle['content'].gsub!('\\u003cb\\u003e','<em>')
+			resultGoogle['content'].gsub!('\\u003c/b\\u003e','</em>')
+			resultGoogle['content'].gsub!('\\u0026#39','\'')
+			resultGoogle['content'].gsub!('\\u0026quot;','"')
+			%>
+			<%=resultGoogle['content']%>
+			<br /> <%=link_to resultGoogle['visibleUrl'], resultGoogle['unescapedUrl'] , { :target => "_new" }%><br/><br />
+		<% end %>
+		<%=t 'section.Score_Factors.txt_more_google_results'%> <a href="http://www.google.com/search?q=<%=@decisionName.gsub(' ','+')%>" target="_new">www.google.com</a>
+	</div>
+</div>
+<% end %>
+<% if @wikititles.length >0 %>
+<div class="content_yellow_externalResources" id="note_yellow_wiki">
+	<div class="note_yellow_wiki">
+		<div align="center"><img src="/images/logo_wiki.gif"></div>
+  <% i=0
+	 for wikititles in @wikititles do %>
+		<a href="<%=@wikiurl[i]%>" class='title_menuleft' target="_new"><%=wikititles%></a> <br />
+		<%=@wikidescriptions[i]%><br />
+		<a href="<%=@wikiurl[i]%>" target="_new"><%=@wikiurl[i]%></a> <br /><br />
+  <%   i=i+1
+	 end %>
+	</div>
+</div>
+<% end %>
+<% end %>
+</div>
+<div class="errorExplanation" id="alert_gemail"><h2><%=t 'bottombar.title_generic_email'%></h2><p></p></div>
+<div id="helpdialog" class="jqmNotice" style="display:none;">
+    <div class="jqmnTitle" style="display: flex; justify-content: space-between; align-items: center;">
+      <div style="display: flex; align-items: center;">
+        <h3>Help Factors</h3>
+      </div>
+      <img src="/images/close_icon.png" alt="close" id="helpCloseBtn" style="cursor: pointer;" />
+    </div>
+    <div class="jqmnContent">
+      <p><%= t 'Helpdialog.factors' %></p>
+    </div>
+</div>
+
+  <%= render 'shared/footer' %>
+
+<div id="generic_email" class="jqmNotice" style="display:none">
+	<div class="jqmnTitle jqDrag"><h3><%=t 'bottombar.title_generic_email'%></h3></div>
+	<div class="jqmnContent">
+		<p>
+			<%  form_tag "/lsd_emailer/genericemail/new", :id=>"new_lsd_generic_email", :class=>"new_lsd_generic_email", :action=>"genericemail", :method=> :post do %>
+			<input type="hidden" id="fk_fld" />   	
+			<table width="200" border="0" align="center" cellpadding="2" cellspacing="0">
+		        <tr>
+				  <td valign="middle">
+		          	<%=t 'Emailer.txt_lbl_send_email_from'%><%=t 'Emailer.email_from_name'%><br />					
+					<%=t 'Emailer.txt_lbl_send_email_subject_form'%><%=session[:user_publicname]+ " "+(t "bottombar.txt_generic_email_subject")%><br />
+				  </td>
+		        </tr>
+				<tr>
+		          <td valign="middle">
+		          	<%=t 'Emailer.txt_lbl_send_email_to'%><br />
+		          	<input name="email[to]" type="text" id="gemail_to" class="emailto" value="" style="width: 211px; font-family: Arial, Helvetica, sans-serif; font-size:11px;" />
+				  </td>
+		        </tr>		        
+		          <td colspan="2" align="left">		          	
+				    <%=t 'Emailer.txt_lbl_send_email_message'%><br />
+		          	<textarea name="email[msg]" id="gemail_msg" class="emailmsg lsd_decisioncomments" style="width: 211px;height: 80px; font-family: Arial, Helvetica, sans-serif; font-size: 11px;" rows="3"></textarea>
+				  </td>
+		        </tr>
+				<tr>
+		          <td>
+		          	<input id="btn_gemail" type="button" name="button2" class="button_send_green" value="<%=t 'navigation.btn_send'%>" onclick="sendgEmail('<%='/lsd_emailer/sendgemail/new'%>', '<%=t 'Alerts.txt_min_1_recipient'%>', '<%=t 'Alerts.txt_provide_valid_emails'%>', '<%=t 'bottombar.txt_msg_email_ok'%>' )" />
+				  </td>
+		        </tr>				
+			</table>
+  		    <% end %>				
+		</p>	
+	</div>
+	<img src="/images/close_icon.png" alt="close" class="jqmClose" />
+</div>
+
+<script type="text/javascript">
+	//hide the left menu contained in the decision layout
+	$(document).ready(function() {
+		$('.content_yellow_externalResources, .note_yellow_grydz, .note_yellow_google, .note_yellow_wiki').corners("9px")
+		$('#note_yellow_google').hide();
+		$('#note_yellow_wiki').hide();
+		
+		var googlecolosed = true;
+		$('#googleWidget').click(function() {
+			if(googlecolosed) {
+				$('#note_yellow_wiki').hide();
+				$('#note_yellow_google').show();			
+				wikicolosed=true;
+			} else {
+				$('#note_yellow_google').hide();
+			}
+			googlecolosed = !googlecolosed
+		});	
+		
+		var wikicolosed = true;
+		$('#wikiWidget').click(function() {
+			if(wikicolosed) {
+				$('#note_yellow_wiki').show();
+				$('#note_yellow_google').hide();			
+				googlecolosed=true;
+			} else {
+				$('#note_yellow_wiki').hide();
+			}
+			wikicolosed = !wikicolosed
+		});	
+			
+	});
+
+</script>	
+</body>
+</html>
