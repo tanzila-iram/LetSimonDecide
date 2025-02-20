@@ -1,4 +1,5 @@
 class LsdDecisionstyle < ApplicationRecord
+  belongs_to :lsd_user, foreign_key: "lsd_users_id"
   # Count records for a specific user
   def self.count_records(user_id)
     where(lsd_users_id: user_id).count

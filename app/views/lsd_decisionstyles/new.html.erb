@@ -6,10 +6,33 @@
   <div id="content_none">
     <div id="upcontent_orange2" style="background-image: url('<%= asset_path("top-orange3.jpg") %>')">
       <div class="nav_title"><%= t 'section.Decision_Style.title_your_decision_style' %></div>
-      <div class="nav_buttons">
-        <%= link_to image_tag(asset_path("button_nav_back.gif", locale: session[:locale]), alt: t('navigation.back'), title: t('navigation.back_title')), new_lsd_favoriteactivity_path %>
-        <%= link_to image_tag(asset_path("button_nav_save.gif", locale: session[:locale]), alt: t('navigation.come_back_later'), title: t('navigation.back_later_title')), '#', onclick: "$('#comeback').val(1);$('#new_lsd_decisionstyle').submit(); return false;" %>
-        <%= link_to image_tag(asset_path("button_nav_next.gif", locale: session[:locale]), alt: t('navigation.next'), title: t('navigation.next_title')), '#', onclick: "$('#comeback').val(0);$('#new_lsd_decisionstyle').submit(); return false;" %>
+      <div class="nav_buttons" style="display: flex; gap: 0; align-items: center;">
+        <%= link_to image_tag("#{session[:locale]}/button_nav_back.gif", alt: t('navigation.back'), title: t('navigation.back_title')), new_lsd_favoriteactivity_path, style: "display: inline-block; margin: 0; padding: 0; border: none;" %>
+        <%= f.submit 'Save',
+          name: 'commit',
+          class: 'button-nav-save',
+          style: "background: url(#{asset_path("#{session[:locale]}/button_nav_save.gif")}) no-repeat center;
+            border: none;
+            margin: 0;
+            padding: 0;
+            width: 70px;
+            height: 27px;
+            text-indent: -9999px;
+            display: inline-block;" 
+        %>
+        <%= f.submit 'Next',
+          name: 'next',
+          class: 'button-nav-next',
+          params: { comeback: "0" },
+          style: "background: url(#{asset_path("#{session[:locale]}/button_nav_next.gif")}) no-repeat center;
+            border: none;
+            margin: 0;
+            padding: 0;
+            width: 70px;
+            height: 27px;
+            text-indent: -9999px;
+            display: inline-block;" 
+        %>
       </div>
     </div>
 
@@ -114,7 +137,7 @@
                   <td><%= image_tag asset_path('top-box.gif'), width: 128, height: 9 ,style: "display: block" %></td>
                 </tr>
                 <tr>
-                  <td align="center" bgcolor="#daeaf1" class="tdslider sli_5 val_A">
+                  <td align="center" bgcolor="#daeaf1" class="tdslider sli_2 val_A">
                     <%= image_tag asset_path('icon-big-savings.gif'), width: 110, height: 110 %><br />
                     <table width="110" border="0">
                       <tr>
@@ -135,11 +158,11 @@
                   <td><%= image_tag asset_path('top-box.gif'), width: 128, height: 9  ,style: "display: block" %></td>
                 </tr>
                 <tr>
-                  <td align="center" bgcolor="#daeaf1" class="tdslider sli_5 val_I">
+                  <td align="center" bgcolor="#daeaf1" class="tdslider sli_2 val_I">
                     <%= image_tag asset_path('icon-big-money.gif'), width: 110, height: 110 %><br />
                     <table width="110" border="0">
                       <tr>
-                        <td align="left"><%= t 'section.Decision_Style.opt_decisionstyle_problemanswer_improvise' %></td>
+                        <td align="left"><%= t 'section.Decision_Style.opt_decisionstyle_moneyanswer_spend_fast' %></td>
                       </tr>
                     </table>
                   </td>
@@ -152,15 +175,15 @@
           </tr>
           <tr>
             <td>
-              <div class="ui-slider-container" style="background-image: url('<%= asset_path("slider3.jpg") %>')">
-                <div id="theslider-5" class="ui-slider-5 ui-slider">
-                <div id="handler-1" class="ui-slider-handle" style="background-image: url('<%= asset_path("slider-handler.png") %>')">
+              <div class="ui-slider-container3" style="background-image: url('<%= asset_path("slider3.jpg") %>')">
+                <div id="theslider-2" class="ui-slider-2 ui-slider">
+                <div id="handler-2" class="ui-slider-handle" style="background-image: url('<%= asset_path("slider-handler.png") %>')">
                 </div>
               </div>
               <div class="trhide">
-                <input type="radio" name="ds_answers5" id="ds_answers5a" value="A" class="decstyle-5" />
-                <input type="radio" name="ds_answers5" id="ds_answers5b" value="B" class="decstyle-5" checked />
-                <input type="radio" name="ds_answers5" id="ds_answers5c" value="I" class="decstyle-5" />
+                <input type="radio" name="ds_answers2" id="ds_answers2a" value="A" class="decstyle-2" />
+                <input type="radio" name="ds_answers2" id="ds_answers2b" value="B" class="decstyle-2" checked />
+                <input type="radio" name="ds_answers2" id="ds_answers2c" value="I" class="decstyle-2" />
               </div>
             </td>
           </tr>
@@ -180,26 +203,26 @@
 
         <table width="100" border="0">
           <tr>
-            <td colspan="3" align="center"><strong><%= t 'section.Decision_Style.txt_decision_style_vacations' %></strong></td>
+            <td colspan="3" align="center"><strong><%= t('section.Decision_Style.txt_decision_style_vacations') %></strong></td>
           </tr>
           <tr>
             <td rowspan="3" valign="top">
               <table width="128" border="0" cellpadding="0" cellspacing="0">
                 <tr>
-                  <td><%= image_tag asset_path('top-box.gif'), width: 128, height: 9 ,style: "display: block" %></td>
+                  <td><%= image_tag(asset_path('top-box.gif'), width: 128, height: 9 ,style: "display: block") %></td>
                 </tr>
                 <tr>
-                  <td align="center" bgcolor="#daeaf1" class="tdslider sli_5 val_A">
+                  <td align="center" bgcolor="#daeaf1" class="tdslider sli_3 val_A">
                     <%= image_tag asset_path('icon-big-research.gif'), width: 110, height: 110 %><br />
                     <table width="110" border="0">
                       <tr>
-                        <td align="left"><%= t 'section.Decision_Style.opt_decisionstyle_problemanswer_research' %></td>
+                        <td align="left"><%= t('section.Decision_Style.opt_decisionstyle_vacationsanswer_research') %></td>
                       </tr>
                     </table>
                   </td>
                 </tr>
                 <tr>
-                  <td><%= image_tag asset_path('inf_box1.gif'), alt: "..", width: 128, height: 11 %></td>
+                  <td><%= image_tag asset_path('inf_box1.gif'), alt: '..', width: 128, height: 11 %></td>
                 </tr>
               </table>
             </td>
@@ -207,20 +230,20 @@
             <td rowspan="3" valign="top">
               <table width="128" border="0" cellpadding="0" cellspacing="0">
                 <tr>
-                  <td><%= image_tag asset_path('top-box.gif'), width: 128, height: 9 ,style: "display: block" %></td>
+                  <td><%= image_tag(asset_path('top-box.gif'), width: 128, height: 9 ,style: "display: block") %></td>
                 </tr>
                 <tr>
-                  <td align="center" bgcolor="#daeaf1" class="tdslider sli_5 val_I">
+                  <td align="center" bgcolor="#daeaf1" class="tdslider sli_3 val_I">
                     <%= image_tag asset_path('icon-big-suitcase.gif'), width: 110, height: 110 %><br />
                     <table width="110" border="0">
                       <tr>
-                        <td align="left"><%= t 'section.Decision_Style.opt_decisionstyle_problemanswer_improvise' %></td>
+                        <td align="left"><%= t('section.Decision_Style.opt_decisionstyle_vacationsanswer_without_plans') %></td>
                       </tr>
                     </table>
                   </td>
                 </tr>
                 <tr>
-                  <td><%= image_tag asset_path('inf_box1.gif'), alt: "..", width: 128, height: 11 %></td>
+                  <td><%= image_tag asset_path('inf_box1.gif'), alt: '..', width: 128, height: 11 %></td>
                 </tr>
               </table>
             </td>
@@ -228,14 +251,14 @@
           <tr>
             <td>
               <div class="ui-slider-container" style="background-image: url('<%= asset_path("slider3.jpg") %>')">
-                <div id="theslider-5" class="ui-slider-5 ui-slider">
-                <div id="handler-1" class="ui-slider-handle" style="background-image: url('<%= asset_path("slider-handler.png") %>')">
+                <div id="theslider-3" class="ui-slider-3 ui-slider">
+                 <div id="handler-3" class="ui-slider-handle" style="background-image: url('<%= asset_path("slider-handler.png") %>')">
                 </div>
               </div>
               <div class="trhide">
-                <input type="radio" name="ds_answers5" id="ds_answers5a" value="A" class="decstyle-5" />
-                <input type="radio" name="ds_answers5" id="ds_answers5b" value="B" class="decstyle-5" checked />
-                <input type="radio" name="ds_answers5" id="ds_answers5c" value="I" class="decstyle-5" />
+                <input type="radio" name="ds_answers3" id="ds_answers3a" value="A" class="decstyle-3" />
+                <input type="radio" name="ds_answers3" id="ds_answers3b" value="B" class="decstyle-3" checked />
+                <input type="radio" name="ds_answers3" id="ds_answers3c" value="I" class="decstyle-3" />
               </div>
             </td>
           </tr>
@@ -243,8 +266,8 @@
             <td>
               <table width="128" border="0" align="center" cellpadding="0" cellspacing="0">
                 <tr>
-                  <td height="51" align="center" background="<%= asset_path('background-box.gif') %>" class="tdslider sli_5 val_B">
-                    <%= t 'section.Decision_Style.opt_decisionstyle_answer_both' %>
+                  <td height="51" align="center" style="background: url('<%= asset_path('background-box.gif') %>');" class="tdslider sli_3 val_B">
+                    <%= t('section.Decision_Style.opt_decisionstyle_answer_both') %>
                   </td>
                 </tr>
               </table>
@@ -328,20 +351,20 @@
 
         <table width="100" border="0">
           <tr>
-            <td colspan="3" align="center"><strong><%= t 'section.Decision_Style.txt_decision_style_problem' %></strong></td>
+            <td colspan="3" align="center"><strong><%= t('section.Decision_Style.txt_decision_style_problem') %></strong></td>
           </tr>
           <tr>
             <td rowspan="3" valign="top">
               <table width="128" border="0" cellpadding="0" cellspacing="0">
                 <tr>
-                  <td><%= image_tag asset_path('top-box.gif'), width: 128, height: 9 ,style: "display: block" %></td>
+                  <td><%= image_tag(asset_path('top-box.gif'), width: 128, height: 9 ,style: "display: block") %></td>
                 </tr>
                 <tr>
                   <td align="center" bgcolor="#daeaf1" class="tdslider sli_5 val_A">
                     <%= image_tag asset_path('icon-big-glasses.gif'), width: 110, height: 110 %><br />
                     <table width="110" border="0">
                       <tr>
-                        <td align="left"><%= t 'section.Decision_Style.opt_decisionstyle_problemanswer_research' %></td>
+                        <td align="left"><%= t('section.Decision_Style.opt_decisionstyle_problemanswer_research') %></td>
                       </tr>
                     </table>
                   </td>
@@ -355,14 +378,14 @@
             <td rowspan="3" valign="top">
               <table width="128" border="0" cellpadding="0" cellspacing="0">
                 <tr>
-                  <td><%= image_tag asset_path('top-box.gif'), width: 128, height: 9 ,style: "display: block" %></td>
+                  <td><%= image_tag(asset_path('top-box.gif'), width: 128, height: 9 ,style: "display: block") %></td>
                 </tr>
                 <tr>
                   <td align="center" bgcolor="#daeaf1" class="tdslider sli_5 val_I">
                     <%= image_tag asset_path('icon-big-shirt.gif'), width: 110, height: 110 %><br />
                     <table width="110" border="0">
                       <tr>
-                        <td align="left"><%= t 'section.Decision_Style.opt_decisionstyle_problemanswer_improvise' %></td>
+                        <td align="left"><%= t('section.Decision_Style.opt_decisionstyle_problemanswer_improvise') %></td>
                       </tr>
                     </table>
                   </td>
@@ -375,28 +398,27 @@
           </tr>
           <tr>
             <td>
-              <div class="ui-slider-container" style="background-image: url('<%= asset_path("slider3.jpg") %>')">
+                <div class="ui-slider-container" style="background-image: url('<%= asset_path("slider3.jpg") %>')">
                 <div id="theslider-5" class="ui-slider-5 ui-slider">
-                <div id="handler-1" class="ui-slider-handle" style="background-image: url('<%= asset_path("slider-handler.png") %>')">
+                 <div id="handler-5" class="ui-slider-handle" style="background-image: url('<%= asset_path("slider-handler.png") %>')">
                 </div>
-              </div>
+              </div>					
               <div class="trhide">
                 <input type="radio" name="ds_answers5" id="ds_answers5a" value="A" class="decstyle-5" />
                 <input type="radio" name="ds_answers5" id="ds_answers5b" value="B" class="decstyle-5" checked />
                 <input type="radio" name="ds_answers5" id="ds_answers5c" value="I" class="decstyle-5" />
-              </div>
+              </div>	
             </td>
           </tr>
           <tr>
             <td>
               <table width="128" border="0" align="center" cellpadding="0" cellspacing="0">
                 <tr>
-                  <td height="51" align="center" background="<%= asset_path('background-box.gif') %>" class="tdslider sli_5 val_B">
-                    <%= t 'section.Decision_Style.opt_decisionstyle_answer_both' %>
+                  <td height="51" align="center" style="background-image: url('<%= asset_path('background-box.gif') %>');" class="tdslider sli_5 val_B">
+                    <%= t('section.Decision_Style.opt_decisionstyle_answer_both') %>
                   </td>
                 </tr>
               </table>
-
             </td>
           </tr>
         </table>
@@ -404,166 +426,36 @@
     </div>
 
     <div id="endcontent_orange2" style="border-bottom-left-radius: 9px; border-bottom-right-radius: 9px;">
-      <div class="nav_buttons_bottom">
-        <%= link_to new_lsd_personalitytype_path, alt: t('navigation.back'), title: t('navigation.back_title') do %>
-          <%= image_tag("#{session[:locale]}/button_nav_back.gif") %>
-        <% end %>
-
-        <%= link_to "#", onclick: "$('#comeback').val(1); validate_submit(); return false;", alt: t('navigation.come_back_later'), title: t('navigation.back_later_title') do %>
-          <%= image_tag("#{session[:locale]}/button_nav_save.gif") %>
-        <% end %>
-
-        <%= link_to "#", onclick: "$('#comeback').val(0); validate_submit(); return false;", alt: t('navigation.next'), title: t('navigation.next_title') do %>
-          <%= image_tag("#{session[:locale]}/button_nav_next.gif") %>
-        <% end %>
+      <div class="nav_buttons" style="display: flex; gap: 0; align-items: center;">
+        <%= link_to image_tag("#{session[:locale]}/button_nav_back.gif", alt: t('navigation.back'), title: t('navigation.back_title')), new_lsd_favoriteactivity_path, style: "display: inline-block; margin: 0; padding: 0; border: none;" %>
+        <%= f.submit 'Save',
+          name: 'commit',
+          class: 'button-nav-save',
+          style: "background: url(#{asset_path("#{session[:locale]}/button_nav_save.gif")}) no-repeat center;
+            border: none;
+            margin: 0;
+            padding: 0;
+            width: 70px;
+            height: 27px;
+            text-indent: -9999px;
+            display: inline-block;" 
+        %>
+        <%= f.submit 'Next',
+          name: 'next',
+          class: 'button-nav-next',
+          params: { comeback: "0" },
+          style: "background: url(#{asset_path("#{session[:locale]}/button_nav_next.gif")}) no-repeat center;
+            border: none;
+            margin: 0;
+            padding: 0;
+            width: 70px;
+            height: 27px;
+            text-indent: -9999px;
+            display: inline-block;" 
+        %>
       </div>
 
     </div>
   </div>
 
 <% end %>
-
-<script type="text/javascript">
-  document.addEventListener('DOMContentLoaded', function () {
-      // Hide elements with class 'trhide'
-      document.querySelectorAll('.trhide').forEach(function (el) {
-          el.style.display = 'none';
-      });
-
-      // Initialize sliders
-      document.querySelectorAll('.ui-slider').forEach(function (slider) {
-          const idp = slider.id.split('-')[1];
-          const handle = slider.querySelector('.ui-slider-handle');
-          const radioButtons = document.querySelectorAll('.decstyle-' + idp);
-          let slval = 0;
-
-          // Determine initial slider value based on selected radio button
-          radioButtons.forEach(function (radio) {
-              if (radio.checked) {
-                  switch (radio.value) {
-                      case 'B': slval = 50; break;
-                      case 'I': slval = 100; break;
-                      default: slval = 0;
-                  }
-              }
-          });
-
-          // Set initial handle position
-          const sliderWidth = slider.offsetWidth;
-          const handleWidth = handle.offsetWidth;
-          const maxPosition = sliderWidth - handleWidth;
-          const initialPosition = (slval / 100) * maxPosition;
-          handle.style.left = initialPosition + 'px';
-
-          // Add event listeners for dragging the handle
-          let isDragging = false;
-
-          handle.addEventListener('mousedown', function (e) {
-              isDragging = true;
-              document.addEventListener('mousemove', onMouseMove);
-              document.addEventListener('mouseup', onMouseUp);
-          });
-
-          function onMouseMove(e) {
-              if (!isDragging) return;
-
-              // Calculate new handle position
-              const sliderRect = slider.getBoundingClientRect();
-              let newPosition = e.clientX - sliderRect.left - (handleWidth / 2);
-
-              // Constrain handle within slider bounds
-              newPosition = Math.max(0, Math.min(maxPosition, newPosition));
-
-              // Snap to the nearest of the three positions (0%, 50%, 100%)
-              const snapThreshold = maxPosition / 2; // 50% of the slider width
-              let snappedPosition;
-              if (newPosition < snapThreshold / 2) {
-                  snappedPosition = 0; // Position A
-              } else if (newPosition < (snapThreshold * 1.5)) {
-                  snappedPosition = maxPosition / 2; // Position B
-              } else {
-                  snappedPosition = maxPosition; // Position C
-              }
-
-              // Update handle position
-              handle.style.left = snappedPosition + 'px';
-
-              // Calculate slider value (0, 50, or 100)
-              const value = Math.round((snappedPosition / maxPosition) * 100);
-              let optval;
-              switch (value) {
-                  case 0: optval = 'A'; break;
-                  case 50: optval = 'B'; break;
-                  case 100: optval = 'I'; break;
-              }
-
-              // Update corresponding radio button
-              document.querySelector('.decstyle-' + idp + '[value="' + optval + '"]').checked = true;
-          }
-
-          function onMouseUp() {
-              isDragging = false;
-              document.removeEventListener('mousemove', onMouseMove);
-              document.removeEventListener('mouseup', onMouseUp);
-          }
-
-          // Handle clicks on slider track
-          slider.addEventListener('click', function (e) {
-              const sliderRect = slider.getBoundingClientRect();
-              const clickPosition = e.clientX - sliderRect.left - (handleWidth / 2);
-
-              // Snap to the nearest of the three positions (0%, 50%, 100%)
-              const snapThreshold = maxPosition / 2; // 50% of the slider width
-              let snappedPosition;
-              if (clickPosition < snapThreshold / 2) {
-                  snappedPosition = 0; // Position A
-              } else if (clickPosition < (snapThreshold * 1.5)) {
-                  snappedPosition = maxPosition / 2; // Position B
-              } else {
-                  snappedPosition = maxPosition; // Position C
-              }
-
-              // Update handle position
-              handle.style.left = snappedPosition + 'px';
-
-              // Calculate slider value (0, 50, or 100)
-              const value = Math.round((snappedPosition / maxPosition) * 100);
-              let optval;
-              switch (value) {
-                  case 0: optval = 'A'; break;
-                  case 50: optval = 'B'; break;
-                  case 100: optval = 'I'; break;
-              }
-
-              // Update corresponding radio button
-              document.querySelector('.decstyle-' + idp + '[value="' + optval + '"]').checked = true;
-          });
-      });
-
-      // Handle clicks on slider cells
-      document.querySelectorAll('.tdslider').forEach(function (cell) {
-          cell.addEventListener('click', function () {
-              const classes = cell.className.split(' ');
-              const vl = classes[2].split('_')[1];
-              const sld = classes[1].split('_')[1];
-              let slval = 0;
-
-              switch (vl) {
-                  case 'B': slval = 50; break;
-                  case 'I': slval = 100; break;
-                  case 'A': slval = 0; break;
-              }
-
-              const slider = document.getElementById('theslider-' + sld);
-              const handle = slider.querySelector('.ui-slider-handle');
-              const sliderWidth = slider.offsetWidth;
-              const handleWidth = handle.offsetWidth;
-              const maxPosition = sliderWidth - handleWidth;
-              const newPosition = (slval / 100) * maxPosition;
-
-              handle.style.left = newPosition + 'px';
-              document.querySelector('.decstyle-' + sld + '[value="' + vl + '"]').checked = true;
-          });
-      });
-  });
-</script>
