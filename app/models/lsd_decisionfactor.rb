@@ -1,11 +1,11 @@
 class LsdDecisionfactor < ApplicationRecord
   # Associations
-  belongs_to :lsd_decision
+  belongs_to :lsd_decision, class_name: 'LsdDecision', foreign_key: 'lsd_decisions_id'
   belongs_to :lsd_decisionfactorlist, class_name: "LsdFactorlist", foreign_key: :lsd_decisionfactorlist_id
 
   # Validations
-  validates :df_name, presence: true
-  validates :df_importance, presence: true, numericality: { only_integer: true, greater_than_or_equal_to: 0 }
+  # validates :df_name, presence: true
+  # validates :df_importance, presence: true, numericality: { only_integer: true, greater_than_or_equal_to: 0 }
 
   # Scopes
   scope :ordered_by_importance, -> { order(df_importance: :desc) }

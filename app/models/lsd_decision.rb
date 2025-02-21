@@ -4,7 +4,7 @@ class LsdDecision < ApplicationRecord
 
   has_many :lsd_decisionalternatives, class_name: 'LsdDecisionalternative', foreign_key: 'lsd_decisions_id', dependent: :destroy
   has_many :lsd_decisioncomments, dependent: :destroy
-  has_many :lsd_decisionfactors, dependent: :destroy
+  has_many :lsd_decisionfactors, class_name: 'LsdDecisionfactor', foreign_key: 'lsd_decisions_id', dependent: :destroy
   has_many :lsd_decisionlikes, dependent: :destroy
   has_many :lsd_decisionlifematches, class_name: 'LsdDecisionlifematch', foreign_key: 'lsd_decisions_id', dependent: :destroy
   has_many :lsd_decisionscorefactors, dependent: :destroy
