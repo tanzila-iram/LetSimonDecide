@@ -2,11 +2,11 @@ class LsdDecision < ApplicationRecord
   belongs_to :lsd_user, class_name: 'LsdUser', foreign_key: 'lsd_users_id'
   belongs_to :lsd_checklist
 
-  has_many :lsd_decisionalternatives, dependent: :destroy
+  has_many :lsd_decisionalternatives, class_name: 'LsdDecisionalternative', foreign_key: 'lsd_decisions_id', dependent: :destroy
   has_many :lsd_decisioncomments, dependent: :destroy
   has_many :lsd_decisionfactors, dependent: :destroy
   has_many :lsd_decisionlikes, dependent: :destroy
-  has_many :lsd_decisionlifematches, dependent: :destroy
+  has_many :lsd_decisionlifematches, class_name: 'LsdDecisionlifematch', foreign_key: 'lsd_decisions_id', dependent: :destroy
   has_many :lsd_decisionscorefactors, dependent: :destroy
   has_many :lsd_decisionpointofviews, dependent: :destroy
   has_many :lsd_decisionmatchsituations, dependent: :destroy
