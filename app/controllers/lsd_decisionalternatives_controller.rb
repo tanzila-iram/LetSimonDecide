@@ -38,14 +38,13 @@ class LsdDecisionalternativesController < ApplicationController
 
     @user_decision = session[:user_decision]
     lsd_decisionalternative_params[:da_names].each_with_index do |(key, value), index|
-      next if value.blank?
       alternative = LsdDecisionalternative.create(
-        lsd_decisions_id: @user_decision,
+          lsd_decisions_id: @user_decision,
         lsd_alternatives_id: lsd_decisionalternative_params[:alternative_lists][index],
-        da_name: value
+        da_name: key
       )
       if alternative.save!
-        LsdDecisionalternative.insertAlternativeLifeMatch(alternative.id, @user_decision)
+        LsdDecisionalternative.insert_alternative_life_match(alternative.id, @user_decision)
       end
     end
     session[:user_decisionNavigation][2] = 1
@@ -54,23 +53,22 @@ class LsdDecisionalternativesController < ApplicationController
     LsdDecision.hide_tools(session[:user_decision], @hidden_tools)
 
     redirect_path = if @hidden_tools["hide_scores"] == 0
-                      LsdDecision.updateComeback("'lsd_decisionfactors'", session[:user_decision])
-                      new_lsd_decisionfactors_path
+                      LsdDecision.update_comeback("'lsd_decisionfactors'", session[:user_decision])
+                      new_lsd_decisionfactor_path
                     elsif @hidden_tools["hide_lifematch"].zero?
                       if LsdDecisionmatchgoal.countrecords(session[:user_decision]).positive?
                         matchgoals = LsdDecisionmatchgoal.listAll(session[:user_decision])
                         edit_lsd_decisionmatchgoal_path(matchgoals.first[:lsd_goals_id])
                       else
-                        LsdDecision.updateComeback("'lsd_decisionmatchgoals'", session[:user_decision])
+                        LsdDecision.update_comeback("'lsd_decisionmatchgoals'", session[:user_decision])
                         new_lsd_decisionmatchgoal_path
                       end
                     elsif LsdDecisionpointofview.countrecords(session[:user_decision]).positive?
                       edit_lsd_decisionpointofview_path(session[:user_decision])
                     else
-                      LsdDecision.updateComeback("'lsd_decisionpointofviews'", session[:user_decision])
+                      LsdDecision.update_comeback("'lsd_decisionpointofviews'", session[:user_decision])
                       new_lsd_decisionpointofview_path
                     end
-
     redirect_to redirect_path
   end
 

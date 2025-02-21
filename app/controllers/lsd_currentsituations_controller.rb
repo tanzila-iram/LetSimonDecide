@@ -48,7 +48,7 @@ class LsdCurrentsituationsController < ApplicationController
         save_additional_situations if params[:new_from_edit].blank?
 
         if params[:comeback].to_s == "1"
-          LsdUser.updateComeback("'lsd_currentsituations'", session[:user_id])
+          LsdUser.update_comeback("'lsd_currentsituations'", session[:user_id])
           format.html { redirect_to lsd_decisions_path }
         else
           format.html { redirect_to new_lsd_personalitytype_path }
@@ -98,7 +98,7 @@ class LsdCurrentsituationsController < ApplicationController
     # Ensure comeback is set to a valid ENUM value
     comeback_value = params[:comeback].to_s == "1" ? "lsd_currentsituations" : "lsd_lifeprofiles"
 
-    LsdUser.updateComeback(comeback_value, session[:user_id]) # ✅ Pass ENUM directly
+    LsdUser.update_comeback(comeback_value, session[:user_id]) # ✅ Pass ENUM directly
 
     redirect_to params[:comeback].to_s == "1" ? lsd_decisions_path : "#{lsd_lifeprofiles_path}/show"
   end
@@ -109,7 +109,7 @@ class LsdCurrentsituationsController < ApplicationController
     @lsd_currentsituation = LsdCurrentsituation.find(params[:id])
     @lsd_currentsituation.destroy
     LsdDecision.closeDecision(session[:user_id])
-    LsdUser.updateComeback("'lsd_lifeprofiles'", session[:user_id])
+    LsdUser.update_comeback("'lsd_lifeprofiles'", session[:user_id])
     respond_to do |format|
       format.html { redirect_to lsd_currentsituations_path+"/"+session[:user_id].to_s+"/edit" }
       format.xml  { head :ok }
