@@ -38,6 +38,7 @@ class LsdDecisionalternativesController < ApplicationController
 
     @user_decision = session[:user_decision]
     lsd_decisionalternative_params[:da_names].each_with_index do |(key, value), index|
+      next if key.blank?
       alternative = LsdDecisionalternative.create(
           lsd_decisions_id: @user_decision,
         lsd_alternatives_id: lsd_decisionalternative_params[:alternative_lists][index],
