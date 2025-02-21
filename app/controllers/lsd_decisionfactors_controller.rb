@@ -1,7 +1,7 @@
 class LsdDecisionfactorsController < ApplicationController
   before_action :verify_user
   # before_action :set_decision, only: [ :new, :importance, :edit ]
-  before_action :set_lsd_decisionfactor, only: [ :importance, :edit ]
+  # before_action :set_lsd_decisionfactor, only: [ :importance, :edit ]
 
 
   protect_from_forgery except: [ :create, :update, :destroy ]
@@ -178,122 +178,23 @@ class LsdDecisionfactorsController < ApplicationController
   # POST /lsd_decisionfactors
   # POST /lsd_decisionfactors.xml
   def create
-    if params[:disp].present? && params[:disp] == "iphone"
-      # Handle iPhone-specific logic
-      database_factors = LsdDecisionfactor.getActualDBFactors(params[:dec_id])
-      database_factors_ids = database_factors["id"]
-      database_factors_names = database_factors["name"]
+    @user_decision = session[:user_decision]
+    lsd_decisionfactor_params[:df_names].each_with_index do |(key, value), index|
+      next if key.blank?
+      factor = LsdDecisionfactor.create(
+          lsd_decisions_id: @user_decision,
+          lsd_decisionfactorlist_id: lsd_decisionfactor_params[:factor_lists][index],
+        df_name: key
+      )
+      factor.save!
+    end
 
-      post_factors = [] # Factors sent via the iPhone form
-      params[:lsd_decisionfactor][:lsd_decisions_id] = params[:dec_id]
-      totalfactors = params[:totalfactors].to_i
-      importance = totalfactors
-
-      # If the name does not exist in the database, create a new factor
-      db_index = database_factors_names.index(params[:lsd_decisionfactor][:df_name])
-
-      if db_index.nil?
-        params[:lsd_decisionfactor][:df_importance] = importance
-        params[:lsd_decisionfactor][:lsd_decisionfactorlist_id] = params[:factor_list_1]
-
-        @lsd_decisionfactor = LsdDecisionfactor.new(lsd_decisionfactor_params)
-        @lsd_decisionfactor.save!
-
-        # Add to the factors JSON
-        temp_id_fact = @lsd_decisionfactor.returnLastFactorId
-        @list_actualfactors = "\"actualfactors\" : \"#{temp_id_fact}"
-        @add_factors = "\"add_factors\" : [ { \"id\" : \"#{temp_id_fact}\", \"name\" : \"#{params[:lsd_decisionfactor][:df_name]}\", \"importance\" : \"#{importance}\"}, "
-        importance -= 1
-      else
-        post_factors << params[:lsd_decisionfactor][:df_name]
-        LsdDecisionfactor.updateimportance(database_factors_ids[db_index], importance)
-
-        @list_actualfactors = "\"actualfactors\" : \"#{database_factors_ids[db_index]}"
-        @add_factors = "\"add_factors\" : [ { \"id\" : \"#{database_factors_ids[db_index]}\", \"name\" : \"#{database_factors_names[db_index]}\", \"importance\" : \"#{importance}\"}, "
-        importance -= 1
-      end
-
-      # Loop to handle additional factors
-      (2..totalfactors).each do |i|
-        next if params[:"factor#{i}"].strip.blank?
-
-        db_index = database_factors_names.index(params[:"factor#{i}"])
-        if db_index.nil?
-          params[:lsd_decisionfactor][:df_name] = params[:"factor#{i}"]
-          params[:lsd_decisionfactor][:df_importance] = importance
-          params[:lsd_decisionfactor][:lsd_decisionfactorlist_id] = params[:"factor_list_#{i}"]
-
-          @lsd_factor = LsdDecisionfactor.new(lsd_decisionfactor_params)
-          @lsd_factor.save!
-
-          # Add to the factors JSON
-          @add_factors += "{ \"id\" : \"#{@lsd_factor.returnLastFactorId}\", \"name\" : \"#{params[:lsd_decisionfactor][:df_name]}\", \"importance\" : \"#{importance}\"}, "
-          @list_actualfactors += "|#{@lsd_factor.returnLastFactorId}"
-          importance -= 1
-        else
-          post_factors << database_factors_names[db_index]
-          LsdDecisionfactor.updateimportance(database_factors_ids[db_index], importance)
-
-          # Add to the factors JSON
-          @add_factors += "{ \"id\" : \"#{database_factors_ids[db_index]}\", \"name\" : \"#{database_factors_names[db_index]}\", \"importance\" : \"#{importance}\"}, "
-          @list_actualfactors += "|#{database_factors_ids[db_index]}"
-          importance -= 1
-        end
-      end
-
-      # Remove factors from the database that were not sent in the POST request
-      database_factors_names.each_with_index do |factor_name, i|
-        unless post_factors.include?(factor_name)
-          @lsd_factor = LsdDecisionfactor.find(database_factors_ids[i])
-          @lsd_factor.destroy
-        end
-      end
-
-      # Trim the trailing comma and close the JSON array
-      @add_factors.chomp!(",") << " ] "
-      @list_actualfactors << "\","
-
-      LsdDecision.update_seccion_and_comeback_off("1;1;1;1;1;0;0;0;0;0;0;0;0;0;0;;", "lsd_decisionfactors", params[:dec_id])
-
-      render json: { result: [ { status: "200", dec_id: params[:dec_id], sid: "#{@cod_verify_iphone}-#{params[:sid]}" } ],
-        actualfactors: @list_actualfactors, add_factors: @add_factors }
+    if params[:comeback] == "1"
+      LsdDecision.update_comeback("'lsd_decisionfactors'", session[:user_decision])
+      redirect_to lsd_decisions_path
     else
-      # Handle non-iPhone logic
-      verify_authenticity_token
-      totalfactors = params[:totalfactors].to_i
-      importance = totalfactors
-      params[:lsd_decisionfactor][:lsd_decisions_id] = session[:user_decision]
-      params[:lsd_decisionfactor][:df_importance] = importance
-      params[:lsd_decisionfactor][:lsd_decisionfactorlist_id] = params[:factor_list_1]
-
-      @lsd_decisionfactor = LsdDecisionfactor.new(lsd_decisionfactor_params)
-      @lsd_decisionfactor.save!
-
-      importance -= 1
-
-      (2..totalfactors).each do |i|
-        next if params[:"factor#{i}"].strip.blank?
-
-        params[:lsd_decisionfactor][:df_name] = params[:"factor#{i}"]
-        params[:lsd_decisionfactor][:df_importance] = importance
-        params[:lsd_decisionfactor][:lsd_decisionfactorlist_id] = params[:"factor_list_#{i}"]
-
-        @lsd_factor = LsdDecisionfactor.new(lsd_decisionfactor_params)
-        @lsd_factor.save!
-        importance -= 1
-      end
-
-      session[:user_decisionNavigation][3] = 1
-      session[:user_decisionNavigation][4] = 1
-      LsdDecision.updateSectionCreated(session[:user_decisionNavigation], session[:user_decision])
-
-      if params[:comeback] == "1"
-        LsdDecision.update_comeback("'lsd_decisionfactors'", session[:user_decision])
-        redirect_to lsd_decisions_path
-      else
-        LsdDecision.update_comeback("'lsd_decisionfactors/new/importance'", session[:user_decision])
-        redirect_to new_lsd_decisionfactor_importance_path
-      end
+      LsdDecision.update_comeback("'lsd_decisionfactors/new/importance'", session[:user_decision])
+      redirect_to new_importance_lsd_decisionfactors_path
     end
   end
 
@@ -354,13 +255,7 @@ class LsdDecisionfactorsController < ApplicationController
   private
 
   def lsd_decisionfactor_params
-    params.require(:lsd_decisionfactor).permit(
-      :id,
-      :lsd_decisions_id,
-      :df_name,
-      :df_importance,
-      :lsd_decisionfactorlist_id
-    )
+    params.require(:lsd_decisionfactor).permit(:comeback, :totalfactors, df_names: [], factor_lists: [])
   end
 
   def process_iphone_update
