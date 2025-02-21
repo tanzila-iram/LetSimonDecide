@@ -9,7 +9,7 @@
 
 <%= form_with(model: @lsd_decisionfactor, local: true) do |f| %>
   <%= f.hidden_field :comeback, value: "0" %>
-  <%= f.hidden_field :totalfactors, value: "5" %>
+  <%= f.hidden_field :totalfactors,  value: @totalfactors %>
 
   <div id="content_2cols" >
     <div id="content_yellow">
@@ -50,12 +50,18 @@
 										<td align="center"></td>
 										<td width="448" height="32" align="center" valign="middle"
 												style="background: url(<%= asset_path('background-factors.jpg') %>) no-repeat center;">
-												<%= f.text_field :df_name, value: "",
-														class: "textfield_1",
-														id: "factor_#{i}",
-														maxlength: "80",
-														data: { factors_target: "textfield" }
-												%>
+
+
+												<%= f.text_field :da_name,
+												name: "lsd_decisionfactor[df_names][]",
+												id: "factor_#{i}",
+												value: instance_variable_get("@val#{i}"),
+												class: 'textfield_1 required',
+												maxlength: 80,
+												data: { factors_target: "textfield" } %>
+
+                <%= f.hidden_field :lsd_factors_id, name: "lsd_decisionfactor[factor_lists][]", value: 0,
+                      data: { factors_target: "factorList" } %>
 										</td>
 								</tr>
 						<% end %>
