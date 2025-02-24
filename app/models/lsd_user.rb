@@ -9,6 +9,7 @@ class LsdUser < ApplicationRecord
 
   has_one :lsd_userprofile, foreign_key: :id, dependent: :destroy
   has_one :lsd_personalitytype, dependent: :destroy
+  has_one :lsd_personalitytype, class_name: "LsdPersonalitytype", foreign_key: "lsd_users_id"
   has_many :lsd_decisions, class_name: "LsdDecision", foreign_key: "lsd_users_id"
 
 

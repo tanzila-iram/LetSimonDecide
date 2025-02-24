@@ -329,12 +329,12 @@ class LsdDecisionsController < ApplicationController
     @user_login = session[:user_login]
     @decision_id = session[:user_decision]
     @decision_name = session[:user_decisionName]
-    
+
     # Verify if the life profile has data for using the life match tool
     @disable_lifematch = ""
     @hidden_tools = {}
     LsdDecision.verifyLifematch(@decision_id, @hidden_tools, session[:user_id])
-  
+
     @lifematch_user_message = ""
     @recommended_tool = {}
     if @hidden_tools["hide_lifematch"] == 1
@@ -346,31 +346,31 @@ class LsdDecisionsController < ApplicationController
         @recommended_tool["tool"] = ["pointsofview"]
       end
     else
-      LsdDecision.simon_bubble(session[:user_id], @lsd_decision.d_importance.to_s, @recommended_tool)
+      LsdDecision.simonBubble(session[:user_id], @lsd_decision.d_importance.to_s, @recommended_tool)
     end
-  
+
     @simon_bubble_says = @recommended_tool["bubble"]
-  
+
     @breadcrumb = view_context.link_to(t('Breadcrumbs.my_decisions'), lsd_decisions_path) +
                   view_context.tag.img(src: "/images/arrow.gif", alt: "..", width: 5, height: 9) +
                   view_context.link_to(t('Breadcrumbs.decision_profile'), edit_lsd_decision_path(@decision_id)) +
                   view_context.tag.img(src: "/images/arrow.gif", alt: "..", width: 5, height: 9) +
                   view_context.link_to(t('Breadcrumbs.decision_tools'), "#")
-  
+
     # Parse selected tools if available
     @tools = @lsd_decision.d_selectedtools_text&.split(",") || []
-  
+
     @back_url = "#{lsd_decisions_path}/#{@decision_id}/edit"
     @selected_select_tools = 1
-  
+
     # Retain alternatives from tools when navigating back
     LsdDecisionalternative.set_alter(params[:val1])
-  
+
     respond_to do |format|
       format.html # tools.html.erb
     end
   end
-  
+
 
   def breadcrumb_for_tools(decisions_text, profile_text, tools_text)
     "<a href=\"#{lsd_decisions_path}\">#{decisions_text}</a><img src=\"/images/arrow.gif\" alt=\"..\" width=\"5\" height=\"9\" />
@@ -381,30 +381,30 @@ class LsdDecisionsController < ApplicationController
 
   # GET /lsd_decisions/1/edit
   def edit
-    
+
     @lsd_decision = LsdDecision.find(session[:user_decision])
     @lsd_checklist = LsdChecklist.list_all(session[:locale])
-  
+
     @user_login = session[:user_login]
     @decision_name = session[:user_decisionName]
     @decision_id = session[:user_decision]
-  
+
     @back_url = lsd_decisions_path
     @selected_decision_profile = 1
     @jquery = "edit_lsd_decision_#{session[:user_decision]}"
-  
+
     @breadcrumb = view_context.link_to(t('Breadcrumbs.my_decisions'), lsd_decisions_path) +
               view_context.tag.img(src: "/images/arrow.gif", alt: "..", width: 5, height: 9) +
               view_context.link_to(t('Breadcrumbs.decision_profile'), "#")
-  
+
     # Verify if life profile has data for using the life match tool
     @hidden_tools = {}
     LsdDecision.hide_tools(@decision_id, @hidden_tools)
-  
+
     @simon_bubble_says = "decisionprofile"
     @decision_profile = "#"
   end
-  
+
 
   # POST /lsd_decisions
   # POST /lsd_decisions.xml
@@ -443,7 +443,7 @@ class LsdDecisionsController < ApplicationController
 
         if params[:disp] == "iphone"
           LsdDecision.add_tool_off(session[:user_decision])
-          
+
           LsdLifeprofilehistory.create_history(params[:sid], session[:user_decision])
           LsdDecision.update_comeback("'lsd_decisionalternatives'", session[:user_decision])
 
