@@ -1,6 +1,4 @@
-<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/noUiSlider/15.5.0/nouislider.min.css">
-<script src="https://cdnjs.cloudflare.com/ajax/libs/noUiSlider/15.5.0/nouislider.min.js"></script>
-<%= form_with(model: @lsd_decisionstyle, local: true) do |f| %>
+<%= form_with(model: @lsd_decisionstyle,data: { turbo: false }) do |f| %>
   <%= f.hidden_field :ds_questions, value: "txt_decision_style_car_question:txt_decistion_style_question_money:txt_decision_style_vacations:txt_decision_style_day_question:txt_decision_style_problem" %>
   <%= hidden_field_tag :comeback, "0" %>
   <div id="content_none">

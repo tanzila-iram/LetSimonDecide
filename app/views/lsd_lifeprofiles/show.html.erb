@@ -34,12 +34,12 @@
           <td style="text-align: left; vertical-align: top;">
             <% if @g&.empty? %>
               <% noemail += 1 %>
-              <%= link_to t('section.Goals.lnk_complete_my_goals'), @goals_link %>
+              <%= link_to t('section.Goals.lnk_complete_my_goals'), @goals_link, data: { turbo: false } %>
             <% else %>
               <% @g&.each do |goal| %>
                 <%= "#{goal.g_goals}<br />" %>
               <% end %>
-              <%= link_to t('navigation.update'), @goals_link %>
+              <%= link_to t('navigation.update'), @goals_link, data: { turbo: false }%>
             <% end %>
           </td>
           <td style="width: 80px; text-align: right; vertical-align: top;">
@@ -66,9 +66,9 @@
               <% @lsd_currentsituation.each do |situation| %>
                 <div><%= situation.cs_currentsituation %></div>
               <% end %>
-              <div><%= link_to t('navigation.update'), @situation_link %></div>
+              <div><%= link_to t('navigation.update'), @situation_link, data: { turbo: false } %></div>
             <% else %>
-              <div><%= link_to t('section.Situation.lnk_complete_my_current_situation'), @situation_link %></div>
+              <div><%= link_to t('section.Situation.lnk_complete_my_current_situation'), @situation_link, data: { turbo: false } %></div>
             <% end %>
           </td>
           <td style="width: 80px; text-align: right; vertical-align: top;">
@@ -93,11 +93,11 @@
           <td style="text-align: left; vertical-align: top;">
             <% if @pt.nil? %>
               <% noemail += 1 %>
-              <%= link_to t('section.Personality.lnk_complete_my_personality_type'), @personality_link %>
+              <%= link_to t('section.Personality.lnk_complete_my_personality_type'), @personality_link ,data: { turbo: false }%>
             <% else %>
               <% if @pt.pt_tieparams.to_s != 'foo' %>
                 <% noemail += 1 %>
-                <%= link_to t('section.Personality.lnk_complete_my_personality_type'), @personality_link %>
+                <%= link_to t('section.Personality.lnk_complete_my_personality_type'), @personality_link, data: { turbo: false } %>
               <% else %>
                 <strong><%= t('section.Personality.txt_inbox_dominant') %></strong>: <%= t("section.Personality.#{@pt.pt_dominanttype}") %><br />
                 <div class="pt_featureslist">
@@ -119,7 +119,7 @@
                     <% end %>
                   <% end %>
                 </div>
-                <%= link_to t('navigation.update'), @personality_link %>
+                <%= link_to t('navigation.update'), @personality_link, data: { turbo: false } %>
               <% end %>
             <% end %>
           </td>
@@ -163,12 +163,12 @@
         <td style="text-align: left; vertical-align: top;">
           <% if @fa.empty? %>
             <% noemail += 1 %>
-            <%= link_to t('section.Activities.lnk_complete_my_favorite_activities'), @activities_link %>
+            <%= link_to t('section.Activities.lnk_complete_my_favorite_activities'), @activities_link, data: { turbo: false } %>
           <% else %>
             <% @fa.each do |activity| %>
               <%= h activity.fa_name %><br />
             <% end %>
-            <%= link_to t('navigation.update'), @activities_link %>
+            <%= link_to t('navigation.update'), @activities_link, data: { turbo: false } %>
           <% end %>
         </td>
         <td style="width: 80px; text-align: right; vertical-align: top;">
@@ -195,14 +195,14 @@
   <div class="note_yellow2" style="background-image: url('<%= asset_path("top-yellow2.jpg") %>')">
     <% if @ds.nil? %>
       <% noemail += 1 %>
-      <%= link_to t('section.Decision_Style.lnk_complete_my_decision_style'), @decisionstyle_link %>
+      <%= link_to t('section.Decision_Style.lnk_complete_my_decision_style'), @decisionstyle_link, data: { turbo: false } %>
       <% @back_url = new_lsd_decisionstyle_path %>
     <% else %>
       <table style="width: 513px; border: none;">
         <tr>
         <td style="text-align: left; vertical-align: top;">
             <%= t "section.Decision_Style.#{@ds.ds_style}" %><br />
-            <%= link_to t('navigation.update'), @decisionstyle_link %>
+            <%= link_to t('navigation.update'), @decisionstyle_link, data: { turbo: false } %>
           </td>
           <td style="width: 80px; text-align: right; vertical-align: top;">
             <%= image_tag "icon-small-#{@ds.ds_style}.gif", alt: '..', width: 71, height: 71 %>
