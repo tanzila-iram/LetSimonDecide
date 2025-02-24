@@ -29,7 +29,10 @@ class LsdDecisionfactor < ApplicationRecord
 
   # Update importance for the selected factor
   def self.updateimportance(factor_id, importance)
-    find(factor_id).update(df_importance: importance)
+    factor = find_by(id: factor_id)
+    return false unless factor  # Handle case where record doesn't exist
+
+    factor.update!(df_importance: importance)  # Use update! to raise error if update fails
   end
 
   # Reduce the importance value (-1) for all factors' decision
