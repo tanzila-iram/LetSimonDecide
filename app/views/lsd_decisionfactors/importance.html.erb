@@ -14,10 +14,14 @@
       <div id="upcontent_orange">
         <div class="nav_title"><%= t 'section.Factors.title_factors_importance' %></div>
         <div class="nav_buttons">
-          <%= link_to image_tag("/images/#{session[:locale]}/button_nav_back.gif", alt: t('navigation.back'), title: t('navigation.back_title')), edit_lsd_decisionfactor_path(session[:user_id]) %>
-          <%= link_to image_tag("/images/#{session[:locale]}/button_nav_save.gif", alt: t('navigation.come_back_later'), title: t('navigation.back_later_title')), '#', onclick: "$('#comeback').val(1);#{@js_alert}; return false;" %>
-          <%= link_to image_tag("/images/#{session[:locale]}/button_nav_next.gif", alt: t('navigation.next'), title: t('navigation.next_title')), '#', onclick: "$('#comeback').val(0);#{@js_alert}; return false;" %>
-        </div>
+          <%= render partial: 'shared/nav_buttons', locals: {
+            f: f,
+            to_navigate: lsd_decisions_path,
+            formethod: 'patch',
+            redirect_url: lsd_decisionfactor_path(@lsd_decisionfactor),
+            back_url: @back_url
+          } %>
+         </div>
       </div>
       <div class="note_orangesup_back">
         <div class="space"></div>
@@ -58,10 +62,14 @@
       <div class="space_12"></div>
     </div>
     <div id="endcontent_yellow">
-      <div class="nav_buttons_bottom">
-        <%= link_to image_tag("/images/#{session[:locale]}/button_nav_back.gif", alt: t('navigation.back'), title: t('navigation.back_title')), edit_lsd_decisionfactor_path(session[:user_id]) %>
-        <%= link_to image_tag("/images/#{session[:locale]}/button_nav_save.gif", alt: t('navigation.come_back_later'), title: t('navigation.back_later_title')), '#', onclick: "$('#comeback').val(1);#{@js_alert}; return false;" %>
-        <%= link_to image_tag("/images/#{session[:locale]}/button_nav_next.gif", alt: t('navigation.next'), title: t('navigation.next_title')), '#', onclick: "$('#comeback').val(0);#{@js_alert}; return false;" %>
+      <div class="nav_buttons">
+        <%= render partial: 'shared/nav_buttons', locals: {
+            f: f,
+            to_navigate: lsd_decisions_path,
+            formethod: 'patch',
+            redirect_url: lsd_decisionfactor_path(@lsd_decisionfactor),
+            back_url: @back_url
+          } %>
       </div>
     </div>
   </div>
@@ -72,23 +80,39 @@
 </div>
 
 <script type="text/javascript">
-	$(document).ready(function() {
-		$('#errorExplanation').append($("<div style='text-align: center'><input type='button' value='OK' class='jqmClose' onclick=\"$('#<%= @jQuery %>').trigger('submit')\" />&nbsp;<input type='button' value='Cancel' class='jqmClose' /></div>"));
-		$('.whitetextbg').corners();
-		$('#endcontent_yellow').corners("bottom 9px");
-		$('#helpdialog').find('p').html("<%=t 'Helpdialog.factors_importance' %>");
-		$('#thesortable').sortable({placeholder: 'ui-state-highlight'});
-		$("#<%= @jQuery %>").submit(function() {
-			fimp = $('#thesortable').sortable('toArray');
-			for ( i=0; i<fimp.length; i++ )
-				fimp[i] = fimp[i].split('_')[1];
+  $(document).ready(function() {
+    $('#thesortable').sortable({
+        placeholder: 'ui-state-highlight',
+        start: function(event, ui) {
+            console.log("Initial order before sorting:", $('#thesortable').sortable('toArray'));
+        },
+        update: function(event, ui) {
+            let newOrder = $('#thesortable').sortable('toArray').map(id => id.split('_')[1]); // Extract numeric IDs
+            console.log("New order after sorting:", newOrder);
 
-			$('#factors').val(fimp.join('|'));
-		});
-		$('#simon_tooltip').show();
-	});
-	function showmessage()
-	{
+            // Update hidden input fields with sorted values
+            $('#factors').val(newOrder.join('|'));
+            $('#actualfactors').val(newOrder.join('|'));
+
+            console.log("Updated hidden field factors:", $('#factors').val());
+        }
+    });
+
+    // Ensure correct values before form submission
+    $("form").on("submit", function() {
+        let finalOrder = $('#thesortable').sortable('toArray').map(id => id.split('_')[1]); // Extract numeric IDs
+        console.log("Final sorted order before submitting:", finalOrder);
+
+        // Update hidden fields before submitting the form
+        $('#factors').val(finalOrder.join('|'));
+        $('#actualfactors').val(finalOrder.join('|'));
+
+        console.log("Hidden field #factors updated before submit:", $('#factors').val());
+    });
+  });
+
+
+	function showmessage() {
 		$('#errorExplanation').jqmShow();
 	}
 </script>
