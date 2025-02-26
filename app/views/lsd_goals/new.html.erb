@@ -84,7 +84,7 @@
               </td>
             </tr>
 
-            <tr class="trhide">
+            <tr class="tr">
               <td width="20%" align="right"style="padding-right: 22px;"><input type="radio" name="lsd_goal[g_goalprogress]" id="goalprogress_1a" value="opt_goal_progress_far" class="goal-1" /></td>
               <td width="20%" align="center"><input type="radio" name="lsd_goal[g_goalprogress]" id="goalprogress_1b" value="opt_goal_progress_justbegun" class="goal-1" /></td>
               <td width="20%" align="center"style="padding-left: 11x;"><input type="radio" name="lsd_goal[g_goalprogress]" id="goalprogress_1c" value="opt_goal_progress_half" checked="checked"  class="goal-1" /></td>
@@ -122,7 +122,7 @@
                 </div>
             </td>
             </tr>
-            <tr class="trhide">
+            <tr class="tr">
               <td width="20%" align="right"style="padding-right: 22px;"><input type="radio" name="user_goal_progress2" id="user_goal_progress_2a" value="opt_goal_progress_far" class="goal-2" /></td>
               <td width="20%" align="center"><input type="radio" name="user_goal_progress2" id="goalprogress_2b" value="opt_goal_progress_justbegun" class="goal-2" /></td>
               <td width="20%" align="center"><input type="radio" name="user_goal_progress2" id="user_goal_progress_2c" value="opt_goal_progress_half" checked="checked" class="goal-2" /></td>
@@ -161,7 +161,7 @@
                 </div>
               </td>
             </tr>
-            <tr class="trhide">
+            <tr class="tr">
               <td width="20%" align="right"style="padding-right: 22px;"><input type="radio" name="user_goal_progress3" id="user_goal_progress_3a" value="opt_goal_progress_far" class="goal-3" /></td>
               <td width="20%" align="center"><input type="radio" name="user_goal_progress3" id="goalprogress_3b" value="opt_goal_progress_justbegun" class="goal-3" /></td>
               <td width="20%" align="center"><input type="radio" name="user_goal_progress3" id="user_goal_progress_3c" value="opt_goal_progress_half" checked="checked" class="goal-3" /></td>
@@ -200,7 +200,7 @@
                 </div>
               </td>
             </tr>
-            <tr class="trhide">
+            <tr class="tr">
               <td width="20%" align="right"style="padding-right: 22px;"><input type="radio" name="user_goal_progress4" id="user_goal_progress_4a" value="opt_goal_progress_far" /></td>
               <td width="20%" align="center"><input type="radio" name="user_goal_progress4" id="goalprogress_4b" value="opt_goal_progress_justbegun" class="goal-4" /></td>
               <td width="20%" align="center"><input type="radio" name="user_goal_progress4" id="user_goal_progress_4c" value="opt_goal_progress_half" checked /></td>
@@ -239,7 +239,7 @@
                 </div>
               </td>
             </tr>
-            <tr class="trhide">
+            <tr class="tr1">
               <td width="20%" align="right" style="padding-right: 22px;"><input type="radio" name="user_goal_progress5" id="user_goal_progress_5a" value="opt_goal_progress_far" /></td>
               <td width="20%" align="center"><input type="radio" name="user_goal_progress5" id="goalprogress_5b" value="opt_goal_progress_justbegun" class="goal-5" /></td>
               <td width="20%" align="center"><input type="radio" name="user_goal_progress5" id="user_goal_progress_5c" value="opt_goal_progress_half" checked /></td>
@@ -278,7 +278,7 @@
                 </div>
               </td>
             </tr>
-            <tr class="trhide">
+            <tr class="tr1">
               <td width="20%" align="right"style="padding-right: 22px;"><input type="radio" name="user_goal_progress6" id="user_goal_progress_6a" value="opt_goal_progress_far" /></td>
               <td width="20%" align="center"><input type="radio" name="user_goal_progress6" id="goalprogress_6b" value="opt_goal_progress_justbegun" class="goal-6" /></td>
               <td width="20%" align="center"><input type="radio" name="user_goal_progress6" id="user_goal_progress_6c" value="opt_goal_progress_half" checked /></td>
@@ -324,16 +324,33 @@
       </div>
     </div>
     <div id="endcontent_orange2" style="border-bottom-left-radius: 9px; border-bottom-right-radius: 9px;">		
-      <div class="nav_buttons_bottom">
-        <a href="<%= lsd_lifeprofiles_path %>">
-          <%= image_tag "#{session[:locale]}/button_nav_back.gif", alt: t('navigation.back'), title: t('navigation.back_title') %>
-        </a>
-        <a href="#" onclick="$('#comeback').val(1);validate_submit();return false;">
-          <%= image_tag "#{session[:locale]}/button_nav_save.gif", alt: t('navigation.come_back_later'), title: t('navigation.back_later_title') %>
-        </a>
-        <a href="#" onclick="$('#comeback').val(0);validate_submit();return false;">
-          <%= image_tag "#{session[:locale]}/button_nav_next.gif", alt: t('navigation.next'), title: t('navigation.next_title') %>
-        </a>
+      <div class="nav_buttons" style="display: flex; gap: 0; align-items: center;">
+        <%= link_to image_tag("#{session[:locale]}/button_nav_back.gif", alt: t('navigation.back'), title: t('navigation.back_title')), new_lsd_goal_path, style: "display: inline-block; margin: 0; padding: 0; border: none;" %>
+        <%= f.submit 'Save',
+          name: 'commit',
+          class: 'button-nav-save',
+          style: "background: url(#{asset_path("#{session[:locale]}/button_nav_save_r.gif")}) no-repeat center;
+            border: none;
+            margin: 0;
+            padding: 0;
+            width: 70px;
+            height: 27px;
+            text-indent: -9999px;
+            display: inline-block;" 
+        %>
+         <%= f.submit 'Next',
+          name: 'next',
+          class: 'button-nav-next',
+          params: { comeback: "0" },
+          style: "background: url(#{asset_path("#{session[:locale]}/button_nav_next_r.gif")}) no-repeat center;
+            border: none;
+            margin: 0;
+            padding: 0;
+            width: 70px;
+            height: 27px;
+            text-indent: -9999px;
+            display: inline-block;" 
+        %>
       </div>
     </div>
 	
@@ -403,10 +420,20 @@
         <div class="space_small"></div>
       </div>	
       <div id="endcontent_orange2b" style="margin-left:180px; border-bottom-left-radius: 9px; border-bottom-right-radius: 9px;">		
-          <div class="nav_buttons_bottom">			
-            <%= link_to "#", onclick: "$('#comeback').val(0); validate_submit(); return false;", alt: t('navigation.next'), title: t('navigation.next_title') do %>
-              <%= image_tag("#{session[:locale]}/button_nav_next_r.gif") %>
-            <% end %>
+        <div class="nav_buttons" style="display: flex; gap: 0; align-items: center;">
+          <%= f.submit 'Next',
+            name: 'next',
+            class: 'button-nav-next',
+            params: { comeback: "0" },
+            style: "background: url(#{asset_path("#{session[:locale]}/button_nav_next_r.gif")}) no-repeat center;
+              border: none;
+              margin: 0;
+              padding: 0;
+              width: 70px;
+              height: 27px;
+              text-indent: -9999px;
+              display: inline-block;" 
+          %>
         </div>
         </div>	
       </div>    
