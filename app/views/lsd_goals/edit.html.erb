@@ -29,8 +29,8 @@
     </div>
     <div id="goalsform">
       <div class="note_orangesup_back2">
-        <div class="note_orangesup2">
-          <%= t('section.Goals.txt_instructions_your_goals') %>
+        <div class="note_orangesup2" style="background-image: url('<%= asset_path("top-orange2.jpg") %>')">
+          <%= t('section.Goals.txt_instructions_your_goals').html_safe %>
           <div style="text-align:right">
             <%= link_to t('section.Goals.btn_need_help'), '#', onclick: "$('#simon_tooltip').hide().html('<div>' + eval('title_2') + '</div>'); $('#helplist').show(); $('#headcontent').css('visibility','visible'); $('#goalsform').hide(); return false;" %>
           </div>
@@ -70,7 +70,7 @@
                         </div>
                       </td>
                     </tr>
-                    <tr class="trhide">
+                    <tr class="tr">
                       <td width="20%" align="right" style="padding-right: 22px;">
                         <%= form.radio_button "user_goal_progress_#{goal.id}", 'opt_goal_progress_far', checked: (goal.g_goalprogress.to_s == "opt_goal_progress_far") %>
                       </td>
@@ -122,7 +122,7 @@
                           </div>
                         </td>
                       </tr>
-                      <tr class="trhide">
+                      <tr class="tr">
                         <td width="20%" align="right">
                           <%= form.radio_button "new_user_goal_progress_#{i}", 'opt_goal_progress_far' %>
                         </td>
@@ -196,7 +196,6 @@
       </div>
       </div>
     </div>
-  <% end %>
 </div>
 
   <div id="helplist" class="goals_helplist">  
@@ -263,15 +262,25 @@
         <div class="space_small"></div>
       </div>	
       <div id="endcontent_orange2b" style="margin-left:180px; border-bottom-left-radius: 9px; border-bottom-right-radius: 9px;">		
-          <div class="nav_buttons_bottom">			
-            <%= link_to "#", onclick: "$('#comeback').val(0); validate_submit(); return false;", alt: t('navigation.next'), title: t('navigation.next_title') do %>
-              <%= image_tag("#{session[:locale]}/button_nav_next_r.gif") %>
-            <% end %>
+        <div class="nav_buttons" style="display: flex; gap: 0; align-items: center;">
+          <%= form.submit 'Next',
+            name: 'next',
+            class: 'button-nav-next',
+            params: { comeback: "0" },
+            style: "background: url(#{asset_path("#{session[:locale]}/button_nav_next_r.gif")}) no-repeat center;
+              border: none;
+              margin: 0;
+              padding: 0;
+              width: 70px;
+              height: 27px;
+              text-indent: -9999px;
+              display: inline-block;" 
+            %>
         </div>
         </div>	
       </div>    
   </div>
-
+<% end %>
 <script type="text/javascript">
  document.addEventListener("DOMContentLoaded", function () {
     const form = document.getElementById("new_lsd_goal"); // Make sure this ID matches your form's ID
