@@ -28,7 +28,7 @@ class LsdLifeprofilesController < ApplicationController
     @g = LsdGoal.getresume_record(@user_id)
     @lsd_currentsituation = LsdCurrentsituation.where(lsd_users_id: session[:user_id]).order(:cs_importancelevel)
     @pt = LsdPersonalitytype.getresume_record(@user_id)
-    @fa = LsdFavoriteactivity.getresume_record(@user_id)
+    @fa = LsdFavoriteactivity.where(lsd_users_id: params[:id])
     @ds = LsdDecisionstyle.getresume_record(@user_id)
 
     # Set links for profile sections
