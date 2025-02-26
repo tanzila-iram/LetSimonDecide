@@ -3,20 +3,20 @@ class LsdDecisionalternative < ApplicationRecord
   @@alter = ""
 
   # Associations
-  belongs_to :lsd_decision
-  belongs_to :lsd_alternative
+  belongs_to :lsd_decision, class_name: 'LsdDecision', foreign_key: 'lsd_decisions_id'
+  belongs_to :lsd_alternative, class_name: 'LsdAlternative', foreign_key: 'lsd_alternatives_id', optional: true
 
   has_many :lsd_decisionscorefactors, dependent: :destroy
   has_many :lsd_decisionpointofviews, dependent: :destroy
   has_many :lsd_decisionmatchactivities, dependent: :destroy
-  has_many :lsd_decisionlifematches, dependent: :destroy
+  has_many :lsd_decisionlifematches, class_name: 'LsdDecisionlifematch', foreign_key: 'lsd_decisionalternative_id', dependent: :destroy
 
 
   # Callbacks
   after_save :returnLastAlternativeId
 
   # Validations (Add specific validations as per your business logic)
-  validates :da_name, presence: true
+  # validates :da_name, presence: true
 
   # Class Methods
 
@@ -32,7 +32,8 @@ class LsdDecisionalternative < ApplicationRecord
 
   # Insert the alternative into lifematch table
   def self.insert_alternative_life_match(alternative, decision)
-    LsdDecisionlifematch.create(lsd_decisionalternative_id: alternative, lsd_decisions_id: decision)
+    life_match = LsdDecisionlifematch.create(lsd_decisionalternative_id: alternative, lsd_decisions_id: decision)
+    life_match.save!
   end
 
   # Destroy alternative from lifematch table

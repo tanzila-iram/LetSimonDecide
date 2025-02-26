@@ -1,7 +1,7 @@
 <%= link_to "removedecision", "#{lsd_decisions_path}/#{@decisionId}", method: :delete, style: "display:none", id: "removeform" %>
-<%= form_with(model: @lsd_decisionalternative, local: true ) do |f| %>
-  <%= hidden_field_tag :comeback, "0" %>
-  <%= hidden_field_tag :count_alternatives, @count_alternatives %>
+<%= form_with(model: @lsd_decisionalternative, url: lsd_decisionalternatives_path, method: :post, local: true ) do |f| %>
+  <%= f.hidden_field :comeback, value: "0" %>
+  <%= f.hidden_field :count_alternatives, value: @count_alternatives %>
 
   <div id="content_2cols" data-controller="alternatives">
     <div id="content_yellow">
@@ -39,12 +39,14 @@
             <tr class="pair_<%= i %>" style="display: <%= i > 2 ? 'none' : 'table-row' %>">
               <td align="center"><%= image_tag "icon#{i}.gif", alt: "..", width: 32, height: 32 %></td>
               <td width="448" height="32" align="center" style="background-image: url(<%= asset_path('background-factors.jpg') %>);">
-                <%= text_field_tag "alternative#{i}", nil,
-                      class: 'textfield_1 required',
+                <%= f.text_field :da_name,
+                      name: "lsd_decisionalternative[da_names][]",
                       id: "alternative_#{i}",
+                      value: instance_variable_get("@val#{i}"),
+                      class: 'textfield_1 required',
                       maxlength: 70,
                       data: { alternatives_target: "textfield", action: "input->alternatives#textFieldChanged" } %>
-                <%= hidden_field_tag "alternative_list_#{i}", 0,
+                <%= f.hidden_field :lsd_alternatives_id, name: "lsd_decisionalternative[alternative_lists][]", value: 0,
                       data: { alternatives_target: "alternativeList" } %>
               </td>
             </tr>

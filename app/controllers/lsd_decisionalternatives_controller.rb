@@ -28,13 +28,49 @@ class LsdDecisionalternativesController < ApplicationController
 
   # POST /lsd_decisionalternatives
   def create
-    @lsd_decisionalternative = LsdDecisionalternative.new(lsd_decisionalternative_params)
+    # @lsd_decisionalternative = LsdDecisionalternative.new(lsd_decisionalternative_params)
 
-    if @lsd_decisionalternative.save
-      redirect_to edit_lsd_decisionalternative_path(@lsd_decisionalternative)
-    else
-      render :new
+    # if @lsd_decisionalternative.save
+    #   redirect_to edit_lsd_decisionalternative_path(@lsd_decisionalternative)
+    # else
+    #   render :new
+    # end
+
+    @user_decision = session[:user_decision]
+    lsd_decisionalternative_params[:da_names].each_with_index do |(key, value), index|
+      next if key.blank?
+      alternative = LsdDecisionalternative.create(
+          lsd_decisions_id: @user_decision,
+        lsd_alternatives_id: lsd_decisionalternative_params[:alternative_lists][index],
+        da_name: key
+      )
+      if alternative.save!
+        LsdDecisionalternative.insert_alternative_life_match(alternative.id, @user_decision)
+      end
     end
+    session[:user_decisionNavigation][2] = 1
+    LsdDecision.updateSectionCreated(session[:user_decisionNavigation], @user_decision)
+    @hidden_tools = {}
+    LsdDecision.hide_tools(session[:user_decision], @hidden_tools)
+
+    redirect_path = if @hidden_tools["hide_scores"] == 0
+                      LsdDecision.update_comeback("'lsd_decisionfactors'", session[:user_decision])
+                      new_lsd_decisionfactor_path
+                    elsif @hidden_tools["hide_lifematch"].zero?
+                      if LsdDecisionmatchgoal.countrecords(session[:user_decision]).positive?
+                        matchgoals = LsdDecisionmatchgoal.listAll(session[:user_decision])
+                        edit_lsd_decisionmatchgoal_path(matchgoals.first[:lsd_goals_id])
+                      else
+                        LsdDecision.update_comeback("'lsd_decisionmatchgoals'", session[:user_decision])
+                        new_lsd_decisionmatchgoal_path
+                      end
+                    elsif LsdDecisionpointofview.countrecords(session[:user_decision]).positive?
+                      edit_lsd_decisionpointofview_path(session[:user_decision])
+                    else
+                      LsdDecision.update_comeback("'lsd_decisionpointofviews'", session[:user_decision])
+                      new_lsd_decisionpointofview_path
+                    end
+    redirect_to redirect_path
   end
 
   # PATCH/PUT /lsd_decisionalternatives/1
@@ -58,7 +94,8 @@ class LsdDecisionalternativesController < ApplicationController
   private
 
   def lsd_decisionalternative_params
-    params.require(:lsd_decisionalternative).permit(:lsd_decisions_id, :da_name, :lsd_alternatives_id)
+    # params.require(:lsd_decisionalternative).permit(:lsd_decisions_id, :da_name, :lsd_alternatives_id)
+    params.require(:lsd_decisionalternative).permit(:comeback, :count_alternatives, da_names: [], alternative_lists: [])
   end
 
   def verify_user
@@ -95,14 +132,14 @@ class LsdDecisionalternativesController < ApplicationController
     @simon_bubble_says = "alternatives_edit"
     @jQuery = "edit_lsd_decisionalternative_#{@decision_id}"
     # @hidden_tools = LsdDecision.hidden_tools(@decision_id)
-    @back_url = new_lsd_decision_tools_path
+    @back_url = new_tools_lsd_decisions_path
 
     checklist = LsdDecision.decisionChecklistId(@decision_id)
     @help_alternatives = if checklist > 0 && LsdChecklist.has_alternative(checklist)
                            LsdAlternative.where(lsd_checklists_id: checklist, status: "1")
     end
 
-    setup_search_results(checklist)
+    # setup_search_results(checklist)
   end
 
   def setup_search_results(checklist)

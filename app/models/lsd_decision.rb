@@ -2,11 +2,11 @@ class LsdDecision < ApplicationRecord
   belongs_to :lsd_user, class_name: 'LsdUser', foreign_key: 'lsd_users_id'
   belongs_to :lsd_checklist
 
-  has_many :lsd_decisionalternatives, dependent: :destroy
+  has_many :lsd_decisionalternatives, class_name: 'LsdDecisionalternative', foreign_key: 'lsd_decisions_id', dependent: :destroy
   has_many :lsd_decisioncomments, dependent: :destroy
-  has_many :lsd_decisionfactors, dependent: :destroy
+  has_many :lsd_decisionfactors, class_name: 'LsdDecisionfactor', foreign_key: 'lsd_decisions_id', dependent: :destroy
   has_many :lsd_decisionlikes, dependent: :destroy
-  has_many :lsd_decisionlifematches, dependent: :destroy
+  has_many :lsd_decisionlifematches, class_name: 'LsdDecisionlifematch', foreign_key: 'lsd_decisions_id', dependent: :destroy
   has_many :lsd_decisionscorefactors, dependent: :destroy
   has_many :lsd_decisionpointofviews, dependent: :destroy
   has_many :lsd_decisionmatchsituations, dependent: :destroy
@@ -110,6 +110,7 @@ class LsdDecision < ApplicationRecord
 
   # Update the selected tools field
   def self.updateTools(tools, decision)
+    tools = tools.gsub(/^'|'$/, '')
     temp = tools == "chk_selectedtools_all" ? "chk_selectedtools_myscores,chk_selectedtools_mylifematch,chk_selectedtools_mypointsofview" : tools
     where(id: decision).update_all(d_selectedtools: tools, d_selectedtools_text: temp)
   end
@@ -149,7 +150,9 @@ class LsdDecision < ApplicationRecord
     selected_tools = LsdDecision.decision_tools(decision_id)&.split(",") || []
 
     # Initialize hidden tools
-    hidden_tools.transform_values! { 0 }
+    hidden_tools["hide_scores"] = 0
+    hidden_tools["hide_lifematch"] = 0
+    hidden_tools["hide_pointofview"] = 0
 
     # Set hidden tool values based on selection
     hidden_tools["hide_scores"] = 1 unless selected_tools.include?("chk_selectedtools_myscores")

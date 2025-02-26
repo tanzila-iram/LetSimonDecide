@@ -1,11 +1,11 @@
 class LsdDecisionfactor < ApplicationRecord
   # Associations
-  belongs_to :lsd_decision
+  belongs_to :lsd_decision, class_name: 'LsdDecision', foreign_key: 'lsd_decisions_id'
   belongs_to :lsd_decisionfactorlist, class_name: "LsdFactorlist", foreign_key: :lsd_decisionfactorlist_id
 
   # Validations
-  validates :df_name, presence: true
-  validates :df_importance, presence: true, numericality: { only_integer: true, greater_than_or_equal_to: 0 }
+  # validates :df_name, presence: true
+  # validates :df_importance, presence: true, numericality: { only_integer: true, greater_than_or_equal_to: 0 }
 
   # Scopes
   scope :ordered_by_importance, -> { order(df_importance: :desc) }
@@ -29,7 +29,10 @@ class LsdDecisionfactor < ApplicationRecord
 
   # Update importance for the selected factor
   def self.updateimportance(factor_id, importance)
-    find(factor_id).update(df_importance: importance)
+    factor = find_by(id: factor_id)
+    return false unless factor  # Handle case where record doesn't exist
+
+    factor.update!(df_importance: importance)  # Use update! to raise error if update fails
   end
 
   # Reduce the importance value (-1) for all factors' decision

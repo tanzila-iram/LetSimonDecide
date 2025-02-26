@@ -16,8 +16,8 @@
               text-indent: -9999px;" %>
   <%= f.submit 'Next',
       name: 'next',
-      formmethod: "#{formethod}",
-      formaction: "#{redirect_url}?comeback=0",
+    #   formmethod: "#{formethod}",
+    #   formaction: "#{redirect_url}?comeback=0",
       class: 'button-nav-next',
       params: { comeback: "0" },
       style: "background: url(#{asset_path("#{session[:locale]}/button_nav_next.gif")}) no-repeat center;

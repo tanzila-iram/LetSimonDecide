@@ -1,7 +1,7 @@
 class LsdDecisionlifematch < ApplicationRecord
   # Associations
-  belongs_to :lsd_decisionalternative
-  belongs_to :lsd_decision
+  belongs_to :lsd_decisionalternative, class_name: 'LsdDecisionalternative', foreign_key: 'lsd_decisionalternative_id'
+  belongs_to :lsd_decision, class_name: 'LsdDecision', foreign_key: 'lsd_decisions_id'
 
   # Validations
   validates :lsd_decisions_id, presence: true

@@ -486,6 +486,10 @@ class LsdDecisionsController < ApplicationController
     end
   end
 
+  def tool_update
+    handle_tools_update
+  end
+
   # DELETE /lsd_decisions/1
   # DELETE /lsd_decisions/1.xml
   def destroy
@@ -1444,13 +1448,15 @@ class LsdDecisionsController < ApplicationController
     update_selected_tools(selected_tools)
     update_session_navigation(selected_tools)
 
-    redirect_to_url = determine_redirect_url(selected_tools)
-    handle_redirect(redirect_to_url) || save_and_redirect(selected_tools)
+    # redirect_to_url = determine_redirect_url(selected_tools) #Should work for edit tools, will fix later
+    # handle_redirect(redirect_to_url) || save_and_redirect(selected_tools)
+    save_and_redirect(selected_tools)
   end
 
   def update_selected_tools(selected_tools)
     tools_str = selected_tools.join(",")
     params[:lsd_decision][:d_selectedtools] = "'#{tools_str}'"
+    LsdDecision.updateTools(params[:lsd_decision][:d_selectedtools], session[:user_decision])
   end
 
   def update_session_navigation(selected_tools)
@@ -1500,7 +1506,7 @@ class LsdDecisionsController < ApplicationController
   end
 
   def save_and_redirect(selected_tools)
-    blocksave = selected_tools.any? { |tool| update_new_tools_for(tool) }
+    blocksave, redirect_to_str = selected_tools.any? { |tool| update_new_tools_for(tool) }
 
     if blocksave && !redirect_to_str.nil?
       finalize_session_navigation
@@ -1524,14 +1530,23 @@ class LsdDecisionsController < ApplicationController
     case tool
     when "chk_selectedtools_myscores"
       session[:user_decisionNewTools][0] = 1
+      redirect_to_str ||= new_lsd_decisionfactor_path
+
     when "chk_selectedtools_mylifematch"
       session[:user_decisionNewTools][1] = 1
+      if session[:user_decisionNavigation][5] == 1 || session[:user_decisionNavigation][9] == 1
+        redirect_to_str ||= new_lsd_decisionmatchgoal_path
+      end
+
     when "chk_selectedtools_mypointsofview"
       session[:user_decisionNewTools][2] = 1
+    if session[:user_decisionNavigation][5] == 1 || session[:user_decisionNavigation][8] == 1
+      redirect_to_str ||= new_lsd_decisionpointofview_path
+    end
     else
       return false
     end
-    true
+    [true, redirect_to_str]
   end
 
   def redirect_to_on_save_decision
@@ -1570,7 +1585,7 @@ class LsdDecisionsController < ApplicationController
     create_history
     update_session_data(existfactors)
 
-    redirect_to edit_lsd_decisionalternative_path(decision)
+    edit_lsd_decisionalternative_path(decision)
   end
 
   def duplicate_decision_data(decision, tools, existfactors)

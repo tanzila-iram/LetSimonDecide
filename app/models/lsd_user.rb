@@ -140,9 +140,8 @@ class LsdUser < ApplicationRecord
     encrypt(user_hash["pswd"], user_hash["salt"])
   end
 
-  # update come back
-  def self.updateComeback(section, user)
-    where(id: user).update_all(user_sectioncomeback: section)
+  def self.update_comeback(section, user)
+    where(id: user).update_all(user_sectioncomeback: section.to_s)
   end
 
   def recently_activated?
