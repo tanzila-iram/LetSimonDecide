@@ -79,6 +79,7 @@
     <%= image_tag 'border_mydecisions_01.gif', alt: t('topbar.my_decisions') %>
     <%= link_to t('topbar.my_decisions'), lsd_decisions_path %>
     <%= image_tag 'border_mydecisions_02.gif', alt: '..' %>
+    <div id="headcontent"><%=t 'section.decision_name' %>: <%= @decisionName %></div>
   </div>
 <% end %>
 

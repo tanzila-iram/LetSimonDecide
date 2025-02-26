@@ -2,7 +2,6 @@
 <html >
 <head>
   <%= stylesheet_link_tag 'style' %>
-  <%= javascript_importmap_tags %>
 </head>
 
 <body>
@@ -20,25 +19,25 @@
         <div id="note_menu" >
           <ul>
             <li class="lititle">
-              <%= link_to "#{t 'section.Life_Profile.lnk_life_profile_menu'}", lsd_lifeprofiles_path, class: 'lisubtitle' %>
+              <%= link_to "#{t 'section.Life_Profile.lnk_life_profile_menu'}", lsd_lifeprofiles_path, class: 'lisubtitle', data: { turbo: false } %>
             </li>
             <li>
-              <%= link_to "#{t 'section.Goals.title_your_goals'}", lsd_goals_path + '/new' %>
+              <%= link_to "#{t 'section.Goals.title_your_goals'}", lsd_goals_path + '/new', data: { turbo: false } %>
             </li>
             <li>
-              <%= link_to "#{t 'section.Situation.title_your_current_situation'}", lsd_currentsituations_path + '/new' %>
+              <%= link_to "#{t 'section.Situation.title_your_current_situation'}", lsd_currentsituations_path + '/new', data: { turbo: false } %>
             </li>
             <li>
-              <%= link_to "#{t 'section.Personality.title_your_personality_type'}", lsd_personalitytypes_path + '/new' %>
+              <%= link_to "#{t 'section.Personality.title_your_personality_type'}", lsd_personalitytypes_path + '/new', data: { turbo: false } %>
             </li>
             <li>
-              <%= link_to "#{t 'section.Activities.title_your_favorite_activities'}", lsd_favoriteactivities_path + '/new' %>
+              <%= link_to "#{t 'section.Activities.title_your_favorite_activities'}", lsd_favoriteactivities_path + '/new', data: { turbo: false } %>
             </li>
             <li>
-              <%= link_to "#{t 'section.Decision_Style.title_your_decision_style'}", lsd_decisionstyles_path + '/new' %>
+              <%= link_to "#{t 'section.Decision_Style.title_your_decision_style'}", lsd_decisionstyles_path + '/new', data: { turbo: false } %>
             </li>
             <li class="liselected" style="background-image: url('<%= asset_path("bullet.gif") %>')">
-              <%= link_to "#{t 'section.Life_Profile.title_life_profile_summary'}", lsd_lifeprofiles_path + '/show' %>
+              <%= link_to "#{t 'section.Life_Profile.title_life_profile_summary'}", lsd_lifeprofiles_path + '/show', data: { turbo: false } %>
             </li>
           </ul>
         </div>
@@ -59,16 +58,16 @@
 
 
 <div class="errorExplanation" id="alert_gemail"><h2><%=t 'bottombar.title_generic_email'%></h2><p></p></div>
-  <div id="helpdialog" class="jqmNotice jqmID3" style="display:none; background-image: url('<%= asset_path("bg_help1.jpg") %>')" >
-      <div class="jqmnTitle" style="display: flex; justify-content: space-between; align-items: center;">
-        <div style="display: flex; align-items: center;">
-          <h3 style="margin-right: 10px;">Help</h3>
-        </div>
-          <%= image_tag asset_path('close_icon.png'), alt: 'close', id: 'helpCloseBtn', style: 'cursor: pointer;' %>
+  <div id="helpdialog" class="jqmNotice jqmID3" style="display:none; background-image: url('<%= asset_path("bg_help1.jpg") %>'); top:440px; margin-left: 500px;">
+    <div class="jqmnTitle" style="display: flex; justify-content: space-between; align-items: center;">
+      <div style="display: flex; align-items: center;">
+        <h3 style="margin-right: 10px;">Help</h3>
       </div>
-      <div class="jqmnContent">
-        <p><%= t 'Helpdialog.lifeprofile' %></p>
-      </div>
+      <%= image_tag asset_path('close_icon.png'), alt: 'close', id: 'helpCloseBtn', style: 'cursor: pointer;' %>
+    </div>
+    <div class="jqmnContent">
+      <p><%= t('Helpdialog.lifeprofile') %></p>
+    </div>
   </div>
 </div>
  <% if @sendEmailOk ==1 %>

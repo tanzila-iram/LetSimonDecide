@@ -1,61 +1,84 @@
 <div id="content_none">
-  <div id="upcontent_orange2">
+  <div id="upcontent_orange2" style="background-image: url('<%= asset_path("top-orange3.jpg") %>')">
     <div class="nav_title"><%= t 'section.Personality.title_your_personality_type' %></div>
-    <div class="nav_buttons">
-      <a href="<%= @back_url %>">
-        <img src="/images/<%= session[:locale] %>/button_nav_back.gif" alt="<%= t 'navigation.back' %>" title="<%= t 'navigation.back_title' %>" />
-      </a>
-      <a href="<%= @next_url %>">
-        <img src="/images/<%= session[:locale] %>/button_nav_next.gif" alt="<%= t 'navigation.next' %>" title="<%= t 'navigation.next_title' %>" />
-      </a>
-    </div>
+      <div class="nav_buttons" style="display: flex; gap: 0; align-items: center;">
+        <!-- Back Button -->
+        <%= link_to image_tag("#{session[:locale]}/button_nav_back.gif", 
+              alt: t('navigation.back'), 
+              title: t('navigation.back_title')
+            ), 
+            new_lsd_goal_path, 
+            style: "display: inline-block; margin: 0; padding: 0; border: none;" %>
+        <!-- Next Button -->
+        <%= link_to 'Next', 
+            lsd_lifeprofiles_path + "/show" ,
+            params: { next: 'Next', comeback: "0" }, 
+            form: { style: "display: inline;" }, 
+            style: "background: url(#{asset_path("#{session[:locale]}/button_nav_next.gif")}) no-repeat center;
+              border: none;
+              margin: 0;
+              padding: 0;
+              width: 70px;
+              height: 27px;
+              text-indent: -9999px;
+              display: inline-block;" %>
+      </div>
   </div>
 
   <!-- Orange Background Section -->
   <div class="note_orangesup_back2">
-    <div class="note_orangesup2">
+    <div class="note_orangesup2" style="border-radius:10px;">
       <%= t 'section.Personality.txt_instructions_personality_type_results2' %><br />
       <div class="small_instructions">
-        <%= t 'section.Personality.txt_instructions_personality_type_results_with_test' %><br />
-        <div class="helplink">
-          <img src="/images/arrow.gif" alt=".." width="5" height="9" />
-          <a href="#" class="lnk_helpbox" id="lnk_help"><%= t 'Breadcrumbs.help' %></a>
-        </div>
+          <div id="helpdialog" class="jqmNotice jqmID3" style="margin-top:20px; display:none; background-image: url('<%= asset_path("bg_help1.jpg") %>'); margin-left: 270px;">
+            <div class="jqmnTitle" style="display: flex; justify-content: space-between; align-items: center;">
+              <div style="display: flex; align-items: center;">
+                <h3 style="margin-right: 10px;">Help</h3>
+              </div>
+              <%= image_tag asset_path('close_icon.png'), alt: 'close', id: 'helpCloseBtn', style: 'cursor: pointer;' %>
+            </div>
+            <div class="jqmnContent">
+              <p style="font-size:12px;"><%= t('Helpdialog.personality_type_result') %></p>
+            </div>
+          </div>
+          <a href="#" id="lnk_help" style="float: right;">
+            <%= image_tag asset_path('arrow.gif'), alt: 'arrow', width: 5, height: 9, style: 'margin-right: 5px;' %>
+            Help
+          </a>
       </div>
     </div>
     <div class="note_inf_orange2">
-      <img src="/images/down-orange2.jpg" alt=".." width="543" height="10" />
     </div>
   </div>
 
   <!-- Yellow Content Section -->
   <div class="content_yellow2_no_pading">
     <div class="space_small"></div>
-    <div class="note_yellow2">
+    <div class="note_yellow2" style="border-radius:10px;">
       <br />
-      <table style="width: 300px; border: 0; text-align: center; cellpadding: 0; cellspacing: 0;">
+      <table style="margin-left:100px; width: 300px; border: 0; text-align: center; cellpadding: 0; cellspacing: 0;">
         <tr>
           <td style="width: 128px; height: 128px; background: url('/images/background-icons.gif')">
-            <img src="/images/icon-big-<%= h @lsd_personalitytype.pt_dominanttype %>.gif" width="128" height="128" />
+           <img src="<%= asset_path("icon-big-#{h @lsd_personalitytype.pt_dominanttype}.gif") %>" width="128" height="128" />
           </td>
           <td>&nbsp;</td>
           <td style="width: 128px; background: url('/images/background-icons.gif')">
-            <img src="/images/icon-big-<%= h @lsd_personalitytype.pt_alternativetype %>.gif" width="128" height="128" />
+            <img src="<%= asset_path("icon-big-#{h @lsd_personalitytype.pt_alternativetype}.gif")%>" width="128" height="128" />
           </td>
         </tr>
         <tr>
-          <td style="width: 128px; height: 28px; text-align: center; vertical-align: middle; background: url('/images/end-icons.gif')">
+          <td style="width: 128px; height: 28px; text-align: center; vertical-align: middle; background-image: url('<%= asset_path("end-icons.gif") %>')">
             <strong><%= t 'section.Personality.txt_inbox_dominant' %></strong>
           </td>
           <td>&nbsp;</td>
-          <td style="text-align: center; vertical-align: middle; background: url('/images/end-icons.gif')">
+          <td style="text-align: center; vertical-align: middle; background-image: url('<%= asset_path("end-icons.gif") %>')">
             <strong><%= t 'section.Personality.txt_inbox_alternative' %></strong>
           </td>
         </tr>
       </table>
 
       <br />
-      <table style="width: 250px; border: 0; text-align: center; cellpadding: 0;">
+      <table style="margin-bottom:12px;margin-left:130px; width: 250px; border: 0; text-align: center; cellpadding: 0;">
         <tr>
           <td style="width: 95px; text-align: left; vertical-align: top;" class="textcolumn">
             <% @typedetails.each do |key, value| 
@@ -79,19 +102,33 @@
         </tr>
       </table>
     </div>
-    <div class="note_inf_yellow2"></div>
     <div class="space_small"></div>
   </div>
 
   <!-- Footer Section -->
-  <div id="endcontent_orange2">
+  <div id="endcontent_orange2" style="border-bottom-left-radius: 9px; border-bottom-right-radius: 9px;">
     <div class="nav_buttons_bottom">
-      <a href="<%= @back_url %>">
-        <img src="/images/<%= session[:locale] %>/button_nav_back.gif" alt="<%= t 'navigation.back' %>" title="<%= t 'navigation.back_title' %>" />
-      </a>
-      <a href="<%= @next_url %>">
-        <img src="/images/<%= session[:locale] %>/button_nav_next.gif" alt="<%= t 'navigation.next' %>" title="<%= t 'navigation.next_title' %>" />
-      </a>
+      <!-- Back Button -->
+      <%= link_to image_tag("#{session[:locale]}/button_nav_back.gif", 
+            alt: t('navigation.back'), 
+            title: t('navigation.back_title')
+          ), 
+          new_lsd_goal_path, 
+          style: "display: inline-block; margin: 0; padding: 0; border: none;" %>
+      <!-- Next Button -->
+      <%= button_to 'Next', 
+          lsd_personalitytype_path(@lsd_personalitytype), 
+          method: :patch, 
+          params: { next: 'Next', comeback: "0" }, 
+          form: { style: "display: inline;" }, 
+          style: "background: url(#{asset_path("#{session[:locale]}/button_nav_next.gif")}) no-repeat center;
+            border: none;
+            margin: 0;
+            padding: 0;
+            width: 70px;
+            height: 27px;
+            text-indent: -9999px;
+            display: inline-block;" %>
     </div>
   </div>
 </div>

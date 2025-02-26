@@ -1,9 +1,7 @@
 class LsdPersonalitytype < ApplicationRecord
-  belongs_to :lsd_user
-  belongs_to :lsd_decision, class_name: 'LsdDecision', foreign_key: 'lsd_decisions_id'
+  belongs_to :lsd_user, foreign_key: "lsd_users_id"
+  belongs_to :lsd_decision, class_name: "LsdDecision", foreign_key: "lsd_decisions_id", optional: true
 
-  validates :pt_dominanttype, presence: true
-  validates :pt_alternativetype, presence: true
   # Count records: returns 1 if user info exists, 0 otherwise
   def self.count_records(userid)
     where(lsd_users_id: userid).count
@@ -13,6 +11,7 @@ class LsdPersonalitytype < ApplicationRecord
   def self.getresume_record(userid)
     find_by(lsd_users_id: userid)
   end
+
 
   # Retrieve the decision style
   def self.get_personality_type(userid)

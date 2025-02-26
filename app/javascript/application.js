@@ -51,3 +51,4 @@ import "custom_javascript/jquery.checkimg";
 import "custom_javascript/jquery.corners";
 import "custom_javascript/jquery.cluetip";
 import "custom_javascript/help-link-modal";
+import "custom_javascript/decision-style-slider";

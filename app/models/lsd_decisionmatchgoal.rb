@@ -1,6 +1,6 @@
 class LsdDecisionmatchgoal < ApplicationRecord
   # Associations
-  belongs_to :lsd_goal
+  belongs_to :lsd_goal, class_name:"LsdGoal", foreign_key: "lsd_goals_id"
   belongs_to :lsd_decision
 
   validates :dmg_alternativesmatch, presence: true

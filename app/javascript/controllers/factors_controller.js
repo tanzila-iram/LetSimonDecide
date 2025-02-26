@@ -29,7 +29,7 @@ export default class extends Controller {
 
   updateTextField(event) {
     const checkbox = event.target; // The checkbox that was clicked
-    const value = checkbox.value.split("_&&_")[1]; // Extract factor name
+    const value = checkbox.value.split("_&&_")[1].trim(); // Extract factor name
 
     console.log("Checkbox clicked. Value:", value);
     console.log("Available text fields:", this.textfieldTargets);
@@ -44,14 +44,28 @@ export default class extends Controller {
       for (let textField of this.textfieldTargets) {
         if (textField.value.trim() === "") {
           textField.value = value;
+
+          // Ensure the row (tr) containing this text field is visible
+          let row = textField.closest("tr");
+          if (row) {
+            row.style.display = "table-row";
+          }
+
           return;
         }
       }
     } else {
       // If unchecked, remove its value from the text field
       for (let textField of this.textfieldTargets) {
-        if (textField.value === value) {
+        if (textField.value.trim() === value) {
           textField.value = "";
+
+          // Hide the row again if the number of visible fields exceeds 5
+          let row = textField.closest("tr");
+          if (row && [...this.textfieldTargets].filter(tf => tf.value.trim() !== "").length > 5) {
+            row.style.display = "none";
+          }
+
           return;
         }
       }

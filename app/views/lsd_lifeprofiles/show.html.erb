@@ -16,13 +16,13 @@
       <%= t('section.Life_Profile.txt_instructions_summary') %>
     </div>
     <div class="note_inf_orange2">
-      <%= image_tag('down-orange2.jpg', alt: '..', style: 'width: 543px; height: 11px;') %>
+      <%= image_tag('down-orange2.jpg', alt: '..', style: 'width: 543px; height: 12px;') %>
     </div>
   </div>
 
   <div class="content_yellow2_no_pading">
     <div class="space_small"></div>
-    
+
     <div class="subtitle_yellow2">
       <%= t('section.Goals.title_your_goals') %>
     </div>
@@ -34,12 +34,12 @@
           <td style="text-align: left; vertical-align: top;">
             <% if @g&.empty? %>
               <% noemail += 1 %>
-              <%= link_to t('section.Goals.lnk_complete_my_goals'), @goals_link %>
+              <%= link_to t('section.Goals.lnk_complete_my_goals'), @goals_link, data: { turbo: false } %>
             <% else %>
               <% @g&.each do |goal| %>
                 <%= "#{goal.g_goals}<br />" %>
               <% end %>
-              <%= link_to t('navigation.update'), @goals_link %>
+              <%= link_to t('navigation.update'), @goals_link, data: { turbo: false }%>
             <% end %>
           </td>
           <td style="width: 80px; text-align: right; vertical-align: top;">
@@ -49,7 +49,7 @@
       </table>
     </div>
     <div class="note_inf_yellow2">
-      <%= image_tag('down-yellow2.jpg', alt: '..', style: 'width: 543px; height: 11px;') %> 
+      <%= image_tag('down-yellow2.jpg', alt: '..', style: 'width: 543px; height: 11px;') %>
     </div>
     <div class="space_small"></div>
 
@@ -66,9 +66,9 @@
               <% @lsd_currentsituation.each do |situation| %>
                 <div><%= situation.cs_currentsituation %></div>
               <% end %>
-              <div><%= link_to t('navigation.update'), @situation_link %></div>
+              <div><%= link_to t('navigation.update'), @situation_link, data: { turbo: false } %></div>
             <% else %>
-              <div><%= link_to t('section.Situation.lnk_complete_my_current_situation'), @situation_link %></div>
+              <div><%= link_to t('section.Situation.lnk_complete_my_current_situation'), @situation_link, data: { turbo: false } %></div>
             <% end %>
           </td>
           <td style="width: 80px; text-align: right; vertical-align: top;">
@@ -78,7 +78,7 @@
       </table>
     </div>
     <div class="note_inf_yellow2">
-      <%= image_tag('down-yellow2.jpg', alt: '..', style: 'width: 543px; height: 11px;') %> 
+      <%= image_tag('down-yellow2.jpg', alt: '..', style: 'width: 543px; height: 11px;') %>
     </div>
     <div class="space_small"></div>
 
@@ -93,18 +93,18 @@
           <td style="text-align: left; vertical-align: top;">
             <% if @pt.nil? %>
               <% noemail += 1 %>
-              <%= link_to t('section.Personality.lnk_complete_my_personality_type'), @personality_link %>
+              <%= link_to t('section.Personality.lnk_complete_my_personality_type'), @personality_link ,data: { turbo: false }%>
             <% else %>
               <% if @pt.pt_tieparams.to_s != 'foo' %>
                 <% noemail += 1 %>
-                <%= link_to t('section.Personality.lnk_complete_my_personality_type'), @personality_link %>
+                <%= link_to t('section.Personality.lnk_complete_my_personality_type'), @personality_link, data: { turbo: false } %>
               <% else %>
                 <strong><%= t('section.Personality.txt_inbox_dominant') %></strong>: <%= t("section.Personality.#{@pt.pt_dominanttype}") %><br />
                 <div class="pt_featureslist">
                   <% @typedetails.each do |key, value| %>
                     <% if key == @actualPersonality_dominant.to_s %>
                       <% value.each do |typedetail| %>
-                        <%= t("section.Personality.#{typedetail}") %>, 
+                        <%= t("section.Personality.#{typedetail}") %>,
                       <% end %>
                     <% end %>
                   <% end %>
@@ -114,39 +114,33 @@
                   <% @typedetails.each do |key, value| %>
                     <% if key == @actualPersonality_alternative.to_s %>
                       <% value.each do |typedetail| %>
-                        <%= t("section.Personality.#{typedetail}") %>, 
+                        <%= t("section.Personality.#{typedetail}") %>,
                       <% end %>
                     <% end %>
                   <% end %>
                 </div>
-                <%= link_to t('navigation.update'), @personality_link %>
+                <%= link_to t('navigation.update'), @personality_link, data: { turbo: false } %>
               <% end %>
             <% end %>
           </td>
           <td style="width: 80px; text-align: right; vertical-align: top;">
-            <% dominant_type = @pt && @pt.pt_dominanttype ? @pt.pt_dominanttype : 'default' %>
-            <% dominant_image_path = "images/icon-small-#{h(dominant_type)}.gif" %>
-            <% if File.exist?("#{Rails.root}/public/#{dominant_image_path}") %>
-              <%= image_tag(asset_path(dominant_image_path), style: 'width: 71px; height: 71px;') %>
-            <% else %>
-              <%= image_tag 'placeholder1.png', alt: 'Placeholder Image', style: 'border-radius: 6px; width: 71px; height: 71px;' %>
-            <% end %>
+            <% dominant_type = @pt&.pt_dominanttype || 'default' %>
+            <% dominant_image_path = "icon-small-#{dominant_type}.gif" %>
+            <%= image_tag dominant_image_path, style: 'width: 71px; height: 71px;', alt: 'Dominant Image' rescue image_tag('placeholder1.png', alt: 'Placeholder Image', style: 'border-radius: 6px; width: 71px; height: 71px;') %>
           </td>
+
           <td style="width: 80px; text-align: right; vertical-align: top;">
-            <% alternative_type = @pt && @pt.pt_alternativetype ? @pt.pt_alternativetype : 'default' %>
-            <% alternative_image_path = "images/icon-small-#{h(alternative_type)}.gif" %>
-            <% if File.exist?("#{Rails.root}/public/#{alternative_image_path}") %>
-              <%= image_tag(asset_path(alternative_image_path), style: 'width: 71px; height: 71px;') %>
-            <% else %>
-              <%= image_tag 'placeholder1.png', alt: 'Placeholder Image', style: 'border-radius: 6px; width: 71px; height: 71px;' %>
-            <% end %>
+            <% alternative_type = @pt&.pt_alternativetype || 'default' %>
+            <% alternative_image_path = "icon-small-#{alternative_type}.gif" %>
+            <%= image_tag alternative_image_path, style: 'width: 71px; height: 71px;', alt: 'Alternative Image' rescue image_tag('placeholder1.png', alt: 'Placeholder Image', style: 'border-radius: 6px; width: 71px; height: 71px;') %>
           </td>
+
         </tr>
       </table>
     </div>
-    
+
   <div class="note_inf_yellow2">
-    <%= image_tag('down-yellow2.jpg', alt: '..', style: 'width: 543px; height: 11px;') %> 
+    <%= image_tag('down-yellow2.jpg', alt: '..', style: 'width: 543px; height: 12px;') %>
   </div>
 
   <div class="space_small"></div>
@@ -163,12 +157,12 @@
         <td style="text-align: left; vertical-align: top;">
           <% if @fa.empty? %>
             <% noemail += 1 %>
-            <%= link_to t('section.Activities.lnk_complete_my_favorite_activities'), @activities_link %>
+            <%= link_to t('section.Activities.lnk_complete_my_favorite_activities'), @activities_link, data: { turbo: false } %>
           <% else %>
             <% @fa.each do |activity| %>
               <%= h activity.fa_name %><br />
             <% end %>
-            <%= link_to t('navigation.update'), @activities_link %>
+            <%= link_to t('navigation.update'), @activities_link, data: { turbo: false } %>
           <% end %>
         </td>
         <td style="width: 80px; text-align: right; vertical-align: top;">
@@ -179,7 +173,7 @@
   </div>
 
   <div class="note_inf_yellow2">
-    <%= image_tag('down-yellow2.jpg', alt: '..', style: 'width: 543px; height: 11px;') %> 
+    <%= image_tag('down-yellow2.jpg', alt: '..', style: 'width: 543px; height: 11px;') %>
   </div>
 
   <br />
@@ -195,17 +189,17 @@
   <div class="note_yellow2" style="background-image: url('<%= asset_path("top-yellow2.jpg") %>')">
     <% if @ds.nil? %>
       <% noemail += 1 %>
-      <%= link_to t('section.Decision_Style.lnk_complete_my_decision_style'), @decisionstyle_link %>
+      <%= link_to t('section.Decision_Style.lnk_complete_my_decision_style'), @decisionstyle_link, data: { turbo: false } %>
       <% @back_url = new_lsd_decisionstyle_path %>
     <% else %>
       <table style="width: 513px; border: none;">
         <tr>
         <td style="text-align: left; vertical-align: top;">
             <%= t "section.Decision_Style.#{@ds.ds_style}" %><br />
-            <%= link_to t('navigation.update'), @decisionstyle_link %>
+            <%= link_to t('navigation.update'), @decisionstyle_link, data: { turbo: false } %>
           </td>
           <td style="width: 80px; text-align: right; vertical-align: top;">
-            <%= image_tag "images/icon-small-#{@ds.ds_style}.gif", alt: '..', width: 71, height: 71 %>
+            <%= image_tag "icon-small-#{@ds.ds_style}.gif", alt: '..', width: 71, height: 71 %>
           </td>
         </tr>
       </table>
@@ -213,7 +207,7 @@
   </div>
 
   <div class="note_inf_yellow2">
-    <%= image_tag('down-yellow2.jpg', alt: '..', style: 'width: 543px; height: 11px;') %> 
+    <%= image_tag('down-yellow2.jpg', alt: '..', style: 'width: 543px; height: 11px;') %>
   </div>
 
   <div class="space_small"></div>

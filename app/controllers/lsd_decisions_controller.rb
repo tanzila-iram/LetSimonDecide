@@ -346,7 +346,7 @@ class LsdDecisionsController < ApplicationController
         @recommended_tool["tool"] = ["pointsofview"]
       end
     else
-      LsdDecision.simon_bubble(session[:user_id], @lsd_decision.d_importance.to_s, @recommended_tool)
+      LsdDecision.simonBubble(session[:user_id], @lsd_decision.d_importance.to_s, @recommended_tool)
     end
 
     @simon_bubble_says = @recommended_tool["bubble"]

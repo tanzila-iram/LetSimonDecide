@@ -1,14 +1,16 @@
 class LsdUser < ApplicationRecord
   attr_accessor :login_confirm
 
-  has_many :lsd_currentsituations, class_name: 'LsdCurrentsituation', foreign_key: 'lsd_users_id'
+  has_many :lsd_currentsituations, class_name: "LsdCurrentsituation", foreign_key: "lsd_users_id"
+  has_many :lsd_decisionstyle, class_name: "LsdDecisionstyle", foreign_key: "lsd_users_id"
   has_many :lsd_decisionlikes, dependent: :destroy
   has_many :lsd_simoncomments, dependent: :destroy
   has_many :lsd_goals, class_name: "LsdGoal", foreign_key: "lsd_users_id"
 
   has_one :lsd_userprofile, foreign_key: :id, dependent: :destroy
   has_one :lsd_personalitytype, dependent: :destroy
-  has_many :lsd_decisions, class_name: 'LsdDecision', foreign_key: 'lsd_users_id'
+  has_one :lsd_personalitytype, class_name: "LsdPersonalitytype", foreign_key: "lsd_users_id"
+  has_many :lsd_decisions, class_name: "LsdDecision", foreign_key: "lsd_users_id"
 
 
   # Validations
@@ -140,8 +142,8 @@ class LsdUser < ApplicationRecord
 
   def self.update_comeback(section, user)
     where(id: user).update_all(user_sectioncomeback: section.to_s)
-  end  
-  
+  end
+
   def recently_activated?
     @activated
   end

@@ -7,14 +7,33 @@
       <div class="nav_title" style="font-weight: bold;">
         <%= t 'section.Personality.title_personality_type_help' %>
       </div>
-      <div class="nav_buttons">
-        <%= link_to image_tag("#{session[:locale]}/button_nav_back.gif", alt: t('navigation.back'), title: t('navigation.back_title')), new_lsd_goal_path %>
-        <%= link_to '#', onclick: "$('#comeback').val(1);validate_submit();return false;" do %>
-          <%= image_tag("#{session[:locale]}/button_nav_save.gif", alt: t('navigation.come_back_later'), title: t('navigation.back_later_title')) %>
-        <% end %>
-        <%= link_to '#', onclick: "$('#comeback').val(0);validate_submit();return false;" do %>
-          <%= image_tag("#{session[:locale]}/button_nav_next.gif", alt: t('navigation.next'), title: t('navigation.next_title')) %>
-        <% end %>
+      <div class="nav_buttons" style="display: flex; gap: 0; align-items: center;">
+        <%= link_to image_tag("#{session[:locale]}/button_nav_back.gif", alt: t('navigation.back'), title: t('navigation.back_title')), new_lsd_goal_path, style: "display: inline-block; margin: 0; padding: 0; border: none;" %>
+        <%= f.submit 'Save',
+          name: 'commit',
+          class: 'button-nav-save',
+          style: "background: url(#{asset_path("#{session[:locale]}/button_nav_save.gif")}) no-repeat center;
+            border: none;
+            margin: 0;
+            padding: 0;
+            width: 70px;
+            height: 27px;
+            text-indent: -9999px;
+            display: inline-block;" 
+        %>
+        <%= f.submit 'Next',
+          name: 'next',
+          class: 'button-nav-next',
+          params: { comeback: "0" },
+          style: "background: url(#{asset_path("#{session[:locale]}/button_nav_next.gif")}) no-repeat center;
+            border: none;
+            margin: 0;
+            padding: 0;
+            width: 70px;
+            height: 27px;
+            text-indent: -9999px;
+            display: inline-block;" 
+        %>
       </div>
     </div>
 
@@ -117,25 +136,32 @@
 <% end %>
 
 <script type="text/javascript">
-	$(document).ready(function() {
-		$('#checklist :checkbox').click(function() {
-			if(this.checked) {
-				if($('#checklist :checked').length > 11) {
-					alert('<%=t 'Alerts.txt_max_11_statements' %>');
-					this.checked = false;
-				}
-			}
-		});
-		$('#endcontent_orange2').corners('bottom 9px');
-		$('#helpdialog').find('p').html("<%=t 'Helpdialog.personality_type_test'%>");
-		$('#carylbloom').find('p').html("<%=t 'section.Personality.hlp_instructions_personality_test_carylbloom'%>");
-	});
-	function verifysubmit()	{
-		if ($('#checklist :checked').length < 7) {
-			alert('<%=t 'Alerts.txt_min_7_statements' %>');
-			return false;
-		} else 
-			$('#new_lsd_personalitytype').trigger('submit') ;		
-	}
+	document.addEventListener('DOMContentLoaded', function() {
+  // Checkbox click event
+  document.querySelectorAll('#checklist :checkbox').forEach(function(checkbox) {
+    checkbox.addEventListener('click', function() {
+      if (this.checked) {
+        if (document.querySelectorAll('#checklist :checked').length > 11) {
+          alert('<%= t 'Alerts.txt_max_11_statements' %>');
+          this.checked = false;
+        }
+      }
+    });
+  });
+
+  // Update content dynamically
+  document.querySelector('#helpdialog p').innerHTML = "<%= t 'Helpdialog.personality_type_test' %>";
+  document.querySelector('#carylbloom p').innerHTML = "<%= t 'section.Personality.hlp_instructions_personality_test_carylbloom' %>";
+});
+
+function verifysubmit() {
+  if (document.querySelectorAll('#checklist :checked').length < 7) {
+    alert('<%= t 'Alerts.txt_min_7_statements' %>');
+    return false;
+  } else {
+    document.querySelector('#new_lsd_personalitytype').dispatchEvent(new Event('submit'));
+  }
+}
 </script>
+
 
