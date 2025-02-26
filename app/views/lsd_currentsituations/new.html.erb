@@ -34,9 +34,9 @@
     </div>
      <!-- Orange Note -->
     <div class="note_orangesup_back2">
-      <div class="note_orangesup2" style="background-image: url('<%= asset_path("top-orange2.jpg") %>')">
+      <div class="note_orangesup2" style="background-image: url('<%= asset_path("top-orange2.jpg") %>'); border-radius:10px;">
         <%= t 'section.Situation.txt_instructions_your_current_situation' %><br />
-          <div id="helpdialog" class="jqmNotice jqmID3" style="display:none; background-image: url('<%= asset_path("bg_help1.jpg") %>'); margin-left:270px;" >
+          <div id="helpdialog" class="jqmNotice jqmID3" style="display:none; background-image: url('<%= asset_path("bg_help1.jpg") %>'); margin-top:30px; margin-left:270px;" >
             <div class="jqmnTitle" style="display: flex; justify-content: space-between; align-items: center;">
               <div style="display: flex; align-items: center;">
                 <h3 style="margin-right: 10px;">Help</h3>
@@ -47,10 +47,10 @@
               <p><%= t('Helpdialog.usersituation') %></p>
             </div>
           </div>
-          <a href="#" id="lnk_help" style="float: right;">
-            <%= image_tag asset_path('arrow.gif'), alt: 'arrow', width: 5, height: 9, style: 'margin-right: 5px;' %>
-            Help
-          </a>
+          <div class="helplink" style="padding-bottom: 6px;">
+            <%= image_tag "arrow.gif", alt: "..", width: 5, height: 9 %>
+          <a href="#" class="lnk_helpbox" id="lnk_help"><%= t 'Breadcrumbs.help' %></a>
+        </div>
       </div>
     </div>
     <div class="content_yellow2_no_pading">
