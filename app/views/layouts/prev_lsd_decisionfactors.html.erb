@@ -7,7 +7,7 @@
 <script type="text/javascript">
   $(document).ready(function() {
     var hpclosed = true;
-    $('#helpdialog').jqDrag('.jqDrag').jqm({ 
+    $('#helpdialog').jqDrag('.jqDrag').jqm({
       overlay: 0,
       onShow: function(h) {
         /* callback executed when a trigger click. Show notice */
@@ -18,9 +18,9 @@
       },
       onHide: function(h) {
         /* callback executed on window hide. Hide notice, overlay. */
-        h.w.slideUp("slow",function() { if(h.o) h.o.remove(); }); 
+        h.w.slideUp("slow",function() { if(h.o) h.o.remove(); });
         hpclosed = !hpclosed;
-      } 
+      }
     });
     $('#lnk_help').click(function() {
       if(hpclosed) {
@@ -30,16 +30,16 @@
       }
       return false;
     });
-    
-    $('#errorExplanation').jqm({ 
+
+    $('#errorExplanation').jqm({
       overlay: 70,
       modal: true,
       onShow: function(h) {
           h.w.fadeIn('normal');
       },
       onHide: function(h) {
-        h.w.fadeOut("slow",function() { if(h.o) h.o.remove(); }); 
-      } 
+        h.w.fadeOut("slow",function() { if(h.o) h.o.remove(); });
+      }
     });
   });
 
@@ -57,7 +57,7 @@
 	  <%=link_to "#{t 'Breadcrumbs.my_decisions'}", lsd_decisions_path %><%= image_tag "arrow.gif", alt: "..", width: 5, height: 9 %>
     <%=link_to "#{t 'Breadcrumbs.decision_profile'}", edit_lsd_decision_path(@decisionId) %>
     <%= image_tag "arrow.gif", alt: "..", width: 5, height: 9 %>
-    <%=link_to "#{t 'Breadcrumbs.decision_tools'}", lsd_decisions_path+"/new/tools" %> 
+    <%=link_to "#{t 'Breadcrumbs.decision_tools'}", lsd_decisions_path+"/new/tools" %>
     <%= image_tag "arrow.gif", alt: "..", width: 5, height: 9 %>
 	  <%=link_to "#{t 'Breadcrumbs.decision_alternatives'}", "#" %>
     <%= image_tag "arrow.gif", alt: "..", width: 5, height: 9 %>
@@ -73,7 +73,7 @@
           <li><a href="<%=edit_lsd_decision_path(@decisionId) %>" class="lititle"><%=t 'section.Decision_Profile.lnk_decision_profile_menu' %></a></li>
           <li><a href="<%=lsd_decisions_path+'/new/tools'%>" class="lititle"><%=t 'section.Select_Tool.lnk_select_tools_menu' %></a></li>
           <li><a href="<%=edit_lsd_decisionalternative_path(@decisionId)%>" class="lititle"><%=t 'section.Alternatives.lnk_alternatives_menu' %></a></li>
-          <li style="background-image: url('<%= asset_path("bullet.gif") %>')" class="<%=@importance_selected==0? 'liselected2' : 'lisubtitle' %>"><a href="<%=@importance_selected==1? edit_lsd_decisionfactor_path(@decisionId):'#' %>" <%=@importance_selected==0? '' : 'class="lititle"' %>><%=t 'section.Factors.lnk_factors_menu' %></a></li>		
+          <li style="background-image: url('<%= asset_path("bullet.gif") %>')" class="<%=@importance_selected==0? 'liselected2' : 'lisubtitle' %>"><a href="<%=@importance_selected==1? edit_lsd_decisionfactor_path(@decisionId):'#' %>" <%=@importance_selected==0? '' : 'class="lititle"' %>><%=t 'section.Factors.lnk_factors_menu' %></a></li>
           <% if session[:user_decisionNavigation][3]==1 %>
             <li <%=@importance_selected==1? "class=\"liselected2\"" : "" %>><a href="<%=lsd_decisionfactors_path+'/new/importance'%>"><%=t 'section.Score_Factors.lnk_score_factors_importance_menu' %></a></li>
           <% end %>
@@ -87,34 +87,34 @@
             </ul>
           </div>
       <% end %>
-      <% if(@hidden_tools["hide_lifematch"]==0 && session[:user_decisionNavigation][6]==1 && session[:user_decisionNewTools][0]==0) %>	
+      <% if(@hidden_tools["hide_lifematch"]==0 && session[:user_decisionNavigation][6]==1 && session[:user_decisionNewTools][0]==0) %>
           <div class="main_menu">
             <ul>
               <li class="lititle"><%=t 'section.Select_Tool.lnk_life_match_menu'%></li>
-        <% if session[:user_decisionNavigation][6]==1 %>	
-          <li class="limenutitle"><a href="<%=new_lsd_decisionmatchgoal_path%>"><%=t 'section.Match_Goals.lnk_match_goals_menu' %></a></li>		
+        <% if session[:user_decisionNavigation][6]==1 %>
+          <li class="limenutitle"><a href="<%=new_lsd_decisionmatchgoal_path%>"><%=t 'section.Match_Goals.lnk_match_goals_menu' %></a></li>
         <% end %>
-        <% if session[:user_decisionNavigation][7]==1 %>	
+        <% if session[:user_decisionNavigation][7]==1 %>
               <li class="limenutitle"><a href="<%=new_lsd_decisionmatchsituation_path%>"><%=t 'section.Match_Situations.lnk_match_situations_menu' %></a></li>
         <% end %>
-        <% if session[:user_decisionNavigation][8]==1 %>	
+        <% if session[:user_decisionNavigation][8]==1 %>
               <li class="limenutitle"><a href="<%=new_lsd_decisionmatchpersonality_path%>"><%=t 'section.Match_Personality.lnk_match_personality_menu' %></a></li>
         <% end %>
-        <% if session[:user_decisionNavigation][9]==1 %>	
-              <li class="limenutitle"><a href="<%=new_lsd_decisionmatchactivity_path%>"><%=t 'section.Match_Activities.lnk_match_activities_menu' %></a></li>	
+        <% if session[:user_decisionNavigation][9]==1 %>
+              <li class="limenutitle"><a href="<%=new_lsd_decisionmatchactivity_path%>"><%=t 'section.Match_Activities.lnk_match_activities_menu' %></a></li>
         <% end %>
             </ul>
           </div>
-      <% end %>	
-      <% if(@hidden_tools["hide_pointofview"]==0 && session[:user_decisionNavigation][10]==1 && session[:user_decisionNewTools][0]==0 && session[:user_decisionNewTools][1]==0) %>	
+      <% end %>
+      <% if(@hidden_tools["hide_pointofview"]==0 && session[:user_decisionNavigation][10]==1 && session[:user_decisionNewTools][0]==0 && session[:user_decisionNewTools][1]==0) %>
           <div class="main_menu">
             <ul>
               <li><a href="<%=edit_lsd_decisionpointofview_path(session[:user_decision])%>" class="lititle">
           <%=t 'section.Match_Points_of_View.lnk_pointsofview_menu'%></a> </li>
             </ul>
           </div>
-      <% end %>	
-      <% if session[:user_decisionNavigation][11]==1 && session[:user_decisionNewTools][0]==0 && session[:user_decisionNewTools][1]==0  && session[:user_decisionNewTools][2]==0 %>  
+      <% end %>
+      <% if session[:user_decisionNavigation][11]==1 && session[:user_decisionNewTools][0]==0 && session[:user_decisionNewTools][1]==0  && session[:user_decisionNewTools][2]==0 %>
           <div class="main_menu">
             <ul>
               <li><a href="<%=(session[:factorflag]==0)? lsd_decisions_path+'/show/simonsays' : '#'%>" <%=(@selected_simon_says.nil?)? 'class="lititle"':'' %>>
@@ -122,7 +122,7 @@
             </ul>
           </div>
       <% end %>
-      <% if session[:user_decisionNavigation][12]==1 && session[:user_decisionNewTools][0]==0 && session[:user_decisionNewTools][1]==0  && session[:user_decisionNewTools][2]==0  %>	
+      <% if session[:user_decisionNavigation][12]==1 && session[:user_decisionNewTools][0]==0 && session[:user_decisionNewTools][1]==0  && session[:user_decisionNewTools][2]==0  %>
         <div class="main_menu">
             <ul>
               <li><a href="<%=(session[:factorflag]==0)? lsd_decisions_path+'/show/decisionsummary' : '#'%>" <%=(@selected_summary_analytics.nil?)? 'class="lititle"':'' %>>
@@ -134,12 +134,12 @@
         <%= image_tag "left-menu-inf.jpg", alt: "..", width: 170, height: 25 %>
       </div>
     </div>
-      
-    <% if @importance_selected==0 %>  
+
+    <% if @importance_selected==0 %>
       <%  i = 0
       @result_set.elements.each('SearchSuggestion/Section/Item/Text') do | element |
           @wikititles << element
-        @wikidescriptions[i]=@result_set.elements['SearchSuggestion/Section'][i][1] 
+        @wikidescriptions[i]=@result_set.elements['SearchSuggestion/Section'][i][1]
         @wikiurl[i]=@result_set.elements['SearchSuggestion/Section'][i][2][0]
         i=i+1
         end
@@ -212,11 +212,11 @@
 	<div class="jqmnContent">
 		<p>
 			<%  form_tag "/lsd_emailer/genericemail/new", :id=>"new_lsd_generic_email", :class=>"new_lsd_generic_email", :action=>"genericemail", :method=> :post do %>
-			<input type="hidden" id="fk_fld" />   	
+			<input type="hidden" id="fk_fld" />
 			<table width="200" border="0" align="center" cellpadding="2" cellspacing="0">
 		        <tr>
 				  <td valign="middle">
-		          	<%=t 'Emailer.txt_lbl_send_email_from'%><%=t 'Emailer.email_from_name'%><br />					
+		          	<%=t 'Emailer.txt_lbl_send_email_from'%><%=t 'Emailer.email_from_name'%><br />
 					<%=t 'Emailer.txt_lbl_send_email_subject_form'%><%=session[:user_publicname]+ " "+(t "bottombar.txt_generic_email_subject")%><br />
 				  </td>
 		        </tr>
@@ -225,8 +225,8 @@
 		          	<%=t 'Emailer.txt_lbl_send_email_to'%><br />
 		          	<input name="email[to]" type="text" id="gemail_to" class="emailto" value="" style="width: 211px; font-family: Arial, Helvetica, sans-serif; font-size:11px;" />
 				  </td>
-		        </tr>		        
-		          <td colspan="2" align="left">		          	
+		        </tr>
+		          <td colspan="2" align="left">
 				    <%=t 'Emailer.txt_lbl_send_email_message'%><br />
 		          	<textarea name="email[msg]" id="gemail_msg" class="emailmsg lsd_decisioncomments" style="width: 211px;height: 80px; font-family: Arial, Helvetica, sans-serif; font-size: 11px;" rows="3"></textarea>
 				  </td>
@@ -235,10 +235,10 @@
 		          <td>
 		          	<input id="btn_gemail" type="button" name="button2" class="button_send_green" value="<%=t 'navigation.btn_send'%>" onclick="sendgEmail('<%='/lsd_emailer/sendgemail/new'%>', '<%=t 'Alerts.txt_min_1_recipient'%>', '<%=t 'Alerts.txt_provide_valid_emails'%>', '<%=t 'bottombar.txt_msg_email_ok'%>' )" />
 				  </td>
-		        </tr>				
+		        </tr>
 			</table>
-  		    <% end %>				
-		</p>	
+  		    <% end %>
+		</p>
 	</div>
 	<img src="/images/close_icon.png" alt="close" class="jqmClose" />
 </div>
@@ -249,33 +249,33 @@
 		$('.content_yellow_externalResources, .note_yellow_grydz, .note_yellow_google, .note_yellow_wiki').corners("9px")
 		$('#note_yellow_google').hide();
 		$('#note_yellow_wiki').hide();
-		
+
 		var googlecolosed = true;
 		$('#googleWidget').click(function() {
 			if(googlecolosed) {
 				$('#note_yellow_wiki').hide();
-				$('#note_yellow_google').show();			
+				$('#note_yellow_google').show();
 				wikicolosed=true;
 			} else {
 				$('#note_yellow_google').hide();
 			}
 			googlecolosed = !googlecolosed
-		});	
-		
+		});
+
 		var wikicolosed = true;
 		$('#wikiWidget').click(function() {
 			if(wikicolosed) {
 				$('#note_yellow_wiki').show();
-				$('#note_yellow_google').hide();			
+				$('#note_yellow_google').hide();
 				googlecolosed=true;
 			} else {
 				$('#note_yellow_wiki').hide();
 			}
 			wikicolosed = !wikicolosed
-		});	
-			
+		});
+
 	});
 
-</script>	
+</script>
 </body>
 </html>

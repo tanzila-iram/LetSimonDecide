@@ -9,7 +9,7 @@
 
 		$(document).ready(function() {
 			var hpclosed = true;
-			$('#helpdialog').jqDrag('.jqDrag').jqm({ 
+			$('#helpdialog').jqDrag('.jqDrag').jqm({
 				overlay: 0,
 				onShow: function(h) {
 					/* callback executed when a trigger click. Show notice */
@@ -20,9 +20,9 @@
 				},
 				onHide: function(h) {
 					/* callback executed on window hide. Hide notice, overlay. */
-					h.w.slideUp("slow",function() { if(h.o) h.o.remove(); }); 
+					h.w.slideUp("slow",function() { if(h.o) h.o.remove(); });
 					hpclosed = !hpclosed;
-				} 
+				}
 			});
 			$('#lnk_help').click(function() {
 				if(hpclosed) {
@@ -45,13 +45,13 @@
 <body>
 
   <%= render 'shared/header' %>
- 
+
   <div id="submenucontent" style="background-image: url('<%= asset_path("back-menu.jpg") %>')">
   	<a href="/"><%=t 'Breadcrumbs.home'%></a><%= image_tag "arrow.gif", alt: "..", width: 5, height: 9 %>
 	  <%=link_to "#{t 'Breadcrumbs.my_decisions'}", lsd_decisions_path %><%= image_tag "arrow.gif", alt: "..", width: 5, height: 9 %>
     <%=link_to "#{t 'Breadcrumbs.decision_profile'}", edit_lsd_decision_path(@decisionId) %>
     <%= image_tag "arrow.gif", alt: "..", width: 5, height: 9 %>
-    <%=link_to "#{t 'Breadcrumbs.decision_tools'}", lsd_decisions_path+"/new/tools" %> 
+    <%=link_to "#{t 'Breadcrumbs.decision_tools'}", lsd_decisions_path+"/new/tools" %>
     <%= image_tag "arrow.gif", alt: "..", width: 5, height: 9 %>
 	 <%=link_to "#{t 'Breadcrumbs.decision_alternatives'}", "#" %>
   </div>
@@ -124,17 +124,17 @@
       <% end %>
       <div style="height: 11px;">
         <%= image_tag "left-menu-inf.jpg", alt: "..", width: 170, height: 25 %>
-      </div>			  
+      </div>
     </div>
-  
+
   <%  i = 0
     @result_set.elements.each('SearchSuggestion/Section/Item/Text') do | element |
         @wikititles << element
-      @wikidescriptions[i]=@result_set.elements['SearchSuggestion/Section'][i][1] 
+      @wikidescriptions[i]=@result_set.elements['SearchSuggestion/Section'][i][1]
       @wikiurl[i]=@result_set.elements['SearchSuggestion/Section'][i][2][0]
       i=i+1
     end
-  %>  
+  %>
 
   <div class="simonExternResources">
 	  <% if  !@gsearch.nil? || @wikititles.length >0 %>
@@ -144,9 +144,9 @@
       <% if @wikititles.length >0 %><a href="#note_yellow_wiki"><img src="/images/bt_wiki.gif" id="wikiWidget" /></a><% end %>
   </div>
 </div>
-  
+
 <%= yield  %>
-	
+
 	<% if !@gsearch.nil? %>
     <div class="content_yellow_externalResources" id="note_yellow_google">
       <div class="note_yellow_google">
@@ -203,11 +203,11 @@
 	<div class="jqmnContent">
 		<p>
 			<%  form_tag "/lsd_emailer/genericemail/new", :id=>"new_lsd_generic_email", :class=>"new_lsd_generic_email", :action=>"genericemail", :method=> :post do %>
-			<input type="hidden" id="fk_fld" />   	
+			<input type="hidden" id="fk_fld" />
 			<table width="200" border="0" align="center" cellpadding="2" cellspacing="0">
 		        <tr>
 				  <td valign="middle">
-		          	<%=t 'Emailer.txt_lbl_send_email_from'%><%=t 'Emailer.email_from_name'%><br />					
+		          	<%=t 'Emailer.txt_lbl_send_email_from'%><%=t 'Emailer.email_from_name'%><br />
 					<%=t 'Emailer.txt_lbl_send_email_subject_form'%><%=session[:user_publicname]+ " "+(t "bottombar.txt_generic_email_subject")%><br />
 				  </td>
 		        </tr>
@@ -216,8 +216,8 @@
 		          	<%=t 'Emailer.txt_lbl_send_email_to'%><br />
 		          	<input name="email[to]" type="text" id="gemail_to" class="emailto" value="" style="width: 211px; font-family: Arial, Helvetica, sans-serif; font-size:11px;" />
 				  </td>
-		        </tr>		        
-		          <td colspan="2" align="left">		          	
+		        </tr>
+		          <td colspan="2" align="left">
 				    <%=t 'Emailer.txt_lbl_send_email_message'%><br />
 		          	<textarea name="email[msg]" id="gemail_msg" class="emailmsg lsd_decisioncomments" style="width: 211px;height: 80px; font-family: Arial, Helvetica, sans-serif; font-size: 11px;" rows="3"></textarea>
 				  </td>
@@ -226,10 +226,10 @@
 		          <td>
 		          	<input id="btn_gemail" type="button" name="button2" class="button_send_green" value="<%=t 'navigation.btn_send'%>" onclick="sendgEmail('<%='/lsd_emailer/sendgemail/new'%>', '<%=t 'Alerts.txt_min_1_recipient'%>', '<%=t 'Alerts.txt_provide_valid_emails'%>', '<%=t 'bottombar.txt_msg_email_ok'%>' )" />
 				  </td>
-		        </tr>				
+		        </tr>
 			</table>
-  		    <% end %>				
-		</p>	
+  		    <% end %>
+		</p>
 	</div>
 	<img src="/images/close_icon.png" alt="close" class="jqmClose" />
 </div>
@@ -240,33 +240,33 @@
 		$('.content_yellow_externalResources, .note_yellow_grydz, .note_yellow_google, .note_yellow_wiki').corners("9px")
 		$('#note_yellow_google').hide();
 		$('#note_yellow_wiki').hide();
-		
+
 		var googlecolosed = true;
 		$('#googleWidget').click(function() {
 			if(googlecolosed) {
 				$('#note_yellow_wiki').hide();
-				$('#note_yellow_google').show();			
+				$('#note_yellow_google').show();
 				wikicolosed=true;
 			} else {
 				$('#note_yellow_google').hide();
 			}
 			googlecolosed = !googlecolosed
-		});	
-		
+		});
+
 		var wikicolosed = true;
 		$('#wikiWidget').click(function() {
 			if(wikicolosed) {
 				$('#note_yellow_wiki').show();
-				$('#note_yellow_google').hide();			
+				$('#note_yellow_google').hide();
 				googlecolosed=true;
 			} else {
 				$('#note_yellow_wiki').hide();
 			}
 			wikicolosed = !wikicolosed
-		});	
-			
+		});
+
 	});
-</script>	
-	
+</script>
+
 </body>
 </html>
