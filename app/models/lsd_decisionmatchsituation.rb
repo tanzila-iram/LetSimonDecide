@@ -1,5 +1,5 @@
 class LsdDecisionmatchsituation < ApplicationRecord
-  belongs_to :lsd_currentsituation
+  belongs_to :lsd_currentsituation, foreign_key: "lsd_currentsituations_id"
   belongs_to :lsd_decision
 
   validates :dms_alternativesmatch, presence: true

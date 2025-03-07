@@ -146,7 +146,7 @@ class LsdDecisionstylesController < ApplicationController
 
     respond_to do |format|
       # Use `permit` to filter the parameters for security
-      puts "Received Parameters///////////////////////////////////////////////: #{params.inspect}"
+      puts "Received Parameters: #{params.inspect}"
 
       if @lsd_decisionstyle.update(params.require(:lsd_decisionstyle).permit(:ds_answers, :ds_style, :ds_questions, :lsd_users_id))
         LsdDecision.closeDecision(session[:user_id])
