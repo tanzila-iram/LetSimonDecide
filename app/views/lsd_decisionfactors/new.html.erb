@@ -7,8 +7,7 @@
 
 <%= link_to "removedecision", lsd_decisions_path+"/#{@decisionId}", :method => :delete, "style"=>"display:none", :id=>"removeform" %>
 
-<%= form_with(model: @lsd_decisionfactor, local: true) do |f| %>
-  <%= f.hidden_field :comeback, value: "0" %>
+<%= form_with(model: @lsd_decisionfactor, url: lsd_decisionfactors_path, method: :post, local: true) do |f| %>
   <%= f.hidden_field :totalfactors,  value: @totalfactors %>
 
   <div id="content_2cols" >
@@ -20,8 +19,8 @@
           f: f,
           to_navigate: lsd_decisions_path,
           formethod: 'get',
-          redirect_url: new_importance_lsd_decisionfactors_path,
-          back_url: @back_url
+          redirect_url: lsd_decisionfactors_path,
+          back_url: edit_lsd_decisionalternative_path(@decisionId),
       } %>
 		</div>
 	</div>
@@ -52,7 +51,7 @@
 												style="background: url(<%= asset_path('background-factors.jpg') %>) no-repeat center;">
 
 
-												<%= f.text_field :da_name,
+												<%= f.text_field :df_name,
 												name: "lsd_decisionfactor[df_names][]",
 												id: "factor_#{i}",
 												value: instance_variable_get("@val#{i}"),

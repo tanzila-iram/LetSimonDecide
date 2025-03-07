@@ -224,7 +224,7 @@
                 </li>
               <% end %>
 
-              <% if !session[:user_decisionNavigation][1].nil? && session[:user_decisionNavigation][1] == 1 %>
+              <% if !session[:user_decisionNavigation][1].nil? && session[:user_decisionNavigation][1] == 1 && @lsd_decision.id.present? %>
                 <li <%=(!@selected_select_tools.nil?) ? "class=\"liselected2\"" : "" %>>
                   <a href="<%= lsd_decisions_path + '/new/tools' %>" <%=(@selected_select_tools.nil?) ? "class=\"lititle\"" : "" %>>
                     <%= t 'section.Select_Tool.lnk_select_tools_menu' %>
@@ -232,15 +232,17 @@
                 </li>
               <% end %>
 
-              <% if !session[:user_decisionNavigation][2].nil? && session[:user_decisionNavigation][2] == 1 %>
+              <% if !session[:user_decisionNavigation][2].nil? && session[:user_decisionNavigation][2] == 1 && @lsd_decision.id.present? %>
                 <li>
-                  <a href="<%= edit_lsd_decisionalternative_path(@lsd_decision.id) %>" class="lititle">
-                    <%= t 'section.Alternatives.lnk_alternatives_menu' %>
-                  </a>
+                  <% if @lsd_decision.id.present? %>
+                    <a href="<%= edit_lsd_decisionalternative_path(@lsd_decision.id) %>" class="lititle">
+                      <%= t 'section.Alternatives.lnk_alternatives_menu' %>
+                    </a>
+                  <% end %>
                 </li>
               <% end %>
 
-              <% if @hidden_tools["hide_scores"] == 0 && session[:user_decisionNavigation][3] == 1 %>
+              <% if @hidden_tools["hide_scores"] == 0 && session[:user_decisionNavigation][3] == 1 && @lsd_decision.id.present? %>
                 <li>
                   <a href="<%= edit_lsd_decisionfactor_path(@lsd_decision.id) %>" class="lititle">
                     <%= t 'section.Factors.lnk_factors_menu' %>

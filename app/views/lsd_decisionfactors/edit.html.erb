@@ -1,6 +1,6 @@
 <%= link_to "removedecision", lsd_decisions_path(@decisionId), method: :delete, style: "display:none", id: "removeform" %>
 
-<%= form_with url: lsd_decisionfactors_path(@decisionId), class: "edit_lsd_decisionfactor", id: "edit_lsd_decisionfactor_#{@decisionId}", method: :put do %>
+<%= form_with url: lsd_decisionfactors_path(@decisionId), method: :put, id: "edit_lsd_decisionfactor_#{@decisionId}", class: "edit_lsd_decisionfactor", local: true do |f| %>
   <%= hidden_field_tag :comeback, "0" %>
   <%= hidden_field_tag :totalfactors, @lsd_decisionfactor.size %>
   <div id="content_2cols">
@@ -11,7 +11,7 @@
           f: f,
           to_navigate: lsd_decisions_path,
           formethod: 'get',
-          redirect_url: new_importance_lsd_decisionfactors_path,
+          redirect_url: lsd_decisionfactor_path(@decisionId),
           back_url: edit_lsd_decisionalternative_path(@decisionId)
         } %>
       </div>
@@ -31,105 +31,158 @@
         <div class="space_6"></div>
       </div>
       <div class="space_12"></div>
-      <div class="note_yellow" style="border-radius: 10px;">
-        <table class="table_text" border="0" align="center" cellpadding="0" cellspacing="11">
-          <% actualFactors = @lsd_decisionfactor.map { |factor| factor.id.to_s }.join('|') %>
-          <% @lsd_decisionfactor.each_with_index do |decisionfactor, i| %>
-            <tr>
-              <td align="center"><%= image_tag("icon#{i+1}.gif", alt: "..", width: 32, height: 32) %></td>
-              <td width="448" height="32" align="center" valign="middle" style="background-image: url(<%= asset_path('background-factors.jpg') %>);">
-                <%= text_field_tag "lsd_decisionfactor_#{decisionfactor.id}", decisionfactor.df_name, class: "textfield_1", maxlength: 80 %>
-                <%= hidden_field_tag "factor_list_#{decisionfactor.id}", decisionfactor.lsd_decisionfactorlist_id %>
+      <div class="note_yellow" style="border-radius: 10px;" data-controller="factors">
+        <table border="0" align="center" cellpadding="0" cellspacing="11">
+          <% i = 0; @actual_factors = "" %>
+
+          <% (1..10).each do |i| %>
+            <tr class="<%= "pair_#{(i/2.0).ceil}" if i > 5 %>" style="<%= 'display: none' if i > 5 %>">
+
+            <% decisionfactor = @lsd_decisionfactor[i - 1] %>
+            <tr class="pair_<%= i %>"
+                data-factor-id="<%= decisionfactor&.id %>"
+                data-factors-target="row"
+                style="display: <%= decisionfactor ? 'table-row' : 'none' %>">
+
+              <td align="center">
+                <%= image_tag("icon#{i}.gif", alt: "..", width: 32, height: 32) %>
               </td>
-              <td align="center">&nbsp;</td>
+              <td width="448" height="32" align="center" style="background-image: url(<%= asset_path('background-factors.jpg') %>);">
+                <!-- Hidden field to store factor ID -->
+                <%= hidden_field_tag "lsd_decisionfactor[factor_ids][]", decisionfactor&.id %>
+
+                <!-- Text field for factor name -->
+                <%= text_field_tag "lsd_decisionfactor[df_names][]",
+                      decisionfactor&.df_name,
+                      id: "factor_#{i}",
+                      class: 'textfield_1 required',
+                      maxlength: 70,
+                      data: { factors_target: "textfield", action: "input->factors#textFieldChanged" } %>
+
+              </td>
             </tr>
           <% end %>
-          
-          <% (15 - @lsd_decisionfactor.size).times do |i| %>
-            <tr class="pair_<%= i + @lsd_decisionfactor.size + 1 %>" style="display: none">
-              <td align="center"><%= image_tag("icon#{i + @lsd_decisionfactor.size + 1}.gif", alt: "..", width: 32, height: 32) %></td>
-              <td height="32" align="center" valign="middle" style="background-image: url(<%= asset_path('background-factors.jpg') %>);">
-                <%= text_field_tag "new_lsd_decisionfactor_#{i + @lsd_decisionfactor.size + 1}", nil, class: "textfield_1", maxlength: 80 %>
-                <%= hidden_field_tag "new_factor_list_#{i + @lsd_decisionfactor.size + 1}", 0 %>
-              </td>
-              <td align="center">&nbsp;</td>
-            </tr>
-          <% end %>
-          
+
           <tr>
             <td align="center">&nbsp;</td>
-            <td height="30" align="right">
-             <%= button_tag t('section.Alternatives.btn_add_more'),id: 'btn_addmore', class: 'button_yellow2', style: "background: url(#{asset_path('button-yellow2.gif')}) no-repeat center;", type: 'button', data: { action: "click->alternatives#addAlternative" } %>
+            <td height="30" align="right"><input type="button" id="btn_addmore" name="button" style="background: url(<%= asset_path('button-yellow2.gif') %>) no-repeat center;" class="button_yellow2" value="<%=t 'section.Factors.btn_add_more' %>" onclick="jQuery('.pair_'+pair).show(); $('#totalfactors').val(pair); pair++; if(pair==7)$(this).hide();" /></td>
+
             </td>
+
           </tr>
 
-          <% if @help_factors.present? %>
-            <tr>
-              <td align="center" width="30">&nbsp;</td>
-              <td height="69" width="448" align="center" style="background-image: url(<%= asset_path('background-factors.jpg') %>);">
-                <div class="space-padding1"><%= t 'section.Factors.hlp_checklist' %></div>
-                <%= button_tag t('section.Factors.btn_consider_this'), class: "button_yellow3b", id: "showfactorshelp" %>
-              </td>
-            </tr>
-            <tr>
-              <td align="center"></td>
-              <td align="center" width="30">
-                <div id="factorshelp" style="display:none">
-                  <div class="note_yellow6_alternatives">
-                    <table width="428" border="0" cellspacing="0" cellpadding="0">
-                      <tr>
-                        <td align="center">&nbsp;</td>
-                        <td height="20" align="left">
-                          <% topIds = @topFactors.map(&:id) %>
-                          <ul class="ui-accordion-container" id="helplist">
-                            <% if @topFactors.any? %>
-                              <li>
-                                <a href="#"><%= t 'section.Factors.txt_lnk_topfactors' %></a>
-                                <div>
-                                  <% @topFactors.each do |topfactor| %>
-                                    <label>
-                                      <%= check_box_tag "check_alt_#{topfactor.id}", "#{topfactor.id}_&&_#{topfactor.df_name}", false, class: "checkalternative" %>
-                                      <%= topfactor.df_name %>
-                                    </label>
-                                  <% end %>
-                                </div>
-                              </li>
-                            <% end %>
-                            <% @checklistcategories.each do |category| %>
-                              <% if @factorsIdHash[category].present? && @factorsNameHash[category].present? %>
-                                <li>
-                                  <a href="#"><%= @categorynamesHash[category] %></a>
-                                  <div>
-                                    <% factorsIdHash_array = @factorsIdHash[category].split(';') %>
-                                    <% factorsNameHash_array = @factorsNameHash[category].split('_&&_') %>
-                                    <% factorsIdHash_array.each_with_index do |factor_id, j| %>
-                                      <% unless topIds.include?(factor_id.to_i) %>
-                                        <label>
-                                          <%= check_box_tag "check_alt_#{factor_id}", "#{factor_id}_&&_#{factorsNameHash_array[j]}", false, class: "checkalternative" %>
-                                          <%= factorsNameHash_array[j] %>
-                                        </label>
-                                      <% end %>
-                                    <% end %>
-                                  </div>
-                                </li>
-                              <% end %>
-                            <% end %>
-                          </ul>
-                        </td>
-                      </tr>
-                    </table>
-                  </div>
-                  <div class="endcontent_yellow_alternatives"></div>
-                </div>
-              </td>
-            </tr>
-          <% end %>
+          <% if !@help_factors.nil? && @help_factors.size > 0 %>
+								<tr>
+										<td align="center" width="30">&nbsp;</td>
+										<td height="69" width="448" align="center"
+												style="background: url(<%= asset_path('background_define_your_factor.jpg') %>) no-repeat center;">
+												<div class="space-padding1">
+														<%= t 'section.Factors.hlp_checklist' %>
+												</div>
+
+												<input type="button"
+														name="button2"
+														class="button_yellow3b"
+														style="background: url(<%= asset_path('button-orange3.gif') %>) no-repeat center;"
+														value="<%= t 'section.Factors.btn_consider_this' %>"
+														id="showfactorshelp"
+														data-action="click->factors#toggle"
+														data-factors-target="button" />
+										</td>
+								</tr>
+
+								<tr>
+										<td align="center" width="30">&nbsp;</td>
+										<td>
+												<div id="factorshelp" data-factors-target="factorshelp" style="display:none">
+														<div class="note_yellow6_alternatives">
+														<% topIds = Array.new %>
+														<ul class="ui-accordion-container" id="helplist">
+													<% if !@topFactors.empty? %>
+														<li>
+													<a href="#" data-action="click->factors#toggleAccordion"
+													style="background-image: url('<%= asset_path("bg-button-accordion.jpg") %>');
+														background-repeat: no-repeat;
+														background-position: left top;
+														font-size: 15px;
+													color: #FFF;
+													padding: 5px 5px 5px 12px;
+														margin-top: 7px;
+														margin-bottom: 5px;
+													display: block;
+													border: 0px;
+														text-decoration: none;">
+														<%= t 'section.Factors.txt_lnk_topfactors' %>
+														</a>
+														<div style="display: none;">
+														<% for topfactor in @topFactors do
+														topIds << topfactor.id %>
+														<label>
+														<input type="checkbox"
+														value="<%= "#{topfactor.id}_&&_#{topfactor.df_name}" %>"
+														id="check_alt_<%= "#{topfactor.id}" %>"
+														class="checkalternative"
+														data-factors-target="checkbox"
+														data-action="change->factors#updateTextField"
+													/>
+													<%= topfactor.df_name %>
+														</label>
+													<% end %>
+														</div>
+													</li>
+													<% end %>
+
+
+														<% @checklistcategories.each do |category| %>
+													<% if @factorsIdHash[category].present? && @factorsNameHash[category].present? %>
+														<li>
+													<a href="#" data-action="click->factors#toggleAccordion"
+													style="background-image: url('<%= asset_path("bg-button-accordion.jpg") %>');
+														background-repeat: no-repeat;
+														background-position: left top;
+														font-size: 15px;
+													color: #FFF;
+													padding: 5px 5px 5px 12px;
+														margin-top: 7px;
+														margin-bottom: 5px;
+													display: block;
+													border: 0px;
+														text-decoration: none;">
+														<%= @categorynamesHash[category] %>
+														</a>
+														<div style="display: none;">
+														<% factorsIdHash_array = @factorsIdHash[category].split(";") %>
+														<% factorsNameHash_array = @factorsNameHash[category].split("_&&_") %>
+
+
+														<% factorsIdHash_array.each_with_index do |id, index| %>
+														<% next if index == 0 || topIds.include?(id.to_i) %>
+														<label>
+														<input type="checkbox"
+														value="<%= "#{id}_&&_#{factorsNameHash_array[index]}" %>"
+														id="check_alt_<%= "#{topfactor.id}" %>"
+														class="checkalternative"
+														data-factors-target="checkbox"
+														data-action="change->factors#updateTextField" />
+														<%= factorsNameHash_array[index] %>
+														</label>
+														<% end %>
+														</div>
+														</li>
+														<% end %>
+														<% end %>
+														</ul>
+														</div>
+												</div>
+										</td>
+								</tr>
+						<% end %>
         </table>
       </div>
       <div class="note_inf_yellow"></div>
       <div class="space_12"></div>
 
-      <%= hidden_field_tag :actual_factors, actualFactors %>
+      <%#= hidden_field_tag :actual_factors, actualFactors %>
       <%= hidden_field_tag 'lsd_decisionfactor[df_name]' %>
     </div>
     <div id="endcontent_yellow" style="border-bottom-left-radius: 9px;border-bottom-right-radius: 9px;">
@@ -148,27 +201,11 @@
 	var helplist_display = 0;
 	$(document).ready(function() {
 		$('#helplist').accordion({autoHeight: false});
-		$('.textfield_1').each(function() {
-			if (this.value != '') {
-				soptions = $('#helplist input:checkbox');
-				found = false;
-				for (i = 0; i < soptions.length; i++) {
-					option = soptions[i].value.split('_');
-					if (this.value.toLowerCase() == option[2].toLowerCase()) {
-						$("#helplist :checkbox[value='"+ soptions[i].value +"']").attr('checked', 'checked');
-						nchecks.push(option[2]);
-						found = true;
-						break;
-					}
-				}
-				if (!found) {
-					nalts.push(this.value);
-				}
-			}
-		}).focus(function() {
+		$('.textfield_1').focus(function() {
 			curvalue = this.value;
 		}).blur(function() {
-			if (this.value != curvalue) {
+			oldvalue = curvalue; // due to possible delay in execution vs. curvalue new val
+			if (this.value != oldvalue) {
 				if (this.value != '') {
 					soptions = $('#helplist input:checkbox');
 					found = false;
@@ -188,35 +225,35 @@
 							if (!$(salts[i]).is('#' + $(this).attr('id'))) {
 								if (this.value.toLowerCase() == salts[i].value.toLowerCase()) {
 									alert("<%=t 'Alerts.txt_item_already_in_list' %>");
-									this.value = curvalue;
+									this.value = oldvalue;
 									found = true;
 									return;
 								}
 							}
 						}
-						
+
 						if (!found) {
-							index = $.inArray(curvalue, nalts);
-							if (index != -1) 
+							index = $.inArray(oldvalue, nalts);
+							if (index != -1)
 								nalts.splice(index, 1);
 							nalts.push(this.value);
 							$('#factor_list_' + $(this).attr('id').split('_')[1]).val(0);
 						}
 					}
-				} 
-				if (curvalue != '') {
-					index = $.inArray(curvalue, nalts);
-					if (index != -1) 
+				}
+				if (oldvalue != '') {
+					index = $.inArray(oldvalue, nalts);
+					if (index != -1)
 						nalts.splice(index, 1);
 					else {
 						soptions = $("#helplist :checked");
 						found = false;
 						for (i = 0; i < soptions.length; i++) {
-							if (curvalue.toLowerCase() == soptions[i].value.toLowerCase().split('_')[2]) {
+							if (oldvalue.toLowerCase() == soptions[i].value.toLowerCase().split('_')[2]) {
 								$("#helplist :checkbox[value='"+ soptions[i].value +"']").removeAttr('checked');
 								if(this.value == '')
 									$('#factor_list_' + $(this).attr('id').split('_')[1]).val('');
-								nchecks.splice($.inArray(curvalue, nchecks), 1);
+								nchecks.splice($.inArray(soptions[i].value, nchecks), 1);
 								break;
 							}
 						}
@@ -233,12 +270,12 @@
 					this.checked = false;
 				} else {
 					nchecks.push(option[2]);
-					if(Math.ceil(nchecks.length+nalts.length >= pair)) {
-						limit = Math.ceil((nchecks.length+nalts.length) / 2);
-						for(pair=3; pair<=limit*2; pair++) {
+					if(Math.ceil((nchecks.length+nalts.length-3) / 2) >= pair) {
+						limit = Math.ceil((nchecks.length+nalts.length-3) / 2);
+						for(pair=2; pair<=limit; pair++) {
 							$('.pair_'+pair).show();
 						}
-						if(pair==16) $('#btn_addmore').hide();
+						if(pair==7) $('#btn_addmore').hide();
 					}
 					tfield = $(".textfield_1[value='']").eq(0);
 					tfield.val(option[2]);
@@ -258,7 +295,7 @@
 				$("#helplist :checkbox[value='"+this.value+"']").removeAttr('checked'); // uncheck all the same checkboxes
 			}
 		});
-		
+
 		$('#showfactorshelp').click(function() {
 			if (helplist_display == 0) {
 				$('#factorshelp').show();
@@ -269,8 +306,10 @@
 				helplist_display = 0;
 			}
 		});
-			
+
 		$('#endcontent_yellow').corners("bottom 9px");
+
+                $('#factor_1').focus();
 	});
 
 </script>

@@ -19,7 +19,7 @@
             to_navigate: lsd_decisions_path,
             formethod: 'patch',
             redirect_url: lsd_decisionfactor_path(@lsd_decisionfactor),
-            back_url: @back_url
+            back_url: edit_lsd_decisionfactor_path(@lsd_decisionfactor)
           } %>
          </div>
       </div>
@@ -80,39 +80,35 @@
 </div>
 
 <script type="text/javascript">
-  $(document).ready(function() {
-    $('#thesortable').sortable({
-        placeholder: 'ui-state-highlight',
-        start: function(event, ui) {
-            console.log("Initial order before sorting:", $('#thesortable').sortable('toArray'));
-        },
+  document.addEventListener("DOMContentLoaded", function() {
+    console.log("DEBUG: DOMContentLoaded - JavaScript is executing!");
+    initializeSortable();
+});
+
+document.addEventListener("turbo:load", function() {
+    console.log("DEBUG: Turbo Load - JavaScript is executing!");
+    initializeSortable();
+});
+
+function initializeSortable() {
+    let sortableElement = document.querySelector("#thesortable");
+
+    if (!sortableElement) {
+        console.warn("WARNING: #thesortable not found, retrying in 500ms...");
+        setTimeout(initializeSortable, 500); // Retry after 500ms if elements haven't loaded yet
+        return;
+    }
+
+    console.log("DEBUG: Found #thesortable with", sortableElement.children.length, "items.");
+
+    $("#thesortable").sortable({
+        placeholder: "ui-state-highlight",
         update: function(event, ui) {
-            let newOrder = $('#thesortable').sortable('toArray').map(id => id.split('_')[1]); // Extract numeric IDs
-            console.log("New order after sorting:", newOrder);
-
-            // Update hidden input fields with sorted values
-            $('#factors').val(newOrder.join('|'));
-            $('#actualfactors').val(newOrder.join('|'));
-
-            console.log("Updated hidden field factors:", $('#factors').val());
+            let newOrder = $("#thesortable").sortable("toArray").map(id => id.split("_")[1]);
+            console.log("DEBUG: New Sorted Order ->", newOrder);
+            $("#factors").val(newOrder.join("|"));
         }
     });
+}
 
-    // Ensure correct values before form submission
-    $("form").on("submit", function() {
-        let finalOrder = $('#thesortable').sortable('toArray').map(id => id.split('_')[1]); // Extract numeric IDs
-        console.log("Final sorted order before submitting:", finalOrder);
-
-        // Update hidden fields before submitting the form
-        $('#factors').val(finalOrder.join('|'));
-        $('#actualfactors').val(finalOrder.join('|'));
-
-        console.log("Hidden field #factors updated before submit:", $('#factors').val());
-    });
-  });
-
-
-	function showmessage() {
-		$('#errorExplanation').jqmShow();
-	}
 </script>

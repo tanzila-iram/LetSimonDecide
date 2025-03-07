@@ -35,19 +35,19 @@
     when "opt_importance_somewhat_important" then example="opt_importance_somewhat_important_example"
 	end
 %>
-<%= form_with(model: @lsd_decision, local: true) do |f| %>
+<%= form_for @lsd_decision, url: lsd_decision_path(@lsd_decision), method: :patch, html: { id: "decision_form" } do |f| %>
   <%= hidden_field_tag :comeback, "0" %>
   <div id="content_2cols">
     <div id="content_yellow">
       <div id="upcontent_orange" style="background-image: url('<%= asset_path("top-orange.jpg") %>')">
       	<div class="nav_title"><%=t 'section.Decision_Profile.title_decision_profile' %></div>
-        <div class="nav_buttons">
-           <%= render partial: 'shared/nav_buttons', locals: { f: f, to_navigate: lsd_decisions_path, formethod: 'patch', redirect_url: new_tools_lsd_decisions_path, back_url: @back_url } %>
-        </div>
+          <div class="nav_buttons" >
+            <%= render partial: 'shared/nav_buttons', locals: { f: f, to_navigate: lsd_decisions_path,redirect_url: lsd_decision_path(@lsd_decision), back_url: @back_url} %>
+          </div>
 	    </div>      
 	   <div class="note_orangesup_back">
       <div class="space"></div>
-        <div class="note_orangesup" style="background-image: url('<%= asset_path("top-orange4.jpg") %>')">
+        <div class="note_orangesup" style="background-image: url('<%= asset_path("top-orange4.jpg") %>');           border-radius:10pxpadding-bottom: 10px;">       
             <%=t 'section.Decision_Profile.txt_instructions' %><br />
           <div id="helpdialog" class="jqmNotice" style="display:none;">
           <div class="jqmnTitle" style="display: flex; justify-content: space-between; align-items: center;">
@@ -65,7 +65,6 @@
         </a>
         </div>
         <div id="endcontent_orange">
-          <%= image_tag(asset_path("down-orange.jpg"), alt: "..") %>
         </div>
       </div>
 	  <div class="space"></div>
@@ -148,10 +147,31 @@
               <table width="420" border="0" align="center" cellpadding="0" cellspacing="0">
                 <tr>
                   <td width="250" height="39" align="center" valign="middle" style="background: url(<%= asset_path('background-score4.jpg') %>) no-repeat;">
-                    <%= image_tag "medium_red_star.gif", id: "somewhat", width: "40", height: "31", onclick: "bgpos2(1, this, 2);", class: "stars_pointer" %>
-                    <%= image_tag asset_path("medium_#{(@lsd_decision.d_importance.to_s == 'opt_importance_very_important' || @lsd_decision.d_importance.to_s == 'opt_importance_important') ? 'red' : 'white'}_star.gif"), id: "important", width: "40", height: "31", onclick: "bgpos2(2, this, 1);", class: "stars_pointer" %>
-                    <%= image_tag asset_path("medium_#{(@lsd_decision.d_importance.to_s == 'opt_importance_very_important') ? 'red' : 'white'}_star.gif"), id: "very", width: "40", height: "31", onclick: "bgpos2(3, this, 0);", class: "stars_pointer" %>
-                    <%= hidden_field_tag 'lsd_decision[d_importance]', @lsd_decision.d_importance, id: 'lsd_decision_d_importance' %>
+                    <%= image_tag asset_path("medium_red_star.gif"),
+                        id: "somewhat",
+                        width: "40",
+                        height: "31",
+                        onclick: "bgpos2(0, this, 0);",
+                        class: "stars_pointer",
+                        data: { src_red: asset_path('medium_red_star.gif'), src_white: asset_path('medium_white_star.gif') } %>
+
+                    <%= image_tag asset_path("medium_#{(@lsd_decision.d_importance.to_s == 'opt_importance_very_important' || @lsd_decision.d_importance.to_s == 'opt_importance_important') ? 'red' : 'white'}_star.gif"),
+                        id: "important",
+                        width: "40",
+                        height: "31",
+                        onclick: "bgpos2(1, this, 1);",
+                        class: "stars_pointer",
+                        data: { src_red: asset_path('medium_red_star.gif'), src_white: asset_path('medium_white_star.gif') } %>
+
+                    <%= image_tag asset_path("medium_#{(@lsd_decision.d_importance.to_s == 'opt_importance_very_important') ? 'red' : 'white'}_star.gif"),
+                        id: "very",
+                        width: "40",
+                        height: "31",
+                        onclick: "bgpos2(2, this, 2);",
+                        class: "stars_pointer",
+                        data: { src_red: asset_path('medium_red_star.gif'), src_white: asset_path('medium_white_star.gif') } %>
+
+                    <%= f.hidden_field :d_importance, value: @lsd_decision.d_importance, id: 'lsd_decision_d_importance' %>
                   </td>
                   <td align="center">
                     <table width="126" border="0" cellspacing="0" cellpadding="0">
@@ -166,7 +186,7 @@
               </table>
             </td>
             <td align="center" valign="middle" class="newdecision_importance_example">
-              <div id="importanceexample"><%= t "section.Decision_Profile.#{example}" %></div>
+              <div id="importanceexample"><%= raw(t("section.Decision_Profile.#{example}")) %></div>
             </td>
           </tr>
         </table>
@@ -177,162 +197,67 @@
       <div class="space"></div>
     </div>
     <div id="endcontent_yellow" style="border-bottom-left-radius: 9px; border-bottom-right-radius: 9px;">
-      <div class="nav_buttons_bottom">
-        <%= link_to "#", onclick: "$('#comeback').val(1); validate_submit(); return false;", style: "display: inline-block; margin-right: -4px;" do %>          <%= image_tag asset_path("#{session[:locale]}/button_nav_back.gif"), alt: t('navigation.back'), title: t('navigation.back_title') %>
-        <% end %>
-        <%= link_to "#", onclick: "$('#comeback').val(1); validate_submit(); return false;", style: "display: inline-block; margin-right: -4px;" do %>
-          <%= image_tag asset_path("#{session[:locale]}/button_nav_save.gif"), alt: t('navigation.come_back_later'), title: t('navigation.back_later_title') %>
-        <% end %>
-        <%= link_to "#", onclick: "$('#comeback').val(0); validate_submit(); return false;", style: "display: inline-block;" do %>          <%= image_tag asset_path("#{session[:locale]}/button_nav_next.gif"), alt: t('navigation.next'), title: t('navigation.next_title') %>
-        <% end %>
-      </div>
+      <div class="nav_buttons" >
+             <%= render partial: 'shared/nav_buttons', locals: { f: f, to_navigate: lsd_decisions_path,redirect_url: lsd_decisions_path, back_url: @back_url} %>
+          </div>
     </div>
   </div>
 <% end %>
 
-<script type="text/javascript">
-	$(document).ready(function() {
-		$('#endcontent_yellow').corners("bottom 9px");
-		$('#helpdialog').find('p').html("<%=t 'Helpdialog.decision_new' %>");
-		$('#sidebar2').corners("9px");
-		$('#decisiontype').change(function() {
-			if(this.value != '0|| ' && this.value != '-1|| ') {
-				$('.othertype_option').hide();
-				$('#othertype').val('');
-				$('#othertype').removeClass('required');				
-			}
-			if(this.value == '-1|| ') {				
-				$('.othertype_option').show();
-				$('#othertype').val('');
-				$('#othertype').addClass('required');
-				$('#descriptiontxt').html("");
-			}			
-		});
-		$('#othertype').blur(function() {
-			this.value = $.trim(this.value);
-			if(this.value != '')
-				$('#decisiontype').val('0|| '); 
-				$('#descriptiontxt').html("")
-		});
+<script>
+  function bgpos2(val, which, importance_text) {
+    const importance = [
+      "<%= j(t('section.Decision_Profile.opt_importance_somewhat_important')) %>",
+      "<%= j(t('section.Decision_Profile.opt_importance_important')) %>",
+      "<%= j(t('section.Decision_Profile.opt_importance_very_important')) %>"
+    ];
 
-                //se pone el foco en el campo de seleccion de decisiones.
-		$('#decisiontype').focus();
-	});
-	function validate_submit() {
-		if ($('#decisiontype').val() != "0|| " || $('#othertype').val() != '') {
-			if (validatewords($('#othertype').val().split(" ")) && validatewords($('#objective').val().split(" "))) {
-        patron = /^[0-9]+$/;
-        //
-        if(patron.test(/*trim(*/$('#othertype').val()/*)*/)){
-            alert("<%=t 'Alerts.txt_must_specify_type' %>");
-            return false;
-        }
-        else{
-            $('#<%= @jQuery %>').trigger('submit');
-            return true;
-        }
-			}
-			else{
-				alert("<%=t 'Alerts.txt_review_restricted_words_decision'%>");
-				return false;
-			}
-		}
-		alert("<%=t 'Alerts.txt_must_specify_type'%>");
-		return false;
-	}
-	$('#descriptiontxt').html(chk_descriptions[<%=@lsd_decision.lsd_checklist_id%>]);
-	
-  //STARS DECISION PROFILE FUNCTION
-  //function to swap backgrounds
-  function bgpos2(val,which, importance_text,importancevalue) {
-    if($(which).attr("src") == "/images/medium_white_star.gif") {
-      $(which).attr("src","/images/medium_red_star.gif");
-      $(which).prevAll().attr("src","/images/medium_red_star.gif");
-      $('#importancetxt').html(importance[importance_text]);
-      $('#importanceexample').html(importance_example[importance_text]);
-      $('#lsd_decision_d_importance').val(importance_value[importance_text]);
+    const importanceexample = [
+      "<%= j(t('section.Decision_Profile.opt_importance_somewhat_important_example')) %>",
+      "<%= j(t('section.Decision_Profile.opt_importance_important_example')) %>",
+      "<%= j(t('section.Decision_Profile.opt_importance_very_important_example')) %>"
+    ];
+
+    const importance_value = [
+      'opt_importance_somewhat_important',
+      'opt_importance_important',
+      'opt_importance_very_important'
+    ];
+
+    if (!which) return;
+
+    let parent = which.parentNode;
+    let stars = Array.from(parent.querySelectorAll("img"));
+    let index = stars.indexOf(which);
+
+    const getRed = star => star.getAttribute("data-src-red");
+    const getWhite = star => star.getAttribute("data-src-white");
+
+    // **STEP 1**: Har Star Pehle White Karo
+    stars.forEach(star => star.setAttribute("src", getWhite(star)));
+
+    // **STEP 2**: Jo Click Kiya Uss Se Pehle Wale Red Karo
+    stars.forEach((star, i) => {
+      if (i <= index) {
+        star.setAttribute("src", getRed(star));
+      }
+    });
+
+    // **STEP 3**: SPECIAL LOGIC 🧠🔥
+    if (index === 1 && stars[2].getAttribute("src") === getRed(stars[2])) {
+      console.log("🎯 User Clicked on 2nd Star & 3 Stars Red -> Make 2nd & 3rd White");
+      stars[1].setAttribute("src", getWhite(stars[1]));
+      stars[2].setAttribute("src", getWhite(stars[2]));
+      index = 0; // Yeh Bhai Ka Final Reset
     }
-    else { 
-      if (val > 1) { //at leat the somewhat importance is selected
-        $(which).attr("src", "/images/medium_white_star.gif");
-        $(which).nextAll().attr("src", "/images/medium_white_star.gif");
-        $('#importancetxt').html(importance[importance_text + 1]);
-        $('#importanceexample').html(importance_example[importance_text + 1])
-        $('#lsd_decision_d_importance').val(importance_value[importance_text + 1]);
-      }
-      else {
-        $(which).attr("src", "/images/medium_white_star.gif");
-        $(which).nextAll().attr("src", "/images/medium_white_star.gif");
-        $(which).attr("src","/images/medium_red_star.gif");							
-        $('#importancetxt').html(importance[importance_text]);
-        $('#importanceexample').html(importance_example[importance_text])
-        $('#lsd_decision_d_importance').val(importance_value[importance_text]);
-      }
-    }				
-  }
-  //funciones para el autocompletado
-  function lookup(inputString) {
-    //alert(''+inputString);
-    if(inputString.length == 0) {
-      //hide the suggestion box
-      $('#suggestions').hide();
-    }else{
-      //alert('america campeon! '+inputString);
-      list = listchecklists(inputString);
-      if(list.length > 0){
-        $('#suggestions').show();
-        $('#autoSuggestionsList').html(list);
-      }
-      else{
-        $('#suggestions').hide();
-      }
-    }
-  }
 
-  function fill(thisValue, id, grydz) {
-    //si el usuario escoge una de las opciones del autocompletado, se carga
-    //automaticamente en el list superior, lo que se escribrio en el campo se borra.
-    $("#decisiontype").val(id+"||"+thisValue+"||"+grydz);
-    $('#othertype').val(''/*thisValue*/);
-    $('#suggestions').hide();
-  }
-  var checks = new Array();
-  <%  i = 0 %>
-  <% for checklist in @lsd_checklist do %>
-      checks[<%=i%>] = '<li onclick="fill(\'<%= checklist.locale %>\', <%= checklist.id %>, \'<%= checklist.grydz_script %>\');"><%= checklist.locale %></li>';
-      <%  i += 1 %>
-  <% end %>
+    // **STEP 4**: Text + Hidden Field Set
+    document.getElementById('importancetxt').innerHTML = importance[index];
+    document.getElementById('lsd_decision_d_importance').value = importance_value[index];
+    document.getElementById('importanceexample').innerHTML = importanceexample[index];
 
-  function listchecklists(param){
-
-    quitsymbols(param);
-
-    cadena = "";
-    for(i=0; i<checks.length; i++){
-      opciones = checks[i].substr(19, param.length).toLowerCase();
-      //opciones = opciones.replace(patron, '');
-      //alert(''+opciones);
-      //alert(''+checks[i].substr(19, param.length).replace(patron, '').toLowerCase()+' : '+param.replace(patron, '').toLowerCase());
-      param = param.toLowerCase();
-      //param = param.replace(patron, '');
-      //alert(opciones+' : '+param+' ['+patron+']');
-
-      if(quitsymbols(opciones) == quitsymbols(param)){
-        cadena += checks[i];
-      }
-    }
-    return cadena;
-  }
-
-  function quitsymbols(mystring){
-
-    //(String.fromCharCode(191)
-    //tmp = [$#?/!@];
-    patron = /�[$#?/!@]/g;
-    /*cadena = 'J$a#v(i/e!r@???�';*/
-    mystring = mystring.replace(patron,'');
-    //alert(''+mystring);
-    //alert(''+);
-    return mystring;
+    console.log("✅ Updated Importance:", importance[index]);
+    console.log("✅ Example Text:", importanceexample[index]);
+    console.log("✅ Hidden Field Value:", importance_value[index]);
   }
 </script>

@@ -1,6 +1,6 @@
+<%#= render 'form', lsd_decisionalternative: @lsd_decisionalternative %>
 <%= link_to "removedecision", "#{lsd_decisions_path}/#{@decisionId}", method: :delete, style: "display:none", id: "removeform" %>
 <%= form_with(model: @lsd_decisionalternative, url: lsd_decisionalternatives_path, method: :post, local: true ) do |f| %>
-  <%= f.hidden_field :comeback, value: "0" %>
   <%= f.hidden_field :count_alternatives, value: @count_alternatives %>
 
   <div id="content_2cols" data-controller="alternatives">
@@ -11,7 +11,7 @@
             f: f,
             to_navigate: lsd_decisions_path,
             formethod: 'get',
-            redirect_url: new_lsd_decisionfactor_path,
+            redirect_url: lsd_decisionalternatives_path,
             back_url: lsd_decisions_path+"/new/tools"
           } %>
       </div>

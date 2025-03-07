@@ -7,10 +7,10 @@ class LsdDecision < ApplicationRecord
   has_many :lsd_decisionfactors, class_name: 'LsdDecisionfactor', foreign_key: 'lsd_decisions_id', dependent: :destroy
   has_many :lsd_decisionlikes, dependent: :destroy
   has_many :lsd_decisionlifematches, class_name: 'LsdDecisionlifematch', foreign_key: 'lsd_decisions_id', dependent: :destroy
-  has_many :lsd_decisionscorefactors, dependent: :destroy
-  has_many :lsd_decisionpointofviews, dependent: :destroy
+  has_many :lsd_decisionscorefactors, class_name: 'LsdDecisionscorefactor', foreign_key: 'lsd_decisions_id', dependent: :destroy
+  has_many :lsd_decisionpointofviews, class_name: 'LsdDecisionpointofview', foreign_key: 'lsd_decisions_id', dependent: :destroy
   has_many :lsd_decisionmatchsituations, dependent: :destroy
-  has_many :lsd_decisionmatchactivities, dependent: :destroy
+  has_many :lsd_decisionmatchactivities, class_name: 'LsdDecisionmatchactivity', foreign_key: 'lsd_decisions_id', dependent: :destroy
   has_many :lsd_decisionmatchpersonalities, dependent: :destroy
   has_many :lsd_decisionmatchgoals, dependent: :destroy
   # has_one :lsd_personalitytype, class_name: 'LsdPersonalitytype', foreign_key: 'lsd_users_id'
@@ -536,10 +536,14 @@ class LsdDecision < ApplicationRecord
   end
 
   # Retrieve decision type - checklist id
-  def self.decisionChecklistExternResources(decision)
-    res = find_by_sql([ "SELECT CL.grydz_script FROM lsd_decisions D, lsd_checklists CL WHERE D.id = ? AND CL.id = D.lsd_checklist_id LIMIT 1", decision ])
-    res.nil? ? nil : res[0]
+  def self.decision_checklist_extern_resources(decision)
+    joins("JOIN lsd_checklists CL ON CL.id = lsd_decisions.lsd_checklist_id")
+      .where(id: decision)
+      .select("CL.grydz_script")
+      .limit(1)
+      .first
   end
+
 
   # Public decisions
   def self.publicDecisions(locale, decisiontypesearch, decisionnametypesearch)

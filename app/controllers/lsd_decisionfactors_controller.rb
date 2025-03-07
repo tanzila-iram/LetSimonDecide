@@ -151,7 +151,8 @@ class LsdDecisionfactorsController < ApplicationController
     @hidden_tools = {}
     LsdDecision.hide_tools(@decisionId, @hidden_tools)
 
-    @result_set = REXML::Document.new()
+    # ✅ Replacing REXML with Nokogiri
+    @result_set = Nokogiri::XML::Document.new
 
     if checklist.to_i == 0
       patron_google = @decisionName
@@ -162,7 +163,8 @@ class LsdDecisionfactorsController < ApplicationController
       patron = LsdChecklist.wiki(checklist, session[:locale])
       if patron.to_s != "foo" && patron.to_s != ""
         xml_result_set = Net::HTTP.get_response(URI("http://#{@locale.to_s.split('-')[0]}.wikipedia.org/w/api.php?action=opensearch&search=#{patron.gsub(' ', '_').gsub('¿', '')}&format=xml"))
-        @result_set = REXML::Document.new(xml_result_set.body)
+        @result_set = Nokogiri::XML(xml_result_set.body)
+
       end
     end
 
@@ -202,48 +204,46 @@ class LsdDecisionfactorsController < ApplicationController
   # PUT /lsd_decisionfactors/1.xml
   def update
     if(params[:importance].nil?) #come from update factors form
-      @actual_factors = params[:actual_factors].split "|"
-      @actual_factors.delete(@actual_factors[0])
+      # Fetch existing alternatives from the database
+    existing_factors = LsdDecisionfactor.list_all(session[:user_decision]).index_by(&:id)
 
-      #total of new factors
-      totalfactors = params[:totalfactors].to_i
-      importance = totalfactors
-      temp=0
-      #update the actual factor ids
-      for factor in @actual_factors do
-        @lsd_factor = LsdDecisionfactor.find(factor)
-        if(params[:"lsd_decisionfactor_#{factor}"].strip == "" )
-          @lsd_factor.destroy
-          temp=1
-        else
-          @lsd_factor.df_name = params[:"lsd_decisionfactor_#{factor}"]
-          @lsd_factor.lsd_decisionfactorlist_id = params[:"factor_list_#{factor}"]
-          @lsd_factor.df_importance = importance
-          @lsd_factor.save!
-          importance = importance-1
+    # Extract submitted params
+    factor_ids = params[:lsd_decisionfactor][:factor_ids] || []
+    factor_names = params[:lsd_decisionfactor][:df_names] || []
+
+    added_factors = []
+    updated_factors = []
+    removed_factors = existing_factors.dup
+
+    factor_ids.each_with_index do |alt_id, index|
+      alt_name = factor_names[index].strip
+      #  Skip empty factor names
+      next if alt_name.blank?
+
+      if alt_id.present? && alt_id.to_i > 0
+        alt_id = alt_id.to_i
+        if existing_factors.key?(alt_id)
+          factor = existing_factors[alt_id]
+
+          if factor.df_name != alt_name
+            # The name has changed, update it
+            updated_factors << { old: factor.df_name, new_name: alt_name }
+            factor.update(df_name: alt_name)
+          end
+
+          # Keep track of processed factors so they are not removed
+          removed_factors.delete(alt_id)
         end
+      else
+        # This is a new factor (no ID provided)
+        added_factors << alt_name
+        LsdDecisionfactor.create(lsd_decisions_id: params[:id], df_name: alt_name, lsd_decisionfactorlist_id: 0)
       end
+    end
 
-      #create new factor
-      for i in (@actual_factors.size+1)..15 do
-        if(params[:"new_lsd_decisionfactor_#{i}"].strip != "" )
-          @lsd_f = LsdDecisionfactor.new(params[:lsd_decisionfactor])
-          @lsd_f.lsd_decisions_id = session[:user_decision]
-          @lsd_f.df_name = params[:"new_lsd_decisionfactor_#{i}"]
-          @lsd_f.df_importance = importance
-          @lsd_f.lsd_decisionfactorlist_id = params[:"new_factor_list_#{i}"]
-          @lsd_f.save
-          importance = importance-1
-       end
-     end
+    # Remove factors that were not included in the params
+    removed_factors.each_value(&:destroy) if removed_factors.present?
 
-     #if a factor is removed the factor's score are reseted
-      if(temp==1 && session[:user_decisionNavigation][5]==1)
-        #LsdDecisionscorefactor.resetFactorsScores(session[:user_decision])
-        LsdDecision.updateFactorFlag(session[:user_decision],1)
-        session[:factorflag]=1 #1: summary disable
-        flash[:reviewscorefactors]=1  #alert for user to reviewing the score factors
-      end
 
      if(params[:comeback].to_s == "1")
         LsdDecision.update_comeback("'lsd_decisionfactors'", session[:user_decision])

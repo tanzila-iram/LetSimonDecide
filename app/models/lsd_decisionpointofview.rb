@@ -1,7 +1,7 @@
 class LsdDecisionpointofview < ApplicationRecord
   # Associations
-  belongs_to :decision, class_name: "LsdDecision", foreign_key: :lsd_decisions_id
-  belongs_to :alternative, class_name: "LsdDecisionalternative", foreign_key: :lsd_decisionalternatives_id
+  belongs_to :lsd_decision, class_name: 'LsdDecision', foreign_key: 'lsd_decisions_id'
+  belongs_to :lsd_decisionalternative, class_name: 'LsdDecisionalternative', foreign_key: 'lsd_decisionalternatives_id'
 
   # Validations
   validates :lsd_decisionalternatives_id, presence: true

@@ -3,10 +3,8 @@
     <%= image_tag "#{session[:locale]}/button_nav_back.gif", alt: t('navigation.back'), title: t('navigation.back_title'), style: "margin: 0; padding: 0;" %>
   <% end %>
   <%= f.submit 'Save',
-      name: 'commit',
-      formmethod: "#{formethod}",
       class: 'button-nav-save',
-      formaction: "#{lsd_decisions_path}?comeback=1",
+      formaction: (redirect_url + (redirect_url.include?('?') ? '&' : '?') + 'comeback=1'),
       style: "background: url(#{asset_path("#{session[:locale]}/button_nav_save.gif")}) no-repeat center;
               border: none;
               margin: 0;
@@ -16,10 +14,8 @@
               text-indent: -9999px;" %>
   <%= f.submit 'Next',
       name: 'next',
-    #   formmethod: "#{formethod}",
-    #   formaction: "#{redirect_url}?comeback=0",
+      formaction: (redirect_url + (redirect_url.include?('?') ? '&' : '?') + 'comeback=0'),
       class: 'button-nav-next',
-      params: { comeback: "0" },
       style: "background: url(#{asset_path("#{session[:locale]}/button_nav_next.gif")}) no-repeat center;
               border: none;
               margin: 0;

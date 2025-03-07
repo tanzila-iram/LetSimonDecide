@@ -6,9 +6,9 @@ class LsdDecisionalternative < ApplicationRecord
   belongs_to :lsd_decision, class_name: 'LsdDecision', foreign_key: 'lsd_decisions_id'
   belongs_to :lsd_alternative, class_name: 'LsdAlternative', foreign_key: 'lsd_alternatives_id', optional: true
 
-  has_many :lsd_decisionscorefactors, dependent: :destroy
-  has_many :lsd_decisionpointofviews, dependent: :destroy
-  has_many :lsd_decisionmatchactivities, dependent: :destroy
+  has_many :lsd_decisionscorefactors, class_name: 'LsdDecisionscorefactor', foreign_key: 'lsd_decisionalternatives_id', dependent: :destroy
+  has_many :lsd_decisionpointofviews, class_name: 'LsdDecisionpointofview',foreign_key: 'lsd_decisionalternatives_id', dependent: :destroy
+  has_many :lsd_decisionmatchactivities, class_name: 'LsdDecisionmatchactivity', foreign_key: 'lsd_decisionalternatives_id', dependent: :destroy
   has_many :lsd_decisionlifematches, class_name: 'LsdDecisionlifematch', foreign_key: 'lsd_decisionalternative_id', dependent: :destroy
 
 

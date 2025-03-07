@@ -2,8 +2,9 @@ import { Controller } from "@hotwired/stimulus"
 
 export default class extends Controller {
   static targets = [
-    "textfield", "helplist", "alternativeList", "helpToggle", "helpContent", "checkbox", "backLink", "button"
+    "textfield", "helplist", "alternativeList", "helpToggle", "helpContent", "checkbox", "backLink", "button", "row"
   ];
+
 
   connect() {
     this.helplistDisplay = false;
@@ -12,6 +13,7 @@ export default class extends Controller {
     this.nchecks = [];
     this.pair = 1;
     this.textfieldTargets[0]?.focus();
+    this.pair = this.findLastVisiblePair();
   }
 
   focus(event) {
@@ -56,6 +58,20 @@ export default class extends Controller {
     if (newValue === "" || newValue !== linkedCheckbox.value.split("_").slice(1).join("_").toLowerCase()) {
       linkedCheckbox.checked = false;
       input.dataset.checkboxValue = ""; // Clear stored checkbox reference
+    }
+  }
+
+  confirmDelete(event) {
+    console.log("delete action is called")
+    if (!confirm("Are you sure?")) {
+      event.preventDefault();
+    } else {
+      Rails.ajax({
+        url: event.currentTarget.getAttribute("href"),
+        type: "DELETE",
+        success: () => window.location.reload(),
+        error: () => alert("Deletion failed"),
+      });
     }
   }
 
@@ -190,6 +206,19 @@ export default class extends Controller {
   getAlternativeList(input) {
     let idIndex = input.id.split("_")[1];
     return document.getElementById(`alternative_list_${idIndex}`);
+  }
+
+  findLastVisiblePair() {
+    let pairs = document.querySelectorAll("[class^='pair_']");
+    let lastVisible = 1; // Default to the first row being visible
+
+    pairs.forEach((pair, index) => {
+      if (pair.style.display !== "none") {
+        lastVisible = index + 1;
+      }
+    });
+
+    return lastVisible;
   }
 
   addAlternative() {

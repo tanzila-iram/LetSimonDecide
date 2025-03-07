@@ -29,7 +29,9 @@ class LsdDecisionscorefactorsController < ApplicationController
 
       checklistId = LsdDecision.decisionChecklistId(@decisionId)
       @checklistTips = checklistId > 0 ? LsdScorefactortip.getAllCheckListTips(checklistId, session[:locale]) : nil
-      @result_set = REXML::Document.new
+
+      # ✅ Replacing REXML with Nokogiri
+       @result_set = Nokogiri::XML::Document.new
 
       # Google search if no checklist patterns
       search_google(@decisionName, checklistId)
