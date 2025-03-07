@@ -136,10 +136,10 @@ class LsdGoalsController < ApplicationController
 
     # Redirect based on comeback parameter
     if params[:comeback].to_s == "1"
-      LsdUser.updateComeback("lsd_goals", session[:user_id])
+      LsdUser.update_comeback("lsd_goals", session[:user_id])
       redirect_to lsd_decisions_path
     else
-      LsdUser.updateComeback("lsd_lifeprofiles", session[:user_id])
+      LsdUser.update_comeback("lsd_lifeprofiles", session[:user_id])
       redirect_to "#{lsd_lifeprofiles_path}/show"
     end
   end

@@ -281,8 +281,52 @@
       </div>    
   </div>
 <% end %>
+
+<script>
+  document.addEventListener("DOMContentLoaded", function () {
+    const goalInputs = [
+      document.getElementById("user_goal1"),
+      document.getElementById("user_goal2"),
+      document.getElementById("user_goal3"),
+      document.getElementById("user_goal4"),
+      document.getElementById("user_goal5"),
+      document.getElementById("user_goal6")
+    ];
+
+    console.log("Goal Inputs:", goalInputs); // Debugging: Check if all inputs exist
+
+    const checkboxes = document.querySelectorAll("input[name='goallist[]']");
+
+    checkboxes.forEach((checkbox) => {
+      checkbox.addEventListener("change", function () {
+        updateGoalInputs();
+      });
+    });
+
+    function updateGoalInputs() {
+      const selectedGoals = Array.from(checkboxes)
+        .filter((checkbox) => checkbox.checked)
+        .map((checkbox) => checkbox.value);
+
+      console.log("Selected Goals:", selectedGoals); // Debugging: Check selected values
+
+      // Clear all input fields first
+      goalInputs.forEach(input => {
+        if (input) input.value = ""; // Ensure input exists before modifying
+      });
+
+      // Distribute selected goals among input fields
+      selectedGoals.forEach((goal, index) => {
+        if (index < goalInputs.length && goalInputs[index]) {
+          goalInputs[index].value = goal;
+        }
+      });
+    }
+  });
+</script>
+
 <script type="text/javascript">
- document.addEventListener("DOMContentLoaded", function () {
+  document.addEventListener("DOMContentLoaded", function () {
     const form = document.getElementById("new_lsd_goal"); // Make sure this ID matches your form's ID
 
     // Hide radio buttons
@@ -374,9 +418,9 @@
             case "opt_goal_progress_done": return 100;
         }
     }
-});
+ });
 
-document.addEventListener('DOMContentLoaded', function() {
+ document.addEventListener('DOMContentLoaded', function() {
     let curvalue;
     let nchecks = [];
     let ngoals = [];

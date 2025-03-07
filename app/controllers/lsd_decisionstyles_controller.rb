@@ -151,10 +151,10 @@ class LsdDecisionstylesController < ApplicationController
       if @lsd_decisionstyle.update(params.require(:lsd_decisionstyle).permit(:ds_answers, :ds_style, :ds_questions, :lsd_users_id))
         LsdDecision.closeDecision(session[:user_id])
         if comeback_value == 1
-          LsdUser.updateComeback("'lsd_decisionstyles'", session[:user_id])
+          LsdUser.update_comeback("'lsd_decisionstyles'", session[:user_id])
           format.html { redirect_to lsd_decisions_path }
         else
-          LsdUser.updateComeback("lsd_lifeprofiles", session[:user_id])
+          LsdUser.update_comeback("lsd_lifeprofiles", session[:user_id])
           flash[:from_edit] = "yeap" # to show animation
           format.html { redirect_to lsd_decisionstyles_path + "/show" }
         end
