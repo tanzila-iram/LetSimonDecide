@@ -6,6 +6,8 @@ class LsdUser < ApplicationRecord
   has_many :lsd_decisionlikes, dependent: :destroy
   has_many :lsd_simoncomments, dependent: :destroy
   has_many :lsd_goals, class_name: "LsdGoal", foreign_key: "lsd_users_id"
+  has_many :lsd_favoriteactivities, class_name: "LsdFavoriteactivity", foreign_key: "lsd_users_id"
+
 
   has_one :lsd_userprofile, foreign_key: :id, dependent: :destroy
   has_one :lsd_personalitytype, dependent: :destroy

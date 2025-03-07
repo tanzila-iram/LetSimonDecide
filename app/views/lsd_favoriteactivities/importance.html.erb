@@ -1,31 +1,42 @@
-<script type="text/javascript">
-	var infocus = "";
-</script>
-<%= form_with(model: @lsd_favoriteactivity, local: true) do |f| %>
+<%= form_with(model: @lsd_favoriteactivity, local: true, id: 'activity-form') do |f| %>
   <%= f.hidden_field :fa_importance, value: "3" %>
-  <%= hidden_field_tag :activities, @activityList %>
+  <%= hidden_field_tag :activities, @activityList, id: 'activities-hidden' %>
   <%= hidden_field_tag :importance, @total_activities %>
   <%= hidden_field_tag :comeback, "0" %>
-  
+
   <div id="content_none">
-    <div id="upcontent_orange2">
+    <div id="upcontent_orange2" style="background-image: url('<%= asset_path("top-orange3.jpg") %>')">
       <div class="nav_title"><%= t 'section.Activities.title_your_favorite_activities' %></div>
-      <div class="nav_buttons">
-        <%= link_to(image_tag(asset_path("images/#{session[:locale]}/button_nav_back.gif")), @back, alt: t('navigation.back'), title: t('navigation.back_title')) %>
-        <%= link_to(image_tag(asset_path("images/#{session[:locale]}/button_nav_next.gif")), "#", onclick: "$('#comeback').val(0);$('#{ @jQuery }').trigger('submit'); return false;", alt: t('navigation.next'), title: t('navigation.next_title')) %>
+      <div class="nav_buttons" style="display: flex; gap: 0; align-items: center;">
+        <%= link_to image_tag("#{session[:locale]}/button_nav_back.gif", alt: t('navigation.back'), title: t('navigation.back')), new_lsd_goal_path, style: "display: inline-block; margin: 0; padding: 0; border: none;" %>
+        <%= f.submit 'Next',
+          name: 'next',
+          class: 'button-nav-next',
+          params: { comeback: "0" },
+          style: "background: url(#{asset_path("#{session[:locale]}/button_nav_next.gif")}) no-repeat center;
+            border: none;
+            margin: 0;
+            padding: 0;
+            width: 70px;
+            height: 27px;
+            text-indent: -9999px;
+            display: inline-block;" 
+        %>
       </div>
     </div>
 
     <div class="note_orangesup_back2">
-      <div class="note_orangesup2"><%= t 'section.Activities.txt_instructions_activities_importance' %></div>
+      <div class="note_orangesup2" style="background-image: url('<%= asset_path("top-orange2.jpg") %>')">
+        <%= raw(t ('section.Activities.txt_instructions_activities_importance')) %>
+      </div>
       <div class="note_inf_orange2">
-        <%= image_tag('images/down-orange2.jpg', alt: '..', width: 543, height: 10) %>
+        <%= image_tag('down-orange2.jpg', alt: '..', width: 543, height: 10) %>
       </div>
     </div>
 
     <div class="content_yellow2_no_pading">
       <div class="space_small"></div>
-      <div class="note_yellow2">
+      <div class="note_yellow2" style="border-radius:10px;">
         <table border="0" align="center" cellpadding="0" cellspacing="0">
           <tr>
             <td height="25" colspan="2" align="center" valign="middle">
@@ -33,10 +44,10 @@
             </td>
           </tr>
           <tr>
-            <td align="center">
+            <td align="center" style="padding-bottom: 10px;">
               <div id="thesortable">
                 <% (0..@total_activities - 1).each do |i| %>
-                  <div id="activity_<%= @lsd_favoriteactivityData[i].id %>" class="actfld torder whitetextbg2 portlet" style="width: 250px">
+                  <div id="activity_<%= @lsd_favoriteactivityData[i].id %>" class="actfld torder whitetextbg2 portlet" style="border-radius:5px; width: 250px">
                     <%= @lsd_favoriteactivityData[i].fa_name %>
                   </div>
                 <% end %>
@@ -46,31 +57,58 @@
         </table>
       </div>
 
-      <div class="note_inf_yellow2"></div>
       <div class="space_small"></div>
     </div>
-    
-    <div id="endcontent_orange2">
-      <div class="nav_buttons_bottom">
-        <%= link_to(image_tag(asset_path("images/#{session[:locale]}/button_nav_back.gif")), @back, alt: t('navigation.back'), title: t('navigation.back_title')) %>
-        <%= link_to(image_tag(asset_path("images/#{session[:locale]}/button_nav_next.gif")), "#", onclick: "$('#comeback').val(0);$('#{ @jQuery }').trigger('submit'); return false;", alt: t('navigation.next'), title: t('navigation.next_title')) %>
+
+    <div id="endcontent_orange2" style="border-bottom-left-radius: 9px; border-bottom-right-radius: 9px;">
+      <div class="nav_buttons" style="display: flex; gap: 0; align-items: center;">
+        <%= link_to image_tag("#{session[:locale]}/button_nav_back.gif", alt: t('navigation.back'), title: t('navigation.back')), new_lsd_goal_path, style: "display: inline-block; margin: 0; padding: 0; border: none;" %>
+        <%= f.submit 'Next',
+          name: 'next',
+          class: 'button-nav-next',
+          params: { comeback: "0" },
+          style: "background: url(#{asset_path("#{session[:locale]}/button_nav_next_r.gif")}) no-repeat center;
+            border: none;
+            margin: 0;
+            padding: 0;
+            width: 70px;
+            height: 27px;
+            text-indent: -9999px;
+            display: inline-block;" 
+        %>
       </div>
     </div>
   </div>
 <% end %>
 
-<script type="text/javascript">	
-	$(document).ready(function() {		
-		$('#activitylist :checkbox').CheckImg('checkbox_0.gif', 'checkbox_y.gif', '/images/').next().css('cursor','pointer');
-		$('#endcontent_orange2').corners("bottom 9px");
-		$('.whitetextbg2').corners();
-		$('#thesortable').sortable({placeholder: 'ui-state-highlight'});
-		$("#<%= @jQuery %>").submit(function() {
-			fimp = $('#thesortable').sortable('toArray');
-			for ( i=0; i<fimp.length; i++ )
-				fimp[i] = fimp[i].split('_')[1];
-				
-			$('#activities').val(fimp.join('|'));
-		});
-	});
+<!-- Include SortableJS library -->
+<script src="https://cdn.jsdelivr.net/npm/sortablejs@latest/Sortable.min.js"></script>
+
+<!-- Inline JavaScript for Sortable Functionality -->
+<script type="text/javascript">
+  document.addEventListener("DOMContentLoaded", function () {
+    const sortableList = document.getElementById("thesortable");
+    const activitiesHiddenField = document.getElementById("activities-hidden");
+
+    if (sortableList) {
+      new Sortable(sortableList, {
+        animation: 150, // Animation speed in milliseconds
+        ghostClass: "sortable-ghost", // Class for the ghost element
+        onEnd: function (evt) {
+          // Update the hidden field with the sorted activity IDs
+          const sortedItems = Array.from(sortableList.children).map(item => item.id.split('_')[1]);
+          activitiesHiddenField.value = sortedItems.join('|');
+        }
+      });
+    }
+
+    // Update hidden field before form submission
+    const form = document.getElementById("activity-form");
+    if (form) {
+      form.addEventListener("submit", function () {
+        const sortedItems = Array.from(sortableList.children).map(item => item.id.split('_')[1]);
+        activitiesHiddenField.value = sortedItems.join('|');
+      });
+    }
+  });
 </script>

@@ -82,7 +82,7 @@ class LsdGoalsController < ApplicationController
         additional_goals.each(&:save)
 
         if params[:comeback].to_s == "1"
-          LsdUser.updateComeback("'lsd_goals'", session[:user_id])
+          LsdUser.update_comeback("'lsd_goals'", session[:user_id])
           format.html { redirect_to lsd_decisions_path }
         else
           format.html { redirect_to "#{lsd_currentsituations_path}/new" }

@@ -1,6 +1,6 @@
 class LsdFavoriteactivity < ApplicationRecord
   # Associations
-  belongs_to :lsd_user
+  belongs_to :lsd_user, foreign_key: "lsd_users_id"
 
   # Validations
   validates :fa_name, presence: true

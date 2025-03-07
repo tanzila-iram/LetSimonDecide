@@ -25,14 +25,16 @@ class LsdLifeprofilesController < ApplicationController
     @next_url = lsd_decisions_path
     @back_url = lsd_decisionstyles_path("/show")
 
-    @g = LsdGoal.getresume_record(@user_id)
+    @lsd_favoriteactivity = LsdFavoriteactivity.where(lsd_users_id: session[:user_id])
+    puts "@lsd_favoriteactivity : #{@lsd_favoriteactivity.inspect}"
+    @g = LsdGoal.where(lsd_users_id: session[:user_id])
     @lsd_currentsituation = LsdCurrentsituation.where(lsd_users_id: session[:user_id]).order(:cs_importancelevel)
     @pt = LsdPersonalitytype.getresume_record(@user_id)
-    @fa = LsdFavoriteactivity.where(lsd_users_id: params[:id])
+    @fa = LsdFavoriteactivity.where(lsd_users_id: session[:user_id])
     @ds = LsdDecisionstyle.getresume_record(@user_id)
 
     # Set links for profile sections
-    @goals_link = @g&.empty? ? new_lsd_goal_path : edit_lsd_goal_path(@user_id)
+    @goals_link = @g&.present? ? new_lsd_goal_path : edit_lsd_goal_path(@user_id)
     @situation_link = @cs.present? ? edit_lsd_currentsituation_path(@user_id) : new_lsd_currentsituation_path
     if @pt.nil?
       @personality_link = new_lsd_personalitytype_path

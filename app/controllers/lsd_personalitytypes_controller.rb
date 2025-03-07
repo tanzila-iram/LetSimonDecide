@@ -122,10 +122,10 @@ class LsdPersonalitytypesController < ApplicationController
         if @lsd_personalitytype.save
           puts "DEBUG: Record saved successfully."
           if params[:comeback].to_s == "1"
-            LsdUser.updateComeback("lsd_personalitytypes", session[:user_id])
+            LsdUser.update_comeback("lsd_personalitytypes", session[:user_id])
             format.html { redirect_to lsd_decisions_path }
           else
-            LsdUser.updateComeback("lsd_lifeprofiles", session[:user_id])
+            LsdUser.update_comeback("lsd_lifeprofiles", session[:user_id])
             format.html { redirect_to "#{lsd_personalitytypes_path}/show" }
           end
         else
@@ -199,10 +199,10 @@ class LsdPersonalitytypesController < ApplicationController
           format.html { redirect_to "#{lsd_personalitytypes_path}/show" }
         else
           if params[:comeback].to_s == "1"
-            LsdUser.updateComeback("lsd_personalitytypes", session[:user_id])
+            LsdUser.update_comeback("lsd_personalitytypes", session[:user_id])
             format.html { redirect_to lsd_decisions_path }
           else
-            LsdUser.updateComeback("lsd_lifeprofiles", session[:user_id])
+            LsdUser.update_comeback("lsd_lifeprofiles", session[:user_id])
             format.html { redirect_to "#{lsd_lifeprofiles_path}/show" }
           end
         end

@@ -95,7 +95,7 @@ class LsdDecisionstylesController < ApplicationController
     respond_to do |format|
       if @lsd_decisionstyle.save
         if params[:comeback].to_s == "1"
-          LsdUser.updateComeback("'lsd_decisionstyles'", session[:user_id])
+          LsdUser.update_comeback("'lsd_decisionstyles'", session[:user_id])
           format.html { redirect_to lsd_decisions_path }
         else
           flash[:from_edit] = "yeap" # Show animation

@@ -37,7 +37,7 @@
               <%= link_to t('section.Goals.lnk_complete_my_goals'), @goals_link, data: { turbo: false } %>
             <% else %>
               <% @g&.each do |goal| %>
-                <div><%= "#{goal.g_goals}" %></div>
+                <%= "#{goal.g_goals}" %><br>
               <% end %>
               <%= link_to t('navigation.update'), @goals_link, data: { turbo: false }%>
             <% end %>
