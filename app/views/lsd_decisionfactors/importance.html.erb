@@ -13,15 +13,15 @@
     <div id="content_yellow">
       <div id="upcontent_orange" style="background-image: url('<%= asset_path("top-orange.jpg") %>')">
         <div class="nav_title"><%= t 'section.Factors.title_factors_importance' %></div>
-        <div class="nav_buttons">
-          <%= render partial: 'shared/nav_buttons', locals: {
-            f: f,
-            to_navigate: lsd_decisions_path,
-            formethod: 'patch',
-            redirect_url: lsd_decisionfactor_path(@lsd_decisionfactor),
-            back_url: edit_lsd_decisionfactor_path(@lsd_decisionfactor)
-          } %>
-         </div>
+          <div class="nav_buttons">
+            <%= render partial: 'shared/nav_buttons', locals: {
+              f: f,
+              to_navigate: lsd_decisions_path,
+              formethod: 'patch',
+              redirect_url: lsd_decisionfactor_path(@lsd_decisionfactor),
+              back_url: edit_lsd_decisionfactor_path(@lsd_decisionfactor)
+            } %>
+          </div>
       </div>
       <div class="note_orangesup_back">
         <div class="space"></div>
@@ -71,12 +71,12 @@
     <div id="endcontent_yellow" style="border-bottom-left-radius: 9px;border-bottom-right-radius: 9px;">
       <div class="nav_buttons">
         <%= render partial: 'shared/nav_buttons', locals: {
-            f: f,
-            to_navigate: lsd_decisions_path,
-            formethod: 'patch',
-            redirect_url: lsd_decisionfactor_path(@lsd_decisionfactor),
-            back_url: @back_url
-          } %>
+          f: f,
+          to_navigate: lsd_decisions_path,
+          formethod: 'patch',
+          redirect_url: lsd_decisionfactor_path(@lsd_decisionfactor),
+          back_url: edit_lsd_decisionfactor_path(@lsd_decisionfactor)
+        } %>
       </div>
     </div>
   </div>
