@@ -105,7 +105,11 @@ class LsdDecisionfactorsController < ApplicationController
 
     @js_alert = "$('##{@jQuery}').trigger('submit');"
 
-    # verify if life profile has data for using the life match tool
+    # Ensure session[:user_decisionNavigation] exists before modifying index 3
+    session[:user_decisionNavigation] ||= []
+    session[:user_decisionNavigation][3] = 1 # This ensures the "importance" menu item displays
+
+    # Verify if life profile has data for using the life match tool
     @hidden_tools = {}
     LsdDecision.hide_tools(@decisionId, @hidden_tools)
 
@@ -115,8 +119,11 @@ class LsdDecisionfactorsController < ApplicationController
       format.html # Renders importance.html.erb
     end
   end
+
   # GET /lsd_decisionfactors/1/edit
   def edit
+    require "rexml/document"
+
     @lsd_decisionfactor = LsdDecisionfactor.list_all(session[:user_decision])
 
     checklist = LsdDecision.decisionChecklistId(session[:user_decision])
@@ -245,40 +252,40 @@ class LsdDecisionfactorsController < ApplicationController
     removed_factors.each_value(&:destroy) if removed_factors.present?
 
 
-     if(params[:comeback].to_s == "1")
+     if params[:comeback].to_s == "1"
         LsdDecision.update_comeback("'lsd_decisionfactors'", session[:user_decision])
         redirect_to lsd_decisions_path
-     else #come back to the next step
+     else # come back to the next step
        LsdDecision.update_comeback("'lsd_decisionfactors/new/importance'", session[:user_decision])
        redirect_to lsd_decisionfactors_path+"/new/importance"
      end
-    else #came from factor importance level page
+    else # came from factor importance level page
 
-      importance = params[:importance].to_i;
+      importance = params[:importance].to_i
         factors = params[:factors].split "|"
         for i in 1..params[:importance].to_i do
           LsdDecisionfactor.updateimportance(factors[i-1], importance)
           importance = importance-1
         end
-        if( session[:user_decisionNavigation][5]==1 )#factor scores already in use
-          #LsdDecisionscorefactor.resetFactorsScores(session[:user_decision])
-          LsdDecision.updateFactorFlag(session[:user_decision],1)
-          session[:factorflag]=1 #1: summary disable
-          flash[:reviewscorefactors]=1 #alert for user to reviewing the score factors
+        if session[:user_decisionNavigation][5]==1# factor scores already in use
+          # LsdDecisionscorefactor.resetFactorsScores(session[:user_decision])
+          LsdDecision.updateFactorFlag(session[:user_decision], 1)
+          session[:factorflag]=1 # 1: summary disable
+          flash[:reviewscorefactors]=1 # alert for user to reviewing the score factors
         end
 
       LsdDecision.update_comeback("'lsd_decisionfactors/new/importance'", session[:user_decision])
-      if(params[:comeback].to_s == "1")
+      if params[:comeback].to_s == "1"
         redirect_to lsd_decisions_path
-      else #come back to the next step
-        if(LsdDecisionscorefactor.count_records(session[:user_decision])>0)
+      else # come back to the next step
+        if LsdDecisionscorefactor.count_records(session[:user_decision])>0
           @lsd_decisionscorefactor = LsdDecisionscorefactor.listAll(session[:user_decision])
           redirect_to edit_lsd_decisionscorefactor_path(@lsd_decisionscorefactor[0][:lsd_decisionalternatives_id])
         else
           redirect_to new_lsd_decisionscorefactor_path
         end
       end
-    end #end importance.nil?
+    end # end importance.nil?
   end
 
   # DELETE /lsd_decisionfactors/1

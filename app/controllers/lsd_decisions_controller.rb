@@ -469,7 +469,7 @@ class LsdDecisionsController < ApplicationController
         end
       else
         format.html { render :new }
-        format.json { render json: { result: [{ code: "3" }], status: "500" }, status: :internal_server_error }
+        format.json { render json: { result: [ { code: "3" } ], status: "500" }, status: :internal_server_error }
       end
     end
   end

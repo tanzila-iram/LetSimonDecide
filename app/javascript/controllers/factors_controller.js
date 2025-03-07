@@ -21,11 +21,59 @@ export default class extends Controller {
   toggleAccordion(event) {
     event.preventDefault();
     const content = event.currentTarget.nextElementSibling;
-
+  
     if (content) {
-      content.style.display = content.style.display === "block" ? "none" : "block";
+      const isVisible = content.style.height && content.style.height !== "0px";
+  
+      if (isVisible) {
+        // Collapse Animation
+        content.style.height = content.scrollHeight + "px"; // Set current height
+        content.offsetHeight; // Force reflow
+        content.style.transition = "height 0.3s ease-in-out, opacity 0.3s ease-in-out";
+        content.style.opacity = "1"; // Ensure opacity starts from 1
+        requestAnimationFrame(() => {
+          content.style.height = "0px"; // Collapse smoothly
+          content.style.opacity = "0"; // Fade out simultaneously
+        });
+  
+        content.addEventListener(
+          "transitionend",
+          function hide(event) {
+            if (event.propertyName === "height") {
+              content.style.display = "none"; // Hide after animation
+              content.style.height = "";
+              content.style.transition = "";
+              content.style.opacity = "";
+              content.removeEventListener("transitionend", hide);
+            }
+          }
+        );
+      } else {
+        // Expand Animation
+        content.style.display = "block"; // Show content first
+        content.style.opacity = "0"; // Start from invisible
+        content.style.height = "0px";
+        content.offsetHeight; // Force reflow
+        content.style.transition = "height 0.3s ease-in-out, opacity 0.3s ease-in-out";
+        requestAnimationFrame(() => {
+          content.style.height = content.scrollHeight + "px"; // Expand smoothly
+          content.style.opacity = "1"; // Fade in simultaneously
+        });
+  
+        content.addEventListener(
+          "transitionend",
+          function resetHeight(event) {
+            if (event.propertyName === "height") {
+              content.style.height = "auto"; // Allow dynamic height
+              content.style.transition = "";
+              content.removeEventListener("transitionend", resetHeight);
+            }
+          }
+        );
+      }
     }
   }
+  
 
   updateTextField(event) {
     const checkbox = event.target; // The checkbox that was clicked

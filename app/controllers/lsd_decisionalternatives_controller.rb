@@ -18,10 +18,57 @@ class LsdDecisionalternativesController < ApplicationController
   def new
     @lsd_decision = LsdDecision.new
     if LsdDecisionalternative.count_records(session[:user_decision]) > 0
-      redirect_to edit_lsd_decisionalternative_path(session[:user_decision])
+      redirect_to lsd_decisionalternatives_path+"/#{session[:user_decision]}/edit"
     else
-      setup_new_alternative
-    end
+      require "rexml/document"
+
+      @user_login = session[:user_login]
+      @decisionName = session[:user_decisionName]
+      @decisionId = session[:user_decision]
+
+      checklist = LsdDecision.decisionChecklistId(@decisionId)
+
+      @help_alternatives = nil
+      @locale=session[:locale]
+      if checklist>0
+        if LsdChecklist.has_alternative(checklist)==1
+          @help_alternatives = LsdAlternative.where(lsd_checklists_id: checklist, status: "1").order(Arel.sql("`#{@locale}` ASC"))
+        end
+      end
+
+      @lsd_decisionalternative = LsdDecisionalternative.new
+      @simonBubbleSays = "alternatives_new"
+
+      # J query validation form id
+      @jQuery = "new_lsd_decisionalternative"
+
+      @hidden_tools = Hash.new
+      LsdDecision.hide_tools(@decisionId, @hidden_tools)
+
+      @result_set = REXML::Document.new()
+
+      # jucachap (edited by)
+      if checklist.to_i == 0 # cuando el id del checklist es cero se hace la busqueda solo por google con el nombre de la decision
+        patron_google = @decisionName
+      else # se hace la busqueda usando los patrones establecidos en checklisttranslation (patterns)
+        patron_google = LsdChecklist.google(checklist, session[:locale])
+        patron_google = @decisionName if patron_google.to_s == "foo" || patron_google.to_s == ""
+
+        patron = LsdChecklist.wiki(checklist, session[:locale])
+        if patron.to_s != "foo" && patron.to_s != ""
+          xml_result_set = Net::HTTP.get_response(URI("http://en.wikipedia.org/w/api.php?action=opensearch&search=Duke_Yale&format=xml"))
+          @result_set = REXML::Document.new(xml_result_set.body)
+        end
+      end
+
+      @wikititles = Array.new
+      @wikidescriptions = Array.new
+      @wikiurl = Array.new
+
+      respond_to do |format|
+        format.html # new.html.erb
+      end
+    end # end if alternatives exist
   end
 
   # GET /lsd_decisionalternatives/1/edit
@@ -75,14 +122,6 @@ class LsdDecisionalternativesController < ApplicationController
 
   # POST /lsd_decisionalternatives
   def create
-    # @lsd_decisionalternative = LsdDecisionalternative.new(lsd_decisionalternative_params)
-
-    # if @lsd_decisionalternative.save
-    #   redirect_to edit_lsd_decisionalternative_path(@lsd_decisionalternative)
-    # else
-    #   render :new
-    # end
-
     @user_decision = session[:user_decision]
     lsd_decisionalternative_params[:da_names].each_with_index do |(key, value), index|
       next if key.blank?
@@ -91,10 +130,12 @@ class LsdDecisionalternativesController < ApplicationController
         lsd_alternatives_id: lsd_decisionalternative_params[:alternative_lists][index],
         da_name: key
       )
+
       if alternative.save!
         LsdDecisionalternative.insert_alternative_life_match(alternative.id, @user_decision)
       end
     end
+
     session[:user_decisionNavigation][2] = 1
     LsdDecision.updateSectionCreated(session[:user_decisionNavigation], @user_decision)
     @hidden_tools = {}

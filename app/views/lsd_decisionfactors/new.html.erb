@@ -11,8 +11,8 @@
   <%= f.hidden_field :totalfactors,  value: @totalfactors %>
 
   <div id="content_2cols" >
-    <div id="content_yellow">
-      <div id="upcontent_orange">
+    <div id="content_yellow" style="  border-radius:10px;">
+      <div id="upcontent_orange" style="background-image: url('<%= asset_path("top-orange.jpg") %>')">
       	<div class="nav_title"><%=t 'section.Factors.title_factors' %></div>
 	  	<div class="nav_buttons">
 			<%= render partial: 'shared/nav_buttons', locals: {
@@ -25,24 +25,39 @@
 		</div>
 	</div>
       <div class="note_orangesup_back">
-      <div class="space"></div>
-        <div class="note_orangesup" >
+        <div class="space"></div>
+        <div class="note_orangesup" style="border-radius:10px;">
         	<%=t 'section.Factors.txt_instructions_factors' %><br />
-			<div class="helplink">
+			<div class="helplink" data-controller="factors">
 			<% if(!@help_factors.nil? && @help_factors.size>0) %>
-				<%=link_to (t 'section.Factors.txt_instructions_factors_link_to_factors'), "#helplist", :onclick=>"$('#factorshelp').show();helplist_display=1;" %>
+				<%=link_to (t 'section.Factors.txt_instructions_factors_link_to_factors'),
+          '#',
+          id: "showfactorshelp",
+          data: { action: "click->factors#toggle" },
+          onclick: "event.preventDefault();"
+        %>
 				&nbsp;&nbsp;&nbsp;
 			<% end %>
       <img src="<%= asset_path('arrow.gif') %>" alt=".." width="5" height="9" />
       <a href="#" class="lnk_helpbox" id="lnk_help"><%=t 'Breadcrumbs.help'%></a>
-			</div>
+      <div id="helpdialog" class="jqmNotice jqmID3" style="display:none; background-image: url('<%= asset_path("bg_help1.jpg") %>'); top:409px; margin-left: 445px;">
+        <div class="jqmnTitle" style="display: flex; justify-content: space-between; align-items: center;">
+          <div style="display: flex; align-items: center;">
+            <h3 style="margin-right: 10px;">Help</h3>
+          </div>
+          <%= image_tag asset_path('close_icon.png'), alt: 'close', id: 'helpCloseBtn', style: 'cursor: pointer;' %>
         </div>
-        <div id="endcontent_orange">
-        <img src="<%= asset_path('down-orange.jpg') %>" alt=".." /></div>
-          <div class="space_6"></div>
+        <div class="jqmnContent" style="text-align: left; color: #fff; background-color: transparent; white-space: normal; word-wrap: break-word;">
+          <p><%= raw(t('Helpdialog.factors')) %></p>
+        </div>
+
+      </div>
+			</div>
+    </div>
+      <div class="space_6"></div>
       </div>
       <div class="space_12"></div>
-      <div class="note_yellow" data-controller="factors">
+      <div class="note_yellow" data-controller="factors" style="  border-radius:10px;">
 				<table border="0" align="center" cellpadding="0" cellspacing="11">
 						<% (1..15).each do |i| %>
 								<tr class="<%= "pair_#{(i/2.0).ceil}" if i > 5 %>" style="<%= 'display: none' if i > 5 %>">
@@ -88,98 +103,101 @@
 								</tr>
 
 								<tr>
-										<td align="center" width="30">&nbsp;</td>
-										<td>
-												<div id="factorshelp" data-factors-target="factorshelp" style="display:none">
-														<div class="note_yellow6_alternatives">
-														<% topIds = Array.new %>
-														<ul class="ui-accordion-container" id="helplist">
-													<% if !@topFactors.empty? %>
-														<li>
-													<a href="#" data-action="click->factors#toggleAccordion"
-													style="background-image: url('<%= asset_path("bg-button-accordion.jpg") %>');
-														background-repeat: no-repeat;
-														background-position: left top;
-														font-size: 15px;
-													color: #FFF;
-													padding: 5px 5px 5px 12px;
-														margin-top: 7px;
-														margin-bottom: 5px;
-													display: block;
-													border: 0px;
-														text-decoration: none;">
-														<%= t 'section.Factors.txt_lnk_topfactors' %>
-														</a>
-														<div style="display: none;">
-														<% for topfactor in @topFactors do
-														topIds << topfactor.id %>
-														<label>
-														<input type="checkbox"
-														value="<%= "#{topfactor.id}_&&_#{topfactor.df_name}" %>"
-														id="check_alt_<%= "#{topfactor.id}" %>"
-														class="checkalternative"
-														data-factors-target="checkbox"
-														data-action="change->factors#updateTextField"
-													/>
-													<%= topfactor.df_name %>
-														</label>
-													<% end %>
-														</div>
-													</li>
-													<% end %>
+                  <td align="center" width="30">&nbsp;</td>
+                  <td>
+                    <div id="factorshelp" data-factors-target="factorshelp" style="display:none">
+                      <div class="note_yellow6_alternatives">
+                          <% topIds = Array.new %>
+                          <ul class="ui-accordion-container" id="helplist">
+                              <% if !@topFactors.empty? %>
+                                  <li>
+                                      <a href="#" data-action="click->factors#toggleAccordion"
+                                          style="background-image: url('<%= asset_path("bg-button-accordion.jpg") %>');
+                                          background-repeat: no-repeat;
+                                          background-position: left top;
+                                          font-size: 15px;
+                                          color: #FFF;
+                                          padding: 5px 5px 5px 12px;
+                                          margin-top: 7px;
+                                          margin-bottom: 5px;
+                                          display: block;
+                                          border: 0px;
+                                          text-decoration: none;">
+                                          <%= t 'section.Factors.txt_lnk_topfactors' %>
+                                      </a>
+                                      <div style="display: none; padding: 10px; margin-top: 5px;">
+                                          <% for topfactor in @topFactors do
+                                              topIds << topfactor.id %>
+                                              <label style="display: block; padding: 5px 0;">
+                                                  <input type="checkbox"
+                                                      value="<%= "#{topfactor.id}_&&_#{topfactor.df_name}" %>"
+                                                      id="check_alt_<%= "#{topfactor.id}" %>"
+                                                      class="checkalternative"
+                                                      data-factors-target="checkbox"
+                                                      data-action="change->factors#updateTextField" />
+                                                  <%= topfactor.df_name %>
+                                              </label>
+                                          <% end %>
+                                      </div>
+                                  </li>
+                              <% end %>
 
+                              <% @checklistcategories.each do |category| %>
+                                  <% if @factorsIdHash[category].present? && @factorsNameHash[category].present? %>
+                                      <li>
+                                          <a href="#" data-action="click->factors#toggleAccordion"
+                                              style="background-image: url('<%= asset_path("bg-button-accordion.jpg") %>');
+                                              background-repeat: no-repeat;
+                                              background-position: left top;
+                                              font-size: 15px;
+                                              color: #FFF;
+                                              padding: 5px 5px 5px 12px;
+                                              margin-top: 7px;
+                                              margin-bottom: 5px;
+                                              display: block;
+                                              border: 0px;
+                                              text-decoration: none;">
+                                              <%= @categorynamesHash[category] %>
+                                          </a>
+                                          <div style="display: none; padding: 10px; margin-top: 5px;">
+                                              <% factorsIdHash_array = @factorsIdHash[category].split(";") %>
+                                              <% factorsNameHash_array = @factorsNameHash[category].split("_&&_") %>
 
-														<% @checklistcategories.each do |category| %>
-													<% if @factorsIdHash[category].present? && @factorsNameHash[category].present? %>
-														<li>
-													<a href="#" data-action="click->factors#toggleAccordion"
-													style="background-image: url('<%= asset_path("bg-button-accordion.jpg") %>');
-														background-repeat: no-repeat;
-														background-position: left top;
-														font-size: 15px;
-													color: #FFF;
-													padding: 5px 5px 5px 12px;
-														margin-top: 7px;
-														margin-bottom: 5px;
-													display: block;
-													border: 0px;
-														text-decoration: none;">
-														<%= @categorynamesHash[category] %>
-														</a>
-														<div style="display: none;">
-														<% factorsIdHash_array = @factorsIdHash[category].split(";") %>
-														<% factorsNameHash_array = @factorsNameHash[category].split("_&&_") %>
-
-
-														<% factorsIdHash_array.each_with_index do |id, index| %>
-														<% next if index == 0 || topIds.include?(id.to_i) %>
-														<label>
-														<input type="checkbox"
-														value="<%= "#{id}_&&_#{factorsNameHash_array[index]}" %>"
-														id="check_alt_<%= "#{topfactor.id}" %>"
-														class="checkalternative"
-														data-factors-target="checkbox"
-														data-action="change->factors#updateTextField" />
-														<%= factorsNameHash_array[index] %>
-														</label>
-														<% end %>
-														</div>
-														</li>
-														<% end %>
-														<% end %>
-														</ul>
-														</div>
-												</div>
-										</td>
+                                              <% factorsIdHash_array.each_with_index do |id, index| %>
+                                                  <% next if index == 0 || topIds.include?(id.to_i) %>
+                                                  <label style="display: block; padding: 5px 0;">
+                                                      <input type="checkbox"
+                                                          value="<%= "#{id}_&&_#{factorsNameHash_array[index]}" %>"
+                                                          id="check_alt_<%= "#{id}" %>"
+                                                          class="checkalternative"
+                                                          data-factors-target="checkbox"
+                                                          data-action="change->factors#updateTextField" />
+                                                      <%= factorsNameHash_array[index] %>
+                                                  </label>
+                                              <% end %>
+                                          </div>
+                                      </li>
+                                  <% end %>
+                              <% end %>
+                          </ul>
+                      </div>
+                    </div>
+                  </td>
 								</tr>
 						<% end %>
 				</table>
 			</div>
-
-    <div id="endcontent_yellow">
-	  	<div class="nav_buttons_bottom">
-			<a href="<%= edit_lsd_decisionalternative_path(@decisionId) %>"><img src="/images/<%=session[:locale]%>/button_nav_back.gif" alt="<%=t 'navigation.back' %>" title="<%=t 'navigation.back_title' %>" /></a><a href="#" onclick="$('#totalfactors').val(nchecks.length+nalts.length);$('#comeback').val(1);validate_submit();return false;"><img src="/images/<%=session[:locale]%>/button_nav_save.gif" alt="<%=t 'navigation.come_back_later' %>" title="<%=t 'navigation.back_later_title' %>" /></a><a href="#" onclick="$('#totalfactors').val(nchecks.length+nalts.length);$('#comeback').val(0);validate_submit();return false;"><img src="/images/<%=session[:locale]%>/button_nav_next.gif" alt="<%=t 'navigation.next' %>" title="<%=t 'navigation.next_title' %>" /></a> <!-- <%=t 'section.Factors.title_factors_importance' %> -->
-		</div>
+      <div class="note_inf_yellow"></div>
+    <div id="endcontent_yellow" style="border-bottom-left-radius: 9px;border-bottom-right-radius: 9px;">
+	  	<div class="nav_buttons">
+        <%= render partial: 'shared/nav_buttons', locals: {
+            f: f,
+            to_navigate: lsd_decisions_path,
+            formethod: 'get',
+            redirect_url: new_importance_lsd_decisionfactors_path,
+            back_url: @back_url
+        } %>
+     </div>
     </div>
   </div>
 <% end %>

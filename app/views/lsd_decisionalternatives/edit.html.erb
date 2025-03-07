@@ -1,10 +1,12 @@
 <%#= render 'form', lsd_decisionalternative: @lsd_decisionalternative %>
 
 <%= link_to "removedecision", lsd_decisions_path(@decisionId), method: :delete, style: "display:none", id: "removeform" %>
-<div id="content_2cols" data-controller="alternatives">
+<div id="content_2cols" data-controller="alternatives" style="background-color:#ecc013; width:750px;border-radius:10px;">
+
   <div id="content_yellow">
     <%= form_with url: lsd_decisionalternatives_path(@decisionId), method: :put, id: "edit_lsd_decisionalternative_#{@decisionId}", class: "edit_lsd_decisionalternative", local: true do |f| %>
       <%= hidden_field_tag :comeback, "0" %>
+      <%= f.hidden_field :count_alternatives, value: @count_alternatives %>
       <div id="upcontent_orange" style="background-image: url('<%= asset_path("top-orange.jpg") %>')">
         <div class="nav_title"><%= t 'section.Alternatives.title_alternatives' %></div>
         <div class="nav_buttons">
@@ -24,16 +26,23 @@
       <div class="note_orangesup" style="border-radius:10px;"><%= t 'section.Alternatives.txt_instructions_alternatives' %><br />
           <div class="helplink">
             <% if @help_alternatives.present? && @help_alternatives.any? %>
-              <%= link_to t('section.Alternatives.txt_instructions_alternatives_link_to_help'),
-                  "#helplist",
-                  data: { action: "click->alternatives#toggleHelp" } %>
-              &nbsp;&nbsp;&nbsp;
+              <%= link_to t('section.Alternatives.txt_instructions_alternatives_link_to_help'), "#helplist", onclick: "$('#alternativeshelp').show();helplist_display=1;" %>&nbsp;&nbsp;&nbsp;
             <% end %>
             <%= image_tag asset_path('arrow.gif'), alt: 'arrow', width: 5, height: 9, style: 'margin-right: 5px;' %>
             <%= link_to t('Breadcrumbs.help'), '#', class: "lnk_helpbox", id: "lnk_help" %>
+            <div id="helpdialog" class="jqmNotice jqmID3" style="display:none; background-image: url('<%= asset_path("bg_help1.jpg") %>'); top:409px; margin-left: 445px;">
+              <div class="jqmnTitle" style="display: flex; justify-content: space-between; align-items: center;">
+                <div style="display: flex; align-items: center;">
+                  <h3 style="margin-right: 10px;">Help</h3>
+                </div>
+                <%= image_tag asset_path('close_icon.png'), alt: 'close', id: 'helpCloseBtn', style: 'cursor: pointer;' %>
+              </div>
+              <div class="jqmnContent" style="text-align: left;">
+                <p><%= raw(t('Helpdialog.alternatives')) %></p>
+              </div>
+            </div>
           </div>
         </div>
-      <div id="endcontent_orange"><%= image_tag("down-orange.jpg", alt: "") %></div>
       <div class="space_6"></div>
     </div>
     <div class="space_12"></div>
@@ -133,18 +142,17 @@
                     </table>
                   </div>
                   <div class="endcontent_yellow_alternatives"></div>
-                </div>
-              </td>
-            </tr>
-          <% end %>
-        </table>
-      </div>
-      <div class="note_inf_yellow"></div>
-      <div class="space_12"></div>
+                </td>
+              </tr>
+            <% end %>
+          </table>
+        </div>
+        <div class="space_12"></div>
 
       <%= hidden_field_tag :actual_alternatives, @actual_alternatives %>
       <%= hidden_field_tag "lsd_decisionalternative[da_name]" %>
-      <div id="endcontent_yellow" style="border-bottom-left-radius: 9px;border-bottom-right-radius: 9px;">
+
+    <div id="endcontent_yellow" style="border-bottom-left-radius: 9px;border-bottom-right-radius: 9px;">
         <%= render partial: 'shared/nav_buttons', locals: {
           f: f,
           to_navigate: lsd_decisions_path,
@@ -154,6 +162,6 @@
         } %>
       </div>
     </div>
-  <% end %>
+  </div>
+<% end %>
 
-</div>

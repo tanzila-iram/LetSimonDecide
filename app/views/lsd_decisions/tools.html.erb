@@ -24,7 +24,7 @@
       </div>
       <div class="space"></div>
       <div class="note_tool_recommended"><%= image_tag "simonrecommendation.gif" %><br /><%=t 'section.Select_Tool.txt_simon_recommends'%></div>
-	    <div class="note_yellow_tools" style="background-image: url('<%= asset_path("top-yellow-tools.jpg") %>')">
+	    <div class="note_yellow_tools" style="background-image: url('<%= asset_path("top-yellow-tools.jpg") %>'); height:80px;">
         <table width="618" border="0" cellpadding="2" cellspacing="0">
           <tr>
             <td width="72" align="left" valign="middle">
@@ -50,7 +50,7 @@
         <% end %>
       </div>
 
-      <div class="note_yellow_tools" style="background-image: url('<%= asset_path("top-yellow-tools.jpg") %>')">
+      <div class="note_yellow_tools" style="background-image: url('<%= asset_path("top-yellow-tools.jpg") %>'); height:80px;">
         <table width="618" border="0" cellpadding="2" cellspacing="0">
           <tr>
             <td width="72" align="left" valign="top"><%= image_tag "icon-chk_selectedtools_mylifematch.gif", width: 72, height: 71 %></td>
@@ -112,98 +112,126 @@
 
 <% end %>
 
-<div id="helpdialog_scores" class="jqmNotice">
-  <div class="jqmnTitle jqDrag">
-    <h3><%= t 'section.Select_Tool.chk_selectedtools_myscores' %></h3>
+
+<div id="helpdialog_scores" class="jqmNotice jqmID3" style="display:none; background-image: url('<%= asset_path("bg_help1.jpg") %>')">
+  <div class="jqmnTitle" style="display: flex; justify-content: space-between; align-items: center;">
+    <div style="display: flex; align-items: center;">
+      <h3><%= t 'section.Select_Tool.chk_selectedtools_myscores' %></h3>
+    </div>
+    <%= image_tag asset_path('close_icon.png'), alt: 'close', id: 'helpCloseBtn', style: 'cursor: pointer;' %>
   </div>
   <div class="jqmnContent">
     <p><%= t 'section.Select_Tool.hlp_greeninbox_myscores' %></p>
   </div>
-  <%= image_tag "close_icon.png", alt: "close", class: "jqmClose" %>
 </div>
 
-<div id="helpdialog_lifematch" class="jqmNotice">
-  <div class="jqmnTitle jqDrag">
-    <h3><%= t 'section.Select_Tool.chk_selectedtools_mylifematch' %></h3>
+
+<div id="helpdialog_lifematch" class="jqmNotice jqmID3" style="display:none; background-image: url('<%= asset_path("bg_help1.jpg") %>')">
+  <div class="jqmnTitle" style="display: flex; justify-content: space-between; align-items: center;">
+    <div style="display: flex; align-items: center;">
+     <h3><%= t 'section.Select_Tool.chk_selectedtools_mylifematch' %></h3>
+    </div>
+    <%= image_tag asset_path('close_icon.png'), alt: 'close', id: 'helpCloseBtn', style: 'cursor: pointer;' %>
   </div>
   <div class="jqmnContent">
     <p><%= t 'section.Select_Tool.hlp_greeninbox_lifematch' %></p>
   </div>
-  <%= image_tag "close_icon.png", alt: "close", class: "jqmClose" %>
 </div>
 
-<div id="helpdialog_pointsofview" class="jqmNotice">
-  <div class="jqmnTitle jqDrag">
+<div id="helpdialog_pointsofview" class="jqmNotice jqmID3" style="display:none; background-image: url('<%= asset_path("bg_help1.jpg") %>')">
+  <div class="jqmnTitle" style="display: flex; justify-content: space-between; align-items: center;">
+    <div style="display: flex; align-items: center;">
     <h3><%= t 'section.Select_Tool.chk_selectedtools_mypointsofview' %></h3>
+    </div>
+    <%= image_tag asset_path('close_icon.png'), alt: 'close', id: 'helpCloseBtn', style: 'cursor: pointer;' %>
   </div>
   <div class="jqmnContent">
     <p><%= t 'section.Select_Tool.hlp_greeninbox_pointofview' %></p>
   </div>
-  <%= image_tag "close_icon.png", alt: "close", class: "jqmClose" %>
 </div>
 
 <script type="text/javascript">
-  document.addEventListener("DOMContentLoaded", function () {
-    // Show simon_tooltip
-    const simonTooltip = document.getElementById("simon_tooltip");
-    if (simonTooltip) {
-    }
+ document.addEventListener("DOMContentLoaded", function () {
+  // Show simon_tooltip
+  const simonTooltip = document.getElementById("simon_tooltip");
+  if (simonTooltip) {
+    // Your code for simon_tooltip
+  }
 
-    // Check all checkbox functionality
-    const checkAll = document.getElementById("check_all");
-    const checkTools = document.querySelectorAll(".checktools");
+  // Check all checkbox functionality
+  const checkAll = document.getElementById("check_all");
+  const checkTools = document.querySelectorAll(".checktools");
 
-    if (checkAll && checkTools.length > 0) {
-      const updateCheckAllStatus = () => {
-        checkAll.checked = Array.from(checkTools).every((tool) => tool.checked);
-      };
-
-      checkAll.addEventListener("click", () => {
-        checkTools.forEach((tool) => (tool.checked = checkAll.checked));
-      });
-
-      checkTools.forEach((tool) => {
-        tool.addEventListener("click", updateCheckAllStatus);
-      });
-
-      updateCheckAllStatus();
-    }
-
-    // Helper functions to show/hide help dialogs
-    const setupHelpDialog = (dialogId, triggerId) => {
-      const dialog = document.getElementById(dialogId);
-      const trigger = document.getElementById(triggerId);
-
-      if (dialog && trigger) {
-        let isDialogOpen = false;
-
-        const showDialog = () => {
-          const triggerPos = trigger.getBoundingClientRect();
-          dialog.style.left = `${triggerPos.left - 205}px`;
-          dialog.style.top = `${triggerPos.top + 28}px`;
-          dialog.style.width = "250px";
-          isDialogOpen = true;
-        };
-
-        const hideDialog = () => {
-          isDialogOpen = false;
-        };
-
-        trigger.addEventListener("click", (event) => {
-          event.preventDefault();
-          isDialogOpen ? hideDialog() : showDialog();
-        });
-      }
+  if (checkAll && checkTools.length > 0) {
+    const updateCheckAllStatus = () => {
+      checkAll.checked = Array.from(checkTools).every((tool) => tool.checked);
     };
 
-    setupHelpDialog("helpdialog_scores", "lnk_help_scores");
-    setupHelpDialog("helpdialog_lifematch", "lnk_help_lifematch");
-    setupHelpDialog("helpdialog_pointsofview", "lnk_help_pointsofview");
-  });
+    checkAll.addEventListener("click", () => {
+      checkTools.forEach((tool) => (tool.checked = checkAll.checked));
+    });
 
-  function validate_submit() {
-    console.log("validate_submit");
+    checkTools.forEach((tool) => {
+      tool.addEventListener("click", updateCheckAllStatus);
+    });
+
+    updateCheckAllStatus();
   }
+
+  // Helper functions to show/hide help dialogs
+  const setupHelpDialog = (dialogId, triggerId) => {
+    const dialog = document.getElementById(dialogId);
+    const trigger = document.getElementById(triggerId);
+
+    if (dialog && trigger) {
+      let isDialogOpen = false;
+
+      const showDialog = () => {
+        const triggerPos = trigger.getBoundingClientRect();
+        dialog.style.left = `${triggerPos.left - 205}px`;
+        dialog.style.top = `${triggerPos.top + 28}px`;
+        dialog.style.width = "250px";
+        dialog.style.display = "block"; // Show the dialog
+        isDialogOpen = true;
+      };
+
+      const hideDialog = () => {
+        dialog.style.display = "none"; // Hide the dialog
+        isDialogOpen = false;
+      };
+
+      // Show/hide dialog when the trigger is clicked
+      trigger.addEventListener("click", (event) => {
+        event.preventDefault();
+        isDialogOpen ? hideDialog() : showDialog();
+      });
+
+      // Close the dialog when clicking outside of it
+      document.addEventListener("click", (event) => {
+        if (isDialogOpen && !dialog.contains(event.target) && !trigger.contains(event.target)) {
+          hideDialog();
+        }
+      });
+
+      // Close the dialog when the close button is clicked
+      const closeButton = dialog.querySelector("#helpCloseBtn");
+      if (closeButton) {
+        closeButton.addEventListener("click", (event) => {
+          event.preventDefault();
+          hideDialog();
+        });
+      }
+    }
+  };
+
+  setupHelpDialog("helpdialog_scores", "lnk_help_scores");
+  setupHelpDialog("helpdialog_lifematch", "lnk_help_lifematch");
+  setupHelpDialog("helpdialog_pointsofview", "lnk_help_pointsofview");
+});
+
+function validate_submit() {
+  console.log("validate_submit");
+}
 </script>
 
 

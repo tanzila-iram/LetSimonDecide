@@ -11,7 +11,7 @@
 
   <div id="content_2cols">
     <div id="content_yellow">
-      <div id="upcontent_orange">
+      <div id="upcontent_orange" style="background-image: url('<%= asset_path("top-orange.jpg") %>')">
         <div class="nav_title"><%= t 'section.Factors.title_factors_importance' %></div>
         <div class="nav_buttons">
           <%= render partial: 'shared/nav_buttons', locals: {
@@ -25,19 +25,28 @@
       </div>
       <div class="note_orangesup_back">
         <div class="space"></div>
-        <div class="note_orangesup">
-          <%= t 'section.Factors.txt_instructions_factor_importance' %><br />
-          <div class="helplink">
-            <img src="/images/arrow.gif" alt=".." width="5" height="9" />
-            <%= link_to t('Breadcrumbs.help'), '#', class: 'lnk_helpbox', id: 'lnk_help' %>
-          </div>
+        <div class="note_orangesup" style="border-radius:10px;">
+          <%= raw(t 'section.Factors.txt_instructions_factor_importance') %><br />
+          <div class="helplink" style="padding-bottom: 6px;">
+            <%= image_tag "arrow.gif", alt: "..", width: 5, height: 9 %>
+            <a href="#" class="lnk_helpbox" id="lnk_help"><%= t 'Breadcrumbs.help' %></a>
+         </div>
+          <div id="helpdialog" class="jqmNotice jqmID3" style="display:none; background-image: url('<%= asset_path("bg_help1.jpg") %>'); margin-left:444px;" >
+            <div class="jqmnTitle" style="display: flex; justify-content: space-between; align-items: center;">
+              <div style="display: flex; align-items: center;">
+                <h3 style="margin-right: 10px;">Help</h3>
+              </div>
+              <%= image_tag asset_path('close_icon.png'), alt: 'close', id: 'helpCloseBtn', style: 'cursor: pointer;' %>
+            </div>
+            <div class="jqmnContent">
+              <p><%= t('Helpdialog.factors_importance') %></p>
+            </div>
+          </div>  
         </div>
-        <div id="endcontent_orange">
-          <%= image_tag("/images/down-orange.jpg", alt: "..") %>
-        </div>
+        
       </div>
       <div class="space_12"></div>
-      <div class="note_yellow">
+      <div class="note_yellow" style="border-radius:10px;">
         <table width="700" border="0" cellpadding="0" cellspacing="0">
           <tr>
             <td width="700" valign="top">
@@ -46,7 +55,7 @@
                   <td>
                     <div id="thesortable" class="sortable">
                       <% @lsd_decisionfactorData.each_with_index do |decisionfactor, i| %>
-                        <div class="portlet whitetextbg torder" id="factor_<%= decisionfactor.id %>" style="width: 424px;"><%= decisionfactor.df_name %></div>
+                        <div class="portlet whitetextbg torder" id="factor_<%= decisionfactor.id %>" style="border-radius:5px; width: 424px;"><%= decisionfactor.df_name %></div>
                       <% end %>
                     </div>
                   </td>
@@ -56,12 +65,10 @@
           </tr>
         </table>
       </div>
-      <div class="note_inf_yellow">
-        <%= image_tag("/images/down-yellow.jpg", width: "720", height: "10", alt: "..") %>
-      </div>
+     
       <div class="space_12"></div>
     </div>
-    <div id="endcontent_yellow">
+    <div id="endcontent_yellow" style="border-bottom-left-radius: 9px;border-bottom-right-radius: 9px;">
       <div class="nav_buttons">
         <%= render partial: 'shared/nav_buttons', locals: {
             f: f,
