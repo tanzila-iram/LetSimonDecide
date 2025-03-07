@@ -99,12 +99,13 @@
       <div class="space"></div>
       </div>
       <div id="endcontent_yellow" style="border-bottom-left-radius: 9px; border-bottom-right-radius: 9px;">
-        <div class="nav_buttons_bottom" >
-          <%= link_to image_tag("#{session[:locale]}/button_nav_back.gif", alt: t('navigation.back'), title: t('navigation.back_title')), @back_url,style: "display: inline-block; margin-right: -4px;"  %>
-          <%= link_to image_tag("#{session[:locale]}/button_nav_save.gif", alt: t('navigation.come_back_later'), title: t('navigation.back_later_title')), "#", onclick: "$('#comeback').val(1);validate_submit();return false;",style: "display: inline-block; margin-right: -4px;"%>
-          <%= link_to image_tag("#{session[:locale]}/button_nav_next.gif", alt: t('navigation.next'), title: t('navigation.next_title')), "#", onclick: "$('#comeback').val(0);validate_submit();return false;",style: "display: inline-block; margin-right: -4px;" %>
-        </div>
-
+        <%= render partial: 'shared/nav_buttons', locals: {
+          f: f,
+          to_navigate: lsd_decisions_path,
+          formethod: 'patch',
+          redirect_url: tool_update_lsd_decision_path(@lsd_decision),
+          back_url: @back_url
+        } %>
       </div>
 
     </div>

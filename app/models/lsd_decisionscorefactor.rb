@@ -1,7 +1,7 @@
 class LsdDecisionscorefactor < ApplicationRecord
   # Associations (if applicable)
-  belongs_to :lsd_decision, class_name: 'LsdDecision', foreign_key: 'lsd_decisions_id'
-  belongs_to :lsd_decisionalternative, class_name: 'LsdDecisionalternative', foreign_key: 'lsd_decisionalternatives_id'
+  belongs_to :lsd_decision, class_name: "LsdDecision", foreign_key: "lsd_decisions_id"
+  belongs_to :lsd_decisionalternative, class_name: "LsdDecisionalternative", foreign_key: "lsd_decisionalternatives_id"
 
   # Validations (add any required validations)
   validates :dsf_total, numericality: { only_integer: true, greater_than_or_equal_to: 0 }

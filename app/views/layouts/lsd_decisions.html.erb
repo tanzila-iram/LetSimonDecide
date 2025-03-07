@@ -168,286 +168,270 @@
 
     <% else %>
 
-    <% if(session[:user_id].nil?) %>
-      <div id="loginbox">
-        <div id="loginbox-top"></div>
-        <div id="loginbox-middle">
-        <% form_tag lsd_session_path, :id=>"new_lsd_session"  do %>
-            <div>
-            <input name="login" type="text" id="username" value="<%=cookies[:user_token] ? cookies[:user_token] : 'username' %>" width="10" class="required email labeled" />
-          <input name="password" type="password" id="password" value="" width="10" class="required labeled" />
-            <input type="submit" name="login" class="button_sigin_search_login" value="<%= I18n.t 'navigation.login' %>"/><br /><br />
-          <span style="color:#EBC013"><%=(I18n.locale=="en-US")?"Your e-mail address is your username":"Tu correo electrónico es tu nombre de usuario"%></span>
+      <% if(session[:user_id].nil?) %>
+        <div id="loginbox">
+          <div id="loginbox-top"></div>
+          <div id="loginbox-middle">
+          <% form_tag lsd_session_path, :id=>"new_lsd_session"  do %>
+              <div>
+              <input name="login" type="text" id="username" value="<%=cookies[:user_token] ? cookies[:user_token] : 'username' %>" width="10" class="required email labeled" />
+            <input name="password" type="password" id="password" value="" width="10" class="required labeled" />
+              <input type="submit" name="login" class="button_sigin_search_login" value="<%= I18n.t 'navigation.login' %>"/><br /><br />
+            <span style="color:#EBC013"><%=(I18n.locale=="en-US")?"Your e-mail address is your username":"Tu correo electrónico es tu nombre de usuario"%></span>
+            </div>
+            <div id="rememberme"><input name="rememberme" type="checkbox" id="rememberme" value="1" class="labeled" style="text-align:center"/><%= t 'section.Login.txt_remember_me' %></div>
+          <% end #end form %>
+          <div id="search"><%=link_to "#{t 'topbar.register'}", new_lsd_user_path %> &nbsp;/&nbsp; <%=link_to "#{t 'topbar.forgot_password'}", lsd_users_path+"/show/forgotpassword" %>
           </div>
-          <div id="rememberme"><input name="rememberme" type="checkbox" id="rememberme" value="1" class="labeled" style="text-align:center"/><%= t 'section.Login.txt_remember_me' %></div>
-        <% end #end form %>
-        <div id="search"><%=link_to "#{t 'topbar.register'}", new_lsd_user_path %> &nbsp;/&nbsp; <%=link_to "#{t 'topbar.forgot_password'}", lsd_users_path+"/show/forgotpassword" %>
+          <a id="lnk_clgbox" href="#" onclick="void(close_loginbox());"><%=t 'topbar.close_login'%>&nbsp;&nbsp;<img src="/images/icon_close.gif" alt="" /></a>
         </div>
-        <a id="lnk_clgbox" href="#" onclick="void(close_loginbox());"><%=t 'topbar.close_login'%>&nbsp;&nbsp;<img src="/images/icon_close.gif" alt="" /></a>
-      </div>
-        <div id="loginbox-bottom"></div>
-      </div>
-    <% end %>
-    <div id="smsg"><strong><%=t 'section.SimonBubble.simonsays'%></strong></div>
-
-      <%= render 'shared/header' %>
-
-    <div id="submenucontent" style="background-image: url('<%= asset_path("back-menu.jpg") %>')">
-      <a href="/"><%= t('Breadcrumbs.home') %></a>
-      <%= image_tag 'arrow.gif', alt: '..', width: 5, height: 9 %>
-      <%= @breadcrumb %>
-    </div>
-
-    <div id="content_internal" style="background-image: url('<%= asset_path("bg-content.jpg") %>')">
-      <% if @homepage.nil? && ![lsd_decisions_path].include?(request.path) %>
-        <div id="menu_left" style="background-image: url('<%= asset_path("left-menu-sup.gif") %>')">
-          <p class="title_menuleft"><%= t 'section.where_you_are' %></p>
-
-          <div class="main_menu">
-            <ul>
-              <% if !session[:user_decisionNavigation][0].nil? && session[:user_decisionNavigation][0] == 1 %>
-                <li <%= @selected_decision_profile.present? ? "class=\"liselected2\"" : "" %>>
-                  <% if @lsd_decision&.id.present? %>
-                    <a href="<%= edit_lsd_decision_path(@lsd_decision.id) %>" <%= @selected_decision_profile.present? ? "" : "class=\"lititle\"" %>>
-                  <% else %>
-                    <a class="<%= @selected_decision_profile.present? ? "" : "lititle" %>">
-                  <% end %>
-                    <%= t 'section.Decision_Profile.lnk_decision_profile_menu' %>
-                  </a>
-                </li>
-
-              <% else %>
-                <li <%=(!@selected_decision_profile.nil?) ? "class=\"liselected2\"" : "" %>>
-                  <a href="#" <%=(!@selected_decision_profile.nil?) ? "" : "class=\"lititle\"" %>>
-                    <%= t 'section.Decision_Profile.lnk_decision_profile_menu' %>
-                  </a>
-                </li>
-              <% end %>
-
-              <% if !session[:user_decisionNavigation][1].nil? && session[:user_decisionNavigation][1] == 1 && @lsd_decision.id.present? %>
-                <li <%=(!@selected_select_tools.nil?) ? "class=\"liselected2\"" : "" %>>
-                  <a href="<%= lsd_decisions_path + '/new/tools' %>" <%=(@selected_select_tools.nil?) ? "class=\"lititle\"" : "" %>>
-                    <%= t 'section.Select_Tool.lnk_select_tools_menu' %>
-                  </a>
-                </li>
-              <% end %>
-
-              <% if !session[:user_decisionNavigation][2].nil? && session[:user_decisionNavigation][2] == 1 && @lsd_decision.id.present? %>
-                <li>
-                  <% if @lsd_decision.id.present? %>
-                    <a href="<%= edit_lsd_decisionalternative_path(@lsd_decision.id) %>" class="lititle">
-                      <%= t 'section.Alternatives.lnk_alternatives_menu' %>
-                    </a>
-                  <% end %>
-                </li>
-              <% end %>
-
-              <% if @hidden_tools["hide_scores"] == 0 && session[:user_decisionNavigation][3] == 1 && @lsd_decision.id.present? %>
-                <li>
-                  <a href="<%= edit_lsd_decisionfactor_path(@lsd_decision.id) %>" class="lititle">
-                    <%= t 'section.Factors.lnk_factors_menu' %>
-                  </a>
-                </li>
-                <li>
-                  <a href="<%= lsd_decisionfactors_path + '/new/importance' %>">
-                    <%= t 'section.Score_Factors.lnk_score_factors_importance_menu' %>
-                  </a>
-                </li>
-              <% end %>
-            </ul>
-          </div>
-
-          <% if @hidden_tools["hide_scores"] == 0 && session[:user_decisionNavigation][5] == 1 %>
-            <div class="main_menu">
-              <ul>
-                <li class="lititle"><%= t 'section.Score_Factors.lnk_score_factors_menuMain' %></li>
-                <li>
-                  <a href="<%= (session[:user_decisionNavigation][5] == 1) ? new_lsd_decisionscorefactor_path : '#' %>">
-                    <%= t 'section.Score_Factors.title_score_factors' %>
-                  </a>
-                </li>
-              </ul>
-            </div>
-          <% end %>
-
-          <% if @hidden_tools["hide_lifematch"] == 0 && session[:user_decisionNavigation][6] == 1 && session[:user_decisionNewTools][0] == 0 %>
-            <div class="main_menu">
-              <ul>
-                <li class="lititle"><%= t 'section.Select_Tool.lnk_life_match_menu' %></li>
-                <% if session[:user_decisionNavigation][6] == 1 %>
-                  <li class="limenutitle">
-                    <a href="<%= new_lsd_decisionmatchgoal_path %>">
-                      <%= t 'section.Match_Goals.lnk_match_goals_menu' %>
-                    </a>
-                  </li>
-                <% end %>
-                <% if session[:user_decisionNavigation][7] == 1 %>
-                  <li class="limenutitle">
-                    <a href="<%= new_lsd_decisionmatchsituation_path %>">
-                      <%= t 'section.Match_Situations.lnk_match_situations_menu' %>
-                    </a>
-                  </li>
-                <% end %>
-                <% if session[:user_decisionNavigation][8] == 1 %>
-                  <li class="limenutitle">
-                    <a href="<%= new_lsd_decisionmatchpersonality_path %>">
-                      <%= t 'section.Match_Personality.lnk_match_personality_menu' %>
-                    </a>
-                  </li>
-                <% end %>
-                <% if session[:user_decisionNavigation][9] == 1 %>
-                  <li class="limenutitle">
-                    <a href="<%= new_lsd_decisionmatchactivity_path %>">
-                      <%= t 'section.Match_Activities.lnk_match_activities_menu' %>
-                    </a>
-                  </li>
-                <% end %>
-              </ul>
-            </div>
-          <% end %>
-
-          <% if @hidden_tools["hide_pointofview"] == 0 && session[:user_decisionNavigation][10] == 1 && session[:user_decisionNewTools][0] == 0 && session[:user_decisionNewTools][1] == 0 %>
-            <div class="main_menu">
-              <ul>
-                <li>
-                  <a href="<%= edit_lsd_decisionpointofview_path(@lsd_decision.id) %>" class="lititle">
-                    <%= t 'section.Match_Points_of_View.lnk_pointsofview_menu' %>
-                  </a>
-                </li>
-              </ul>
-            </div>
-          <% end %>
-
-          <% if session[:user_decisionNavigation][11] == 1 && session[:user_decisionNewTools][0] == 0 && session[:user_decisionNewTools][1] == 0 && session[:user_decisionNewTools][2] == 0 %>
-            <div class="main_menu">
-              <ul>
-                <li>
-                  <a href="<%= (session[:factorflag] == 0) ? lsd_decisions_path + '/show/simonsays' : '#' %>" <%= (@selected_simon_says.nil?) ? 'class="lititle"' : '' %>>
-                    <%= t 'section.Decision_Processing.title_simon_says' %>
-                  </a>
-                </li>
-              </ul>
-            </div>
-          <% end %>
-
-          <% if session[:user_decisionNavigation][12] == 1 && session[:user_decisionNewTools][0] == 0 && session[:user_decisionNewTools][1] == 0 && session[:user_decisionNewTools][2] == 0 %>
-            <div class="main_menu">
-              <ul>
-                <li>
-                  <a href="<%= (session[:factorflag] == 0) ? lsd_decisions_path + '/show/decisionsummary' : '#' %>" <%= (@selected_summary_analytics.nil?) ? 'class="lititle"' : 'class="liselected2"' %>>
-                    <%= t 'section.Summary_Analytics.title_summary' %>
-                  </a>
-                </li>
-              </ul>
-            </div>
-          <% end %>
-          <div style="height: 11px;">
-            <%= image_tag 'left-menu-inf.jpg', alt: '..', width: 170, height: 25 %>
-          </div>
+          <div id="loginbox-bottom"></div>
         </div>
       <% end %>
-      <%= yield %>
-    </div>
+      <div id="smsg"><strong><%=t 'section.SimonBubble.simonsays'%></strong></div>
 
-    <%= render 'shared/footer' %>
-    <% if !session[:user_id].nil? %>
-      <%= render 'shared/generic_email' %>
-    <% end %>
+        <%= render 'shared/header' %>
 
-    <div class="errorExplanation" id="alert_gemail">
-      <h2><%= t 'bottombar.title_generic_email' %></h2>
-      <p></p>
-    </div>
+      <div id="submenucontent" style="background-image: url('<%= asset_path("back-menu.jpg") %>')">
+        <a href="/"><%= t('Breadcrumbs.home') %></a>
+        <%= image_tag 'arrow.gif', alt: '..', width: 5, height: 9 %>
+        <%= @breadcrumb %>
+      </div>
 
-    <div id="helpdialog" class="jqmNotice" style="display:none">
-      <div class="jqmnTitle jqDrag"><h3><%=t 'Helpdialog.help' %></h3></div>
-      <div class="jqmnContent">
-        <p><%=t 'Helpdialog.decision_process' %></p>
-      </div>
-      <img src="/images/close_icon.png" alt="close" class="jqmClose" />
-    </div>
+      <div id="content_internal" style="background-image: url('<%= asset_path("bg-content.jpg") %>')">
+        <% if @homepage.nil? && ![lsd_decisions_path].include?(request.path) %>
+          <div id="menu_left" style="background-image: url('<%= asset_path("left-menu-sup.gif") %>')">
+            <p class="title_menuleft"><%= t 'section.where_you_are' %></p>
+              <div class="main_menu">
+                <ul>
+                  <% if session[:user_decisionNavigation][0] == 1 %>
+                    <li class="<%= 'liselected2' if @selected_decision_profile.present? %>"  style="<%= 'background-image: url(' + asset_path('bullet.gif') + '); background-repeat: no-repeat;' if @selected_decision_profile.present? %>">
+                      <%= link_to t('section.Decision_Profile.lnk_decision_profile_menu'), edit_lsd_decision_path(@decision_id), class: (@selected_decision_profile.present? ? '' : 'lititle') %>
+                    </li>
+                  <% end %>
 
-    <div id="emaildialog" class="jqmNotice" style="display:none">
-      <div class="jqmnTitle jqDrag">
-        <h3><%= t 'section.Summary_Analytics.txt_title_send_email' %></h3>
-      </div>
-      <div class="jqmnContent">
-        <p>
-          <% form_tag "/lsd_emailer/decisionsummary/new", :id => "new_lsd_emailer", :class => "new_lsd_emailer", :action => "decisionsummary", :method => :post do %>
-            <input type="hidden" id="fk_fld" />
-            <table width="200" border="0" align="center" cellpadding="2" cellspacing="0">
-              <tr>
-                <td valign="middle">
-                  <%= t 'Emailer.txt_lbl_send_email_from' %><%= t 'Emailer.email_from_name' %><br />
-                  <%= t 'Emailer.txt_lbl_send_email_subject_form' %>
-                  <%= @user_public_name.nil? ? "_" : @user_public_name %> <%= t 'section.Summary_Analytics.txt_title_send_email_subject' %>
-                </td>
-              </tr>
-              <tr>
-                <td valign="middle">
-                  <%= t 'Emailer.txt_lbl_send_email_to' %><br />
-                  <input name="email[to]" type="text" id="emailto" class="required emailto" value="" style="width: 211px;font-family: Arial, Helvetica, sans-serif; font-size:11px;" />
-                </td>
-              </tr>
-              <tr>
-                <td colspan="2" align="left">
-                  <%= t 'Emailer.txt_lbl_send_email_message' %><br />
-                  <textarea name="email[fkmsg]" id="fk_emailmsg" class="emailmsg lsd_decisioncomments" style="width: 211px;height: 80px; font-family: Arial, Helvetica, sans-serif; font-size: 11px;" rows="3"></textarea>
-                  <input type="hidden" name="email[message]" id="emailmsg" value="" />
-                </td>
-              </tr>
-              <tr>
-                <td>
-                  <input id="btn_sendsummary" type="submit" name="button2" class="button_send_green" value="<%= t 'navigation.btn_send' %>" />
-                </td>
-              </tr>
-            </table>
-          <% end %>
-        </p>
-      </div>
-      <img src="/images/close_icon.png" alt="close" class="jqmClose" />
-    </div>
+                  <% if session[:user_decisionNavigation][1] == 1 %>
+                    <li class="<%= 'liselected2' if @selected_select_tools.present? %>" style="<%= 'background-image: url(' + asset_path('bullet.gif') + '); background-repeat: no-repeat;' if @selected_select_tools.present? %>">
+                      <%= link_to t('section.Select_Tool.lnk_select_tools_menu'), new_tools_lsd_decisions_path, class: (@selected_select_tools.present? ? '' : 'lititle') %>
+                    </li>
+                  <% end %>
 
-    <div id="emaildialog_recommend" class="jqmNotice" style="display:none">
-      <div class="jqmnTitle jqDrag">
-        <h3><%= t 'section.Recommend_Simon.title_recomend_simon' %></h3>
+                <% if !session[:user_decisionNavigation][2].nil? && session[:user_decisionNavigation][2] == 1 && @lsd_decision.id.present? %>
+                  <li>
+                    <% if @lsd_decision.id.present? %>
+                      <a href="<%= edit_lsd_decisionalternative_path(@lsd_decision.id) %>" class="lititle">
+                        <%= t 'section.Alternatives.lnk_alternatives_menu' %>
+                      </a>
+                    <% end %>
+                  </li>
+                <% end %>
+
+                <% if @hidden_tools["hide_scores"] == 0 && session[:user_decisionNavigation][3] == 1 && @lsd_decision.id.present? %>
+                  <li>
+                    <a href="<%= edit_lsd_decisionfactor_path(@lsd_decision.id) %>" class="lititle">
+                      <%= t 'section.Factors.lnk_factors_menu' %>
+                    </a>
+                  </li>
+                  <li>
+                    <a href="<%= lsd_decisionfactors_path + '/new/importance' %>">
+                      <%= t 'section.Score_Factors.lnk_score_factors_importance_menu' %>
+                    </a>
+                  </li>
+                <% end %>
+              </ul>
+            </div>
+
+            <% if @hidden_tools["hide_scores"] == 0 && session[:user_decisionNavigation][5] == 1 %>
+              <div class="main_menu">
+                <ul>
+                  <li class="lititle"><%= t 'section.Score_Factors.lnk_score_factors_menuMain' %></li>
+                  <li>
+                    <a href="<%= (session[:user_decisionNavigation][5] == 1) ? new_lsd_decisionscorefactor_path : '#' %>">
+                      <%= t 'section.Score_Factors.title_score_factors' %>
+                    </a>
+                  </li>
+                </ul>
+              </div>
+            <% end %>
+
+            <% if @hidden_tools["hide_lifematch"] == 0 && session[:user_decisionNavigation][6] == 1 && session[:user_decisionNewTools][0] == 0 %>
+              <div class="main_menu">
+                <ul>
+                  <li class="lititle"><%= t 'section.Select_Tool.lnk_life_match_menu' %></li>
+                  <% if session[:user_decisionNavigation][6] == 1 %>
+                    <li class="limenutitle">
+                      <a href="<%= new_lsd_decisionmatchgoal_path %>">
+                        <%= t 'section.Match_Goals.lnk_match_goals_menu' %>
+                      </a>
+                    </li>
+                  <% end %>
+                  <% if session[:user_decisionNavigation][7] == 1 %>
+                    <li class="limenutitle">
+                      <a href="<%= new_lsd_decisionmatchsituation_path %>">
+                        <%= t 'section.Match_Situations.lnk_match_situations_menu' %>
+                      </a>
+                    </li>
+                  <% end %>
+                  <% if session[:user_decisionNavigation][8] == 1 %>
+                    <li class="limenutitle">
+                      <a href="<%= new_lsd_decisionmatchpersonality_path %>">
+                        <%= t 'section.Match_Personality.lnk_match_personality_menu' %>
+                      </a>
+                    </li>
+                  <% end %>
+                  <% if session[:user_decisionNavigation][9] == 1 %>
+                    <li class="limenutitle">
+                      <a href="<%= new_lsd_decisionmatchactivity_path %>">
+                        <%= t 'section.Match_Activities.lnk_match_activities_menu' %>
+                      </a>
+                    </li>
+                  <% end %>
+                </ul>
+              </div>
+            <% end %>
+
+            <% if @hidden_tools["hide_pointofview"] == 0 && session[:user_decisionNavigation][10] == 1 && session[:user_decisionNewTools][0] == 0 && session[:user_decisionNewTools][1] == 0 %>
+              <div class="main_menu">
+                <ul>
+                  <li>
+                    <a href="<%= edit_lsd_decisionpointofview_path(@lsd_decision.id) %>" class="lititle">
+                      <%= t 'section.Match_Points_of_View.lnk_pointsofview_menu' %>
+                    </a>
+                  </li>
+                </ul>
+              </div>
+            <% end %>
+
+            <% if session[:user_decisionNavigation][11] == 1 && session[:user_decisionNewTools][0] == 0 && session[:user_decisionNewTools][1] == 0 && session[:user_decisionNewTools][2] == 0 %>
+              <div class="main_menu">
+                <ul>
+                  <li>
+                    <a href="<%= (session[:factorflag] == 0) ? lsd_decisions_path + '/show/simonsays' : '#' %>" <%= (@selected_simon_says.nil?) ? 'class="lititle"' : '' %>>
+                      <%= t 'section.Decision_Processing.title_simon_says' %>
+                    </a>
+                  </li>
+                </ul>
+              </div>
+            <% end %>
+
+            <% if session[:user_decisionNavigation][12] == 1 && session[:user_decisionNewTools][0] == 0 && session[:user_decisionNewTools][1] == 0 && session[:user_decisionNewTools][2] == 0 %>
+              <div class="main_menu">
+                <ul>
+                  <li>
+                    <a href="<%= (session[:factorflag] == 0) ? lsd_decisions_path + '/show/decisionsummary' : '#' %>" <%= (@selected_summary_analytics.nil?) ? 'class="lititle"' : 'class="liselected2"' %>>
+                      <%= t 'section.Summary_Analytics.title_summary' %>
+                    </a>
+                  </li>
+                </ul>
+              </div>
+            <% end %>
+            <div style="height: 11px;">
+              <%= image_tag 'left-menu-inf.jpg', alt: '..', width: 170, height: 25 %>
+            </div>
+          </div>
+        <% end %>
+        <%= yield %>
       </div>
-      <div class="jqmnContent">
-        <p>
-          <% form_tag "/lsd_emailer/recommendsimon/new", :id => "new_lsd_emailer_recommend", :class => "new_lsd_emailer", :action => "recommendsimon", :method => :post do %>
-            <input type="hidden" id="fk_fld" />
-            <table width="200" border="0" align="center" cellpadding="2" cellspacing="0">
-              <tr>
-                <td valign="middle">
-                  <%= t 'Emailer.txt_lbl_send_email_from' %><%= t 'Emailer.email_from_name' %><br />
-                  <%= t 'Emailer.txt_lbl_send_email_subject_form' %>
-                  <%= @user_public_name.nil? ? "_" : @user_public_name %> <%= t 'section.Recommend_Simon.txt_title_send_email_subject' %>
-                </td>
-              </tr>
-              <tr>
-                <td valign="middle">
-                  <%= t 'Emailer.txt_lbl_send_email_to' %><br />
-                  <input name="email[to]" type="text" id="emailto_recommend" class="required emailto" value="" style="width: 211px; font-family: Arial, Helvetica, sans-serif; font-size:11px;" />
-                </td>
-              </tr>
-              <tr>
-                <td colspan="2" align="left">
-                  <%= t 'Emailer.txt_lbl_send_email_message' %><br />
-                  <textarea name="email[fkmsg]" id="fk_emailmsg_recommend" class="emailmsg lsd_decisioncomments" style="width: 211px;height: 80px; font-family: Arial, Helvetica, sans-serif; font-size: 11px;" rows="3"><%= t 'section.Recommend_Simon.txt_write_introduction' %></textarea>
-                  <input type="hidden" name="email[message]" id="emailmsg_recommend" value="<%= t 'section.Recommend_Simon.txt_write_introduction' %>" />
-                </td>
-              </tr>
-              <tr>
-                <td>
-                  <input id="btn_sendrecommend" type="submit" name="button2" class="button_send_green" value="<%= t 'navigation.btn_send' %>" />
-                </td>
-              </tr>
-            </table>
-          <% end %>
-        </p>
+
+      <%= render 'shared/footer' %>
+      <% if !session[:user_id].nil? %>
+        <%= render 'shared/generic_email' %>
+      <% end %>
+
+      <div class="errorExplanation" id="alert_gemail">
+        <h2><%= t 'bottombar.title_generic_email' %></h2>
+        <p></p>
       </div>
-      <img src="/images/close_icon.png" alt="close" class="jqmClose" />
-    </div>
+
+      <div id="helpdialog" class="jqmNotice" style="display:none">
+        <div class="jqmnTitle jqDrag"><h3><%=t 'Helpdialog.help' %></h3></div>
+        <div class="jqmnContent">
+          <p><%=t 'Helpdialog.decision_process' %></p>
+        </div>
+        <img src="/images/close_icon.png" alt="close" class="jqmClose" />
+      </div>
+
+      <div id="emaildialog" class="jqmNotice" style="display:none">
+        <div class="jqmnTitle jqDrag">
+          <h3><%= t 'section.Summary_Analytics.txt_title_send_email' %></h3>
+        </div>
+        <div class="jqmnContent">
+          <p>
+            <% form_tag "/lsd_emailer/decisionsummary/new", :id => "new_lsd_emailer", :class => "new_lsd_emailer", :action => "decisionsummary", :method => :post do %>
+              <input type="hidden" id="fk_fld" />
+              <table width="200" border="0" align="center" cellpadding="2" cellspacing="0">
+                <tr>
+                  <td valign="middle">
+                    <%= t 'Emailer.txt_lbl_send_email_from' %><%= t 'Emailer.email_from_name' %><br />
+                    <%= t 'Emailer.txt_lbl_send_email_subject_form' %>
+                    <%= @user_public_name.nil? ? "_" : @user_public_name %> <%= t 'section.Summary_Analytics.txt_title_send_email_subject' %>
+                  </td>
+                </tr>
+                <tr>
+                  <td valign="middle">
+                    <%= t 'Emailer.txt_lbl_send_email_to' %><br />
+                    <input name="email[to]" type="text" id="emailto" class="required emailto" value="" style="width: 211px;font-family: Arial, Helvetica, sans-serif; font-size:11px;" />
+                  </td>
+                </tr>
+                <tr>
+                  <td colspan="2" align="left">
+                    <%= t 'Emailer.txt_lbl_send_email_message' %><br />
+                    <textarea name="email[fkmsg]" id="fk_emailmsg" class="emailmsg lsd_decisioncomments" style="width: 211px;height: 80px; font-family: Arial, Helvetica, sans-serif; font-size: 11px;" rows="3"></textarea>
+                    <input type="hidden" name="email[message]" id="emailmsg" value="" />
+                  </td>
+                </tr>
+                <tr>
+                  <td>
+                    <input id="btn_sendsummary" type="submit" name="button2" class="button_send_green" value="<%= t 'navigation.btn_send' %>" />
+                  </td>
+                </tr>
+              </table>
+            <% end %>
+          </p>
+        </div>
+        <img src="/images/close_icon.png" alt="close" class="jqmClose" />
+      </div>
+
+      <div id="emaildialog_recommend" class="jqmNotice" style="display:none">
+        <div class="jqmnTitle jqDrag">
+          <h3><%= t 'section.Recommend_Simon.title_recomend_simon' %></h3>
+        </div>
+        <div class="jqmnContent">
+          <p>
+            <% form_tag "/lsd_emailer/recommendsimon/new", :id => "new_lsd_emailer_recommend", :class => "new_lsd_emailer", :action => "recommendsimon", :method => :post do %>
+              <input type="hidden" id="fk_fld" />
+              <table width="200" border="0" align="center" cellpadding="2" cellspacing="0">
+                <tr>
+                  <td valign="middle">
+                    <%= t 'Emailer.txt_lbl_send_email_from' %><%= t 'Emailer.email_from_name' %><br />
+                    <%= t 'Emailer.txt_lbl_send_email_subject_form' %>
+                    <%= @user_public_name.nil? ? "_" : @user_public_name %> <%= t 'section.Recommend_Simon.txt_title_send_email_subject' %>
+                  </td>
+                </tr>
+                <tr>
+                  <td valign="middle">
+                    <%= t 'Emailer.txt_lbl_send_email_to' %><br />
+                    <input name="email[to]" type="text" id="emailto_recommend" class="required emailto" value="" style="width: 211px; font-family: Arial, Helvetica, sans-serif; font-size:11px;" />
+                  </td>
+                </tr>
+                <tr>
+                  <td colspan="2" align="left">
+                    <%= t 'Emailer.txt_lbl_send_email_message' %><br />
+                    <textarea name="email[fkmsg]" id="fk_emailmsg_recommend" class="emailmsg lsd_decisioncomments" style="width: 211px;height: 80px; font-family: Arial, Helvetica, sans-serif; font-size: 11px;" rows="3"><%= t 'section.Recommend_Simon.txt_write_introduction' %></textarea>
+                    <input type="hidden" name="email[message]" id="emailmsg_recommend" value="<%= t 'section.Recommend_Simon.txt_write_introduction' %>" />
+                  </td>
+                </tr>
+                <tr>
+                  <td>
+                    <input id="btn_sendrecommend" type="submit" name="button2" class="button_send_green" value="<%= t 'navigation.btn_send' %>" />
+                  </td>
+                </tr>
+              </table>
+            <% end %>
+          </p>
+        </div>
+        <img src="/images/close_icon.png" alt="close" class="jqmClose" />
+      </div>
 
     <% end %>
 
