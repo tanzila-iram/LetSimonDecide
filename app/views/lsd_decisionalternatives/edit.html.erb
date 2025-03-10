@@ -71,6 +71,8 @@
                       class: 'textfield_1 required',
                       maxlength: 70,
                       data: { alternatives_target: "textfield", action: "input->alternatives#textFieldChanged" } %>
+                <%= hidden_field_tag "alternative_list_#{i}", 0,
+                      data: { alternatives_target: "alternativeList" } %>
 
               </td>
               <td align="center">

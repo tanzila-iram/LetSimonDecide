@@ -59,6 +59,8 @@
                       data: { alternatives_target: "textfield", action: "input->alternatives#textFieldChanged" } %>
                 <%= f.hidden_field :lsd_alternatives_id, name: "lsd_decisionalternative[alternative_lists][]", value: 0,
                       data: { alternatives_target: "alternativeList" } %>
+                <%= hidden_field_tag "alternative_list_#{i}", 0,
+                      data: { alternatives_target: "alternativeList" } %>
               </td>
             </tr>
           <% end %>
