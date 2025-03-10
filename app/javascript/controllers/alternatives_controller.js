@@ -222,18 +222,33 @@ export default class extends Controller {
   }
 
   addAlternative() {
-    let nextPair = this.pair + 1;
+    let nextPair;
+
+    // If it's the first addition and current pair is 1, start with pair_1
+    if (this.pair === 1) {
+        nextPair = 1;
+    } else {
+        nextPair = this.pair + 1;
+    }
+
     let nextField = document.querySelector(`.pair_${nextPair}`);
 
-    if (nextField) {
-      nextField.style.display = "table-row";
-      this.pair = nextPair;
+    // Ensure we are targeting the first hidden field
+    while (nextField && nextField.style.display === "table-row") {
+        nextPair++;
+        nextField = document.querySelector(`.pair_${nextPair}`);
     }
 
-    if (this.pair >= 10) {
-      document.getElementById("btn_addmore").style.display = "none";
+    if (nextField) {
+        nextField.style.display = "table-row";
+        this.pair = nextPair;
     }
-  }
+
+    // Hide button when max pairs are visible
+    if (this.pair >= 9) {
+        document.getElementById("btn_addmore").style.display = "none";
+    }
+}
 
   toggle() {
     // Find the #factorshelp div manually
