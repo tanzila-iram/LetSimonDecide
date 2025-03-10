@@ -19,6 +19,17 @@
 </div>
 
 <div id="content_internal" style="background-image: url('<%= asset_path("bg-content.jpg") %>')">
+<% if flash[:notice] %>
+  <div class="alert alert-success">
+    <%= flash[:notice] %>
+  </div>
+<% end %>
+
+<% if flash[:alert] %>
+  <div class="alert alert-danger">
+    <%= flash[:alert] %>
+  </div>
+<% end %>
   <div id="menu_left" style="background-image: url('<%= asset_path("left-menu-sup.gif") %>')">
     <p class="title_menuleft"><%= t 'section.where_you_are' %></p>
     <div id="note_menu">
@@ -98,3 +109,29 @@
 
 </body>
 </html>
+<style>
+.alert {
+  padding: 10px;
+  margin: 10px 0;
+  border-radius: 5px;
+  font-weight: bold;
+}
+
+.alert-success {
+  background-color: #d4edda;
+  color: #155724;
+  border: 1px solid #c3e6cb;
+}
+
+.alert-danger {
+  width: 50%;
+  margin: 10px auto; /* Centers horizontally */
+  background-color: #f8d7da;
+  color: #721c24;
+  border: 1px solid #f5c6cb;
+  padding: 10px;
+  text-align: center;
+}
+
+
+</style>

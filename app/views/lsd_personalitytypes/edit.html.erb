@@ -1,37 +1,42 @@
-<%= form_with(model: @lsd_personalitytype, local: true) do |f| %>
+<%= form_with model: @lsd_personalitytype, url: lsd_personalitytype_path(@lsd_personalitytype), method: :patch, local: true, data: { turbo: false }  do |f| %>
   <%= hidden_field_tag :comeback, "0" %>
   <input type="hidden" name="lsd_personalitytype[pt_dominanttype]" id="dominanttype" value="<%= @lsd_personalitytype.pt_dominanttype %>" />
   <input type="hidden" name="lsd_personalitytype[pt_alternativetype]" id="alternativetype" value="<%= @lsd_personalitytype.pt_alternativetype %>" />
   <div id="content_none">
     <div id="upcontent_orange2" style="background-image: url('<%= asset_path("top-orange3.jpg") %>')">
       <div class="nav_title"><%= t 'section.Personality.title_your_personality_type' %></div>
-      <div class="nav_buttons" style="display: flex; gap: 0; align-items: center;">
-        <%= link_to image_tag("#{session[:locale]}/button_nav_back.gif", alt: t('navigation.back'), title: t('navigation.back_title')), new_lsd_goal_path, style: "display: inline-block; margin: 0; padding: 0; border: none;" %>
-        <%= f.submit 'Save',
-          name: 'commit',
-          class: 'button-nav-save',
-          style: "background: url(#{asset_path("#{session[:locale]}/button_nav_save.gif")}) no-repeat center;
-            border: none;
-            margin: 0;
-            padding: 0;
-            width: 70px;
-            height: 27px;
-            text-indent: -9999px;
-            display: inline-block;" 
-        %>
-        <%= f.submit 'Next',
-          name: 'next',
-          class: 'button-nav-next',
-          params: { comeback: "0" },
-          style: "background: url(#{asset_path("#{session[:locale]}/button_nav_next.gif")}) no-repeat center;
-            border: none;
-            margin: 0;
-            padding: 0;
-            width: 70px;
-            height: 27px;
-            text-indent: -9999px;
-            display: inline-block;" 
-        %>
+  <div class="nav_buttons" style="display: flex; gap: 0; align-items: center;">
+    <%= link_to image_tag("#{session[:locale]}/button_nav_back.gif", 
+      alt: t('navigation.back'), title: t('navigation.back_title')), 
+      new_lsd_goal_path, 
+      style: "display: inline-block; margin: 0; padding: 0; border: none;" %>
+
+    <%= f.submit 'Save',
+      name: 'commit',
+      class: 'button-nav-save',
+      style: "background: url(#{asset_path("#{session[:locale]}/button_nav_save.gif")}) no-repeat center;
+        border: none;
+        margin: 0;
+        padding: 0;
+        width: 70px;
+        height: 27px;
+        text-indent: -9999px;
+        display: inline-block;" 
+    %>
+
+    <%= f.submit 'Next',
+      name: 'next',
+      class: 'button-nav-next',
+      style: "background: url(#{asset_path("#{session[:locale]}/button_nav_next.gif")}) no-repeat center;
+        border: none;
+        margin: 0;
+        padding: 0;
+        width: 70px;
+        height: 27px;
+        text-indent: -9999px;
+        display: inline-block;" 
+    %>
+
       </div>
     </div>
     <div class="note_orangesup_back2">
@@ -171,9 +176,18 @@
     </div>
     <div id="endcontent_orange2" style="border-bottom-left-radius: 9px; border-bottom-right-radius: 9px;">
 			<div class="nav_buttons_bottom">
-				<a href="#" onclick="document.getElementById('comeback').value = 0; validate_submit(); return false;">
-					<img src="<%= asset_path("#{session[:locale]}/button_nav_save_r.gif") %>" alt="<%= t 'navigation.come_back_later' %>" title="<%= t 'navigation.back_later_title' %>" />
-				</a>
+				<%= f.submit 'Save',
+      name: 'commit',
+      class: 'button-nav-save',
+      style: "background: url(#{asset_path("#{session[:locale]}/button_nav_save_r.gif")}) no-repeat center;
+        border: none;
+        margin: 0;
+        padding: 0;
+        width: 70px;
+        height: 27px;
+        text-indent: -9999px;
+        display: inline-block;" 
+    %>
 			</div>
     </div>
   </div>

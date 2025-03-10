@@ -118,9 +118,17 @@ class LsdPersonalitytypesController < ApplicationController
       @lsd_personalitytype = LsdPersonalitytype.new(lsd_params)
       puts "DEBUG: New LsdPersonalitytype initialized - #{@lsd_personalitytype.inspect}"
 
+      # Check if required fields are missing
+      if lsd_params[:pt_dominanttype].blank? || lsd_params[:pt_alternativetype].blank?
+        flash[:alert] = "Please provide both primary and secondary personality types"
+        redirect_to new_lsd_personalitytype_path and return
+      end
+
       respond_to do |format|
         if @lsd_personalitytype.save
           puts "DEBUG: Record saved successfully."
+          flash[:notice] = "Personality type created successfully"
+
           if params[:comeback].to_s == "1"
             LsdUser.update_comeback("lsd_personalitytypes", session[:user_id])
             format.html { redirect_to lsd_decisions_path }
@@ -130,6 +138,7 @@ class LsdPersonalitytypesController < ApplicationController
           end
         else
           puts "ERROR: Validation failed - #{@lsd_personalitytype.errors.full_messages.join(', ')}"
+          flash[:alert] = "Failed to create personality type"
           format.html { render action: "new" }
         end
       end
@@ -163,6 +172,12 @@ class LsdPersonalitytypesController < ApplicationController
       puts "DEBUG: Final dominant type after assignment - #{@lsd_personalitytype.pt_dominanttype}"
       puts "DEBUG: Final alternative type after assignment - #{@lsd_personalitytype.pt_alternativetype}"
 
+      # Validate missing fields
+      if @lsd_personalitytype.pt_dominanttype.blank? || @lsd_personalitytype.pt_alternativetype.blank?
+        flash[:alert] = "Unable to determine personality types. Please complete the form properly"
+        redirect_to new_lsd_personalitytype_path and return
+      end
+
       # Handle tie parameters
       if sorted_scores[0][1] == sorted_scores[1][1] # If there's a tie for the highest score
         @lsd_personalitytype.pt_tieparams = "dominant&#{first_dominant_type}-#{second_dominant_type}"
@@ -171,18 +186,30 @@ class LsdPersonalitytypesController < ApplicationController
       end
 
       puts "DEBUG: Final LsdPersonalitytype - #{@lsd_personalitytype.inspect}"
-      unless @lsd_personalitytype.save
+
+      if @lsd_personalitytype.save
+        flash[:notice] = "Personality type calculated and saved successfully"
+        redirect_to "#{lsd_personalitytypes_path}/show"
+      else
         puts "ERROR: Validation failed - #{@lsd_personalitytype.errors.full_messages.join(', ')}"
+        flash[:alert] = "Failed to save personality type"
+        redirect_to new_lsd_personalitytype_path
       end
     end
   end
+
 
   # PUT /lsd_personalitytypes/1
   def update
     @lsd_personalitytype = LsdPersonalitytype.find_by_lsd_users_id(session[:user_id])
     params[:lsd_personalitytype][:pt_tieparams] = "foo"
-    puts params[:lsd_personalitytype][:pt_dominanttype]
-    puts "DEBUG: Params received - #{params.inspect}" # <-- Debugging line
+
+    # Ensure fields are not empty
+    if lsd_personalitytype_params[:pt_dominanttype].blank? || lsd_personalitytype_params[:pt_alternativetype].blank?
+      flash[:alert] = "Please provide both Primary and Secondary Personality Types"
+      return redirect_to edit_lsd_personalitytype_path(@lsd_personalitytype)
+    end
+
     closedecisions = 0
 
     if @lsd_personalitytype.pt_tieparams == "foo" &&
@@ -194,24 +221,23 @@ class LsdPersonalitytypesController < ApplicationController
     respond_to do |format|
       if @lsd_personalitytype.update(lsd_personalitytype_params)
         LsdDecision.closeDecision(session[:user_id]) if closedecisions == 1
+        flash[:notice] = "Personality type updated successfully."
 
         if params[:cometie] == "1"
           format.html { redirect_to "#{lsd_personalitytypes_path}/show" }
+        elsif params[:comeback].to_s == "1"
+          LsdUser.update_comeback("lsd_personalitytypes", session[:user_id])
+          format.html { redirect_to lsd_decisions_path }
         else
-          if params[:comeback].to_s == "1"
-            LsdUser.update_comeback("lsd_personalitytypes", session[:user_id])
-            format.html { redirect_to lsd_decisions_path }
-          else
-            LsdUser.update_comeback("lsd_lifeprofiles", session[:user_id])
-            format.html { redirect_to "#{lsd_lifeprofiles_path}/show" }
-          end
+          LsdUser.update_comeback("lsd_lifeprofiles", session[:user_id])
+          format.html { redirect_to "#{lsd_lifeprofiles_path}/show" }
         end
       else
+        flash[:alert] = "Failed to update personality type."
         format.html { render action: "edit" }
       end
     end
   end
-
 
   # DELETE /lsd_personalitytypes/1
   def destroy
