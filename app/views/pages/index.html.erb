@@ -1,164 +1,58 @@
-<script type="text/javascript">
-  document.addEventListener("DOMContentLoaded", function () {
-	// var hpi_slider_texts = new Array("<%=t 'pages.How_It_Works.txt_1' %>", "<%=t 'pages.How_It_Works.txt_2' %>", "<%=t 'pages.How_It_Works.txt_3' %>");
-	// var hpi_slider_titles = new Array("<%=t 'pages.How_It_Works.title_1' %>", "<%=t 'pages.How_It_Works.title_2' %>", "<%=t 'pages.How_It_Works.title_3' %>");
-	// var aimages = new Array("<%=@images_lang%>/button-get-your-answer-hover.gif", "<%=@images_lang%>/button-let-simon-help-hover.gif", "<%=@images_lang%>/button_decision_hover.gif", "<%=@images_lang%>/button-state-your-dilema-hover.gif", "simon-home2.jpg", "simon-home2.jpg" ); // images that must be pre-loaded
-
-  window.hpi_slider_texts = [
-    "<%= j t('pages.How_It_Works.txt_1') %>",
-    "<%= j t('pages.How_It_Works.txt_2') %>",
-    "<%= j t('pages.How_It_Works.txt_3') %>"
-  ];
-  window.hpi_slider_titles = [
-    "<%= j t('pages.How_It_Works.title_1') %>",
-    "<%= j t('pages.How_It_Works.title_2') %>",
-    "<%= j t('pages.How_It_Works.title_3') %>"
-  ];
-  window.aimages = [
-    "<%= asset_path("#{@images_lang}/button-get-your-answer-hover.gif") %>",
-    "<%= asset_path("#{@images_lang}/button-let-simon-help-hover.gif") %>",
-    "<%= asset_path("#{@images_lang}/button_decision_hover.gif") %>",
-    "<%= asset_path("#{@images_lang}/button-state-your-dilema-hover.gif") %>",
-    "<%= asset_path("simon-home2.jpg") %>",
-    "<%= asset_path("simon-home2.jpg") %>"
-  ];
-
-  window.curpos = 0;
-	$(document).ready(function() {
-                /* jucachap */
-                $("#animation_home_left").hide();
-                $("#animation_home_right1").hide();
-                /* end.jucachap */
-		preload_images();
-		itemoffset = $('#lnksl_1').find('img').offset();
-		movetox = ( parseInt(itemoffset.left) + 104 ) + "px";
-		movetoy = ( parseInt(itemoffset.top) + 12 ) + 'px';
-		$('#hpslider').css({'top': movetoy, 'left': movetox}).show();
-	// playhomevideo();
-		$('.hpi_slider').click(function() {
-			pos = $(this).attr('id').split('_')[1];
-			if (pos != curpos) {
-				itemoffset = $(this).find('img').offset();
-				movetox = ( parseInt(itemoffset.left) + 104 ) + "px";
-				movetoy = parseInt(itemoffset.top);
-				bgposx = ( (pos-1) * 50 ) +'%';
-				$('#hpslider').animate({"top": (movetoy+12) +'px'}, "normal");
-				$('#hpslider').animate({'backgroundPosition': bgposx, 'left': movetox}, "fast");
-				$('#hpslider').animate({"top": (movetoy-12) +'px'}, "normal");
-				if( pos != 4 ) {
-                                        /*jucachap*/
-                                        $("#iphone_app").hide();
-                                        $("#animation_home_left").show();
-                                        $("#animation_home_right1").show();
-                                        /*end.jucachap*/
-					$('#animation_image').hide().attr('src', 'images/simon-home'+pos+'.jpg').fadeIn('slow');
-					$('#animation_home_right1 h2').hide().html(hpi_slider_titles[pos-1]).fadeIn('slow');
-					$('#animation_home_right1 h3').hide().html(hpi_slider_texts[pos-1]).fadeIn('slow');
-				}
-				curpos = pos;
-			}
-			return false;
-		});
-		// decision button for homepage
-		$('#decision_btn_h, #img_decison_trigger').bind('mousedown', function() {
-			$('#decision_btn_h').attr('src','/images/<%=@images_lang%>/decision_btn_pressed.jpg');
-		}).bind('mouseup', function() {
-			$('#decision_btn_h').attr('src','/images/<%=@images_lang%>/decision_btn_normal.jpg');
-		}).bind('mouseout', function() {
-			$('#decision_btn_h').attr('src','/images/<%=@images_lang%>/decision_btn_normal.jpg');
-		});
-		//$('#video').flashembed({src: 'video/video.swf', wmode: 'transparent', width: 281, height: 202});
-
-	<%	if !@facebook_app.nil? && @facebook_app ==1 %>
-		//code for connect facebook app with simon
-			FB.ensureInit(function() {
- FB.Connect.requireSession();
- FB.Connect.ifUserConnected(auth_using_fb());
-			} );
-
-	<% end %>
-
-	});
-  });
-</script>
-
 <div id="animation_home">
-<div id="iphone_app">
-  <div class="icon-left-home"><%= image_tag 'simon-small-home01.jpg', alt: t('pages.How_It_Works.title_0') %></div>
-  <div class="title-description">
-    <h2><%= t('pages.How_It_Works.title_0') %></h2>
-    <h3><%= t('pages.How_It_Works.txt_0') %></h3>
-    <div>
-      <%= button_to t('pages.Home.btn_free_account'), new_lsd_user_path, method: :get, class: 'button-create-a-free-account', data: { turbo: false }, style: "background-image: url(#{asset_path('bg-button-create-a-free-account.jpg')})" %>
+  <div id="iphone_app">
+    <div class="icon-left-home">
+      <%= image_tag "simon-small-home01.jpg", alt: "Simon's decision process" %>
+    </div>
+    <div class="title-description">
+      <h2><%= t 'pages.How_It_Works.title_0' %></h2>
+      <h3><%= t 'pages.How_It_Works.txt_0' %></h3>
+      <div>
+        <input type="button" class="button-create-a-free-account" value="<%= t 'pages.Home.btn_free_account' %>" onclick="window.location='<%= new_lsd_user_path %>'" />
+      </div>
+    </div>
+    <div id="iphone-image">
+      <%= image_tag "i-phone.jpg", alt: "iphone" %>
+    </div>
+    <div class="app-description">
+      <span><%= t 'pages.How_It_Works.txt_0_blue' %></span>
+      <div id="store-button">
+        <a href="" target="_new">
+          <%= image_tag "", alt: "" %>
+        </a>
+      </div>
     </div>
   </div>
-
-<div id="iphone-image">
-  <%= image_tag 'i-phone.jpg', alt: 'iPhone' %>
-</div>
-
-<div class="app-description">
-  <span><%= t('pages.How_It_Works.txt_0_blue') %></span>
-
-</div>
-<!--
-<div id="animation_home_left">
-  <%= image_tag 'arrow.gif', id: 'animation_image', alt: t('pages.How_It_Works.title_0') %>
-</div>
-
-<div id="animation_home_right1">
-  <h2><%= t('pages.How_It_Works.title_1', default: '') %></h2>
-  <h3><%= t('pages.How_It_Works.txt_1', default: '') %></h3>
-</div>
--->
-
-
-<div id="animation_home_right2">
-  <!-- <%= button_to t('pages.Home.btn_free_account'), new_lsd_user_path, method: :get, class: 'button-create-a-free-account', data: { turbo: false }, style: "background-image: url(#{asset_path('bg-button-create-a-free-account.jpg')})" %> -->
-</div>
-
+  <div id="animation_home_left" style="width: 310px; padding-left: 119px;float: left;">
+    <div id="animation_container">
+    <%= image_tag "simon-home1.jpg", id: "animation_image_1", alt: "Animation", style: "display: none;" %>
+    <%= image_tag "simon-home2.jpg", id: "animation_image_2", alt: "Animation", style: "display: none;" %>
+    <%= image_tag "simon-home3.jpg", id: "animation_image_3", alt: "Animation", style: "display: none;" %>
   </div>
-  <!--
-  <div id="animation_home_left">
-    <%= image_tag 'arrow.gif', id: 'animation_image', alt: "Simon's decision process" %>
   </div>
-  -->
-
+  
+  <div id="animation_home_right1" >
+    <h2></h2>
+    <h3></h3>
+  </div>
 
   <div id="animation_home_right2">
-    <!-- <%= button_tag t('pages.Home.btn_free_account'), class: 'button-create-a-free-account', onclick: "window.location='#{new_lsd_user_path}'", style: "background-image: url(#{asset_path('bg-button-create-a-free-account.jpg')})" %> -->
+    <!-- <input type="button" class="button-create-a-free-account" value="<%#= t 'pages.Home.btn_free_account' %>" onclick="window.location='<%#= new_lsd_user_path %>'" /> -->
   </div>
 </div>
 
-<style>
-  #animation_home_buttons {
-    display: flex;
-    align-items: center;
-    gap: 0; /* Removes spaces between buttons */
-  }
-
-  .hpi_slider {
-    margin: 0;
-    padding: 0;
-  }
-
-  .hpi_slider img {
-    display: block; /* Ensures no extra space from inline elements */
-  }
-</style>
-
-<div id="animation_home_buttons">
-  <% ['button-state-your-dilema', 'button-let-simon-help', 'button-get-your-answer', 'button_decision'].each_with_index do |button, index| %>
-    <a href="#" class="hpi_slider" id="lnksl_<%= index + 1 %>">
-      <%= image_tag asset_path("#{@images_lang}/#{button}.gif"),
-                    alt: button.humanize,
-                    width: 232,
-                    height: 60,
-                    id: "Image#{index + 4}",
-                    onmouseout: "lsd_swap_image('#{asset_path("#{@images_lang}/#{button}.gif")}', this)",
-                    onmouseover: "lsd_swap_image('#{asset_path("#{@images_lang}/#{button}#{button == 'button_decision' ? '_hover' : '-hover'}.gif")}', this)" %>
-    </a>
-  <% end %>
+<div id="animation_home_buttons" style="clear: both;">
+  <a href="#" class="hpi_slider" id="lnksl_1">
+    <%= image_tag "#{@images_lang}/button-state-your-dilema.gif", alt: "State Your Dilemma", width: 232, height: 60, id: "Image4", onmouseout: "lsd_swap_image('#{@images_lang}/button-state-your-dilema.gif', this)", onmouseover: "lsd_swap_image('#{@images_lang}/button-state-your-dilema-hover.gif', this)" %>
+  </a>
+  <a href="#" class="hpi_slider" id="lnksl_2">
+    <%= image_tag "#{@images_lang}/button-let-simon-help.gif", alt: "Let Simon Help", width: 234, height: 60, id: "Image5", onmouseout: "lsd_swap_image('#{@images_lang}/button-let-simon-help.gif', this)", onmouseover: "lsd_swap_image('#{@images_lang}/button-let-simon-help-hover.gif', this)" %>
+  </a>
+  <a href="#" class="hpi_slider" id="lnksl_3">
+    <%= image_tag "#{@images_lang}/button-get-your-answer.gif", alt: "Get Your Answer", width: 231, height: 60, id: "Image6", onmouseout: "lsd_swap_image('#{@images_lang}/button-get-your-answer.gif', this)", onmouseover: "lsd_swap_image('#{@images_lang}/button-get-your-answer-hover.gif', this)" %>
+  </a>
+  <a href="#" class="hpi_slider" id="lnksl_4">
+    <%= image_tag "#{@images_lang}/button_decision.gif", alt: "Sign Up Now!", width: 233, height: 60, id: "img_decison_trigger", onmouseout: "lsd_swap_image('#{@images_lang}/button_decision.gif', this)", onmouseover: "lsd_swap_image('#{@images_lang}/button_decision_hover.gif', this)", onclick: "window.location='#{session[:user_id].nil? ? new_lsd_user_path : new_lsd_decision_path}'" %>
+  </a>
 </div>
 
 
@@ -319,3 +213,15 @@
     </table>
   </div>
 </div>
+<script>
+var hpi_slider_texts = [
+    "<%= t 'pages.How_It_Works.txt_1' %>",
+    "<%= t 'pages.How_It_Works.txt_2' %>",
+    "<%= t 'pages.How_It_Works.txt_3' %>"
+  ];
+  var hpi_slider_titles = [
+    "<%= t 'pages.How_It_Works.title_1' %>",
+    "<%= t 'pages.How_It_Works.title_2' %>",
+    "<%= t 'pages.How_It_Works.title_3' %>"
+  ];
+</script>
