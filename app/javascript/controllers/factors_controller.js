@@ -21,9 +21,9 @@ export default class extends Controller {
   toggleAccordion(event) {
     event.preventDefault();
     const content = event.currentTarget.nextElementSibling;
-  
     if (content) {
       const isVisible = content.style.height && content.style.height !== "0px";
+      console.log(`content`, content, isVisible)
   
       if (isVisible) {
         // Collapse Animation
@@ -41,9 +41,9 @@ export default class extends Controller {
           function hide(event) {
             if (event.propertyName === "height") {
               content.style.display = "none"; // Hide after animation
-              content.style.height = "";
+              content.style.height = "0px";
               content.style.transition = "";
-              content.style.opacity = "";
+              content.style.opacity = "0";
               content.removeEventListener("transitionend", hide);
             }
           }
@@ -52,7 +52,7 @@ export default class extends Controller {
         // Expand Animation
         content.style.display = "block"; // Show content first
         content.style.opacity = "0"; // Start from invisible
-        content.style.height = "0px";
+        content.style.height = "auto";
         content.offsetHeight; // Force reflow
         content.style.transition = "height 0.3s ease-in-out, opacity 0.3s ease-in-out";
         requestAnimationFrame(() => {
