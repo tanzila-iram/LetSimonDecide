@@ -58,15 +58,15 @@ $(document).ready(function() {
     <div class="note_green" style="background-image: url('<%= asset_path('top-green2.jpg') %>');">
       <table width="690" border="0" cellspacing="0" cellpadding="3">
       	<% for i in 1..12 do %>
-        <tr>
-          <td align="center" valign="top"><strong><%=i%>.</strong></td>
-          <td><%=t "pages.Rules.txt_no_#{i}" %><br /><br /></td>
-        </tr>
-		<% end %>
+          <tr>
+            <td align="center" valign="top"><strong><%=i%>.</strong></td>
+            <td><%=t "pages.Rules.txt_no_#{i}" %><br /><br /></td>
+          </tr>
+	    	<% end %>
         <tr>
           <td align="center" valign="top"><strong>13.</strong></td>
           <td><%=t 'pages.Rules.txt_no_13' %>
-		  	<%=t 'pages.Rules.txt_no_13_examples' %></td>
+		  	<%= raw(t 'pages.Rules.txt_no_13_examples') %></td>
         </tr>
         <tr>
           <td align="center" valign="top"><strong>14.</strong></td>
