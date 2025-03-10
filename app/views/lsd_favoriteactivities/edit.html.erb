@@ -57,7 +57,7 @@
                 <% end %>
                 <% for j in (i+1)..6 %>				
                   <td width="16">&nbsp;</td>
-                  <td  width="188" height="36" align="center" class="actfld">
+                  <td  width="188" height="36" align="center" class="actfld"  style="background-image: url('<%= asset_path("background-textoactivities.gif") %>')">
                     <input name="activity<%=j%>" type="text" id="activity<%=j%>" class="textfield_2" value="" maxlength="25" />	
                   </td>
                 <% if j % 2 == 0 %>
