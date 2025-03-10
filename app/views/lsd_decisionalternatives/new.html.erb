@@ -49,14 +49,15 @@
           <% (1..10).each do |i| %>
             <tr class="pair_<%= i %>" style="display: <%= i > 2 ? 'none' : 'table-row' %>">
               <td align="center"><%= image_tag "icon#{i}.gif", alt: "..", width: 32, height: 32 %></td>
-              <td width="448" height="32" align="center" style="background-image: url(<%= asset_path('background-factors.jpg') %>);">
+              <td width="448" height="32" align="center" 
+                style="background-image: url(<%= asset_path('background-factors.jpg') %>); background-size: cover; border-radius:7px;">
                 <%= f.text_field :da_name,
-                      name: "lsd_decisionalternative[da_names][]",
-                      id: "alternative_#{i}",
-                      value: instance_variable_get("@val#{i}"),
-                      class: 'textfield_1 required',
-                      maxlength: 70,
-                      data: { alternatives_target: "textfield", action: "input->alternatives#textFieldChanged" } %>
+                    name: "lsd_decisionalternative[da_names][]",
+                    id: "alternative_#{i}",
+                    value: instance_variable_get("@val#{i}"),
+                    class: 'textfield_1 required',
+                    maxlength: 70,
+                    data: { alternatives_target: "textfield", action: "input->alternatives#textFieldChanged" } %>
                 <%= f.hidden_field :lsd_alternatives_id, name: "lsd_decisionalternative[alternative_lists][]", value: 0,
                       data: { alternatives_target: "alternativeList" } %>
                 <%= hidden_field_tag "alternative_list_#{i}", 0,
