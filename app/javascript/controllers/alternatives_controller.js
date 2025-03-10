@@ -47,11 +47,11 @@ export default class extends Controller {
       t !== input && t.value.trim().toLowerCase() === newValue
     );
 
-    if (isDuplicate) {
-      alert("This item is already in the list.");
-      input.value = ""; // Reset input field to prevent duplicates
-      return;
-    }
+    // if (isDuplicate) {
+    //   alert("This item is already in the list.");
+    //   input.value = ""; // Reset input field to prevent duplicates
+    //   return;
+    // }
 
     if (!linkedCheckbox) return;
 
