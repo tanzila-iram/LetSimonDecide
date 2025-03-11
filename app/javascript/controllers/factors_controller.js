@@ -22,9 +22,7 @@ export default class extends Controller {
     event.preventDefault();
     const content = event.currentTarget.nextElementSibling;
     if (content) {
-      const isVisible = content.style.height && content.style.height !== "0px";
-      console.log(`content`, content, isVisible)
-  
+      const isVisible = content.style.height && content.style.height !== "0px";  
       if (isVisible) {
         // Collapse Animation
         content.style.height = content.scrollHeight + "px"; // Set current height
