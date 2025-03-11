@@ -34,7 +34,7 @@ class LsdLifeprofilesController < ApplicationController
     @ds = LsdDecisionstyle.getresume_record(@user_id)
 
     # Set links for profile sections
-    @goals_link = @g&.present? ? new_lsd_goal_path : edit_lsd_goal_path(@user_id)
+    @goals_link = @g&.empty? ? new_lsd_goal_path : edit_lsd_goal_path(@user_id)
     @situation_link = @cs.present? ? edit_lsd_currentsituation_path(@user_id) : new_lsd_currentsituation_path
     if @pt.nil?
       @personality_link = new_lsd_personalitytype_path
