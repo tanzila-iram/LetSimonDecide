@@ -1,22 +1,22 @@
 class LsdDecision < ApplicationRecord
-  belongs_to :lsd_user, class_name: 'LsdUser', foreign_key: 'lsd_users_id'
+  belongs_to :lsd_user, class_name: "LsdUser", foreign_key: "lsd_users_id"
   belongs_to :lsd_checklist
 
-  has_many :lsd_decisionalternatives, class_name: 'LsdDecisionalternative', foreign_key: 'lsd_decisions_id', dependent: :destroy
-  has_many :lsd_decisioncomments, dependent: :destroy
-  has_many :lsd_decisionfactors, class_name: 'LsdDecisionfactor', foreign_key: 'lsd_decisions_id', dependent: :destroy
-  has_many :lsd_decisionlikes, dependent: :destroy
-  has_many :lsd_decisionlifematches, class_name: 'LsdDecisionlifematch', foreign_key: 'lsd_decisions_id', dependent: :destroy
-  has_many :lsd_decisionscorefactors, class_name: 'LsdDecisionscorefactor', foreign_key: 'lsd_decisions_id', dependent: :destroy
-  has_many :lsd_decisionpointofviews, class_name: 'LsdDecisionpointofview', foreign_key: 'lsd_decisions_id', dependent: :destroy
-  has_many :lsd_decisionmatchsituations, dependent: :destroy
-  has_many :lsd_decisionmatchactivities, class_name: 'LsdDecisionmatchactivity', foreign_key: 'lsd_decisions_id', dependent: :destroy
-  has_many :lsd_decisionmatchpersonalities, dependent: :destroy
-  has_many :lsd_decisionmatchgoals, dependent: :destroy
+  has_many :lsd_decisionalternatives, class_name: "LsdDecisionalternative", foreign_key: "lsd_decisions_id", dependent: :destroy
+  has_many :lsd_decisioncomments, foreign_key: "lsd_decisions_id", dependent: :destroy
+  has_many :lsd_decisionfactors, class_name: "LsdDecisionfactor", foreign_key: "lsd_decisions_id", dependent: :destroy
+  has_many :lsd_decisionlikes, foreign_key: "lsd_decisions_id", dependent: :destroy
+  has_many :lsd_decisionlifematches, class_name: "LsdDecisionlifematch", foreign_key: "lsd_decisions_id", dependent: :destroy
+  has_many :lsd_decisionscorefactors, class_name: "LsdDecisionscorefactor", foreign_key: "lsd_decisions_id", dependent: :destroy
+  has_many :lsd_decisionpointofviews, class_name: "LsdDecisionpointofview", foreign_key: "lsd_decisions_id", dependent: :destroy
+  has_many :lsd_decisionmatchsituations, foreign_key: "lsd_decisions_id", dependent: :destroy
+  has_many :lsd_decisionmatchactivities, class_name: "LsdDecisionmatchactivity", foreign_key: "lsd_decisions_id", dependent: :destroy
+  has_many :lsd_decisionmatchpersonalities, foreign_key: "lsd_decisions_id", dependent: :destroy
+  has_many :lsd_decisionmatchgoals, foreign_key: "lsd_decisions_id", dependent: :destroy
   # has_one :lsd_personalitytype, class_name: 'LsdPersonalitytype', foreign_key: 'lsd_users_id'
   # has_one :lsd_lifeprofilehistory, class_name: 'LsdLifeprofilehistory', foreign_key: 'lsd_decisions_id'
 
-  has_one :lsd_lifeprofilehistory, dependent: :destroy
+  has_one :lsd_lifeprofilehistory, foreign_key: "lsd_decisions_id", dependent: :destroy
   # enum d_language: { "en-US": "en-US", "es-MX": "es-MX" }, _suffix: true
   # enum d_importance: {
   #   opt_importance_somewhat_important: "opt_importance_somewhat_important",
@@ -60,7 +60,7 @@ class LsdDecision < ApplicationRecord
       duplicate = original.dup
       if tools.present?
         # Remove any extra single quotes and format as comma-separated if multiple tools are provided
-        sanitized_tools = tools.gsub(/'|"/, '')
+        sanitized_tools = tools.gsub(/'|"/, "")
         duplicate.d_selectedtools = sanitized_tools
       end
 
@@ -110,7 +110,7 @@ class LsdDecision < ApplicationRecord
 
   # Update the selected tools field
   def self.updateTools(tools, decision)
-    tools = tools.gsub(/^'|'$/, '')
+    tools = tools.gsub(/^'|'$/, "")
     temp = tools == "chk_selectedtools_all" ? "chk_selectedtools_myscores,chk_selectedtools_mylifematch,chk_selectedtools_mypointsofview" : tools
     where(id: decision).update_all(d_selectedtools: tools, d_selectedtools_text: temp)
   end
