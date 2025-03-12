@@ -132,7 +132,8 @@
                 <%= t 'section.My_Decisions.opt_options_share' %> /
                 <%= t 'section.My_Decisions.opt_options_actionplan' %> /
               <% end %>
-              <%= link_to t('navigation.lnk_delete'), "#{lsd_decisions_path}/#{lsd_decision.id}", method: :delete, data: { confirm: t('Alerts.qst_are_you_sure_delete_decision') } %>
+              <%= button_to "Delete", lsd_decision_path(lsd_decision), method: :delete, onclick: "return confirm('Are you sure you want to delete?');", 
+               style: "background: none; border: none; color: red; text-decoration: underline; cursor: pointer; padding: 0; font-size: inherit;" %>
             </td>
           </tr>
         <% end %>
