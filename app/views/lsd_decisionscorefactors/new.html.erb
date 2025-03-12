@@ -6,9 +6,15 @@
     <div id="content_yellow">
       <div id="upcontent_orange">
       	<div class="nav_title"><%=t 'section.Score_Factors.title_score_factors' %></div>
-	  	<div class="nav_buttons">
-			<a href="<%= @back_url %>"><img src="/images/<%=session[:locale]%>/button_nav_back.gif" alt="<%=t 'navigation.back' %>" title="<%=t 'navigation.back_title' %>" /></a><a href="#" onclick="$('#comeback').val(1);confirmSubmit();return false;"><img src="/images/<%=session[:locale]%>/button_nav_save.gif" alt="<%=t 'navigation.come_back_later' %>" title="<%=t 'navigation.back_later_title' %>" /></a><a href="#" onclick="confirmSubmit();return false;"><img src="/images/<%=session[:locale]%>/button_nav_next.gif" alt="<%=t 'navigation.next' %>" title="<%=t 'navigation.next_title' %>" /></a>
-		</div>
+				<div class="nav_buttons">
+				<%= render partial: 'shared/nav_buttons', locals: {
+						f: f,
+						to_navigate: lsd_decisions_path,
+						formethod: 'get',
+						redirect_url: lsd_decisionscorefactors_path,
+						back_url: @back_url,
+				} %>
+			</div>
       </div>
       <div class="note_orangesup_back">
        <div class="space"></div>
