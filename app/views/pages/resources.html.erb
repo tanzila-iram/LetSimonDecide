@@ -7,7 +7,7 @@
     <div class="note_orangesup_back">
       <div class="space"></div>
       <div class="note_orangesup simon_resources" style="background-image: url('<%= asset_path('top-orange4.jpg') %>');">
-        <%= t 'pages.Resources.txt_instructions' %><br />
+        <%= raw(t 'pages.Resources.txt_instructions') %><br />
         <br />
         <table width="690" border="0" cellpadding="6" cellspacing="0">
           <% total = @lsd_resources.size - 1 %>
