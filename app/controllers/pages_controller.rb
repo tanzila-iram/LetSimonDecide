@@ -70,6 +70,8 @@ class PagesController < ApplicationController
     end
 
     # Get totals of decisions, alternatives, and factors taken to date
+    @total_decisions = LsdDecision.total_decisions_homepage.total.to_s
+    @total_decisions = format_number(@total_decisions)
     @total_factors = LsdFactorlist.get_total_factors_used.to_s
     @total_factors = format_number(@total_factors)
 
