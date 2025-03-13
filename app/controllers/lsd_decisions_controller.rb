@@ -573,8 +573,7 @@ class LsdDecisionsController < ApplicationController
   # DELETE /lsd_decisions/1
   # DELETE /lsd_decisions/1.xml
   def destroy
-    if params[:disp].present? && params[:disp] == "iphone"
-      # Initialize default response
+    if params[:disp].present? && params[:disp].strip == "iphone"
       @json_result = { result: [ { code: "2" } ], status: "500" }.to_json
 
       if params[:dec_id].present?
@@ -586,25 +585,21 @@ class LsdDecisionsController < ApplicationController
         end
       end
     else
-      verify_authenticity_token # POST sent from web system.
-      @lsd_decision = LsdDecision.find(params[:id])
+      @lsd_decision = LsdDecision.find_by(id: params[:id])
 
-      # Handle destroy with proper error handling
-      begin
-        @lsd_decision.destroy!
-      rescue ActiveRecord::RecordNotDestroyed
-        # Add custom error handling here if needed
-        flash[:error] = "Failed to delete the decision."
-        redirect_to lsd_decisions_url and return
+      if @lsd_decision
+        @lsd_decision.destroy
+      else
+        flash[:alert] = "Decision not found."
       end
     end
 
-    # Responding with proper format
     respond_to do |format|
-      format.html { redirect_to lsd_decisions_url }
-      format.json { render json: @json_result }
+      format.html { redirect_to lsd_decisions_url, notice: "Decision was successfully deleted." }
+      format.json { render plain: @json_result }
     end
   end
+
   # end destroy method DELETE /lsd_decisions/1
 
   # COMMENTS DECISIONS
@@ -828,16 +823,23 @@ class LsdDecisionsController < ApplicationController
   end
 
   def setup_comments
-    @lsd_decision_comments = LsdDecisioncomment.active.where(lsd_decisions_id: params[:decision_id]).order(dc_creationdate: :desc)
-    @comments = @lsd_decision_comments.any?
-    @total_comments = @lsd_decision_comments.size
+    if LsdDecisioncomment.respond_to?(:active)
+      @lsd_decision_comments = LsdDecisioncomment.active.where(lsd_decisions_id: params[:decision_id]).order(dc_creationdate: :desc)
+    else
+      @lsd_decision_comments = LsdDecisioncomment.where(lsd_decisions_id: params[:decision_id]).order(dc_creationdate: :desc)
+    end
+
+    @comments = @lsd_decision_comments.exists?
+    @total_comments = @lsd_decision_comments.count
   end
 
+
   def generate_breadcrumb
-    help_link = view_context.link_to(t("Breadcrumbs.page_helpothers"), pages_helpothers_path)
+    help_link = view_context.link_to(t("Breadcrumbs.page_helpothers"), online_simon_community_decisions_path)
     decision_link = t("Breadcrumbs.decision_summary")
     "#{help_link} <img src='/images/arrow.gif' alt='..' width='5' height='9' /> #{decision_link}".html_safe
   end
+
 
   def formatted_decision_date
     date = @lsd_decision.d_creationdate

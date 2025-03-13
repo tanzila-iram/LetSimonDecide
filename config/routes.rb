@@ -51,6 +51,7 @@ Rails.application.routes.draw do
     member do
       get "/decision-making/:decision_name/:decision_id", action: :show
       patch :tool_update
+      delete :destroy   # ✅ Add this line to enable DELETE requests
     end
   end
 

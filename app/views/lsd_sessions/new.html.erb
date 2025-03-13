@@ -25,7 +25,9 @@
            <td valign="top" colspan="3" height="26" style="text-align: left;"><%= @text %></td>
           </tr>
           <tr>
-            <td style="vertical-align: top; height: 22px; text-align: right; padding-right: 10px;"><%= t 'section.Login.lbl_login_username' %>:</td>
+            <td style="vertical-align: top; height: 22px; text-align: right; padding-right: 10px; white-space: nowrap;">
+              <%= t 'section.Login.lbl_login_username' %>:
+            </td>
             <td style="vertical-align: top; height: 22px; text-align: right;">
               <%= text_field_tag :login, flash[:actuallogin], class: "input1 required", id: "login", style: 'width: 200px;' %>
             </td>
