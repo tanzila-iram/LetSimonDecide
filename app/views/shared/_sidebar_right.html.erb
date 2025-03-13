@@ -10,4 +10,32 @@
       <%= image_tag "twitter_button.gif", alt: "simon on twitter", style: "padding-right:10px;" %>
     </a>
   </div>
+  <% if !@total_factors.nil? %>
+    <div class="upcontent_inside_blue1"></div>
+    <div id="totals-simon" style="color:#454b5a; border-radius:10px;">
+      <table cellspacing="3">
+      <tbody>
+          <tr>
+            <td class="total-text"><%=t 'pages.Public_Decisions.txt_total_simon_says' %></td>
+          </tr>
+          <tr>
+            <td class="total-number"><%= @total_decisions %></td>
+          </tr>
+          <tr>
+            <td class="total-text"><%=t 'pages.Public_Decisions.txt_total_factors_considered' %></td>
+          </tr>
+          <tr>
+            <td class="total-number"><%= @total_factors %></td>
+          </tr>
+          <tr>
+            <td class="total-text"><%=t 'pages.Public_Decisions.txt_total_alternatives_selected' %></td>
+          </tr>
+          <tr>
+            <td><%= @total_alternatives %></td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+    <div class="endcontent_inside_blue1"></div>
+  <% end %>
 </div>
