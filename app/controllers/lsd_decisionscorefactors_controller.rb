@@ -60,7 +60,7 @@ class LsdDecisionscorefactorsController < ApplicationController
     @count = 0
 
     # List alternatives and set back URL
-    @back_url = new_lsd_decisionfactor_path(importance: "1")
+    @back_url = new_importance_lsd_decisionfactors_path
     @alternatives = @lsd_alternatives.map { |alt| alt[:id].to_s }.join("|")
     set_back_url_for_edit(@actualAlternative)
 
@@ -208,7 +208,7 @@ class LsdDecisionscorefactorsController < ApplicationController
     if @alternativesArray.size - 1 == @alternative_index
       format.html { redirect_to lsd_decisionscorefactors_path }
     else
-      format.html { redirect_to lsd_decisionscorefactors_path(@alternativesArray[@alternative_index + 1].to_s + "/edit") }
+      format.html { redirect_to edit_lsd_decisionscorefactor_path(@alternativesArray[@alternative_index + 1]) }
     end
   end
 
