@@ -1,6 +1,6 @@
 <% alternatives.each do |alternative| %>
   <div class="alternative">
     <%= f.check_box "alternative_ids[]", { multiple: true }, alternative.id, nil %>
-    <%= f.label "alternative_ids_#{alternative.id}", alternative.name %>
+    <%= f.label "alternative_ids_#{alternative.id}", alternative.da_name %>
   </div>
 <% end %>
