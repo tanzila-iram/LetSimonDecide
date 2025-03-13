@@ -1,6 +1,6 @@
 class LsdDecisionlike < ApplicationRecord
   # Associations
-  belongs_to :lsd_decision
+  belongs_to :lsd_decision, foreign_key: "lsd_decisions_id"
   belongs_to :lsd_user
 
   # Validations

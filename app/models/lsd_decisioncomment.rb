@@ -1,5 +1,5 @@
 class LsdDecisioncomment < ApplicationRecord
-  belongs_to :lsd_decision
+  belongs_to :lsd_decision, foreign_key: "lsd_decisions_id"
   belongs_to :dc_owner, class_name: "LsdUser", foreign_key: :dc_owner_id
 
   validates :dc_name, :dc_email, :dc_message, presence: true
