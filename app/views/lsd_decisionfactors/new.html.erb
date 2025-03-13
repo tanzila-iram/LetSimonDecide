@@ -7,7 +7,7 @@
 
 <%= link_to "removedecision", lsd_decisions_path+"/#{@decisionId}", :method => :delete, "style"=>"display:none", :id=>"removeform" %>
 
-<%= form_with(model: @lsd_decisionfactor, url: lsd_decisionfactors_path, method: :post, local: true) do |f| %>
+<%= form_with(model: @lsd_decisionfactor, url: lsd_decisionfactors_path, method: :post, data: { turbo: false }, local: true) do |f| %>
   <%= f.hidden_field :totalfactors,  value: @totalfactors %>
 
   <div id="content_2cols" >
