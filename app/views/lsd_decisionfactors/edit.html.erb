@@ -63,8 +63,8 @@
               <td align="center">
                 <%= image_tag("icon#{i}.gif", alt: "..", width: 32, height: 32) %>
               </td>
-              <td width="448" height="32" align="center" style="background-image: url(<%= asset_path('background-factors.jpg') %>);">
-                <!-- Hidden field to store factor ID -->
+              <td width="448" height="32" align="center" valign="middle" style="background: url(<%= asset_path('background-factors.jpg') %>) no-repeat center;"> 
+			      <!-- Hidden field to store factor ID -->
                 <%= hidden_field_tag "lsd_decisionfactor[factor_ids][]", decisionfactor&.id %>
 
                 <!-- Text field for factor name -->
