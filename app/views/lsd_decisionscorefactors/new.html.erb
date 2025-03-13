@@ -31,30 +31,30 @@
       </div>
       <div class="space_12"></div>
       <div class="note_yellow">
-		<table width="700" border="0" cellspacing="10" cellpadding="0">
-		    <tr>
-            <td colspan="5" align="center" class="background600"><h4><%= @actualAlternative_name %></h4></td>
-          </tr>
-          <% @lsd_decisionfactor.each_with_index do |factor, i| %>
-          <tr height="39">
-            <td class="txt_score_is_for"><%= t 'section.Score_Factors.txt_phrase_scores' %></td>
-            <td width="244" align="center" class="bgscore4">
-              <% (1..5).each do |score| %>
-                <img src="<%= asset_path(score == 1 ? 'medium_red_star.gif' : 'medium_white_star.gif') %>"
-                     id="star_<%= i %>_<%= score %>" width="40" height="31"
-                     class="stars_pointer" onclick="setScore(<%= score %>, <%= i %>, <%= factor.id %>);" />
-              <% end %>
-              <br />
-              <input type="hidden" name="factor_<%= factor.id %>" id="score_<%= factor.id %>" value="1" />
-            </td>
-            <td width="94" align="center" valign="middle" class="whitetextbg quote">
-              <div id="opt_factorscore_<%= i %>" class="txt_score_worst score-text">Worst</div>
-            </td>
-            <td class="txt_score_is_for" align="center"><%= t 'section.Score_Factors.txt_phrase_for' %></td>
-            <td width="191" align="center" valign="middle" class="whitetextbg"><%= factor.df_name %></td>
-          </tr>
-          <% end %>
-        </table>
+				<table width="700" border="0" cellspacing="10" cellpadding="0">
+					<tr>
+						<td colspan="5" align="center" class="background600"><h4><%= @actualAlternative_name %></h4></td>
+					</tr>
+					<% @lsd_decisionfactor.each_with_index do |factor, i| %>
+						<tr height="39">
+							<td class="txt_score_is_for"><%= t 'section.Score_Factors.txt_phrase_scores' %></td>
+							<td width="244" align="center" class="bgscore4">
+								<% (1..5).each do |score| %>
+									<img src="<%= asset_path(score == 1 ? 'medium_red_star.gif' : 'medium_white_star.gif') %>"
+											id="star_<%= i %>_<%= score %>" width="40" height="31"
+											class="stars_pointer" onclick="setScore(<%= score %>, <%= i %>, <%= factor.id %>);" />
+								<% end %>
+								<br />
+								<input type="hidden" name="factor_<%= factor.id %>" id="score_<%= factor.id %>" value="1" />
+							</td>
+							<td width="94" align="center" valign="middle" class="whitetextbg quote">
+								<div id="opt_factorscore_<%= i %>" class="txt_score_worst score-text">Worst</div>
+							</td>
+							<td class="txt_score_is_for" align="center"><%= t 'section.Score_Factors.txt_phrase_for' %></td>
+							<td width="191" align="center" valign="middle" class="whitetextbg"><%= factor.df_name %></td>
+						</tr>
+					<% end %>
+				</table>
       </div>
 
       <div class="nav_buttons_bottom">
