@@ -1,0 +1,323 @@
+<!DOCTYPE >
+<html >
+<head>
+  <%= javascript_importmap_tags %>
+  <%= stylesheet_link_tag 'style' %>
+
+	<script type="text/javascript">
+		var showofn = true;
+		var starsmoved = 0;
+		//<!--
+		$(document).ready(function() {
+			//for validating fields
+			$("#<%=@jQuery%>").validate();
+			
+			var hpclosed = true;
+			$('#helpdialog').jqDrag('.jqDrag').jqm({ 
+				overlay: 0,
+				onShow: function(h) {
+					/* callback executed when a trigger click. Show notice */
+						hbpos = $('#lnk_help').offset();
+						$('#helpdialog').css({left: parseInt(hbpos.left)-205 +'px', top: parseInt(hbpos.top)+28 +'px', width: '250px' });
+						h.w.slideDown();
+						hpclosed = !hpclosed;
+				},
+				onHide: function(h) {
+					/* callback executed on window hide. Hide notice, overlay. */
+					h.w.slideUp("slow",function() { if(h.o) h.o.remove(); }); 
+					hpclosed = !hpclosed;
+				} 
+			});
+			$('#lnk_help').click(function() {
+				if(hpclosed) {
+					$('#helpdialog').jqmShow();
+				} else {
+					$('#helpdialog').jqmHide();
+				}
+				return false;
+			});
+			$('#simon_tooltip').show();
+		});
+
+		var factorscore = new Array();
+		factorscore[1]='<%="#{t 'section.Score_Factors.chk_factorscore_worst'}".to_s.gsub(/('|"|\0)/, "\\\\\\1") %>';
+		factorscore[2]='<%="#{t 'section.Score_Factors.chk_factorscore_poor'}".to_s.gsub(/('|"|\0)/, "\\\\\\1") %>';
+		factorscore[3]='<%="#{t 'section.Score_Factors.chk_factorscore_fair'}".to_s.gsub(/('|"|\0)/, "\\\\\\1") %>';
+		factorscore[4]='<%="#{t 'section.Score_Factors.chk_factorscore_great'}".to_s.gsub(/('|"|\0)/, "\\\\\\1") %>';
+		factorscore[5]='<%="#{t 'section.Score_Factors.chk_factorscore_best'}".to_s.gsub(/('|"|\0)/, "\\\\\\1") %>';
+
+		var scoreclass = new Array();
+		scoreclass[1]='txt_score_worst';
+		scoreclass[2]='txt_score_poor';
+		scoreclass[3]='txt_score_fair';
+		scoreclass[4]='txt_score_great';
+		scoreclass[5]='txt_score_best';		
+		
+		//STAR FUNCTION
+		//function to swap backgrounds
+		function bgpos2(val,which,factorindex,factorid) {		
+			if($(which).attr("src") == "/images/medium_white_star.gif") {
+				$(which).attr("src","/images/medium_red_star.gif");
+				$(which).prevAll().attr("src","/images/medium_red_star.gif");
+				
+				$(eval("'#opt_factorscore_"+factorindex+"'")).html(factorscore[val]).removeAttr('class').addClass(scoreclass[val]);
+				$('#'+factorid+'').val(val);
+				starsmoved++;
+			}
+			else { 
+				if (val > 1) { //at leat the somewhat importance is selected	
+					$(which).attr("src", "/images/medium_white_star.gif");
+					$(which).nextAll().attr("src", "/images/medium_white_star.gif");
+
+					$(eval("'#opt_factorscore_"+factorindex+"'")).html(factorscore[val-1]).removeAttr('class').addClass(scoreclass[val-1]);
+					$('#'+factorid+'').val(val-1);
+
+					starsmoved++;
+				}
+				else{
+					$(which).attr("src", "/images/medium_white_star.gif");
+					$(which).nextAll().attr("src", "/images/medium_white_star.gif");
+					$(which).attr("src","/images/medium_red_star.gif");
+					
+					$(eval("'#opt_factorscore_"+factorindex+"'")).html(factorscore[val]).removeAttr('class').addClass(scoreclass[val]);
+					$('#'+factorid+'').val(val);
+				}
+			}
+		}//end function bgpos2
+	
+	//-->
+	</script>
+</head>
+<body>
+
+  <%= render 'shared/header' %>
+
+  <div id="submenucontent" style="background-image: url('<%= asset_path("back-menu.jpg") %>')">
+		<a href="/"><%=t 'Breadcrumbs.home'%></a><%= image_tag "arrow.gif", alt: "..", width: 5, height: 9 %>
+		<%=link_to "#{t 'Breadcrumbs.my_decisions'}", lsd_decisions_path %><%= image_tag "arrow.gif", alt: "..", width: 5, height: 9 %>
+		<%=link_to "#{t 'Breadcrumbs.decision_profile'}", edit_lsd_decision_path(@decisionId) %>
+		<%= image_tag "arrow.gif", alt: "..", width: 5, height: 9 %>
+		<%=link_to "#{t 'Breadcrumbs.decision_tools'}", lsd_decisions_path+"/new/tools" %>
+		<%= image_tag "arrow.gif", alt: "..", width: 5, height: 9 %>
+		<%=link_to "#{t 'Breadcrumbs.decision_alternatives'}", "#" %>
+		<%= image_tag "arrow.gif", alt: "..", width: 5, height: 9 %>
+		<%=link_to "#{t 'Breadcrumbs.decision_factors'}", "#" %>
+		<%= image_tag "arrow.gif", alt: "..", width: 5, height: 9 %>
+		<%=link_to "#{t 'Breadcrumbs.decision_scorefactors'}", "#" %> 
+	</div>
+
+    <div id="content_internal" style="background-image: url('<%= asset_path("bg-content.jpg") %>')">
+      <div id="menu_left_plus_externalresources">
+      <div id="menu_left" style="background-image: url('<%= asset_path("left-menu-sup.gif") %>')">
+        <p class="title_menuleft"><%=t 'section.where_you_are' %></p>
+        <div class="main_menu">
+        <ul>
+          <li><a href="<%=edit_lsd_decision_path(@decisionId) %>" class="lititle"><%=t 'section.Decision_Profile.lnk_decision_profile_menu' %></a></li>
+          <li><a href="<%=lsd_decisions_path+'/new/tools'%>" class="lititle"><%=t 'section.Select_Tool.lnk_select_tools_menu' %></a></li>
+          <li><a href="<%=edit_lsd_decisionalternative_path(@decisionId)%>" class="lititle"><%=t 'section.Alternatives.lnk_alternatives_menu' %></a></li>
+          <li><a href="<%=edit_lsd_decisionfactor_path(@decisionId)%>" class="lititle"><%=t 'section.Factors.lnk_factors_menu' %></a></li>	
+          <li><a href="<%=lsd_decisionfactors_path+'/new/importance'%>"><%=t 'section.Score_Factors.lnk_score_factors_importance_menu' %></a></li>		
+        </ul>
+        </div>
+        <div id="note_menu">
+        <ul>
+          <li class="lisubtitle"><%=t 'section.Score_Factors.lnk_score_factors_menuMain'%></li>
+          <li class="liselected2"><a href="#"><%=t 'section.Score_Factors.title_score_factors' %></a></li>
+        </ul>
+        </div>
+      <% if(@hidden_tools["hide_lifematch"]==0 && session[:user_decisionNavigation][6]==1 && session[:user_decisionNewTools][0]==0) %>	
+        <div class="main_menu">
+        <ul>
+          <li class="lititle"><%=t 'section.Select_Tool.lnk_life_match_menu'%></li>
+        <% if session[:user_decisionNavigation][6]==1 %>	
+          <li class="limenutitle"><a href="<%=new_lsd_decisionmatchgoal_path%>"><%=t 'section.Match_Goals.lnk_match_goals_menu' %></a></li>		
+        <% end %>
+        <% if session[:user_decisionNavigation][7]==1 %>	
+          <li class="limenutitle"><a href="<%=new_lsd_decisionmatchsituation_path%>"><%=t 'section.Match_Situations.lnk_match_situations_menu' %></a></li>
+        <% end %>
+        <% if session[:user_decisionNavigation][8]==1 %>	
+          <li class="limenutitle"><a href="<%=new_lsd_decisionmatchpersonality_path%>"><%=t 'section.Match_Personality.lnk_match_personality_menu' %></a></li>
+        <% end %>
+        <% if session[:user_decisionNavigation][9]==1 %>	
+          <li class="limenutitle"><a href="<%=new_lsd_decisionmatchactivity_path%>"><%=t 'section.Match_Activities.lnk_match_activities_menu' %></a></li>	
+        <% end %>
+        </ul>
+        </div>
+      <% end %>	
+      <% if(@hidden_tools["hide_pointofview"]==0 && session[:user_decisionNavigation][10]==1 && session[:user_decisionNewTools][0]==0 && session[:user_decisionNewTools][1]==0) %>	
+        <div class="main_menu">
+        <ul>
+          <li><a href="<%=edit_lsd_decisionpointofview_path(session[:user_decision])%>" class="lititle">
+          <%=t 'section.Match_Points_of_View.lnk_pointsofview_menu'%></a> </li>
+        </ul>
+        </div>
+      <% end %>	
+      <% if session[:user_decisionNavigation][11]==1 && session[:user_decisionNewTools][0]==0 && session[:user_decisionNewTools][1]==0  && session[:user_decisionNewTools][2]==0 %>  
+        <div class="main_menu">
+        <ul>
+          <li><a href="<%=(session[:factorflag]==0)? lsd_decisions_path+'/show/simonsays' : '#'%>" <%=(@selected_simon_says.nil?)? 'class="lititle"':'' %>>
+            <%=t 'section.Decision_Processing.title_simon_says'%></a></li>
+        </ul>
+        </div>
+      <% end %>
+      <% if session[:user_decisionNavigation][12]==1 && session[:user_decisionNewTools][0]==0 && session[:user_decisionNewTools][1]==0  && session[:user_decisionNewTools][2]==0  %>	
+        <div class="main_menu">
+        <ul>
+          <li><a href="<%=(session[:factorflag]==0)? lsd_decisions_path+'/show/decisionsummary' : '#'%>" <%=(@selected_summary_analytics.nil?)? 'class="lititle"':'' %>>
+            <%=t 'section.Summary_Analytics.title_summary'%></a>
+          </li>
+        </ul>
+        </div>
+      <% end %>
+        <%= image_tag "left-menu-inf.jpg", alt: "..", width: 170, height: 25 %>
+    </div>  
+ </div>  
+
+<%= yield  %>
+
+<% if !@gsearch.nil? %>
+<div class="content_yellow_externalResources" id="note_yellow_google">
+	<div class="note_yellow_google">
+		<div align="center"><img src="/images/logo_google.gif"></div>
+		<% for resultGoogle in @gsearchYAML['responseData']['results'] do %>
+			<%=link_to( resultGoogle['titleNoFormatting'], resultGoogle['unescapedUrl'], :class=>'title_menuleft', :target => "_new")%> <br />
+			<%
+			resultGoogle['content'].gsub!('\\u003cb\\u003e','<em>')
+			resultGoogle['content'].gsub!('\\u003c/b\\u003e','</em>')
+			resultGoogle['content'].gsub!('\\u0026#39;','\'')
+			resultGoogle['content'].gsub!('\\u0026quot;','"')
+			%>
+			<%=resultGoogle['content']%>
+			<br /> <%=link_to resultGoogle['visibleUrl'], resultGoogle['unescapedUrl'] , { :target => "_new" }%><br/><br />
+		<% end %>
+		<%=t 'section.Score_Factors.txt_more_google_results'%> <a href="http://www.google.com/search?q=<%=@decisionName.gsub(' ','+')%>" target="_new">www.google.com</a>
+	</div>
+</div>
+<% end %>
+
+
+</div>
+</div>
+
+  <%= render 'shared/footer' %>
+
+<div id="helpdialog" class="jqmNotice" style="display:none;">
+    <div class="jqmnTitle" style="display: flex; justify-content: space-between; align-items: center;">
+      <div style="display: flex; align-items: center;">
+        <h3>Help Score Factors</h3>
+      </div>
+      <img src="/images/close_icon.png" alt="close" id="helpCloseBtn" style="cursor: pointer;" />
+    </div>
+    <div class="jqmnContent">
+      <p><%= t 'Helpdialog.factors_score' %></p>
+    </div>
+</div> 
+
+<div id="tipdialog" class="jqmNotice" style="display:none">
+	<div class="jqmnTitle jqDrag"><h3><%=t 'section.Score_Factors.txt_tips_title' %> <%=@decisionName%></h3></div>
+	<div class="jqmnContent">
+  <% if(!@checklistTips.nil?) %>		
+			<% for tip in @checklistTips do	%>
+			<% if tip.brief != ""%>
+				  +<a href="#" onclick="$('#tip_<%=tip.id%>').show(); return false;"><%= tip.brief %></a>
+				  <div id="tip_<%=tip.id%>" style="display:none" onclick="$('#tip_<%=tip.id%>').hide();return false;"><%=tip.tip %></div><br />
+		 	<% end %>
+			<% end #end for %>			   
+  <% end # end if %>
+	</div>
+	<img src="/images/close_icon.png" alt="close" class="jqmClose" />
+</div>
+
+<div class="errorExplanation" id="alertConfirmation">
+	<h2><%=t 'section.Score_Factors.title_score_factors' %></h2>
+	<p><%=t 'Alerts.txt_scorefactors_stars' %></p>
+	<div style='text-align: center'>
+		<input type='button' value='<%=t "Alerts.txt_scorefactors_stars_yes" %>' class='jqmClose' onclick="$('#new_lsd_decisionscorefactor').trigger('submit');" />
+		<input type='button' value='<%=t "Alerts.txt_scorefactors_stars_no" %>' class='jqmClose' onclick="$('#comeback').val(0);" />
+	</div>
+</div>
+<div class="errorExplanation" id="alert_gemail"><h2><%=t 'bottombar.title_generic_email'%></h2><p></p></div>
+
+<div id="generic_email" class="jqmNotice" style="display:none">
+	<div class="jqmnTitle jqDrag"><h3><%=t 'bottombar.title_generic_email'%></h3></div>
+	<div class="jqmnContent">
+		<p>
+			<%  form_tag "/lsd_emailer/genericemail/new", :id=>"new_lsd_generic_email", :class=>"new_lsd_generic_email", :action=>"genericemail", :method=> :post do %>
+			<input type="hidden" id="fk_fld" />   	
+			<table width="200" border="0" align="center" cellpadding="2" cellspacing="0">
+		        <tr>
+				  <td valign="middle">
+		          	<%=t 'Emailer.txt_lbl_send_email_from'%><%=t 'Emailer.email_from_name'%><br />					
+					<%=t 'Emailer.txt_lbl_send_email_subject_form'%><%=session[:user_publicname]+ " "+(t "bottombar.txt_generic_email_subject")%><br />
+				  </td>
+		        </tr>
+				<tr>
+		          <td valign="middle">
+		          	<%=t 'Emailer.txt_lbl_send_email_to'%><br />
+		          	<input name="email[to]" type="text" id="gemail_to" class="emailto" value="" style="width: 211px; font-family: Arial, Helvetica, sans-serif; font-size:11px;" />
+				  </td>
+		        </tr>		        
+		          <td colspan="2" align="left">		          	
+				    <%=t 'Emailer.txt_lbl_send_email_message'%><br />
+		          	<textarea name="email[msg]" id="gemail_msg" class="emailmsg lsd_decisioncomments" style="width: 211px;height: 80px; font-family: Arial, Helvetica, sans-serif; font-size: 11px;" rows="3"></textarea>
+				  </td>
+		        </tr>
+				<tr>
+		          <td>
+		          	<input id="btn_gemail" type="button" name="button2" class="button_send_green" value="<%=t 'navigation.btn_send'%>" onclick="sendgEmail('<%='/lsd_emailer/sendgemail/new'%>', '<%=t 'Alerts.txt_min_1_recipient'%>', '<%=t 'Alerts.txt_provide_valid_emails'%>', '<%=t 'bottombar.txt_msg_email_ok'%>' )" />
+				  </td>
+		        </tr>				
+			</table>
+  		    <% end %>				
+		</p>	
+	</div>
+	<img src="/images/close_icon.png" alt="close" class="jqmClose" />
+</div>
+
+<script type="text/javascript">
+	//hide the left menu contained in the decision layout
+	$(document).ready(function() {
+		$('.content_yellow_externalResources, .note_yellow_google, .note_yellow_wiki').corners("9px")
+		$('#note_yellow_google').hide();
+		$('#note_yellow_wiki').hide();
+		
+		var googlecolosed = true;
+		$('#googleWidget').click(function() {
+			if(googlecolosed) {
+				$('#note_yellow_wiki').hide();
+				$('#note_yellow_google').show();			
+				wikicolosed=true;
+			} else {
+				$('#note_yellow_google').hide();
+			}
+			googlecolosed = !googlecolosed
+		});	
+		
+		var wikicolosed = true;
+		$('#wikiWidget').click(function() {
+			if(wikicolosed) {
+				$('#note_yellow_wiki').show();
+				$('#note_yellow_google').hide();			
+				googlecolosed=true;
+			} else {
+				$('#note_yellow_wiki').hide();
+			}
+			wikicolosed = !wikicolosed
+		});	
+			
+	});
+</script>	
+<script type="text/javascript">
+	var gaJsHost = (("https:" == document.location.protocol) ? "https://ssl." : "http://www.");
+	document.write(unescape("%3Cscript src='" + gaJsHost + "google-analytics.com/ga.js' type='text/javascript'%3E%3C/script%3E"));
+</script>
+<script type="text/javascript">
+	try {
+	 var pageTracker = _gat._getTracker("UA-3020179-5");
+	 pageTracker._trackPageview();
+	}
+	catch(err) {}
+</script>
+
+</body>
+</html>

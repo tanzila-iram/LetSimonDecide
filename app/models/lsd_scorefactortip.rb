@@ -7,7 +7,9 @@ class LsdScorefactortip < ApplicationRecord
 
   # Retrieve all tips for a checklist according to language
   def self.getAllCheckListTips(checklist_id, locale)
+    column_brief = "`sft_brieftip_#{locale}`"
+    column_tip = "`sft_tip_#{locale}`"
     where(lsd_checklist_id: checklist_id)
-      .select("id, sft_brieftip_#{locale} AS brief, sft_tip_#{locale} AS tip")
+      .select("id, #{column_brief} AS brief, #{column_tip} AS tip")
   end
 end

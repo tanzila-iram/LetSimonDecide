@@ -1,144 +1,124 @@
-<% form_for(@lsd_decisionscorefactor) do |f| %>
-<%= f.hidden_field :lsd_decisionalternatives_id, 'value' => @actualAlternative  %>
-<%= hidden_field_tag :comeback, "0" %>
+<%= form_with(model: @lsd_decisionscorefactor, url: lsd_decisionscorefactors_path, method: :post, local: true) do |f| %>
+  <%= f.hidden_field :lsd_decisionalternative_id, value: @actualAlternative %>
+  <%= hidden_field_tag :comeback, "0" %>
+
   <div id="content_2cols">
-    <div id="content_yellow">
-      <div id="upcontent_orange">
+    <div id="content_yellow" style="border-radius:10px;">
+      <div id="upcontent_orange" style="background-image: url('<%= asset_path("top-orange.jpg") %>')">
       	<div class="nav_title"><%=t 'section.Score_Factors.title_score_factors' %></div>
-	  	<div class="nav_buttons">
-			<a href="<%= @back_url %>"><img src="/images/<%=session[:locale]%>/button_nav_back.gif" alt="<%=t 'navigation.back' %>" title="<%=t 'navigation.back_title' %>" /></a><a href="#" onclick="$('#comeback').val(1);confirmSubmit();return false;"><img src="/images/<%=session[:locale]%>/button_nav_save.gif" alt="<%=t 'navigation.come_back_later' %>" title="<%=t 'navigation.back_later_title' %>" /></a><a href="#" onclick="confirmSubmit();return false;"><img src="/images/<%=session[:locale]%>/button_nav_next.gif" alt="<%=t 'navigation.next' %>" title="<%=t 'navigation.next_title' %>" /></a> 
-		</div>
+				<div class="nav_buttons">
+				<%= render partial: 'shared/nav_buttons', locals: {
+						f: f,
+						to_navigate: lsd_decisions_path,
+						formethod: 'get',
+						redirect_url: lsd_decisionscorefactors_path,
+						back_url: @back_url,
+				} %>
+			</div>
       </div>
       <div class="note_orangesup_back">
        <div class="space"></div>
-        <div class="note_orangesup">
-        	<%=t 'section.Score_Factors.txt_instructions_score_factors' %> <%=t 'section.Score_Factors.txt_instructions_score_factors2'%> 
-			<br />
-			<div class="helplink">				
+        <div class="note_orangesup" style="border-radius:10px;">
+        	<%=t 'section.Score_Factors.txt_instructions_score_factors' %> <%=t 'section.Score_Factors.txt_instructions_score_factors2'%>
+			  <br />
+			<div class="helplink">
 				<%=link_to "#{t 'section.Factors.lnk_edit_your_factors'}", edit_lsd_decisionfactor_path(@decisionId) %>
 				&nbsp;&nbsp;&nbsp;
-				<img src="/images/arrow.gif" alt=".." width="5" height="9" /><a href="#" class="lnk_helpbox" id="lnk_help"><%=t 'Breadcrumbs.help'%></a>
-			</div>			
+				 <img src="<%= asset_path('arrow.gif') %>" alt=".." width="5" height="9" />
+      <a href="#" class="lnk_helpbox" id="lnk_help"><%=t 'Breadcrumbs.help'%></a>
+      <div id="helpdialog" class="jqmNotice jqmID3" style="display:none; background-image: url('<%= asset_path("bg_help1.jpg") %>'); top:395px; margin-left: 445px;">
+        <div class="jqmnTitle" style="display: flex; justify-content: space-between; align-items: center;">
+          <div style="display: flex; align-items: center;">
+            <h3 style="margin-right: 10px;">Help</h3>
+          </div>
+          <%= image_tag asset_path('close_icon.png'), alt: 'close', id: 'helpCloseBtn', style: 'cursor: pointer;' %>
         </div>
-        <div id="endcontent_orange"><img src="/images/down-orange.jpg" alt=".." /></div>
+        <div class="jqmnContent" style="text-align: left; color: #fff; background-color: transparent; white-space: normal; word-wrap: break-word;">
+          <p><%= raw(t('Helpdialog.factors_score')) %></p>
+        </div>
+
+      </div>
+			</div>
+        </div>
       </div>
       <div class="space_12"></div>
-      <div class="note_yellow">
-		<table width="700" border="0" cellspacing="10" cellpadding="0">
+      <div class="note_yellow" style="border-radius:10px;">
+		  <table width="700" border="0" cellspacing="10" cellpadding="0">
 		    <tr>
-            <td colspan="5" align="center" class="background600"><h4><%= @actualAlternative_name %></h4></td>
-          </tr>
-		  <% i = 0
-			 for factor in @lsd_decisionfactor do 	
-				i = i+1
-		  %>
-          <tr height="39">
-			<td  class="txt_score_is_for" width="24" align="left"><%=t 'section.Score_Factors.txt_phrase_scores' %></td>
-			<td width="244" align="center" class="bgscore4">
-				<img src="/images/medium_red_star.gif" id="worst_<%=i%>" width="40" height="31" onclick="bgpos2(1,this,<%=i%>,<%= factor.id %>);" class="stars_pointer"/>
-				<img src="/images/medium_white_star.gif" id="poor_<%=i%>" width="40" height="31" onclick="bgpos2(2, this,<%=i%>,<%= factor.id %>);" class="stars_pointer" />
-				<img src="/images/medium_white_star.gif" id="fair_<%=i%>" width="40" height="31" onclick="bgpos2(3, this,<%=i%>,<%= factor.id %>);" class="stars_pointer" />
-				<img src="/images/medium_white_star.gif" id="great_<%=i%>" width="40" height="31" onclick="bgpos2(4, this,<%=i%>,<%= factor.id %>);" class="stars_pointer" />
-				<img src="/images/medium_white_star.gif" id="best_<%=i%>" width="40" height="31" onclick="bgpos2(5, this,<%=i%>,<%= factor.id %>);" class="stars_pointer" />
-				<br />
-				<input type="hidden" name="<%= factor.id %>" id="<%= factor.id %>" value="1" /></td>
-            <td  width="94" align="center" valign="middle" class="whitetextbg quote">
-            	<div id="opt_factorscore_<%=i%>" class="txt_score_worst"><%=t 'section.Score_Factors.chk_factorscore_worst'%></div>			</td>
-            <td  class="txt_score_is_for"  align="center"><%=t 'section.Score_Factors.txt_phrase_for' %></td>
-            <td width="191" align="center" valign="middle" class="whitetextbg"><%= factor.df_name %></td>
-          </tr>
-		  <% end %>
-            </table>
-	  </td>
-          </tr>
-        </table>
-<% if !@checklistTips.nil? && @checklistTips.size>0 %>		
-		<table width="700" border="0" cellspacing="0" cellpadding="0">
-          <tr>
-            <td><table width="160" border="0" align="right" cellpadding="0" cellspacing="0">
-              <tr>
-                <td><%=t 'section.Score_Factors.hlp_did_you_know' %></td>
-                <td><a href="#" id="lnk_tip" class="lnk_tipsbox"><img src="/images/advice_button.jpg" alt="Advice" border="0" /></a></td>
-              </tr>
-            </table></td>
-          </tr>
-        </table>
-<% end %>		
-      </div>
-      <div class="note_inf_yellow"><img src="/images/down-yellow.jpg" alt=".." width="720" height="10" /></div>
-      <div class="space_12"></div>
+          <td colspan="5" align="center" class="background600" >
+            <h4><%= @actualAlternative_name %></h4>
+          </td>
+        </tr>
+        <% @lsd_decisionfactor.each_with_index do |factor, i| %>
+        <tr height="39">
+          <td class="txt_score_is_for"><%= t 'section.Score_Factors.txt_phrase_scores' %></td>
+          <td width="244" align="center" class="bgscore4">
+            <% (1..5).each do |score| %>
+              <img src="<%= asset_path(score == 1 ? 'medium_red_star.gif' : 'medium_white_star.gif') %>"
+                    id="star_<%= i %>_<%= score %>" width="40" height="31"
+                    class="stars_pointer" onclick="setScore(<%= score %>, <%= i %>, <%= factor.id %>);" />
+            <% end %>
+            <br />
+            <input type="hidden" name="factor_<%= factor.id %>" id="score_<%= factor.id %>" value="1" />
+          </td>
+          <td width="94" align="center" valign="middle" class="whitetextbg quote">
+            <div id="opt_factorscore_<%= i %>" class="txt_score_worst score-text">Worst</div>
+          </td>
+          <td class="txt_score_is_for" align="center"><%= t 'section.Score_Factors.txt_phrase_for' %></td>
+          <td width="191" align="center" valign="middle" class="whitetextbg"><%= factor.df_name %></td>
+        </tr>
+        <% end %>
+      </table>
     </div>
-    <div id="endcontent_yellow">
-	  	<div class="nav_buttons_bottom">
-			<a href="<%= @back_url %>"><img src="/images/<%=session[:locale]%>/button_nav_back.gif" alt="<%=t 'navigation.back' %>" title="<%=t 'navigation.back_title' %>" /></a><a href="#" onclick="$('#comeback').val(1);confirmSubmit();return false;"><img src="/images/<%=session[:locale]%>/button_nav_save.gif" alt="<%=t 'navigation.come_back_later' %>" title="<%=t 'navigation.back_later_title' %>" /></a><a href="#" onclick="confirmSubmit();return false;"><img src="/images/<%=session[:locale]%>/button_nav_next.gif" alt="<%=t 'navigation.next' %>" title="<%=t 'navigation.next_title' %>" /></a> 
-		</div>      
+    <div class="note_inf_yellow"></div>
+    <div id="endcontent_yellow" style="border-bottom-left-radius:9px; border-bottom-right-radius:9px;">
+        	<%= render partial: 'shared/nav_buttons', locals: {
+						f: f,
+						to_navigate: lsd_decisions_path,
+						formethod: 'get',
+						redirect_url: lsd_decisionscorefactors_path,
+						back_url: @back_url,
+				} %>
+      </div>
     </div>
   </div>
-
 <% end %>
-<script type="text/javascript">	
-	$(document).ready(function() {
-		if ($.browser.msie) {
-			var wtmsg = "";
-			$('.whitetextbg').each(function(){
-				oldh = parseInt($(this).height());
-				if (oldh > 39) {
-					if ($(this).is('.quote')) {
-						$(this).find('div').css('line-height', '35px');
-					}
-					newh = oldh + 'px';
-				} else 
-					newh = oldh - 10 + 'px' ;
-				$(this).css({height: newh, 'vertical-align': 'middle'});
-			});
-		}
-		$('.background154, .background600, .whitetextbg').corners();
-		$('#endcontent_yellow').corners("bottom 9px");
 
-		//CODE FOR CHECKLIST TIPS
-		var tipclosed = true;
-		$('#tipdialog').jqDrag('.jqDrag').jqm({ 
-			overlay: 0,
-			onShow: function(t) {
-				tbpos = $('#lnk_tip').offset();
-				thpos = $('#lnk_help').offset();
-				$('#tipdialog').css({left: parseInt(thpos.left)-205 +'px', top: parseInt(tbpos.top)- parseInt($('#tipdialog').height())-20 +'px', width: '250px' });
-				t.w.fadeIn('slow');
-				tipclosed = !tipclosed;
-			},
-			onHide: function(t) {
-				t.w.fadeOut("slow", function() { if(t.o) t.o.remove(); }); 
-				tipclosed = !tipclosed;
-			} 
-		});
-		$('#lnk_tip').click(function() {
-			if(tipclosed) {
-				$('#tipdialog').jqmShow();
-			} else {
-				$('#tipdialog').jqmHide();
-			}
-			return false;
-		});
-	});
-	function confirmSubmit(){
-		if (starsmoved == 0) {
-			$('#alertConfirmation').jqm({
-				overlay: 70,
-				modal: true,
-				onShow: function(h){
-					h.w.fadeIn('normal');
-				},
-				onHide: function(h){
-					h.w.fadeOut("slow", function(){
-						if (h.o) 
-							h.o.remove();
-					});
-				}
-			});
-			$('#alertConfirmation').jqmShow();
-		}//end if starsmoved
-		else{
-			$('#new_lsd_decisionscorefactor').trigger('submit');
+<script>
+function setScore(score, index, factorId) {
+	document.getElementById(`score_${factorId}`).value = score;
+
+	// Update stars color
+	for (let i = 1; i <= 5; i++) {
+		let star = document.getElementById(`star_${index}_${i}`);
+		if (i <= score) {
+			star.src = "<%= asset_path('medium_red_star.gif') %>";
+		} else {
+			star.src = "<%= asset_path('medium_white_star.gif') %>";
 		}
 	}
+
+	// Define score text and colors
+	let scoreData = {
+		1: { text: "Worst", color: "red" },
+		2: { text: "Poor", color: "orange" },
+		3: { text: "Fair", color: "gray" },
+		4: { text: "Great", color: "blue" },
+		5: { text: "Best", color: "green" }
+	};
+
+	let scoreLabel = document.getElementById(`opt_factorscore_${index}`);
+	scoreLabel.innerText = scoreData[score].text;
+	scoreLabel.style.color = scoreData[score].color;
+	scoreLabel.style.fontWeight = "bold";
+}
+
+function confirmSubmit() {
+	let starsMoved = document.querySelectorAll("input[id^='score_']").some(input => input.value != "1");
+	if (!starsMoved) {
+		alert("Please provide ratings before submitting!");
+	} else {
+		document.querySelector("form").submit();
+	}
+}
 </script>

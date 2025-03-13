@@ -610,7 +610,7 @@ class LsdDecision < ApplicationRecord
   # Flag=1: summary is blocked, user needs to complete the score factors
   # Flag=0: summary is un-blocked
   def self.updateFactorFlag(decision, flag)
-    update_all("d_factorflag = ?", "id = ?", [ flag, decision ])
+    where(id: decision).update_all(d_factorflag: flag)
   end
 
   def self.mostselectedchecklists(locale)

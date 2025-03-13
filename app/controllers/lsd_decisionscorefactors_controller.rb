@@ -80,8 +80,9 @@ class LsdDecisionscorefactorsController < ApplicationController
 
     checklistId = LsdDecision.decisionChecklistId(@decisionId)
     @checklistTips = checklistId > 0 ? LsdScorefactortip.getAllCheckListTips(checklistId, session[:locale]) : nil
-    @result_set = REXML::Document.new
 
+    # ✅ Replacing REXML with Nokogiri
+    @result_set = Nokogiri::XML::Document.new
     # Google search if no checklist patterns
     search_google(@decisionName, checklistId)
 
@@ -97,13 +98,24 @@ class LsdDecisionscorefactorsController < ApplicationController
 
     @lsd_decisionfactor = LsdDecisionfactor.list_all(decision_id)
 
-    # Build factors and total
-    dsf_factorscores, dsf_total = build_factorscore_data(@lsd_decisionfactor)
+    # # Build factors and total
+    # dsf_factorscores, dsf_total = build_factorscore_data(@lsd_decisionfactor)
 
-    # Set parameters
-    params[:lsd_decisionscorefactor][:dsf_factorscores] = dsf_factorscores
-    params[:lsd_decisionscorefactor][:dsf_total] = dsf_total
-    params[:lsd_decisionscorefactor][:lsd_decisions_id] = decision_id
+    factor_scores = []
+    total_score = 0
+
+    @lsd_decisionfactor.each do |factor|
+      factor_value = params["factor_#{factor.id}"].to_i
+      factor_scores << "#{factor.id}:#{factor_value}"
+      total_score += (factor.df_importance * factor_value)
+    end
+
+    decision_scorefactor_params = lsd_decisionscorefactor_params.merge(
+      lsd_decisions_id: decision_id,
+      dsf_factorscores: factor_scores.join(";"),
+      dsf_total: total_score
+    )
+    @lsd_decisionscorefactor = LsdDecisionscorefactor.new(decision_scorefactor_params)
 
     # Handle iphone-specific logic
     if params[:disp].present? && params[:disp] == "iphone"
@@ -142,7 +154,9 @@ class LsdDecisionscorefactorsController < ApplicationController
 
   # Use strong parameters for mass assignment security
   def lsd_decisionscorefactor_params
-    params.require(:lsd_decisionscorefactor).permit(:lsd_decisionalternatives_id, :lsd_decisions_id, :dsf_factorscores, :dsf_total)
+    params.require(:lsd_decisionscorefactor).permit(:lsd_decisionalternative_id).tap do |whitelisted|
+      whitelisted[:lsd_decisionalternatives_id] = whitelisted.delete(:lsd_decisionalternative_id) if whitelisted[:lsd_decisionalternative_id]
+    end
   end
 
   def build_factorscore_data_from_update(factors_array)
@@ -235,9 +249,7 @@ class LsdDecisionscorefactorsController < ApplicationController
   end
 
   def handle_web_create
-    verify_authenticity_token
 
-    @lsd_decisionscorefactor = LsdDecisionscorefactor.new(params[:lsd_decisionscorefactor])
     respond_to do |format|
       if @lsd_decisionscorefactor.save
         session[:user_decisionNavigation][5] = 1
