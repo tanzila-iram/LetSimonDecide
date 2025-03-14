@@ -34,8 +34,9 @@ class LsdDecisionscorefactor < ApplicationRecord
   end
 
   # Update factor scores for a specific alternative
-  def self.updateFactorsScores(total, match, alternative_id)
-    for_alternative(alternative_id).update_all(dsf_factorscores: match, dsf_total: total)
+  def self.updateFactorsScores(total, match, alternative)
+    where(lsd_decisionalternatives_id: alternative)
+      .update_all(dsf_factorscores: match, dsf_total: total)
   end
 
   # Reset factor scores for a specific decision

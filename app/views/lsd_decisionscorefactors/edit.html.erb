@@ -1,31 +1,24 @@
-<%= form_with(url: "#{lsd_decisionscorefactors_path}/#{@actualAlternative}", 
-    method: :put, 
-    id: "edit_lsd_decisionscorefactor_#{@actualAlternative}", 
-    class: "edit_lsd_decisionscorefactor") do |f| %>
+<%= form_with(url: "#{lsd_decisionscorefactors_path}/#{@actualAlternative}",
+              method: :patch,
+              id: "edit_lsd_decisionscorefactor_#{@actualAlternative}",
+              data: { turbo: false },
+              class: "edit_lsd_decisionscorefactor") do |f| %>
   <%= hidden_field_tag :alternatives, @alternatives %>
   <%= hidden_field_tag :comeback, "0" %>
   <input type="hidden" name="lsd_decisionscorefactor[dsf_total]" value="0" />
   <div id="content_2cols">
-    <div id="content_yellow" style="height:400px;">
+    <div id="content_yellow">
       <div id="upcontent_orange" style="background-image: url('<%= asset_path("top-orange.jpg") %>')">
         <div class="nav_title"><%= t 'section.Score_Factors.title_score_factors' %></div>
         <div class="nav_buttons">
-          <a href="<%= @back_url %>">
-            <%= image_tag asset_path("#{session[:locale]}/button_nav_back.gif"), 
-                          alt: t('navigation.back'), 
-                          title: t('navigation.back_title') %>
-          </a>
-          <a href="#" onclick="$('#comeback').val(1);$('#edit_lsd_decisionscorefactor_<%=@actualAlternative%>').trigger('submit');return false;">
-            <%= image_tag asset_path("#{session[:locale]}/button_nav_save.gif"), 
-                          alt: t('navigation.come_back_later'), 
-                          title: t('navigation.back_later_title') %>
-          </a>
-          <a href="#" onclick="$('#edit_lsd_decisionscorefactor_<%=@actualAlternative%>').trigger('submit');return false;">
-            <%= image_tag asset_path("#{session[:locale]}/button_nav_next.gif"), 
-                          alt: t('navigation.next'), 
-                          title: t('navigation.next_title') %>
-          </a>
-        </div>
+				<%= render partial: 'shared/nav_buttons', locals: {
+						f: f,
+						to_navigate: lsd_decisions_path,
+						formethod: 'get',
+						redirect_url: lsd_decisionscorefactor_path,
+						back_url: @back_url,
+				} %>
+			</div>
       </div>
       <div class="note_orangesup_back">
         <div class="space"></div>
@@ -54,7 +47,7 @@
           </tr>
           <% temp = ""
           i = 0
-          @lsd_decisionfactor.each do |factor| 
+          @lsd_decisionfactor.each do |factor|
             temp += "|#{factor.id}"
             i += 1
             @poor = @fair = @great = @best = "white"
@@ -82,14 +75,23 @@
               <%= t 'section.Score_Factors.txt_phrase_scores' %>
             </td>
             <td width="244" class="bgscore4">
-              <% ["worst", "poor", "fair", "great", "best"].each_with_index do |level, index| %>
-                <%= image_tag asset_path("medium_#{level == "worst" ? "red" : instance_variable_get("@#{level}")}_star.gif"),
-                              id: "#{level}_#{i}", width: 40, height: 31, 
-                              class: "stars_pointer", 
-                              onclick: "bgpos2(#{index + 1}, this, #{i}, #{factor.id});" %>
-              <% end %>
+            <% ["worst", "poor", "fair", "great", "best"].each_with_index do |level, index| %>
+              <% filled = (index + 1) <= (@factorscores["#{factor.id}"].to_i) ? "red" : "white" %>
+              <% score = index + 1%>
+              <%= image_tag asset_path("medium_#{filled}_star.gif"),
+                            id: "#{level}_#{i}",
+                            width: 40, height: 31,
+                            class: "stars_pointer",
+                            data: {
+                              score: index + 1,
+                              factor_id: factor.id,
+                              index: i,
+                              red_path: asset_path("medium_red_star.gif"),
+                              white_path: asset_path("medium_white_star.gif")
+                            } %>
+            <% end %>
               <br />
-              <%= hidden_field_tag factor.id, @factorscores["#{factor.id}"] %>
+              <%= hidden_field_tag factor.id, @factorscores["#{factor.id}"], id: "score_#{factor.id}" %>
             </td>
             <td align="center" valign="middle" class="whitetextbg quote">
               <div id="opt_factorscore_<%= i %>" class="txt_score_<%= @txt %>">
@@ -129,23 +131,68 @@
 <% end %>
 
 <script type="text/javascript">
-	$(document).ready(function() {
-		if ($.browser.msie) {
-			var wtmsg = "";
-			$('.whitetextbg').each(function(){
-				oldh = parseInt($(this).height());
-				if (oldh > 39) {
-					if ($(this).is('.quote')) {
-						$(this).find('div').css('line-height', '35px');
-					}
-					newh = oldh + 'px';
-				} else 
-					newh = oldh - 10 + 'px' ;
-				$(this).css({height: newh, 'vertical-align': 'middle'});
-			});
-		}
-		$('.background154, .background600, .whitetextbg').corners();
-		$('#endcontent_yellow').corners("bottom 9px");
+document.addEventListener("DOMContentLoaded", function () {
+    window.bgpos2 = function (score, element, index, factorId) {
+        console.log(`bgpos2 executed: score=${score}, factorId=${factorId}, index=${index}`); // Debugging
+
+        // Ensure factorId is correctly fetched
+        if (!factorId) {
+            console.error("Error: Factor ID is undefined.");
+            return;
+        }
+
+        // Find and update the correct hidden input field
+        let hiddenInput = document.getElementById(`score_${factorId}`);
+        if (hiddenInput) {
+            hiddenInput.value = score;
+            console.log(`Updated hidden field #score_${factorId} with value: ${score}`);
+        } else {
+            console.error(`Error: Hidden input #score_${factorId} not found!`);
+        }
+
+        // Update rating text display
+        let ratingText = document.getElementById(`opt_factorscore_${index}`);
+        let levels = ["worst", "poor", "fair", "great", "best"];
+        if (ratingText) {
+            ratingText.textContent = levels[score - 1].charAt(0).toUpperCase() + levels[score - 1].slice(1);
+            ratingText.className = `txt_score_${levels[score - 1]}`;
+        }
+
+        // Change stars dynamically
+        let parentTd = element.closest("td");
+        if (parentTd) {
+            let stars = parentTd.querySelectorAll(".stars_pointer");
+            stars.forEach((star, idx) => {
+                let newSrc = idx < score ? star.dataset.redPath : star.dataset.whitePath;
+                star.src = newSrc;
+            });
+        }
+    };
+
+    // Attach event listeners to stars (ensure factorId is correctly retrieved)
+    document.querySelectorAll(".stars_pointer").forEach((star) => {
+        star.addEventListener("click", function () {
+            let score = parseInt(this.dataset.score, 10);
+            let index = parseInt(this.dataset.index, 10);
+            let factorId = this.getAttribute("data-factor-id"); // Ensure proper retrieval
+
+            if (factorId) {
+                bgpos2(score, this, index, factorId);
+            } else {
+                console.error("Error: Factor ID is undefined for clicked star.");
+            }
+        });
+    });
+
+    // Debugging: Log form data before submission
+    document.querySelector("form").addEventListener("submit", function () {
+        console.log("Form is being submitted. Checking hidden input values...");
+        document.querySelectorAll("input[type=hidden]").forEach(input => {
+            console.log(`${input.name}: ${input.value}`);
+        });
+    });
+
+
 
 		//CODE FOR CHECKLIST TIPS
 		var tipclosed = true;

@@ -1,4 +1,4 @@
-<script src="<%= asset_path('active_content/AC_RunActiveContent.js') %>" type="text/javascript"></script>
+
 <div id="content_yellow3">
   <table class="table-center" cellspacing="0">
     <tr>
@@ -27,7 +27,8 @@
               </div>
             </td>
             <td class="image-cell">
-              <img src="<%= asset_path('animation_simon_says1.gif') %>" alt="Animation" class="responsive-image" />
+              <img id="animation1" src="<%= asset_path('animation_simon_says1.gif') %>" alt="Animation" class="responsive-image" />
+              <img id="animation2" src="<%= asset_path('animation_simon_says2.gif') %>" alt="Animation" class="responsive-image" style="display: none;" />
             </td>
           </tr>
         </table>
@@ -42,29 +43,38 @@
 </div>
 <script type="text/javascript">
   document.addEventListener("DOMContentLoaded", function () {
-    document.getElementById('footer').style.display = 'none';
-    document.getElementById('content_yellow3').style.marginTop = '40px';
-    document.getElementById('menu_left').style.display = 'none';
 
-    if (<%= session[:user_decisionNavigation][11] == 1 %>) {
-      const firstStage = document.querySelector('.first_stage');
-      const secondStage = document.querySelector('.second_stage');
-      const navButtons = document.querySelector('#endcontent_yellow3 .nav_buttons_bottom');
+    const footer = document.getElementById('footer');
+    const content = document.getElementById('content_yellow3');
+    const menu = document.getElementById('menu_left');
 
-      firstStage.style.display = 'block';
-      secondStage.style.display = 'none';
-      navButtons.style.visibility = 'hidden';
+    if (<%= session[:user_decisionNavigation][11].to_i == 1 ? 'true' : 'false' %>) {
 
-      setTimeout(() => {
-        firstStage.style.display = 'none';
-        secondStage.style.display = 'block';
-        navButtons.style.visibility = 'visible';
+        const firstStage = document.querySelector('.first_stage');
+        const secondStage = document.querySelector('.second_stage');
+        const navButtons = document.querySelector('#endcontent_yellow3 .nav_buttons_bottom');
 
-        const animationImage = document.querySelector('img[src*="animation_simon_says1.gif"]');
-        if (animationImage) {
-          animationImage.src = '<%= asset_path('animation_simon_says2.gif') %>';
+        // Select images using a more reliable method
+        const animationImage1 = document.getElementById('animation1');
+        const animationImage2 = document.getElementById('animation2');
+
+        if (firstStage && secondStage && navButtons && animationImage1 && animationImage2) {
+            firstStage.style.display = 'block';
+            secondStage.style.display = 'none';
+            navButtons.style.visibility = 'hidden';
+            animationImage2.style.display = 'none'; // Initially hide second image
+
+            setTimeout(() => {
+                firstStage.style.display = 'none';
+                secondStage.style.display = 'block';
+                navButtons.style.visibility = 'visible';
+
+                // Hide first image and show second image
+                animationImage1.style.display = 'none';
+                animationImage2.style.display = 'block';
+
+            }, 6000);
         }
-      }, 6000);
     }
   });
 </script>

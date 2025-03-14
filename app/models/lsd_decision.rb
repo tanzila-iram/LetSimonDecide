@@ -294,7 +294,7 @@ class LsdDecision < ApplicationRecord
         i = 55
         score_factors.each do |alternative|
           alternative_weight = (alternative.dsf_total.to_f / (totalfactors * (totalfactors + 1) / 2)) / 5 # ponderacion
-          subtotal = (alternative_weight * toolsweights["scores"]) + (i * 0.00000000000001)
+          subtotal = (alternative_weight * toolsweights.fetch("scores", 0.0)) + (i * 0.00000000000001)
 
           total[alternative.lsd_decisionalternatives_id.to_s] += subtotal
           total_s[alternative.lsd_decisionalternatives_id.to_s] = subtotal

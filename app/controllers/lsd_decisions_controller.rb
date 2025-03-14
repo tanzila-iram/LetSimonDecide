@@ -208,82 +208,130 @@ class LsdDecisionsController < ApplicationController
   end
 
   def simonsays
-    # Extracting logic into smaller methods for clarity
-    def valid_connection?(params)
-      params[:disp].present? && params[:disp].strip == "iphone"
+
+    #new jucachap
+    conexion_off = false
+    if !params[:disp].nil? && params[:disp].strip != "" && params[:disp] == "iphone" #validacion correcta para parametros pasados por GET
+
+      conexion_off = true
     end
 
-    def set_decision_details
-      @user_login = session[:user_login]
-      @decisionName = session[:user_decisionName]
-      @decisionId = session[:user_decision]
-      @simonBubbleSays = "simon_says"
-    end
-
-    def handle_connection_off
+    if conexion_off
       @decisionId = params[:dec_id]
-      @alternativeName = nil
-    end
+      temp = false
+    else
+    #end jucachap
 
-    def setup_decision_navigation
-      session[:user_decisionNavigation][11..13] = [ 1, 1, 1 ]
-      if @lsd_decision.lsd_checklist_id != 0
-        hasresources = LsdChecklist.has_resources(@lsd_decision.lsd_checklist_id)
-        if hasresources&.first&.resources == 1
-          session[:user_decisionNavigation][14] = @lsd_decision.lsd_checklist_id
-        end
+    @user_login = session[:user_login]
+    @decisionName = session[:user_decisionName]
+    @decisionId = session[:user_decision]
+    @simonBubbleSays = "simon_says"
+
+    temp = session[:user_decisionNewTools][0]==1 || session[:user_decisionNewTools][1]==1 || session[:user_decisionNewTools][2]==1
+
+    #new jucachap
+    end
+    #end jucachap
+
+    #if ( session[:user_decisionNewTools][0]==1 || session[:user_decisionNewTools][1]==1 || session[:user_decisionNewTools][2]==1 )
+    if( temp )
+        redirect_to edit_lsd_decision_path(@decisionId)
+    else
+      @decisionAlternatives = LsdDecisionalternative.list_all(@decisionId)    # for alternative name
+
+      total = Hash.new
+      name = Hash.new
+      importance_factor = Hash.new
+      total_factor = Hash.new #this hash is not used here but it is necessary
+      actualfactors = LsdDecisionfactor.list_all(@decisionId) #Array.new #this array is not used here but it is necessary
+
+      for alternative in @decisionAlternatives do
+         total["#{alternative.id}"] = 0
+         name["#{alternative.id}"] = alternative.da_name
       end
-      LsdDecision.updateSectionCreated(session[:user_decisionNavigation], @decisionId)
-    end
 
-    def generate_breadcrumbs
-      breadcrumbs = [
-        "<a href=\"#{lsd_decisions_path}\"> #{t 'Breadcrumbs.my_decisions'}</a>",
-        "<a href=\"#{edit_lsd_decision_path(@decisionId)}\">#{t 'Breadcrumbs.decision_profile'} </a>",
-        "<a href=\"#{lsd_decisions_path}/new/tools\"> #{t 'Breadcrumbs.decision_tools'} </a>",
-        "<a href=\"#{edit_lsd_decisionalternative_path(@decisionId)}\">#{t 'Breadcrumbs.decision_alternatives'}</a>"
-      ]
-      breadcrumbs << "<a href=\"#{edit_lsd_decisionfactor_path(@decisionId)}\">#{t 'Breadcrumbs.decision_factors'}</a>" if @hidden_tools["hide_scores"] == 0
-      breadcrumbs << "<a href=\"#{new_lsd_decisionscorefactor_path}\">#{t 'Breadcrumbs.decision_scorefactors'}</a>" if @hidden_tools["hide_scores"] == 0
-      breadcrumbs << "<a href=\"#{new_lsd_decisionmatchgoal_path}\">#{t 'Breadcrumbs.decision_lifematch'}</a>" if @hidden_tools["hide_lifematch"] == 0
-      breadcrumbs << "<a href=\"#{edit_lsd_decisionpointofview_path(@decisionId)}\">#{t 'Breadcrumbs.decision_pointsofview'}</a>" if @hidden_tools["hide_pointofview"] == 0
-      breadcrumbs << "<a href=\"#\">#{t 'Breadcrumbs.decision_simonsays'}</a>"
+      total_scores = Hash.new
+      total_lifematch = Hash.new
+      total_pointofview = Hash.new
 
-      @breadcrumb = breadcrumbs.join(" <img src=\"/images/arrow.gif\" alt=\"..\" width=\"5\" height=\"9\" /> ")
-    end
-
-    def set_tools_and_scores
       @lsd_decision = LsdDecision.decisionresume(@decisionId)
-      @tools = @lsd_decision.d_selectedtools_text.split(",")
-      total, total_factor, actualfactors, importance_factor, total_scores, total_lifematch, total_pointofview = initialize_score_hashes
+      #available tools
+      @tools = @lsd_decision.d_selectedtools_text.split ","
 
       LsdDecision.retrieveTotals(total, total_factor, actualfactors, importance_factor, total_scores, total_lifematch, total_pointofview, name, @decisionId, @tools)
-      LsdDecision.selectBestOption(total, @alternativebestOption)
 
-      alternativeSelected = @alternativebestOption["alternativeSelected"]
-      @alternativeName = alternativeSelected > 0 ? name["#{alternativeSelected}"] : (t "section.My_Decisions.txt_upps_tie")
+      @alternativebestOption = Hash.new
+
+      LsdDecision.selectBestOption(total, @alternativebestOption)
+      alternativeSelected = @alternativebestOption["alternativeSelected"] #@temp[@temp.size-1][0] #get the last sub array key
+      @alternativeName = alternativeSelected > 0 ? name["#{alternativeSelected}"] : (t 'section.My_Decisions.txt_upps_tie')
       alternativesTie = alternativeSelected < 0 ? @alternativebestOption["alternativesTie"] : "foo"
+
+      #update the decision best option
       LsdDecision.updateSelectedAlternative(@decisionId, alternativeSelected, alternativesTie)
       LsdDecision.update_comeback("'lsd_decisions/show/decisionsummary'", @decisionId)
-    end
 
-    # Handle connection-off condition
-    if valid_connection?(params)
-      handle_connection_off
-    else
-      set_decision_details
-      setup_decision_navigation
-      generate_breadcrumbs
-      set_tools_and_scores
-    end
-
-    @selected_simon_says = 1
-
-    respond_to do |format|
-      if valid_connection?(params)
-        format.html { render json: { result: [ { best_alternative_id: alternativeSelected, best_alternative_name: @alternativeName, alternatives_tie: alternativesTie } ], sid: "#{@cod_verify_iphone}-#{params[:sid]}", status: "200" } }
+      #new jucachap
+      if !conexion_off
+      #end jucachap
+        #update to the last menu option
+        for i in 11..13 do
+          session[:user_decisionNavigation][i]=1
+        end
+        if(@lsd_decision.lsd_checklist_id!=0)
+          hasresources = LsdChecklist.has_resources(@lsd_decision.lsd_checklist_id)
+          if !hasresources.nil? && hasresources==1
+            session[:user_decisionNavigation][14]=@lsd_decision.lsd_checklist_id
+          end
+        end
+        LsdDecision.updateSectionCreated(session[:user_decisionNavigation], @decisionId)
+      #new jucachap
       else
-        format.html # simonsays.html.erb
+        LsdDecision.updateSectionCreated([1, 1, 1, 1, 1, 1, 0, 0, 0, 0, 0, 1, 1, 1, 0, nil, nil], @decisionId)
+      end
+      #end jucachap
+
+      @selected_simon_says = 1
+
+      #here is necesary for breadcrumbs
+      #verify if life profile has data for using the life match tool
+      @hidden_tools = Hash.new
+      LsdDecision.hide_tools(@decisionId, @hidden_tools)
+
+      @breadcrumb = "<a href=\""+lsd_decisions_path+"\"> #{t 'Breadcrumbs.my_decisions'}</a> <img src=\"/images/arrow.gif\" alt=\"..\" width=\"5\" height=\"9\" />
+      <a href=\""+edit_lsd_decision_path(@decisionId)+"\">#{t 'Breadcrumbs.decision_profile'} </a> <img src=\"/images/arrow.gif\" alt=\"..\" width=\"5\" height=\"9\" />
+      <a href=\""+lsd_decisions_path+"/new/tools\"> #{t 'Breadcrumbs.decision_tools'} </a> <img src=\"/images/arrow.gif\" alt=\"..\" width=\"5\" height=\"9\" />
+      <a href=\""+edit_lsd_decisionalternative_path(@decisionId)+"\">#{t 'Breadcrumbs.decision_alternatives'}</a>"
+      if(@hidden_tools["hide_scores"]==0)
+        @breadcrumb = @breadcrumb+" <img src=\"/images/arrow.gif\" alt=\"..\" width=\"5\" height=\"9\" /><a href=\""+edit_lsd_decisionfactor_path(@decisionId)+"\">#{t 'Breadcrumbs.decision_factors'}</a>"
+      end
+      if(@hidden_tools["hide_scores"]==0)
+        @breadcrumb = @breadcrumb+" <img src=\"/images/arrow.gif\" alt=\"..\" width=\"5\" height=\"9\" /><a href=\""+new_lsd_decisionscorefactor_path+"\">#{t 'Breadcrumbs.decision_scorefactors'}</a>"
+      end
+      if(@hidden_tools["hide_lifematch"]==0)
+        @breadcrumb = @breadcrumb+" <img src=\"/images/arrow.gif\" alt=\"..\" width=\"5\" height=\"9\" /><a href=\""+new_lsd_decisionmatchgoal_path+"\">#{t 'Breadcrumbs.decision_lifematch'}</a>"
+      end
+      if(@hidden_tools["hide_pointofview"]==0)
+        @breadcrumb = @breadcrumb+" <img src=\"/images/arrow.gif\" alt=\"..\" width=\"5\" height=\"9\" /><a href=\""+edit_lsd_decisionpointofview_path(@decisionId)+"\">#{t 'Breadcrumbs.decision_pointsofview'}</a>"
+      end
+      @breadcrumb = @breadcrumb+" <img src=\"/images/arrow.gif\" alt=\"..\" width=\"5\" height=\"9\" /><a href=\"#\">#{t 'Breadcrumbs.decision_simonsays'}</a>"
+
+
+      respond_to do |format|
+        #new jucachap
+        if !conexion_off
+        #end jucachap
+          format.html # simonsays.html.erb
+        #new jucachap
+        else
+          if alternativesTie != "foo"
+            @alternatives_tie = ", \"alternatives_tie\" : \"#{alternativesTie}\""
+          else
+            @alternatives_tie = ""
+          end
+          format.html { render :text => "{\"result\" : [ { \"best_alternative_id\" : \"#{alternativeSelected}\", \"best_alternative_name\" : \"#{@alternativeName}\"#{@alternatives_tie} } ], \"sid\" : \"#{@cod_verify_iphone}-#{params[:sid]}\", \"status\" : \"200\" }" }
+        end
+        #end jucachap
       end
     end
   end
