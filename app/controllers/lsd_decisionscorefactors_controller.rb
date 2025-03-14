@@ -205,8 +205,8 @@ class LsdDecisionscorefactorsController < ApplicationController
 
   def handle_redirect_on_web_update(format)
     @alternative_index = @alternativesArray.index(params[:id])
-    if @alternativesArray.size - 1 == @alternative_index
-      format.html { redirect_to lsd_decisionscorefactors_path }
+    if LsdDecisionscorefactor.count_records(session[:user_decision]) < @alternativesArray.size
+      format.html { redirect_to new_lsd_decisionscorefactor_path }
     else
       format.html { redirect_to edit_lsd_decisionscorefactor_path(@alternativesArray[@alternative_index + 1]) }
     end
