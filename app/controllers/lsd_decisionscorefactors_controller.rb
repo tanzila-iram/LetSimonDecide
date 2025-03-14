@@ -205,10 +205,22 @@ class LsdDecisionscorefactorsController < ApplicationController
 
   def handle_redirect_on_web_update(format)
     @alternative_index = @alternativesArray.index(params[:id])
-    if LsdDecisionscorefactor.count_records(session[:user_decision]) < @alternativesArray.size
-      format.html { redirect_to new_lsd_decisionscorefactor_path }
+    if @alternativesArray.size - 1 == @alternative_index
+      #The user update the score factor. thus he can navegate for all links availables - 01-28-2009
+      if(session[:factorflag]==1)
+        session[:factorflag]=0 #0:enable the summary
+        LsdDecision.updateFactorFlag(session[:user_decision], 0)
+      end
+
+      handle_tools_and_redirect(format)
+
     else
-      format.html { redirect_to edit_lsd_decisionscorefactor_path(@alternativesArray[@alternative_index + 1]) }
+      #check if scorefactors has all alternatives matched 
+      if(LsdDecisionscorefactor.count_records(session[:user_decision]) < @alternativesArray.size)
+        format.html { redirect_to new_lsd_decisionscorefactor_path  }
+      else
+        format.html { redirect_to lsd_decisionscorefactors_path+"/"+@alternativesArray[@alternative_index+1].to_s+"/edit"  }
+      end  
     end
   end
 
@@ -303,7 +315,7 @@ class LsdDecisionscorefactorsController < ApplicationController
     if @hidden_tools["hide_pointofview"] == 0
       redirect_to_pointofview_or_complete_page(format)
     else
-      format.html { redirect_to lsd_decisions_path("/show/simonsays") }
+      format.html { redirect_to  show_simonsays_lsd_decisions_path }
     end
   end
 
