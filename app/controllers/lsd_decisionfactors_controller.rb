@@ -47,7 +47,7 @@ class LsdDecisionfactorsController < ApplicationController
 
       @lsd_decisionfactor = LsdDecisionfactor.new
       @user_login = session[:user_login]
-      @decisionName = session[:user_decisionName]
+      @decision_name = session[:user_decisionName]
       @decisionId = session[:user_decision]
 
       @simonBubbleSays = "factors_new"
@@ -188,11 +188,19 @@ class LsdDecisionfactorsController < ApplicationController
   # POST /lsd_decisionfactors.xml
   def create
     @user_decision = session[:user_decision]
-    lsd_decisionfactor_params[:df_names].each_with_index do |(key, value), index|
+    factor_names = lsd_decisionfactor_params[:df_names].reject(&:blank?)
+
+    if factor_names.empty?
+      flash[:alert] = "Please add at least 1 factor."
+      redirect_back(fallback_location: new_lsd_decisionfactor_path) and return
+    end
+
+    lsd_decisionfactor_params[:df_names].each_with_index do |key, index|
       next if key.blank?
+
       factor = LsdDecisionfactor.create(
-          lsd_decisions_id: @user_decision,
-          lsd_decisionfactorlist_id: lsd_decisionfactor_params[:factor_lists][index],
+        lsd_decisions_id: @user_decision,
+        lsd_decisionfactorlist_id: lsd_decisionfactor_params[:factor_lists][index],
         df_name: key
       )
       factor.save!
@@ -210,76 +218,86 @@ class LsdDecisionfactorsController < ApplicationController
   # PUT /lsd_decisionfactors/1
   # PUT /lsd_decisionfactors/1.xml
   def update
-    if(params[:importance].nil?) #come from update factors form
-      # Fetch existing alternatives from the database
-    existing_factors = LsdDecisionfactor.list_all(session[:user_decision]).index_by(&:id)
+    if params[:importance].nil? # come from update factors form
+      # Fetch existing factors from the database
+      existing_factors = LsdDecisionfactor.list_all(session[:user_decision]).index_by(&:id)
 
-    # Extract submitted params
-    factor_ids = params[:lsd_decisionfactor][:factor_ids] || []
-    factor_names = params[:lsd_decisionfactor][:df_names] || []
+      # Extract submitted params
+      factor_ids = params[:lsd_decisionfactor][:factor_ids] || []
+      factor_names = params[:lsd_decisionfactor][:df_names] || []
 
-    added_factors = []
-    updated_factors = []
-    removed_factors = existing_factors.dup
-
-    factor_ids.each_with_index do |alt_id, index|
-      alt_name = factor_names[index].strip
-      #  Skip empty factor names
-      next if alt_name.blank?
-
-      if alt_id.present? && alt_id.to_i > 0
-        alt_id = alt_id.to_i
-        if existing_factors.key?(alt_id)
-          factor = existing_factors[alt_id]
-
-          if factor.df_name != alt_name
-            # The name has changed, update it
-            updated_factors << { old: factor.df_name, new_name: alt_name }
-            factor.update(df_name: alt_name)
-          end
-
-          # Keep track of processed factors so they are not removed
-          removed_factors.delete(alt_id)
-        end
-      else
-        # This is a new factor (no ID provided)
-        added_factors << alt_name
-        LsdDecisionfactor.create(lsd_decisions_id: params[:id], df_name: alt_name, lsd_decisionfactorlist_id: 0)
+      # Check if all submitted factors are blank
+      if factor_names.all?(&:blank?)
+        flash[:alert] = "You must have at least one factor. No changes were made."
+        redirect_to edit_lsd_decisionfactor_path(session[:user_decision]) and return
       end
-    end
 
-    # Remove factors that were not included in the params
-    removed_factors.each_value(&:destroy) if removed_factors.present?
+      added_factors = []
+      updated_factors = []
+      removed_factors = existing_factors.dup
 
+      factor_ids.each_with_index do |alt_id, index|
+        alt_name = factor_names[index].strip
+        # Skip empty factor names
+        next if alt_name.blank?
 
-     if params[:comeback].to_s == "1"
+        if alt_id.present? && alt_id.to_i > 0
+          alt_id = alt_id.to_i
+          if existing_factors.key?(alt_id)
+            factor = existing_factors[alt_id]
+
+            if factor.df_name != alt_name
+              # The name has changed, update it
+              updated_factors << { old: factor.df_name, new_name: alt_name }
+              factor.update(df_name: alt_name)
+            end
+
+            # Keep track of processed factors so they are not removed
+            removed_factors.delete(alt_id)
+          end
+        else
+          # This is a new factor (no ID provided)
+          added_factors << alt_name
+          LsdDecisionfactor.create(lsd_decisions_id: params[:id], df_name: alt_name, lsd_decisionfactorlist_id: 0)
+        end
+      end
+
+      # Prevent removing all factors
+      if removed_factors.size == existing_factors.size && added_factors.empty?
+        flash[:alert] = "You must have at least one factor. No changes were made."
+        redirect_to edit_lsd_decisionfactor_path(session[:user_decision]) and return
+      end
+
+      # Remove factors that were not included in the params
+      removed_factors.each_value(&:destroy) if removed_factors.present?
+
+      if params[:comeback].to_s == "1"
         LsdDecision.update_comeback("'lsd_decisionfactors'", session[:user_decision])
         redirect_to lsd_decisions_path
-     else # come back to the next step
-       LsdDecision.update_comeback("'lsd_decisionfactors/new/importance'", session[:user_decision])
-       redirect_to lsd_decisionfactors_path+"/new/importance"
-     end
+      else # come back to the next step
+        LsdDecision.update_comeback("'lsd_decisionfactors/new/importance'", session[:user_decision])
+        redirect_to lsd_decisionfactors_path + "/new/importance"
+      end
     else # came from factor importance level page
-
       importance = params[:importance].to_i
-        factors = params[:factors].split "|"
-        for i in 1..params[:importance].to_i do
-          LsdDecisionfactor.updateimportance(factors[i-1], importance)
-          importance = importance-1
-        end
-        if session[:user_decisionNavigation][5]==1# factor scores already in use
-          # LsdDecisionscorefactor.resetFactorsScores(session[:user_decision])
-          LsdDecision.updateFactorFlag(session[:user_decision], 1)
-          session[:factorflag]=1 # 1: summary disable
-          flash[:reviewscorefactors]=1 # alert for user to reviewing the score factors
-        end
+      factors = params[:factors].split "|"
+      for i in 1..params[:importance].to_i do
+        LsdDecisionfactor.updateimportance(factors[i - 1], importance)
+        importance = importance - 1
+      end
+      if session[:user_decisionNavigation][5] == 1 # factor scores already in use
+        # LsdDecisionscorefactor.resetFactorsScores(session[:user_decision])
+        LsdDecision.updateFactorFlag(session[:user_decision], 1)
+        session[:factorflag] = 1 # 1: summary disable
+        flash[:reviewscorefactors] = 1 # alert for user to reviewing the score factors
+      end
 
       LsdDecision.update_comeback("'lsd_decisionfactors/new/importance'", session[:user_decision])
       if params[:comeback].to_s == "1"
         redirect_to lsd_decisions_path
       else # come back to the next step
-        if LsdDecisionscorefactor.count_records(session[:user_decision])>0
-          @lsd_decisionscorefactor = LsdDecisionscorefactor.list_all(session[:user_decision])
+        if LsdDecisionscorefactor.count_records(session[:user_decision]) > 0
+          @lsd_decisionscorefactor = LsdDecisionscorefactor.listAll(session[:user_decision])
           redirect_to edit_lsd_decisionscorefactor_path(@lsd_decisionscorefactor[0][:lsd_decisionalternatives_id])
         else
           redirect_to new_lsd_decisionscorefactor_path
