@@ -32,7 +32,7 @@ Rails.application.configure do
 
   # Log everything (similar to production), but keep it more verbose for debugging.
   config.log_level = :debug
-  config.log_tags = [:request_id]
+  config.log_tags = [ :request_id ]
   config.logger = ActiveSupport::TaggedLogging.logger(STDOUT)
 
   # Prevent health checks from clogging up the logs.
@@ -40,16 +40,16 @@ Rails.application.configure do
 
   config.action_mailer.delivery_method = :smtp
   config.action_mailer.smtp_settings = {
-    address: ENV.fetch('SMTP_ADDRESS', 'smtp.sendgrid.net'),
-    port: Rails.env.development? ? ENV.fetch('SENDGRID_TLS_PORT', 587) : ENV.fetch('SENDGRID_SSL_PORT', 465),
-    domain: ENV.fetch('DOMAIN_NAME', 'example.com'),
+    address: ENV.fetch("SMTP_ADDRESS", "smtp.sendgrid.net"),
+    port: Rails.env.development? ? ENV.fetch("SENDGRID_TLS_PORT", 587) : ENV.fetch("SENDGRID_SSL_PORT", 465),
+    domain: ENV.fetch("DOMAIN_NAME", "example.com"),
     authentication: :plain,
-    user_name: ENV['SENDGRID_USERNAME'],
-    password: ENV['SENDGRID_PASSWORD'],
+    user_name: ENV["SENDGRID_USERNAME"],
+    password: ENV["SENDGRID_PASSWORD"],
     enable_starttls_auto: true
   }
   ActionMailer::Base.default content_type: "text/html"
-  config.action_mailer.default_url_options = { host: 'localhost', port: 3000 }
+  config.action_mailer.default_url_options = { host: "localhost", port: 3000 }
 
   # config.action_mailer.delivery_method = :letter_opener
   # config.action_mailer.perform_deliveries = true
@@ -92,7 +92,7 @@ Rails.application.configure do
 
   # Raise error when a before_action's only/except options reference missing actions.
   config.action_controller.raise_on_missing_callback_actions = true
-
+  config.simonURL = "https://staging.letsimondecide.com/"
   config.hosts = [
     "#{ENV['DOMAIN_NAME']}",     # Allow requests from example.com
     /.*\.letsimondecide\.com/ # Allow requests from subdomains like `www.example.com`

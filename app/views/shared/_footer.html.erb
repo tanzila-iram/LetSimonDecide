@@ -18,7 +18,7 @@
     <ul class="list">
       <li class="title-list"><%=t 'topbar.community' %></li>
       <li><%= link_to t('topbar.help_others'), controller: 'pages', action: 'helpothers' %></li>
-      <li><%= link_to t('topbar.forum'), "#{t('Emailer.simonURL')}blog" %></li>
+      <li><%= link_to t('topbar.forum'), "#{Rails.configuration.simonURL}blog" %></li>
       <li><%= link_to t('topbar.poll'), controller: 'pages', action: 'simonspoll' %></li>
       <li><%= link_to t('topbar.testimonials'), controller: 'pages', action: 'othersimonities' %></li>
     </ul>
