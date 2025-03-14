@@ -98,6 +98,7 @@ Rails.application.routes.draw do
   get "/decision-making-tools/rules", to: "pages#simonrules"
   get "/decision-tools/features", to: "pages#features"
   get "/decision-media-coverage/press", to: "pages#press"
+  get "/blog", to: "pages#blog"
 
   # Catch-all route
   get ":controller(/:action(/:id))"
