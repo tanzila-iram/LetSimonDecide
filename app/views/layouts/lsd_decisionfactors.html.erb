@@ -71,6 +71,20 @@
   </div>
 
 <div id="content_internal" style="background-image: url('<%= asset_path("bg-content.jpg") %>')">
+  <% if flash[:alert] %>
+    <div style="width: 50%;
+      float:right;
+      margin: 5px auto; /* Centers horizontally */
+      background-color: #f8d7da;
+      color: #c80b1c;
+      border: 1px solid #f5c6cb;
+      padding: 5px;
+      text-align: center;
+      border-radius:5px;
+      ">
+        <%= flash[:alert] %>
+    </div>
+  <% end %>
   <div id="menu_left_plus_externalresources">
     <div id="menu_left" style="background-image: url('<%= asset_path("left-menu-sup.gif") %>')">
       <p class="title_menuleft"><%=t 'section.where_you_are' %></p>
