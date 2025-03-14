@@ -5,14 +5,14 @@ $(document).ready(function() {
 });
 //-->
 </script>
-
+  <%= render 'shared/sidebar_right' %>
 <div id="content_home_left">
   <div id="content_green">
-    <div id="upcontent_green">
+    <div id="upcontent_green" style="background-image: url('<%= asset_path("top-green.jpg") %>')">
         Simon's Blog is Coming Soon...
     </div>
     <div class="space"></div>
-    <div class="note_green">
+    <div class="note_green" style="border-radius: 10px;">
       <table style="width: 690px; border: 0; padding: 0;" cellpadding="0" cellspacing="5">
         <tr>
           <td style="width: 690px;"><br /></td>
@@ -22,13 +22,11 @@ $(document).ready(function() {
         </tr>
       </table>
     </div>
-    <div class="note_inf_green">
-      <%= image_tag(asset_path('down-green.jpg'), alt: '..', style: 'width: 720px; height: 10px;') %>
-    </div>
+   
     <div class="space"></div>
   </div>
 
-  <div id="endcontent_yellow_pages">
+  <div id="endcontent_yellow_pages" style="background-color:#80ae11; height:11px;">
     <%= image_tag(asset_path('foot-green.gif'), alt: '..', style: 'width: auto; height: auto;') %>
   </div>
 </div>
