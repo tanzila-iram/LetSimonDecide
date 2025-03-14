@@ -47,17 +47,17 @@ Rails.application.configure do
 
   config.action_mailer.delivery_method = :smtp
   config.action_mailer.smtp_settings = {
-    address: ENV.fetch('SMTP_ADDRESS', 'smtp.sendgrid.net'),
-    port: Rails.env.development? ? ENV.fetch('SENDGRID_TLS_PORT', 587) : ENV.fetch('SENDGRID_SSL_PORT', 465),
-    domain: ENV.fetch('DOMAIN_NAME', 'example.com'),
+    address: ENV.fetch("SMTP_ADDRESS", "smtp.sendgrid.net"),
+    port: Rails.env.development? ? ENV.fetch("SENDGRID_TLS_PORT", 587) : ENV.fetch("SENDGRID_SSL_PORT", 465),
+    domain: ENV.fetch("DOMAIN_NAME", "example.com"),
     authentication: :plain,
-    user_name: ENV['SENDGRID_USERNAME'],
-    password: ENV['SENDGRID_PASSWORD'],
+    user_name: ENV["SENDGRID_USERNAME"],
+    password: ENV["SENDGRID_PASSWORD"],
     enable_starttls_auto: true
   }
   config.action_mailer.raise_delivery_errors = true
   ActionMailer::Base.default content_type: "text/html"
-  config.action_mailer.default_url_options = { host: 'localhost', port: 3000 }
+  config.action_mailer.default_url_options = { host: "localhost", port: 3000 }
 
   # Don't log any deprecations.
   config.active_support.report_deprecations = false
@@ -94,6 +94,7 @@ Rails.application.configure do
 
   # Only use :id for inspections in production.
   config.active_record.attributes_for_inspect = [ :id ]
+  config.simonURL = "https://www.letsimondecide.com/"
 
   # Enable DNS rebinding protection and other `Host` header attacks.
   # config.hosts = [
