@@ -39,20 +39,22 @@ class LsdFavoriteactivitiesController < ApplicationController
 
   # GET /lsd_favoriteactivities/new/importance
   def importance
-    @lsd_favoriteactivity = LsdFavoriteactivity.find_by_lsd_users_id(session[:user_id])
+    @lsd_favoriteactivityData = LsdFavoriteactivity.where(lsd_users_id: session[:user_id])
     @lsd_favoriteactivityData = LsdFavoriteactivity.list_all(session[:user_id])
 
-    @user_login = session[:user_login]
-    @locale = session[:locale]
-    @total_activities=@lsd_favoriteactivityData.size
+    # Ensure @lsd_favoriteactivityData is not nil or empty before proceeding
+    if @lsd_favoriteactivityData.blank?
+      flash[:alert] = "No favorite activities found. Please add at least one."
+      redirect_to new_lsd_favoriteactivity_path and return
+    end
 
+    @total_activities = @lsd_favoriteactivityData.size
     @activityList = @lsd_favoriteactivityData[0][:id].to_s
     for i in 1 .. @total_activities-1 do
         @activityList = @activityList + "|" + @lsd_favoriteactivityData[i][:id].to_s
     end
-
-    @jQuery = "edit_lsd_favoriteactivity_#{@lsd_favoriteactivity[:id]}"
-    @back = edit_lsd_favoriteactivity_path(session[:user_id])
+    # Ensure @lsd_favoriteactivity is set for form_with
+    @lsd_favoriteactivity = @lsd_favoriteactivityData.first || LsdFavoriteactivity.new
   end
 
   # POST /lsd_favoriteactivities
@@ -110,8 +112,9 @@ class LsdFavoriteactivitiesController < ApplicationController
       @actual_activities = params[:activities].to_s.split("|")
       @actual_activities.delete("") # Remove empty strings
 
-      if Array(lsd_favoriteactivity_params[:fa_name]).all?(&:blank?)
-        flash[:alert] = "Please add at least one Favoriteactivity."
+      # Check if there are any activities selected
+      if  @actual_activities.all?(&:blank?)
+        flash[:alert] = "Please add at least one favorite activity."
         redirect_to edit_lsd_favoriteactivity_path and return
       end
 
@@ -132,7 +135,6 @@ class LsdFavoriteactivitiesController < ApplicationController
       # Create new activities if there are fewer than 6
       (1..6).each do |i|
         if params[:"activity#{i}"]&.strip != ""
-          # Check if the activity already exists
           unless @actual_activities.any? { |id| params[:"activity#{i}"] == LsdFavoriteactivity.find_by(id: id)&.fa_name }
             @lsd_fa = LsdFavoriteactivity.new(lsd_favoriteactivity_params)
             @lsd_fa.lsd_users_id = session[:user_id]
