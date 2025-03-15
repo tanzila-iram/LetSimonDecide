@@ -1,5 +1,6 @@
 class LsdCurrentsituationsController < ApplicationController
   before_action :verify_user
+    protect_from_forgery except: [ :create, :update, :destroy ]
 
   # GET /lsd_currentsituations
   def index
@@ -41,6 +42,11 @@ class LsdCurrentsituationsController < ApplicationController
       currentsituation_params.merge(lsd_users_id: session[:user_id], cs_importancelevel: 1)
     )
 
+    if Array(currentsituation_params[:cs_currentsituation]).all?(&:blank?)
+      flash[:alert] = "Please add at least one Situation."
+      redirect_to new_lsd_currentsituation_path and return
+    end
+
     create_additional_situations if params[:new_from_edit].blank?
 
     respond_to do |format|
@@ -64,6 +70,12 @@ class LsdCurrentsituationsController < ApplicationController
   def update
     @actual_situations = params[:actual_situations].split("|") # _|id|id|...
     @actual_situations.delete_at(0) # Remove the first empty element
+
+  # Check if all updated situations are blank
+  if @actual_situations.all? { |situation_id| params[:"lsd_currentsituation_#{situation_id}"].strip.blank? }
+    flash[:alert] = "Please add at least one Situation."
+    redirect_to edit_lsd_currentsituation_path and return
+  end
 
     # Update existing situations
     importance = 1
