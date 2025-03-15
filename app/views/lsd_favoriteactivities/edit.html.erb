@@ -1,4 +1,4 @@
-<%= form_with url: lsd_favoriteactivities_path + "/" + session[:user_id].to_s, method: :put, class: "edit_lsd_favoriteactivity", id: "edit_lsd_favoriteactivity_#{session[:user_id]}" do |f| %>
+<%= form_with url: lsd_favoriteactivities_path + "/" + session[:user_id].to_s, method: :put, class: "edit_lsd_favoriteactivity", id: "edit_lsd_favoriteactivity_#{session[:user_id]}", data:{turbo: false} do |f| %>
   <%= hidden_field_tag :comeback, "0" %>
   <div id="content_none">
     <div id="upcontent_orange2" style="background-image: url('<%= asset_path("top-orange3.jpg") %>')">
