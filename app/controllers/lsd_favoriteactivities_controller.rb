@@ -60,6 +60,11 @@ class LsdFavoriteactivitiesController < ApplicationController
     params[:lsd_favoriteactivity][:lsd_users_id] = session[:user_id] # user related id
     importance = 6
 
+    if Array(lsd_favoriteactivity_params[:fa_name]).all?(&:blank?)
+      flash[:alert] = "Please add at least one Favoriteactivity."
+      redirect_to new_lsd_favoriteactivity_path and return
+    end
+
     if params[:lsd_favoriteactivity][:fa_name].strip != ""
       params[:lsd_favoriteactivity][:fa_importance] = importance
       @lsd_favoriteactivity = LsdFavoriteactivity.new(lsd_favoriteactivity_params)
@@ -104,6 +109,11 @@ class LsdFavoriteactivitiesController < ApplicationController
       # Split the activities parameter into an array of IDs
       @actual_activities = params[:activities].to_s.split("|")
       @actual_activities.delete("") # Remove empty strings
+
+      if Array(lsd_favoriteactivity_params[:fa_name]).all?(&:blank?)
+        flash[:alert] = "Please add at least one Favoriteactivity."
+        redirect_to edit_lsd_favoriteactivity_path and return
+      end
 
       # Update existing activities with the correct importance based on their order
       @actual_activities.each_with_index do |activity_id, index|
