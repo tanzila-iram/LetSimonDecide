@@ -7,14 +7,14 @@
 	var curvalue = "";
 </script>
 
-<%= form_with model: @lsd_goal, local: true do |f| %>
+<%= form_with model: @lsd_goal, local: true, data: { turbo: false } do |f| %>
   <%= hidden_field_tag :count_goals, @count_goals %>
   <%= hidden_field_tag :comeback, "0" %>
   
   <div id="content_none" >
     <div id="upcontent_orange2" style="background-image: url('<%= asset_path("top-orange3.jpg") %>')">
       <div class="nav_title"><%= t 'section.Goals.title_your_goals' %></div>
-       <div class="nav_buttons" style="display: flex; gap: 0; align-items: center;">
+        <div class="nav_buttons" style="display: flex; gap: 0; align-items: center;">
         <%= link_to image_tag("#{session[:locale]}/button_nav_back.gif", alt: t('navigation.back'), title: t('navigation.back_title')), new_lsd_goal_path, style: "display: inline-block; margin: 0; padding: 0; border: none;" %>
         <%= f.submit 'Save',
           name: 'commit',
