@@ -54,10 +54,25 @@ class LsdGoalsController < ApplicationController
 
   # POST /lsd_goals
   def create
-    # Ensure user_id is set
     puts "Received params: #{params.inspect}"
-    goal_params = lsd_goal_params.merge(lsd_users_id: session[:user_id], g_importance: params[:g_importance].presence || 1)
+
+    # Ensure user_id is set
+    goal_params = lsd_goal_params.merge(
+      lsd_users_id: session[:user_id],
+      g_importance: params[:g_importance].presence || 1
+    )
+
     puts "Received params: #{goal_params}"
+
+    # Check if at least one goal is provided
+    has_goal = params[:user_goal1].present? ||
+               (2..6).any? { |num| params["user_goal#{num}"].present? }
+
+    unless has_goal
+      flash[:alert] = "Please add at least 1 Goal"
+      redirect_to new_lsd_goal_path and return
+    end
+
     @lsd_goal = LsdGoal.new(goal_params)
     additional_goals = []
 
@@ -67,7 +82,7 @@ class LsdGoalsController < ApplicationController
         progress_key = "user_goal_progress#{num}"
 
         if params[goal_key].present?
-          puts "Creating additional goal with://////////// #{params[goal_key]}, Progress: #{params[progress_key]}"
+          puts "Creating additional goal with: #{params[goal_key]}, Progress: #{params[progress_key]}"
           additional_goals << LsdGoal.new(goal_params.merge(
             g_goals: params[goal_key],
             g_goalprogress: params[progress_key],
@@ -99,6 +114,7 @@ class LsdGoalsController < ApplicationController
     if params[:actual_goals].present?
       @actual_goals = params[:actual_goals].split("|").reject(&:blank?)
 
+      has_valid_goal = false
       # Update existing goals
       @actual_goals.each do |goal_id|
         @lsd_goal = LsdGoal.find_by(id: goal_id)
@@ -109,6 +125,7 @@ class LsdGoalsController < ApplicationController
           @lsd_goal.destroy
           LsdDecision.closeDecision(session[:user_id])
         else
+          has_valid_goal = true
           @lsd_goal.update!(
             g_goals: goal_value,
             g_goalprogress: params[:"user_goal_progress_#{goal_id}"]
@@ -122,6 +139,7 @@ class LsdGoalsController < ApplicationController
       goal_value = params[:"new_lsd_goal_#{i}"]&.strip
       next if goal_value.blank?
 
+      has_valid_goal = true
       @lsd_g = LsdGoal.new(lsd_goal_params)
       @lsd_g.assign_attributes(
         lsd_users_id: session[:user_id],
@@ -130,6 +148,12 @@ class LsdGoalsController < ApplicationController
         g_importance: i
       )
       @lsd_g.save!
+    end
+
+    # Show an alert if no valid goal exists
+    unless has_valid_goal
+      flash[:alert] = "Please add at least 1 Goal before updating"
+      redirect_to edit_lsd_goal_path and return
     end
 
     LsdDecision.closeDecision(session[:user_id])
