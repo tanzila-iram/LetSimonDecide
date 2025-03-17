@@ -240,7 +240,7 @@ class LsdDecisionalternativesController < ApplicationController
       else
         if @hidden_tools["hide_lifematch"] == 0 # life match tool enabled
           if LsdDecisionmatchgoal.count_records(session[:user_decision]) > 0
-            matchgoals = LsdDecisionmatchgoal.listAll(session[:user_decision])
+            matchgoals = LsdDecisionmatchgoal.list_all(session[:user_decision])
             redirect_to edit_lsd_decisionmatchgoal_path(matchgoals[0][:lsd_goals_id])
           else
             LsdDecision.update_comeback("'lsd_decisionmatchgoals'", session[:user_decision])
