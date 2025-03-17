@@ -339,15 +339,268 @@ class LsdDecisionsController < ApplicationController
 
   # GET /lsd_decisions/show/decisionsummary
   def decisionsummary
-    if web? && decision_new_tools_available?
-      redirect_to edit_lsd_decision_path(@decision_id)
+
+    if !params[:disp].nil? && params[:disp].strip != "" && params[:disp] == "iphone" #validacion correcta para parametros pasados por GET
+      web = 0
+      params[:web] = 0
+      #@request.accept = "application/json"
+      @user_login = ""
+      @decisionId = params[:dec_id]
+      @user_public_name = ""
+      @simonBubbleSays = ""
+      locale = "en-US"
     else
-      load_decision_summary
-      prepare_resources_and_comments
-      prepare_likes
-      set_breadcrumb
+      web = 1
+      params[:web] = 1
+      @user_login = session[:user_login]
+      @decisionId = session[:user_decision]
+      @user_public_name = session[:user_publicname]
+      @simonBubbleSays = "summary_analytics"
+      locale = session[:locale]
     end
+
+    if web == 1 && (session[:user_decisionNewTools][0]==1 || session[:user_decisionNewTools][1]==1 || session[:user_decisionNewTools][2]==1 )
+      redirect_to edit_lsd_decision_path(@decisionId)
+    else
+      @lsd_decision = LsdDecision.decisionresume(@decisionId)
+      @alternatives = LsdDecisionalternative.list_all(@decisionId)
+      @factors = LsdDecisionfactor.list_all(@decisionId)
+      @lsd_personality = LsdPersonalitytype.getresume_record(session[:user_id]) if web == 1
+      @lsd_decisionstyle = LsdDecisionstyle.getdecisionstyle(session[:user_id]) if web == 1
+
+      temp = @lsd_decision.d_creationdate.strftime("%Y-%m-%d %H:%M:%S").split(" ")
+      temp2 = temp[0].split("-")
+      monthtemp = I18n.t('date.month_names')
+
+
+      if(locale=="en-US")
+        case temp2[2].to_s
+           when "01" then  dateday="st"
+           when "02" then  dateday="nd"
+           when "03" then  dateday="rd"
+           else
+              dateday="th"
+        end
+        @decisionCreateDate = monthtemp[temp2[1].to_i].to_s+" "+temp2[2].to_s+"#{dateday} - "+temp2[0].to_s
+      else
+        @decisionCreateDate = monthtemp[temp2[1].to_i].to_s+" "+temp2[2].to_s+" - "+temp2[0].to_s
+      end
+      @total = Hash.new
+      @name = Hash.new
+      @factorsSort = Hash.new
+      @name_factor = Hash.new
+      @importance_factor = Hash.new
+      @factorsScore = Hash.new
+      @lifematch = Hash.new
+      @pointsofView = Hash.new
+      #do alternatives hash table
+      for alternative in @alternatives do
+        @total["#{alternative.id}"] = 0
+        @name["#{alternative.id}"] = alternative.da_name
+      end
+
+      #do factors hash table / for score factors graph
+        actualfactors = Array.new #contains the factor id list
+        i=0
+        for factor in @factors do
+          @factorsSort["#{factor.id}"] = 0
+          @name_factor["#{factor.id}"] = factor.df_name
+          @importance_factor["#{factor.id}"] = factor.df_importance
+          actualfactors[i] = factor.id
+          i = i+1
+        end
+
+      #verify which tools ara available
+      @hidden_tools = Hash.new
+      #inicialize hide value
+      @hidden_tools["hide_scores"] = 1
+      @hidden_tools["hide_lifematch"] = 1
+      @hidden_tools["hide_pointofview"] = 1
+
+      #available tools
+      @tools = @lsd_decision.d_selectedtools_text.split ","
+
+#      @bestalternative = @lsd_decision.d_bestoption > 0 ? @name["#{@lsd_decision.d_bestoption}"] : "<span class=\"bold\">"+(t 'section.My_Decisions.txt_upps_tie')+"</span>"
+
+      LsdDecision.retrieveTotals(@total, @factorsSort, actualfactors, @importance_factor, @factorsScore, @lifematch, @pointsofView, @name, @decisionId, @tools)
+
+      #sort all scores
+      @min_to_max = @total.sort_by {|k,v| v} #sort the hash min to max
+
+      #best option higher than the next best option
+      @percentaje= @min_to_max[@min_to_max.size-1][1]==0 ? 0 : @min_to_max[@min_to_max.size-2][1]==0 ? 100 : (((@min_to_max[@min_to_max.size-1][1].to_f/@min_to_max[@min_to_max.size-2][1].to_f)-1.to_f)*100.to_f)
+      #for relative percentage bar graph
+      @dividedby = @min_to_max[@min_to_max.size-1][1]==0 ? 1 : @min_to_max[@min_to_max.size-1][1]
+      @max_bar_size = 80
+      @max_bar_size_new = @min_to_max[@min_to_max.size-1][1]>80 ? @max_bar_size : @min_to_max[@min_to_max.size-1][1]
+
+      #calculate score totals for summary
+      @total_scores=Array.new(3,0)
+      @star_scores=Array.new
+      if @tools.include?("chk_selectedtools_myscores") && (@factorsSort.size>0 && @factorsScore.size>0)
+        LsdDecision.calculateSummaryScores(@total_scores,@star_scores,@min_to_max,@factorsScore,@factorsSort,"/")
+        @hidden_tools["hide_scores"] = 0
+      end
+      #calculate life match totals for summary
+      @total_life=Array.new(3,0)
+      @star_life=Array.new
+      if @tools.include?("chk_selectedtools_mylifematch")
+        LsdDecision.calculateSummaryLifeMatch(@total_life,@star_life,@min_to_max,@lifematch,"/")
+        @hidden_tools["hide_lifematch"] = 0
+      end
+      #calculate points of view totals for summary
+      @total_points=Array.new(3,0)
+      @star_points=Array.new
+      if @tools.include?("chk_selectedtools_mypointsofview")
+        LsdDecision.calculateSummaryPointsofView(@total_points,@star_points,@min_to_max,@pointsofView,"/")
+        @hidden_tools["hide_pointofview"] = 0
+      end
+
+      @selected_summary_analytics = 1
+      #for lef menu navigation
+      @decision_profile = lsd_decisions_path+"/#{@decisionId}/edit"
+
+      @sendEmailOk = flash[:emailok].nil? ? 0 : 1
+
+      @breadcrumb = "<a href=\""+lsd_decisions_path+"\"> #{t 'Breadcrumbs.my_decisions'}</a> <img src=\"/images/arrow.gif\" alt=\"..\" width=\"5\" height=\"9\" />
+                    <a href=\"#\">#{@lsd_decision.d_name}</a>  <img src=\"/images/arrow.gif\" alt=\"..\" width=\"5\" height=\"9\" />
+                    <a href=\"#\">#{t 'Breadcrumbs.decision_summary'} </a>"
+
+      if !@lsd_personality.nil?
+        typedetails = {}
+        typedetails["chk_monkey"] = ["hlp_monkey_imaginative", "hlp_monkey_creative", "hlp_monkey_crafter", "hlp_monkey_performer", "hlp_monkey_composer", "hlp_monkey_independent", "hlp_monkey_inventive", "hlp_monkey_intuitive", "hlp_monkey_inspired", "hlp_monkey_productive"]
+        typedetails["chk_squirrel"] = ["hlp_squirrel_careful", "hlp_squirrel_controlled", "hlp_squirrel_conscientious", "hlp_squirrel_disciplined", "hlp_squirrel_pragmatic", "hlp_squirrel_orderly", "hlp_squirrel_cautious", "hlp_squirrel_structured", "hlp_squirrel_reliable", "hlp_squirrel_perfectionist"]
+        typedetails["chk_elephant"] = ["hlp_elephant_analytical", "hlp_elephant_methodical", "hlp_elephant_practical", "hlp_elephant_scientific", "hlp_elephant_inventor", "hlp_elephant_critical_thinker", "hlp_elephant_rational", "hlp_elephant_logical", "hlp_elephant_calculating", "hlp_elephant_consistent"]
+        typedetails["chk_lion"] = ["hlp_lion_gregarious", "hlp_lion_impulsive", "hlp_lion_competitive", "hlp_lion_assertive", "hlp_lion_shrewd", "hlp_lion_outgoing", "hlp_lion_ambitious", "hlp_lion_sociable", "hlp_lion_communicative", "hlp_lion_dominant"]
+        typedetails["chk_bear"] = ["hlp_bear_respectful", "hlp_bear_selfdirected", "hlp_bear_private", "hlp_bear_stoic", "hlp_bear_solitary", "hlp_bear_thoughtful", "hlp_bear_dependable", "hlp_bear_cooperative", "hlp_bear_solicitous", "hlp_bear_conventional"]
+        typedetails["chk_giraffe"] = ["hlp_giraffe_pleasure_seeking", "hlp_giraffe_flexible", "hlp_giraffe_adventurous", "hlp_giraffe_nonconforming", "hlp_giraffe_friendly", "hlp_giraffe_impetuous", "hlp_giraffe_impulsive", "hlp_giraffe_casual", "hlp_giraffe_unconcerned", "hlp_giraffe_relaxed"]
+
+        @title_domiant = ""
+        @title_alternative = ""
+        typedetails.each do |key,value|
+          if(key == @lsd_personality.pt_dominanttype.to_s)
+            value.each do |typedetail|
+             @title_domiant += (t "section.Personality.#{typedetail}")+"<br />"
+            end #end value.each
+          end #end if
+          if(key == @lsd_personality.pt_alternativetype.to_s)
+            value.each do |typedetail|
+              @title_alternative += (t "section.Personality.#{typedetail}")+"<br />"
+            end #end value.each
+          end #end if
+        end #end typedetails.each
+     end #end if personality not nil
+
+     @alert_nextbutton = (params[:alert] && params[:alert]=="1")? 1 : 0
+
+      #SECTION OF RESOURCES
+      @checklist_resources = LsdResource.list_all(@lsd_decision.lsd_checklist_id) if !@lsd_decision.lsd_checklist_id.nil? && @lsd_decision.lsd_checklist_id != 0
+      @commissions_resources = LsdResource.list_allCommissionResources(@lsd_decision.lsd_checklist_id) if !@lsd_decision.lsd_checklist_id.nil? && @lsd_decision.lsd_checklist_id != 0
+      @show_resources = (@checklist_resources.nil? || @checklist_resources.empty?) ? false : true
+      #END
+
+
+      #SECTION OF COMMENTS
+      #ubicar aqui los mensajes relacionados a la decision actual
+      @comments = false
+      @total_comments = 0
+
+      @lsd_decisioncomments = LsdDecisioncomment.where(lsd_decisions_id: @decisionId).order(dc_creationdate: :desc)
+
+      unless @lsd_decisioncomments.empty?
+        @comments = true
+        @total_comments = @lsd_decisioncomments.size
+      end
+
+      #fin ubicar
+
+      @likes_decision = LsdDecisionlike
+        .select("dl_like, COUNT(dl_like) AS total")
+        .where(lsd_decisions_id: @decisionId)
+        .group(:dl_like)
+        .order(:dl_like)
+
+      # Use a hash instead of an array for flexibility
+      @likes_decision_2 = {}
+
+      @likes_decision.each do |like_decision|
+        like_index = like_decision.dl_like.to_i - 1  # Ensure it's an integer
+        next if like_index.negative?  # Skip invalid indexes
+
+        @likes_decision_2[like_index] = like_decision.total
+      end
+
+      @like_this_decision = 0
+
+      if session[:user_id].present?
+        var_tmp = LsdDecisionlike
+                    .where(lsd_decisions_id: @decisionId, lsd_users_id: session[:user_id])
+                    .select(:dl_like)
+                    .first
+
+        @like_this_decision = var_tmp.present? ? var_tmp.dl_like.to_i : 0
+      end
+
+      #end comments section
+
+
+      #se hace el render segun la necesidad especificada (webservice => json, sistema web => html)
+      if web == 1
+          @bestalternative = @lsd_decision.d_bestoption > 0 ? @name["#{@lsd_decision.d_bestoption}"] : "<span class=\"bold\">"+(t 'section.My_Decisions.txt_upps_tie')+"</span>"
+          respond_to do |format|
+            format.html # new.html.erb
+          end
+      else
+          @bestalternative = @lsd_decision.d_bestoption > 0 ? @name["#{@lsd_decision.d_bestoption}"] : (t 'section.My_Decisions.txt_upps_tie')
+          str_resultsbyalternatives = ""
+
+          factors_in_order = @factorsSort.sort { |a,b| b[1]<=>a[1] }
+
+          for alter in @alternatives do
+            str_resultsbyalternatives += "{ \"id\" : \"#{alter.id}\", \"name\" : \""+@name["#{alter.id}"].to_s+"\", \"results\" : [ "
+            #for factor2 in @factors do
+            #  str_resultsbyalternatives += "{ \"id\" : \"#{factor2.id}\", \"name\" : \"#{factor2.df_name}\", \"points\" : \""+@factorsSort["#{alter.id}_#{factor2.id}"].to_s+"\" }, "
+            #end
+            factors_in_order.each do |elem|
+              if elem[0].split("_")[0] == alter.id.to_s
+                factor_name = ""
+                @factors.each{ |factor| factor_name = factor.df_name.to_s if factor.id.to_s == elem[0].split("_")[1] }
+                str_resultsbyalternatives += "{ \"id\" : \"#{elem[0].split("_")[1]}\", \"name\" : \"#{factor_name}\", \"points\" : \""+elem[1].to_s+"\" }, "
+              end
+            end
+            str_resultsbyalternatives = str_resultsbyalternatives[0, str_resultsbyalternatives.size - 2]
+            str_resultsbyalternatives += " ], \"simon_points\" : \""+@factorsScore["#{alter.id}"].round(2).to_s+"\" }, "
+          end
+          str_resultsbyalternatives = str_resultsbyalternatives[0, str_resultsbyalternatives.size - 2]
+
+          str_2 = ""
+          (@min_to_max.size).downto(0) do |pos|
+            if pos-1 >= 0
+              str_2 += "{ \"id\" : \"" + @min_to_max[pos-1][0].to_s + "\", \"name\" : \""+@name["#{@min_to_max[pos-1][0]}"].to_s+"\",  \"value\" : \"" + @min_to_max[pos-1][1].round(2).to_s + "\" }, "
+            end
+          end
+          str_2 = str_2[0, str_2.size-2]
+
+          render :text => "{ \"result\" : [ {
+                                \"decision_profile\" : [ {
+                                      \"name_decision\" : \"#{@lsd_decision.d_name}\",
+                                      \"date\" : \"#{@lsd_decision.d_completedate.to_s[0, 10]}\",
+                                      \"description\" : \"#{@lsd_decision.d_objective}\",
+                                      \"best_alternative\" : \"#{@bestalternative}\",
+                                      \"tools\" : \"#{@lsd_decision.d_selectedtools_text}\"
+                                                        } ],
+                                \"overall_results\" : [
+                                      #{str_2}
+                                                       ],
+                                \"results_by_alternatives\" : [
+                                      #{str_resultsbyalternatives}
+                                                          ]
+                            } ], \"sid\" : \"#{@cod_verify_iphone}-#{params[:sid]}\", \"status\" : \"200\" }"
+      end
+
+    end #end else
   end
+
 
   # GET /lsd_decisions/show/decisionsave
   def decisionsave
