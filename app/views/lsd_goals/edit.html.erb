@@ -9,10 +9,24 @@
 
 <div id="content_none">
 
-  <%= form_with(url: lsd_goal_path(@user_id), method: :patch, class: 'edit_lsd_goal', id: "edit_lsd_goal_#{@user_id}", local: true) do |form| %>
+  <%= form_with(url: lsd_goal_path(@user_id), method: :patch, class: 'edit_lsd_goal', id: "edit_lsd_goal_#{@user_id}", local: true, data: { turbo: false }) do |form| %>
     <%= hidden_field_tag :comeback, "0" %>
     <div id="upcontent_orange2" style="background-image: url('<%= asset_path("top-orange3.jpg") %>')">
       <div class="nav_title"><%= t('section.Goals.title_your_goals') %></div>
+      <div class="nav_buttons" style="display: flex; gap: 0; align-items: center;">
+        <%= form.submit 'Save',
+          name: 'commit',
+          class: 'button-nav-save',
+          style: "background: url(#{asset_path("#{session[:locale]}/button_nav_save.gif")}) no-repeat center;
+            border: none;
+            margin: 0;
+            padding: 0;
+            width: 70px;
+            height: 27px;
+            text-indent: -9999px;
+            display: inline-block;" 
+        %>
+      </div>
     </div>
     <div id="goalsform">
       <div class="note_orangesup_back2">
@@ -180,7 +194,7 @@
               text-indent: -9999px;
               display: inline-block;" 
           %>
-      </div>
+        </div>
       </div>
     </div>
 </div>
@@ -245,7 +259,7 @@
   <div id="endcontent_orange2" style="border-bottom-left-radius: 9px; border-bottom-right-radius: 9px; margin-left:180px;">		
     <div class="nav_buttons_bottom">			
 			<a href="#" id="fknext" onclick="$('#simon_tooltip').hide().html('&lt;div&gt;'+title_1+'&lt;/div&gt;'); $('#helplist').hide(); $('#headcontent').css('visibility', 'hidden'); $('#goalsform').show();$('.nav_buttons').show();return false;">
-          <%= image_tag "#{session[:locale]}/button_nav_next_r.gif", alt: t('navigation.next'), title: t('navigation.next_title') %>
+        <%= image_tag "#{session[:locale]}/button_nav_next_r.gif", alt: t('navigation.next'), title: t('navigation.next_title') %>
       </a>
 		</div>
   </div>
