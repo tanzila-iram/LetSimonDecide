@@ -48,7 +48,6 @@ class LsdDecisionpointofviewsController < ApplicationController
       @lsd_decisionpointofview = LsdDecisionpointofview.new(point_of_view_params)
       all_saved &&= @lsd_decisionpointofview.save
     end
-
     handle_create_response(all_saved)
   end
 
@@ -113,12 +112,15 @@ class LsdDecisionpointofviewsController < ApplicationController
   end
 
   def prepare_point_of_view_params(alternative, total = nil, match = nil)
+    dpv_total, dpv_match = calculate_total_and_match(alternative)
+
     {
       lsd_decisions_id: session[:user_decision],
       lsd_decisionalternatives_id: alternative,
-      dpv_total: total || calculate_total(alternative),
-      dpv_match: match || calculate_match(alternative)
+      dpv_total: dpv_total,
+      dpv_match: dpv_match
     }
+
   end
 
   def calculate_total_and_match(alternative)
@@ -145,7 +147,7 @@ class LsdDecisionpointofviewsController < ApplicationController
     end
 
     session[:user_decisionNavigation][10] = 1
-    LsdDecision.update_section_created(session[:user_decisionNavigation], session[:user_decision])
+    LsdDecision.updateSectionCreated(session[:user_decisionNavigation], session[:user_decision])
   end
 
   def redirect_after_create
