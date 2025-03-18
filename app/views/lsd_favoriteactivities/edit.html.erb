@@ -1,21 +1,22 @@
-<%= form_with url: lsd_favoriteactivities_path + "/" + session[:user_id].to_s, method: :put, class: "edit_lsd_favoriteactivity", id: "edit_lsd_favoriteactivity_#{session[:user_id]}" do |f| %>
+<%= form_with url: lsd_favoriteactivities_path + "/" + session[:user_id].to_s, method: :put, class: "edit_lsd_favoriteactivity", id: "edit_lsd_favoriteactivity_#{session[:user_id]}", data:{turbo: false} do |f| %>
   <%= hidden_field_tag :comeback, "0" %>
   <div id="content_none">
     <div id="upcontent_orange2" style="background-image: url('<%= asset_path("top-orange3.jpg") %>')">
       <div class="nav_title"><%=t 'section.Activities.title_your_favorite_activities' %></div>
       <div class="nav_buttons">
-        <%= f.submit 'Save',
-          name: 'commit',
-          class: 'button-nav-save',
-          style: "background: url(#{asset_path("#{session[:locale]}/button_nav_save.gif")}) no-repeat center;
-            border: none;
-            margin: 0;
-            padding: 0;
-            width: 70px;
-            height: 27px;
-            text-indent: -9999px;
-            display: inline-block;" 
-        %>
+        <%= f.submit 'Next',
+            name: 'next',
+            class: 'button-nav-next',
+            params: { comeback: "0" },
+            style: "background: url(#{asset_path("#{session[:locale]}/button_nav_next.gif")}) no-repeat center;
+              border: none;
+              margin: 0;
+              padding: 0;
+              width: 70px;
+              height: 27px;
+              text-indent: -9999px;
+              display: inline-block;" 
+          %>
       </div>
     </div>
     <div class="note_orangesup_back2">
@@ -27,7 +28,7 @@
         </div>
       </div>
       <div class="note_inf_orange2">
-        <%= image_tag(asset_path("down-orange2.jpg"), alt: "..", width: 543, height: 10) %>
+        <%= image_tag(asset_path("down-orange2.jpg"), alt: "..", width: 543, height: 11) %>
       </div>
     </div>
     <div class="content_yellow2_no_pading">
@@ -252,18 +253,19 @@
     </div>
     <div id="endcontent_orange2" style="border-bottom-left-radius: 9px; border-bottom-right-radius: 9px;">
 	  	<div class="nav_buttons_bottom">			
-        <%= f.submit 'Save',
-          name: 'commit',
-          class: 'button-nav-save',
-          style: "background: url(#{asset_path("#{session[:locale]}/button_nav_save.gif")}) no-repeat center;
-            border: none;
-            margin: 0;
-            padding: 0;
-            width: 70px;
-            height: 27px;
-            text-indent: -9999px;
-            display: inline-block;" 
-        %>		
+        <%= f.submit 'Next',
+            name: 'next',
+            class: 'button-nav-next',
+            params: { comeback: "0" },
+            style: "background: url(#{asset_path("#{session[:locale]}/button_nav_next.gif")}) no-repeat center;
+              border: none;
+              margin: 0;
+              padding: 0;
+              width: 70px;
+              height: 27px;
+              text-indent: -9999px;
+              display: inline-block;" 
+          %>
       </div>
     </div>
 </div>
