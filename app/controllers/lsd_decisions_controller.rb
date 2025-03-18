@@ -103,6 +103,7 @@ class LsdDecisionsController < ApplicationController
     # Initialize instance variabl+es for the view
     @lsd_decision = LsdDecision.new
     @lsd_checklist = LsdChecklist.list_all(I18n.locale) # Use I18n.locale for localization
+    @back_url = lsd_decisions_path
 
     @user_login = session[:user_login]
     @decision_id = session[:user_decision]
