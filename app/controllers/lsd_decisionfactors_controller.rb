@@ -297,7 +297,7 @@ class LsdDecisionfactorsController < ApplicationController
         redirect_to lsd_decisions_path
       else # come back to the next step
         if LsdDecisionscorefactor.count_records(session[:user_decision]) > 0
-          @lsd_decisionscorefactor = LsdDecisionscorefactor.listAll(session[:user_decision])
+          @lsd_decisionscorefactor = LsdDecisionscorefactor.list_all(session[:user_decision])
           redirect_to edit_lsd_decisionscorefactor_path(@lsd_decisionscorefactor[0][:lsd_decisionalternatives_id])
         else
           redirect_to new_lsd_decisionscorefactor_path
