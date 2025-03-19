@@ -18,8 +18,11 @@ export default class extends Controller {
 
     // Show the help list
     const helpList = document.getElementById('helplist');
+    console.log("helpList",helpList)
     if (helpList) {
       helpList.style.display = 'block';
+      document.querySelector(".button-nav-save")?.style.display = "none";
+
     }
 
     // Make head content visible
@@ -30,14 +33,18 @@ export default class extends Controller {
 
     // Hide the goals form
     const goalsForm = document.getElementById('goalsform');
+    console.log("goalsForm",goalsForm)
     if (goalsForm) {
       goalsForm.style.display = 'none';
     }
+   
 
     // Hide the endcontent_orange2 when helplist is shown
-    const endContent = document.getElementById('endcontent_orange2');
+    const endContent = document.getElementById('endcontent_orang');
+    console.log("endContent",endContent)
     if (endContent) {
       endContent.style.display = 'none';
     }
   }
+  
 }
