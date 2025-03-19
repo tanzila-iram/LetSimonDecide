@@ -1,5 +1,7 @@
 class LsdDecisionpointofviewsController < ApplicationController
   before_action :verify_user
+  protect_from_forgery except: [ :create, :update, :destroy ]
+
 
   # Redirect all index and show actions to the home page
   def index
@@ -98,9 +100,9 @@ class LsdDecisionpointofviewsController < ApplicationController
 
     alternatives.each do |alternative|
       total, match = calculate_total_and_match(alternative)
-      LsdDecisionpointofview.update_pointofview_match(match, total, alternative)
+      LsdDecisionpointofview.updatePointofviewMatch(match, total, alternative)
 
-      if LsdDecisionpointofview.exist_record(session[:user_decision], alternative).zero?
+      if LsdDecisionpointofview.existrecord(session[:user_decision], alternative).zero?
         point_of_view_params = prepare_point_of_view_params(alternative, total, match)
         LsdDecisionpointofview.create(point_of_view_params)
       end
@@ -159,7 +161,7 @@ class LsdDecisionpointofviewsController < ApplicationController
   def prepare_point_of_view_params(alternative, total = nil, match = nil)
     dpv_total, dpv_match = calculate_total_and_match(alternative)
 
-    {
+    { 
       lsd_decisions_id: session[:user_decision],
       lsd_decisionalternatives_id: alternative,
       dpv_total: dpv_total,
