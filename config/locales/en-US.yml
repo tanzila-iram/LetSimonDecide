@@ -1205,7 +1205,7 @@ en-US:
     Decision_Processing:
       txt_decision_process_finish: "Your decision process is now complete. Simon will give you a recommendation based on your answers."
       title_simon_says: "Simon Says"
-      txt_please_wait: "Processing response. <br />Please wait..."
+      txt_please_wait: "Processing response. Please wait..."
       txt_my_recommendation_is: "Based on your input, my recommendation is:"
       title_goTo: "Simon Says"
     Summary_Analytics:

@@ -1,34 +1,32 @@
-
+<!-- Include any necessary JS if still needed -->
 <div id="content_yellow3">
-  <table class="table-center" cellspacing="0">
+  <table width="900" border="0" align="center" cellpadding="0" cellspacing="0">
     <tr>
-      <td class="header-cell">
-        <img src="<%= asset_path('top-yellow9.gif') %>" alt="Top Yellow" class="responsive-image" />
+      <td align="center" bgcolor="#ECC013"><%= image_tag "top-yellow9.gif", width: 900, height: 11 %></td>
+    </tr>
+    <tr>
+      <td height="28" align="center" bgcolor="#ECC013">
+        <h1><%=t 'section.Decision_Processing.title_simon_says' %></h1>
       </td>
     </tr>
     <tr>
-      <td class="header-title">
-        <h1><%= t('section.Decision_Processing.title_simon_says') %></h1>
-      </td>
-    </tr>
-    <tr>
-      <td class="content-cell" style="background-image: url(<%= asset_path('background-simon-says2.gif') %>)">
-        <table class="inner-table">
+      <td height="400" align="center" valign="top" style="background-image: url(<%= asset_path 'background-simon-says2.gif' %>);"><br />
+        <table width="790" border="0" align="center">
           <tr>
-            <td class="first-stage-cell">
+            <td width="350" height="340" align="center" valign="middle">
               <div class="first_stage">
-                <h5><%= t('section.Decision_Processing.txt_please_wait') %></h5>
+                <h5><%=t 'section.Decision_Processing.txt_please_wait' %><br /></h5>
               </div>
               <div class="second_stage" style="display: none;">
                 <h5>
-                  <%= t('section.Decision_Processing.txt_my_recommendation_is') %><br />
-                  <span class="animation_message"><%= @alternativeName %></span>
+                  <%=t 'section.Decision_Processing.txt_my_recommendation_is' %><br />
+                  <span class="animation_message"><%=@alternativeName%></span><br />
                 </h5>
               </div>
             </td>
-            <td class="image-cell">
-              <img id="animation1" src="<%= asset_path('animation_simon_says1.gif') %>" alt="Animation" class="responsive-image" />
-              <img id="animation2" src="<%= asset_path('animation_simon_says2.gif') %>" alt="Animation" class="responsive-image" style="display: none;" />
+            <td align="center" valign="middle">
+              <!-- Using image_tag helper for GIF -->
+              <%= image_tag "animation_simon_says1.gif", width: 420, height: 340, id: "animation_image" %>
             </td>
           </tr>
         </table>
@@ -38,43 +36,76 @@
 </div>
 <div id="endcontent_yellow3">
   <div class="nav_buttons_bottom">
-    <%= link_to image_tag(asset_path("#{session[:locale]}/button_nav_next_r.gif"), alt: t('navigation.next'), title: t('navigation.next_title')), lsd_decisions_path(show: 'decisionsummary', alert: 1) %>
+    <%= link_to lsd_decisions_path + '/show/decisionsummary?alert=1' do %>
+      <%= image_tag "#{session[:locale]}/button_nav_next_r.gif", alt: t('navigation.next'), title: t('navigation.next_title') %>
+    <% end %>
   </div>
 </div>
-<script type="text/javascript">
-  document.addEventListener("DOMContentLoaded", function () {
 
+<script>
+  document.addEventListener('DOMContentLoaded', function() {
+    // Hide footer and menu, adjust margins
     const footer = document.getElementById('footer');
-    const content = document.getElementById('content_yellow3');
-    const menu = document.getElementById('menu_left');
-
-    if (<%= session[:user_decisionNavigation][11].to_i == 1 ? 'true' : 'false' %>) {
-
-        const firstStage = document.querySelector('.first_stage');
-        const secondStage = document.querySelector('.second_stage');
-        const navButtons = document.querySelector('#endcontent_yellow3 .nav_buttons_bottom');
-
-        // Select images using a more reliable method
-        const animationImage1 = document.getElementById('animation1');
-        const animationImage2 = document.getElementById('animation2');
-
-        if (firstStage && secondStage && navButtons && animationImage1 && animationImage2) {
-            firstStage.style.display = 'block';
-            secondStage.style.display = 'none';
-            navButtons.style.visibility = 'hidden';
-            animationImage2.style.display = 'none'; // Initially hide second image
-
-            setTimeout(() => {
-                firstStage.style.display = 'none';
-                secondStage.style.display = 'block';
-                navButtons.style.visibility = 'visible';
-
-                // Hide first image and show second image
-                animationImage1.style.display = 'none';
-                animationImage2.style.display = 'block';
-
-            }, 6000);
+    if (footer) footer.style.display = 'none';
+    
+    const contentYellow = document.getElementById('content_yellow3');
+    if (contentYellow) contentYellow.style.marginTop = '40px';
+    
+    const menuLeft = document.getElementById('menu_left');
+    if (menuLeft) menuLeft.style.display = 'none';
+    
+    // Apply rounded corners - you may need a custom function for this
+    // since jQuery corners plugin is no longer used
+    applyRoundedCorners('endcontent_yellow3', 'bottom 9px');
+    
+    <% if session[:user_decisionNavigation][11] == 1 %>
+      // Show first_stage initially
+      const firstStage = document.querySelector('.first_stage');
+      const secondStage = document.querySelector('.second_stage');
+      const navButtons = document.querySelector('#endcontent_yellow3 .nav_buttons_bottom');
+      
+      if (firstStage) firstStage.style.display = 'block';
+      if (secondStage) secondStage.style.display = 'none';
+      if (navButtons) navButtons.style.visibility = 'hidden';
+      
+      // Transition logic after 6 seconds
+      setTimeout(function() {
+        // Switch stages
+        if (firstStage) firstStage.style.display = 'none';
+        if (secondStage) {
+          secondStage.style.display = 'block';
+          fadeIn(secondStage);
         }
-    }
+        if (navButtons) navButtons.style.visibility = 'visible';
+        
+        // Change the animation GIF
+        const animationImage = document.getElementById('animation_image');
+        if (animationImage) animationImage.src = '<%= asset_path "animation_simon_says2.gif" %>';
+      }, 6000);
+    <% end %>
   });
+  
+  // Helper functions
+  function applyRoundedCorners(elementId, cssValue) {
+    // Modern approach using CSS - you might want to add these styles to your CSS file instead
+    const element = document.getElementById(elementId);
+    if (element) {
+      element.style.borderBottomLeftRadius = '9px';
+      element.style.borderBottomRightRadius = '9px';
+    }
+  }
+  
+  function fadeIn(element) {
+    // Simple fade in animation
+    let opacity = 0;
+    element.style.opacity = opacity;
+    
+    const timer = setInterval(function() {
+      if (opacity >= 1) {
+        clearInterval(timer);
+      }
+      element.style.opacity = opacity;
+      opacity += 0.1;
+    }, 50);
+  }
 </script>
