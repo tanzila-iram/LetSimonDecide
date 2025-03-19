@@ -313,6 +313,7 @@ class LsdDecision < ApplicationRecord
         end
       end
     end
+    @toolsweights ||= {}
 
     if activetools.include?("chk_selectedtools_mylifematch")
       lifeMatch = LsdDecisionlifematch.list_all(decision)
@@ -346,7 +347,7 @@ class LsdDecision < ApplicationRecord
       pointofView = LsdDecisionpointofview.list_all(decision)
       unless pointofView.nil?
         pointofView.each do |alternative|
-          subtotal = (alternative.dpv_total.to_f / 20) * @toolsweights["mypoints"]
+          subtotal = (alternative.dpv_total.to_f / 20) * (@toolsweights["mypoints"] || 0) # Default to 0 if nil
           total["#{alternative.lsd_decisionalternatives_id}"] += subtotal
           total_p["#{alternative.lsd_decisionalternatives_id}"] = subtotal
 

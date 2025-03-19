@@ -1,112 +1,290 @@
-<%= form_with model: @lsd_decisionpointofview, local: true do |f| %>
+<%= form_with(model: @lsd_decisionpointofview, url: lsd_decisionpointofviews_path, method: :post, data: { turbo: false }, local: true) do |f| %>
   <%= f.hidden_field :dpv_total %>
   <%= hidden_field_tag :comeback, "0" %>
-
   <div id="content_2cols">
     <div id="content_yellow" class="point_1">
-      <div id="upcontent_orange">
-        <div class="nav_title"><%= t 'section.Match_Points_of_View.title_match_factspoints' %></div>
+      <div id="upcontent_orange" style="background-image: url('<%= asset_path("top-orange.jpg") %>')">
+        <div class="nav_title"><%=t 'section.Match_Points_of_View.title_match_factspoints' %></div>
         <div class="nav_buttons">
-          <%= link_to(image_tag("/images/#{session[:locale]}/button_nav_back.gif", alt: t('navigation.back'), title: t('navigation.back_title')), '#', class: 'btn_fkback', data: { action: 'back' }) %>
-          <%= link_to(image_tag("/images/#{session[:locale]}/button_nav_back.gif", alt: t('navigation.back'), title: t('navigation.back_title')), @back, class: 'btn_rlback') %>
-          <%= link_to(image_tag("/images/#{session[:locale]}/button_nav_save.gif", alt: t('navigation.come_back_later'), title: t('navigation.back_later_title')), '#', data: { comeback: 1, submit: 'new_lsd_decisionpointofview' }) %>
-          <%= link_to(image_tag("/images/#{session[:locale]}/button_nav_next.gif", alt: t('navigation.next'), title: t('navigation.next_title')), '#', class: 'btn_fknext', data: { action: 'next' }) %>
+          <%= link_to(image_tag(asset_path("#{session[:locale]}/button_nav_back.gif"), alt: t('navigation.back'), title: t('navigation.back_title')), '#', class: 'btn_fkback', data: { action: 'back' }) %>
+          <%= link_to(image_tag(asset_path("#{session[:locale]}/button_nav_back.gif"), alt: t('navigation.back'), title: t('navigation.back_title')), @back, class: 'btn_rlback') %>
+          <%= link_to(image_tag(asset_path("#{session[:locale]}/button_nav_save.gif"), alt: t('navigation.come_back_later'), title: t('navigation.back_later_title')), '#', data: { comeback: 1, submit: 'new_lsd_decisionpointofview' }) %>
+          <%= link_to(image_tag(asset_path("#{session[:locale]}/button_nav_next.gif"), alt: t('navigation.next'), title: t('navigation.next_title')), '#', class: 'btn_fknext', data: { action: 'next' }) %>
         </div>
       </div>
-      
       <div class="note_orangesup_back">
         <div class="space"></div>
-        <div class="note_orangesup"><%= t 'section.Match_Points_of_View.txt_instructions_match_factspoints' %><br /></div>
-        <div id="endcontent_orange"><%= image_tag('/images/down-orange.jpg', alt: '..') %></div>
+        <div class="note_orangesup" style="border-radius:10px;">
+          <%=t 'section.Match_Points_of_View.txt_instructions_match_factspoints' %><br />
+        </div>
       </div>
-
       <div class="space_5"></div>
-
       <div class="note_yellow_title3">
-        <%= render 'alternatives', f: f,  alternatives: @lsd_alternatives, name: 'facts' %>
-      </div>
-      <%= hidden_field_tag :alternatives, @lsd_alternatives.map(&:id).join(":") %>
+        <table width="720" border="0" cellspacing="0" cellpadding="0">
+          <tr>
+          </tr>
+          <tr>
+            <td height="126" align="center" valign="middle" bgcolor="#FFFFFF" style="border-radius:10px;"><%= image_tag("icon-big-facts1.gif", width: 111, height: 111, style:"padding:15px;") %></td>
+            <td style="width: 20px;">&nbsp;</td>
+            <td align="left" valign="top" bgcolor="#FFFFFF" style="border-radius:10px;">
+              <table width="540" border="0" align="center" cellpadding="0" cellspacing="8" style="padding:10px;">
+                <tr>
+                  <td><%=t 'section.Match_Points_of_View.txt_match_factspoints' %></td>
+                </tr>
+                <tr>
+                  <td>
+                    <table class="table_text" border="0" align="center">
+                      <tr>
+                        <td align="left">
+                        <%= render 'alternatives', f: f,  alternatives: @lsd_alternatives, name: 'facts' %>
+                        </td>
+                      </tr>
+                    </table>
+                  </td>
+                </tr>
+              </table>
+            </td>
+          </tr>
+          <tr>
+            <td><%= image_tag("space1.jpg", width: 1, height: 9) %></td>
+          </tr>
+        </table>
+        </div>
+        <%= hidden_field_tag :alternatives, @lsd_alternatives.map(&:id).join(":") %>
+      <div class="space"></div>
     </div>
 
     <div id="content_yellow" class="point_2" style="display: none">
-      <div id="upcontent_orange">
-        <div class="nav_title"><%= t 'section.Match_Points_of_View.title_match_feelingspoints' %></div>
+      <div id="upcontent_orange" style="background-image: url('<%= asset_path("top-orange.jpg") %>')">
+        <div class="nav_title"><%=t 'section.Match_Points_of_View.title_match_feelingspoints' %></div>
         <div class="nav_buttons">
-          <%= link_to(image_tag("/images/#{session[:locale]}/button_nav_back.gif", alt: t('navigation.back'), title: t('navigation.back_title')), '#', class: 'btn_fkback', data: { action: 'back' }) %>
-          <%= link_to(image_tag("/images/#{session[:locale]}/button_nav_back.gif", alt: t('navigation.back'), title: t('navigation.back_title')), @back, class: 'btn_rlback') %>
-          <%= link_to(image_tag("/images/#{session[:locale]}/button_nav_save.gif", alt: t('navigation.come_back_later'), title: t('navigation.back_later_title')), '#', data: { comeback: 1, submit: 'edit_lsd_decisionpointofview_' + @decisionId.to_s }) %>
-          <%= link_to(image_tag("/images/#{session[:locale]}/button_nav_next.gif", alt: t('navigation.next'), title: t('navigation.next_title')), '#', class: 'btn_fknext', data: { action: 'next' }) %>
+          <%= link_to(image_tag(asset_path("#{session[:locale]}/button_nav_back.gif"), alt: t('navigation.back'), title: t('navigation.back_title')), '#', class: 'btn_fkback', data: { action: 'back' }) %>
+          <%= link_to(image_tag(asset_path("#{session[:locale]}/button_nav_back.gif"), alt: t('navigation.back'), title: t('navigation.back_title')), @back, class: 'btn_rlback') %>
+          <%= link_to(image_tag(asset_path("#{session[:locale]}/button_nav_save.gif"), alt: t('navigation.come_back_later'), title: t('navigation.back_later_title')), '#', data: { comeback: 1, submit: 'edit_lsd_decisionpointofview_' + @decisionId.to_s }) %>
+          <%= link_to(image_tag(asset_path("#{session[:locale]}/button_nav_next.gif"), alt: t('navigation.next'), title: t('navigation.next_title')), '#', class: 'btn_fknext', data: { action: 'next' }) %>
         </div>
       </div>
-
       <div class="note_orangesup_back">
         <div class="space"></div>
-        <div class="note_orangesup"><%= t 'section.Match_Points_of_View.txt_instructions_match_feelingpoints' %><br /></div>
-        <div id="endcontent_orange"><%= image_tag('/images/down-orange.jpg', alt: '..') %></div>
+        <div class="note_orangesup" style="border-radius:10px;">
+          <%=t 'section.Match_Points_of_View.txt_instructions_match_feelingpoints' %><br />
+        </div>
       </div>
-
       <div class="space_5"></div>
-
       <div class="note_yellow_title3">
-        <%= render 'alternatives', f: f,  alternatives: @lsd_alternatives, name: 'feelings' %>
+        <table width="720" border="0" cellspacing="0" cellpadding="0">
+          <tr>
+            <td><%= image_tag("space1.jpg", width: 1, height: 11) %></td>
+          </tr>
+          <tr>
+            <td height="126" align="center" valign="middle" bgcolor="#FFFFFF" style="border-radius:10px;"><%= image_tag("icon-big-heart.gif", width: 111, height: 111,style:"padding:15px;") %></td>
+            <td style="width: 20px;">&nbsp;</td>
+            <td align="left" valign="top" bgcolor="#FFFFFF" style="border-radius:10px;">
+              <table width="540" border="0" align="center" cellpadding="0" cellspacing="8" style="padding:10px;">
+                <tr>
+                  <td><%=t 'section.Match_Points_of_View.txt_match_feelingspoints' %></td>
+                </tr>
+                <tr>
+                  <td>
+                    <table class="table_text" border="0" align="center">
+                      <tr>
+                        <td align="left">
+                        <%= render 'alternatives', f: f,  alternatives: @lsd_alternatives, name: 'feelings' %>
+                        </td>
+                      </tr>
+                    </table>
+                  </td>
+                </tr>
+              </table>
+            </td>
+          </tr>
+          <tr>
+            <td><%= image_tag("space1.jpg", width: 1, height: 9) %></td>
+          </tr>
+        </table>
       </div>
+      <div class="space"></div>
     </div>
 
     <div id="content_yellow" class="point_3" style="display: none">
-      <div id="upcontent_orange">
-        <div class="nav_title"><%= t 'section.Match_Points_of_View.title_match_pessimisticpoints' %></div>
+      <div id="upcontent_orange" style="background-image: url('<%= asset_path("top-orange.jpg") %>')">
+        <div class="nav_title"><%=t 'section.Match_Points_of_View.title_match_pessimisticpoints' %></div>
         <div class="nav_buttons">
-          <%= link_to(image_tag("/images/#{session[:locale]}/button_nav_back.gif", alt: t('navigation.back'), title: t('navigation.back_title')), '#', class: 'btn_fkback', data: { action: 'back' }) %>
-          <%= link_to(image_tag("/images/#{session[:locale]}/button_nav_back.gif", alt: t('navigation.back'), title: t('navigation.back_title')), @back, class: 'btn_rlback') %>
-          <%= link_to(image_tag("/images/#{session[:locale]}/button_nav_save.gif", alt: t('navigation.come_back_later'), title: t('navigation.back_later_title')), '#', data: { comeback: 1, submit: 'edit_lsd_decisionpointofview_' + @decisionId.to_s }) %>
-          <%= link_to(image_tag("/images/#{session[:locale]}/button_nav_next.gif", alt: t('navigation.next'), title: t('navigation.next_title')), '#', class: 'btn_fknext', data: { action: 'next' }) %>
+          <%= link_to(image_tag(asset_path("#{session[:locale]}/button_nav_back.gif"), alt: t('navigation.back'), title: t('navigation.back_title')), '#', class: 'btn_fkback', data: { action: 'back' }) %>
+          <%= link_to(image_tag(asset_path("#{session[:locale]}/button_nav_back.gif"), alt: t('navigation.back'), title: t('navigation.back_title')), @back, class: 'btn_rlback') %>
+          <%= link_to(image_tag(asset_path("#{session[:locale]}/button_nav_save.gif"), alt: t('navigation.come_back_later'), title: t('navigation.back_later_title')), '#', data: { comeback: 1, submit: 'edit_lsd_decisionpointofview_' + @decisionId.to_s }) %>
+          <%= link_to(image_tag(asset_path("#{session[:locale]}/button_nav_next.gif"), alt: t('navigation.next'), title: t('navigation.next_title')), '#', class: 'btn_fknext', data: { action: 'next' }) %>
         </div>
       </div>
-
       <div class="note_orangesup_back">
         <div class="space"></div>
-        <div class="note_orangesup"><%= t 'section.Match_Points_of_View.txt_instructions_match_pessimisticpoints' %><br /></div>
-        <div id="endcontent_orange"><%= image_tag('/images/down-orange.jpg', alt: '..') %></div>
+        <div class="note_orangesup" style="border-radius:10px;">
+          <%=t 'section.Match_Points_of_View.txt_instructions_match_pessimisticpoints' %><br />
+        </div>
       </div>
-
       <div class="space_5"></div>
-
       <div class="note_yellow_title3">
-        <%= render 'alternatives', f: f,  alternatives: @lsd_alternatives, name: 'pessimistic' %>
+        <table width="720" border="0" cellspacing="0" cellpadding="0">
+          <tr>
+            <td><%= image_tag("space1.jpg", width: 1, height: 9) %></td>
+          </tr>
+          <tr>
+            <td height="126" align="center" valign="middle" bgcolor="#FFFFFF" style="border-radius:10px;"><%= image_tag("icon-big-pessimistic.gif", width: 111, height: 111,style:"padding:15px;") %></td>
+            <td style="width: 20px;">&nbsp;</td>
+            <td align="left" valign="top" bgcolor="#FFFFFF" style="border-radius: 10px;">
+              <table width="540" border="0" align="center" cellpadding="0" cellspacing="8" style="padding:10px;">
+                <tr>
+                  <td><%=t 'section.Match_Points_of_View.txt_match_pessimisticpoints' %></td>
+                </tr>
+                <tr>
+                  <td>
+                    <table class="table_text" border="0" align="center">
+                      <tr>
+                        <td align="left">
+                          <%= render 'alternatives', f: f,  alternatives: @lsd_alternatives, name: 'pessimistic' %>
+                        </td>
+                      </tr>
+                    </table>
+                  </td>
+                </tr>
+              </table>
+            </td>
+          </tr>
+          <tr>
+            <td><%= image_tag("space1.jpg", width: 1, height: 9) %></td>
+          </tr>
+        </table>
       </div>
+      <div class="space"></div>
     </div>
 
     <div id="content_yellow" class="point_4" style="display: none">
-      <div id="upcontent_orange">
-        <div class="nav_title"><%= t 'section.Match_Points_of_View.title_match_optimisticpoints' %></div>
+      <div id="upcontent_orange" style="background-image: url('<%= asset_path("top-orange.jpg") %>')">
+        <div class="nav_title"><%=t 'section.Match_Points_of_View.title_match_optimisticpoints' %></div>
         <div class="nav_buttons">
-          <%= link_to(image_tag("/images/#{session[:locale]}/button_nav_back.gif", alt: t('navigation.back'), title: t('navigation.back_title')), '#', class: 'btn_fkback', data: { action: 'back' }) %>
-          <%= link_to(image_tag("/images/#{session[:locale]}/button_nav_back.gif", alt: t('navigation.back'), title: t('navigation.back_title')), @back, class: 'btn_rlback') %>
-          <%= link_to(image_tag("/images/#{session[:locale]}/button_nav_save.gif", alt: t('navigation.come_back_later'), title: t('navigation.back_later_title')), '#', data: { comeback: 1, submit: 'edit_lsd_decisionpointofview_' + @decisionId.to_s }) %>
-          <%= link_to(image_tag("/images/#{session[:locale]}/button_nav_next.gif", alt: t('navigation.next'), title: t('navigation.next_title')), '#', class: 'btn_fknext', data: { action: 'next' }) %>
+          <%= link_to(image_tag(asset_path("#{session[:locale]}/button_nav_back.gif"), alt: t('navigation.back'), title: t('navigation.back_title')), '#', class: 'btn_fkback', data: { action: 'back' }) %>
+          <%= link_to(image_tag(asset_path("#{session[:locale]}/button_nav_back.gif"), alt: t('navigation.back'), title: t('navigation.back_title')), @back, class: 'btn_rlback') %>
+          <%= link_to(image_tag(asset_path("#{session[:locale]}/button_nav_save.gif"), alt: t('navigation.come_back_later'), title: t('navigation.back_later_title')), '#', data: { comeback: 1, submit: 'edit_lsd_decisionpointofview_' + @decisionId.to_s }) %>
+          <%#= link_to(image_tag(asset_path("#{session[:locale]}/button_nav_next.gif"), alt: t('navigation.next'), title: t('navigation.next_title')), '#', class: 'btn_fknext', data: { action: 'next' }) %>
+          <%= f.submit 'Next',
+            name: 'next',
+            formaction: (lsd_decisionpointofviews_path + (lsd_decisionpointofviews_path.include?('?') ? '&' : '?') + 'comeback=0'),
+            class: 'button-nav-next',
+            style: "background: url(#{asset_path("#{session[:locale]}/button_nav_next.gif")}) no-repeat center;
+                    border: none;
+                    margin: 0;
+                    padding: 0;
+                    width: 70px; /* Adjust width to match image size */
+                    height: 27px; /* Adjust height to match image size */;
+              text-indent: -9999px;" %> 
         </div>
       </div>
-
       <div class="note_orangesup_back">
         <div class="space"></div>
-        <div class="note_orangesup"><%= t 'section.Match_Points_of_View.txt_instructions_match_optimisticpoints' %><br /></div>
-        <div id="endcontent_orange"><%= image_tag('/images/down-orange.jpg', alt: '..') %></div>
+        <div class="note_orangesup" style="border-radius:10px;">
+          <%=t 'section.Match_Points_of_View.txt_instructions_match_optimisticpoints' %><br />
+        </div>
       </div>
-
       <div class="space_5"></div>
-
       <div class="note_yellow_title3">
-        <%= render 'alternatives', f: f,  alternatives: @lsd_alternatives, name: 'optimistic' %>
+        <table width="720" border="0" cellspacing="0" cellpadding="0">
+          <tr>
+            <td><%= image_tag("space1.jpg", width: 1, height: 9) %></td>
+          </tr>
+          <tr>
+            <td height="126" align="center" valign="middle" bgcolor="#FFFFFF" style="border-radius:10px;"><%= image_tag("icon-big-optimistic.gif", width: 111, height: 111,style:"padding:15px;") %></td>
+            <td style="width: 20px;">&nbsp;</td>
+            <td align="left" valign="top" bgcolor="#FFFFFF" style="border-radius: 10px;">
+              <table width="540" border="0" align="center" cellpadding="0" cellspacing="8" style="padding:10px;">
+                <tr>
+                  <td><%=t 'section.Match_Points_of_View.txt_match_optimisticpoints' %></td>
+                </tr>
+                <tr>
+                  <td>
+                    <table class="table_text" border="0" align="center">
+                      <tr>
+                        <td align="left">
+                         <%= render 'alternatives', f: f,  alternatives: @lsd_alternatives, name: 'optimistic' %>
+                        </td>
+                      </tr>
+                    </table>
+                  </td>
+                </tr>
+              </table>
+            </td>
+          </tr>
+          <tr>
+            <td><%= image_tag("space1.jpg", width: 1, height: 9) %></td>
+          </tr>
+        </table>
       </div>
+      <div class="space"></div>
     </div>
 
-    <div id="endcontent_yellow">
+    <div id="endcontent_yellow" style="border-bottom-left-radius: 9px;border-bottom-right-radius: 9px;">
       <div class="nav_buttons_bottom">
-        <%= link_to(image_tag("/images/#{session[:locale]}/button_nav_back.gif", alt: t('navigation.back'), title: t('navigation.back_title')), '#', class: 'btn_fkback', data: { action: 'back' }) %>
-        <%= link_to(image_tag("/images/#{session[:locale]}/button_nav_back.gif", alt: t('navigation.back'), title: t('navigation.back_title')), @back, class: 'btn_rlback') %>
-        <%= link_to(image_tag("/images/#{session[:locale]}/button_nav_save.gif", alt: t('navigation.come_back_later'), title: t('navigation.back_later_title')), '#', data: { comeback: 1, submit: 'new_lsd_decisionpointofview' }) %>
-        <%= link_to(image_tag("/images/#{session[:locale]}/button_nav_next.gif", alt: t('navigation.next'), title: t('navigation.next_title')), '#', class: 'btn_fknext', data: { action: 'next' }) %>
+        <a href="#" class="btn_fkback" onclick="backaction();" style="display: none;">
+          <%= image_tag("#{session[:locale]}/button_nav_back.gif", alt: t('navigation.back'), title: t('navigation.back_title')) %>
+        </a>
+        <a href="<%= @back %>" class="btn_rlback">
+          <%= image_tag("#{session[:locale]}/button_nav_back.gif", alt: t('navigation.back'), title: t('navigation.back_title')) %>
+        </a>
+        <a href="#" onclick="$('#comeback').val(1);$('#new_lsd_decisionpointofview').trigger('submit');return false;">
+          <%= image_tag("#{session[:locale]}/button_nav_save.gif", alt: t('navigation.come_back_later'), title: t('navigation.back_later_title')) %>
+        </a>
+        <a href="#" class="btn_fknext" onclick="gotonext();">
+          <%= image_tag("#{session[:locale]}/button_nav_next.gif", alt: t('navigation.next'), title: t('navigation.next_title')) %>
+        </a>
+        <a href="#" class="btn_rlnext" onclick="validate_submit();return false;" style="display: none;">
+          <%= image_tag("#{session[:locale]}/button_nav_next.gif", alt: t('navigation.next'), title: t('navigation.next_title')) %>
+        </a>
       </div>
     </div>
   </div>
 <% end %>
+
+<script>
+  document.addEventListener("DOMContentLoaded", function () {
+    let currentStep = 1; // Track current section
+    const totalSteps = 4; // Number of sections
+
+    function updateButtons() {
+      document.querySelectorAll(".btn_fkback").forEach(btn => {
+        btn.style.display = currentStep > 1 ? "inline-block" : "none";
+      });
+
+      document.querySelectorAll(".btn_rlback").forEach(btn => {
+        btn.style.display = currentStep > 1 ? "none" : "inline-block";
+      });
+    }
+
+    document.querySelectorAll(".btn_fknext").forEach(button => {
+      button.addEventListener("click", function (event) {
+        event.preventDefault(); // Prevent default behavior
+
+        if (currentStep < totalSteps) {
+          document.querySelector(".point_" + currentStep).style.display = "none";
+          currentStep++;
+          document.querySelector(".point_" + currentStep).style.display = "block";
+          updateButtons();
+        }
+      });
+    });
+
+    document.querySelectorAll(".btn_fkback").forEach(button => {
+      button.addEventListener("click", function (event) {
+        event.preventDefault();
+
+        if (currentStep > 1) {
+          document.querySelector(".point_" + currentStep).style.display = "none";
+          currentStep--;
+          document.querySelector(".point_" + currentStep).style.display = "block";
+          updateButtons();
+        }
+      });
+    });
+
+    // Initialize button states
+    updateButtons();
+  });
+</script>

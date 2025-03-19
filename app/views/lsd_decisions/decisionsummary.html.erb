@@ -13,7 +13,7 @@
       <div class="nav_title"><%= t 'section.Summary_Analytics.title_summary' %></div>
       <div class="nav_buttons">
         <%= link_to lsd_decisions_path, class: 'nav_button' do %>
-          <%= image_tag "images/#{session[:locale]}/button_nav_back_r.gif", alt: t('navigation.back'), title: t('navigation.back_title') %>
+          <%= image_tag asset_path("#{session[:locale]}/button_nav_back_r.gif"), alt: t('navigation.back'), title: t('navigation.back_title') %>
         <% end %>
       </div>
     </div>
@@ -21,7 +21,7 @@
     <div class="note_orangesup_back">
       <div class="space"></div>
       <div class="note_orangesup"><%= t 'section.Summary_Analytics.txt_instructions_summary' %></div>
-      <div id="endcontent_orange"><%= image_tag "images/down-orange.jpg", alt: ".." %></div>
+      <div id="endcontent_orange"><%= image_tag asset_path("down-orange.jpg"), alt: ".." %></div>
     </div>
 
     <div class="subtitle_green">
@@ -53,14 +53,14 @@
                   <td>
                     <% case @lsd_decision.d_importance.to_s %>
                     <% when 'opt_importance_somewhat_important' %>
-                      <%= image_tag 'images/medium_red_star.gif', width: 40, height: 31 %>
-                      <%= image_tag 'images/medium_white_star.gif', width: 40, height: 31 %>
-                      <%= image_tag 'images/medium_white_star.gif', width: 40, height: 31 %>
+                      <%= image_tag 'medium_red_star.gif', width: 40, height: 31 %>
+                      <%= image_tag 'medium_white_star.gif', width: 40, height: 31 %>
+                      <%= image_tag 'medium_white_star.gif', width: 40, height: 31 %>
                     <% when 'opt_importance_important' %>
-                      <%= image_tag 'images/medium_red_star.gif', width: 40, height: 31 %> * 2
-                      <%= image_tag 'images/medium_white_star.gif', width: 40, height: 31 %>
+                      <%= image_tag 'medium_red_star.gif', width: 40, height: 31 %> * 2
+                      <%= image_tag 'medium_white_star.gif', width: 40, height: 31 %>
                     <% when 'opt_importance_very_important' %>
-                      <%= image_tag 'images/medium_red_star.gif', width: 40, height: 31 %> * 3
+                      <%= image_tag 'medium_red_star.gif', width: 40, height: 31 %> * 3
                     <% end %>
                   </td>
                 </tr>
@@ -70,11 +70,11 @@
               <table>
                 <% if @lsd_personality.present? %>
                   <tr>
-                    <td><%= image_tag "images/icon-small-#{@lsd_personality.pt_dominanttype}.gif", class: 'dominanttype' %><br />
+                    <td><%= image_tag "icon-small-#{@lsd_personality.pt_dominanttype}.gif", class: 'dominanttype' %><br />
                       <%= t 'section.Personality.txt_inbox_dominant_summary' %>
                       <div id="dom_tt"><%= @title_domiant %></div>
                     </td>
-                    <td><%= image_tag "images/icon-small-#{@lsd_personality.pt_alternativetype}.gif", class: 'alternativetype' %><br />
+                    <td><%= image_tag "icon-small-#{@lsd_personality.pt_alternativetype}.gif", class: 'alternativetype' %><br />
                       <%= t 'section.Personality.txt_inbox_alternative_summary' %>
                       <div id="alt_tt"><%= @title_alternative %></div>
                     </td>
@@ -158,7 +158,7 @@
     </tr>
   </table>
 </div>
- 
+
 <div class="subtitle_green">
   <table width="100%">
     <tr>
@@ -174,8 +174,8 @@
   <table width="700" border="0" align="center" cellpadding="3" cellspacing="1" bgcolor="#dbb10c">
     <tr>
       <td align="center" bgcolor="#FFFFFF">
-        <%= image_tag "small_red_star.gif", width: 15, height: 15, border: 0 %> 
-        <strong><%= @name[@min_to_max.last[0]] %></strong> 
+        <%= image_tag "small_red_star.gif", width: 15, height: 15, border: 0 %>
+        <strong><%= @name[@min_to_max.last[0]] %></strong>
         <%= t('section.Summary_Analytics.txt_table_scored') %>
         <strong>
           <% temp = number_with_precision(@percentaje, precision: 2, separator: '.') %>
@@ -569,7 +569,7 @@
               <input type="submit" name="button" class="button_bytool" value="<%=t 'section.Summary_Analytics.btn_close_detail'%>" onclick="$('#view_detail').hide(); $('#btn_view_detail').show();" />
             </label></td>
           </tr>
-        </table>		
+        </table>
       </div>
     <div class="note_inf_yellow"><img src="/images/down-yellow.jpg" alt="" width="720" height="10" /></div>
   </div>
@@ -586,14 +586,14 @@
       </tr>
     </table>
   </div>
-  
+
   <!-- Section Resources -->
   <div class="note_yellow simon_resources">
     <table class="w-full" style="width: 710px; border: 0; margin-left: auto; margin-right: auto; background-color: #FFFFFF;">
       <tr>
         <td>&nbsp;</td>
       </tr>
-      
+
       <% if @checklist_resources.present? %>
         <table class="w-full" style="width: 700px; border: 0; background-color: #FFFFFF;">
           <tr>
@@ -620,7 +620,7 @@
       <tr>
         <td>&nbsp;&nbsp;</td>
       </tr>
-      
+
       <% if @commissions_resources.present? %>
         <table class="w-full" style="width: 700px; border: 0; background-color: #FFFFFF;">
           <tr>
@@ -792,20 +792,20 @@
     <div id="sidebar_summary_show">
       <div align="left">
         <%=t 'section.My_Decisions.txt_blocked_decision' %>
-        <%=link_to "#{t 'section.My_Decisions.lnk_copyfromsummary'}", 
+        <%=link_to "#{t 'section.My_Decisions.lnk_copyfromsummary'}",
         lsd_decisions_path+"/show/decisiongoto?cb="
         +@lsd_decision.d_seccioncomeback.to_s+"&d="
         +@lsd_decision.id.to_s+"&n="
         +@lsd_decision.d_name.to_s+"&bd="
         +@lsd_decision.d_blocked.to_s+"&bo="
         +@lsd_decision.d_bestoption.to_s+"&fflag="
-        +@lsd_decision.d_factorflag.to_s+"&c=1" %> 
+        +@lsd_decision.d_factorflag.to_s+"&c=1" %>
       </div>
     </div>
-  </div>	
+  </div>
 <% end %>
 
-<% if(@percentaje.present?) 
+<% if(@percentaje.present?)
     @percentaje = !@percentajefactor.nil? ? @percentajefactor : ( !@percentajelifematch.nil? ? @percentajelifematch : @percentajepointsofView)
     end %>
   <% if @sendEmailOk ==1 %>
@@ -815,7 +815,7 @@
     $('#errorExplanation').append($("<div style='text-align: center'><input type='button' value='OK' class='jqmClose' /></div>"));
     $('#errorExplanation').jqmShow();
   });
-  </script>  
+  </script>
 <% end %>
   /////
 <div id="previewframe" class="jqmPreview" style="display: none">
@@ -841,7 +841,7 @@
 	<div class="jqmnTitle"><h3><%=t 'Helpdialog.preview' %></h3></div>
 	<iframe id="previewcontent" src=""></iframe>
 </div>
-  
+
 <script type="text/javascript">
 	$(document).ready(function() {
       <% if @lsd_decision.d_public.to_i == 2 %>
@@ -887,7 +887,7 @@
 
 		//CODE FOR SUMMARY EMAIL
 		var emailclosed = true;
-		$('#emaildialog').jqDrag('.jqDrag').jqm({ 
+		$('#emaildialog').jqDrag('.jqDrag').jqm({
 			overlay: 0,
 			onShow: function(t) {
 				tbpos = $('#lnk_tip').offset();
@@ -896,9 +896,9 @@
 				emailclosed = !emailclosed;
 			},
 			onHide: function(t) {
-				t.w.fadeOut("slow", function() { if(t.o) t.o.remove(); }); 
+				t.w.fadeOut("slow", function() { if(t.o) t.o.remove(); });
 				emailclosed = !emailclosed;
-			} 
+			}
 		});
 		$('#lnk_tip').click(function() {
 			if(emailclosed) {
@@ -914,20 +914,20 @@
 		$('#endcontent_yellow').corners("bottom 9px");
 		summary_simonbubble(<%=@percentaje%>, '<%=@lsd_decision.d_selectedtools_text%>');
 		$('#simon_tooltip').show();
-				
+
 		<% if @lsd_decision.d_blocked %>
 			$('#simon_tooltip').hide();
 			$('#menu_left').hide();
 			$('#sidebar_summary_show').corners("9px");
 		<% end %>
-		
+
 		$('.dominanttype, .alternativetype').hover(function() {
 			toggle_tip(this, 'show');
 		},
 		function() {
 			toggle_tip(this, 'hide');
 		});
-		
+
 		<% if @alert_nextbutton==1 %>
 			$('#alert_nextbutton').jqm({
 				overlay: 20,
@@ -1010,7 +1010,7 @@
     //alert(''+$(':radio[name="lsd_decision[d_useragree]"]:checked').val());
     //if($(':radio[name="lsd_decision[d_useragree]"]:checked').length != 0){
       if($(':radio[name="lsd_decision[d_public]"]:checked').length != 0){
-        
+
         var d_public = $(':radio[name="lsd_decision[d_public]"]:checked').val();
         var d_useragree = $(':radio[name="lsd_decision[d_useragree]"]:checked').val();
         if (d_useragree===undefined){
