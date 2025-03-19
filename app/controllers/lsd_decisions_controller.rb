@@ -1041,8 +1041,6 @@ class LsdDecisionsController < ApplicationController
     @lsd_decision = LsdDecision.find_by(id: params[:decision_id])
   end
 
-  private
-
   def lsd_decision_params
     params.require(:lsd_decision).permit(
       :lsd_users_id,
