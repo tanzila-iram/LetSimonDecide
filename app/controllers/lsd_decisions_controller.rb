@@ -1189,6 +1189,7 @@ class LsdDecisionsController < ApplicationController
   def process_decision_tools_and_sections
     section_data = LsdDecision.decisionSectionCreated_and_newtools(session[:user_decision])
     session[:user_decisionNewTools] = section_data["d_newselectedtool"].split(";").map(&:to_i)
+    session[:user_decisionNavigation] ||= []  # Ensure it's initialized as an array
 
     section_data["d_seccioncreated"].split(";").each_with_index do |section, index|
       session[:user_decisionNavigation][index] = section.to_i
@@ -1235,9 +1236,9 @@ class LsdDecisionsController < ApplicationController
   end
 
   def handle_standard_redirect
+    @lsd_decisionscorefactor = LsdDecisionscorefactor.list_all(session[:user_decision])
     if params[:fflag] == "1"
       session[:factorflag] = 1
-      @lsd_decisionscorefactor = LsdDecisionscorefactor.list_all(session[:user_decision])
       redirect_to lsd_decisionscorefactors_path + "/" + @lsd_decisionscorefactor[0][:lsd_decisionalternatives_id].to_s + "/edit"
     else
       redirect_based_on_cb
