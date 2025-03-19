@@ -1,6 +1,6 @@
 <% alternatives.each do |alternative| %>
   <div class="alternative">
-    <%= f.check_box "alternative_ids[]", { multiple: true }, alternative.id, nil %>
-    <%= f.label "alternative_ids_#{alternative.id}", alternative.da_name %>
+    <%= check_box_tag "lsd_decisionpointofview[#{alternative.id}][]", name, params.dig(:lsd_decisionpointofview, alternative.id.to_s)&.include?(name) %>
+    <%= label_tag "lsd_decisionpointofview_#{alternative.id}_#{name}", alternative.da_name %>
   </div>
 <% end %>
