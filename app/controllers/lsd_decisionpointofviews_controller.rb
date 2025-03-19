@@ -1,5 +1,7 @@
 class LsdDecisionpointofviewsController < ApplicationController
   before_action :verify_user
+  protect_from_forgery except: [ :create, :update, :destroy ]
+
 
   # Redirect all index and show actions to the home page
   def index
@@ -22,33 +24,74 @@ class LsdDecisionpointofviewsController < ApplicationController
   # GET /lsd_decisionpointofviews/1/edit
   def edit
     @user_login = session[:user_login]
-    @decision_name = session[:user_decisionName]
-    @decision_id = session[:user_decision]
+    @decisionName = session[:user_decisionName]
+    @decisionId = session[:user_decision]
 
-    @lsd_decisionpointofview = LsdDecisionpointofview.list_all(@decision_id)
-    @lsd_alternatives = LsdDecisionalternative.list_all(@decision_id)
+    @lsd_decisionpointofview = LsdDecisionpointofview.list_all(@decisionId)
+    @lsd_alternatives = LsdDecisionalternative.list_all(@decisionId)
 
-    @match_points = @lsd_decisionpointofview.each_with_object({}) do |match, hash|
-      hash[match.lsd_decisionalternatives_id] = match.dpv_match
+    #for checkboxes
+    @matchPoints = Hash.new
+    for match in @lsd_decisionpointofview do
+      @matchPoints[match.lsd_decisionalternatives_id]  = match.dpv_match
     end
 
-    @simon_bubble_says = "matchpointofview_1"
-    @jquery = "edit_lsd_decisionpointofview_#{@decision_id}"
+    @simonBubbleSays = "matchpointofview_1"
+    @jQuery = "edit_lsd_decisionpointofview_"+@decisionId.to_s
 
-    setup_hidden_tools_and_back_path(@decision_id)
+    #verify if life profile has data for using the life match tool
+    @hidden_tools = Hash.new
+    LsdDecision.hide_tools(@decisionId, @hidden_tools)
+
+    @back = new_lsd_decisionalternative_path
+    if(@hidden_tools["hide_scores"]==0)
+      @back = new_lsd_decisionscorefactor_path
+    end
+    if(@hidden_tools["hide_lifematch"]==0)
+      @back = edit_lsd_decisionmatchactivity_path(@decisionId)
+    end
+
   end
 
   # POST /lsd_decisionpointofviews
   def create
-    alternatives = params[:alternatives].split(":")
-    all_saved = true
-
-    alternatives.each do |alternative|
-      point_of_view_params = prepare_point_of_view_params(alternative)
-      @lsd_decisionpointofview = LsdDecisionpointofview.new(point_of_view_params)
-      all_saved &&= @lsd_decisionpointofview.save
+    @temp = params[:alternatives].split(":")
+    i = 1
+    params[:lsd_decisionpointofview][:lsd_decisions_id] = session[:user_decision]
+    for alternative in @temp do
+      params[:lsd_decisionpointofview][:lsd_decisionalternatives_id] = alternative
+      params[:lsd_decisionpointofview][:dpv_total] = (params[:lsd_decisionpointofview][alternative].nil?) ? 0 : (params[:lsd_decisionpointofview][alternative].size) * 5
+      params[:lsd_decisionpointofview][:dpv_match] = (params[:lsd_decisionpointofview][alternative].nil?) ? "" : params[:lsd_decisionpointofview][alternative].join(":")
+      @lsd_decisionpointofview = LsdDecisionpointofview.new(lsd_decisionpointofview_params)
+      if( !@lsd_decisionpointofview.save )
+        i = 0
+      end
     end
-    handle_create_response(all_saved)
+
+    respond_to do |format|
+      if (i == 1 )
+        if(session[:user_decisionNewTools][2]==1)
+           session[:user_decisionNewTools][2]=0
+           LsdDecision.updateDecisionNewTools(session[:user_decisionNewTools], session[:user_decision])
+        end
+        session[:user_decisionNavigation][10]=1
+        LsdDecision.updateSectionCreated(session[:user_decisionNavigation], session[:user_decision])
+
+        if(params[:comeback].to_s == "1")
+          LsdDecision.update_comeback("'lsd_decisionpointofviews'", session[:user_decision])
+          format.html { redirect_to lsd_decisions_path }
+        else
+          #The factor score is not completed and it is blocked
+          if(session[:factorflag]==1)
+            format.html { redirect_to new_lsd_decisionscorefactor_path }
+          else
+            format.html { redirect_to lsd_decisions_path + "/show/simonsays" }
+          end
+        end #end if save and comeback
+      else
+        format.html { redirect_to lsd_decisionpointofviews_path+"/new" }
+      end
+    end
   end
 
   # PUT /lsd_decisionpointofviews/1
@@ -57,9 +100,9 @@ class LsdDecisionpointofviewsController < ApplicationController
 
     alternatives.each do |alternative|
       total, match = calculate_total_and_match(alternative)
-      LsdDecisionpointofview.update_pointofview_match(match, total, alternative)
+      LsdDecisionpointofview.updatePointofviewMatch(match, total, alternative)
 
-      if LsdDecisionpointofview.exist_record(session[:user_decision], alternative).zero?
+      if LsdDecisionpointofview.existrecord(session[:user_decision], alternative).zero?
         point_of_view_params = prepare_point_of_view_params(alternative, total, match)
         LsdDecisionpointofview.create(point_of_view_params)
       end
@@ -79,6 +122,10 @@ class LsdDecisionpointofviewsController < ApplicationController
   end
 
   private
+
+  def lsd_decisionpointofview_params
+    params.require(:lsd_decisionpointofview).permit(:dpv_match, :dpv_total, :lsd_decisions_id, :lsd_decisionalternatives_id, alternative_ids: [])
+  end
 
   def setup_new_action
     @user_login = session[:user_login]
@@ -114,7 +161,7 @@ class LsdDecisionpointofviewsController < ApplicationController
   def prepare_point_of_view_params(alternative, total = nil, match = nil)
     dpv_total, dpv_match = calculate_total_and_match(alternative)
 
-    {
+    { 
       lsd_decisions_id: session[:user_decision],
       lsd_decisionalternatives_id: alternative,
       dpv_total: dpv_total,
@@ -168,8 +215,4 @@ class LsdDecisionpointofviewsController < ApplicationController
     end
   end
 
-  # Strong params for `update` and `create`
-  def lsd_decisionpointofview_params
-    params.require(:lsd_decisionpointofview).permit(:dpv_match, :dpv_total, :lsd_decisions_id, :lsd_decisionalternatives_id)
-  end
 end

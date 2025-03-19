@@ -1,4 +1,4 @@
-<%= form_with(model: @lsd_favoriteactivity, local: true) do |f| %>
+<%= form_with(model: @lsd_favoriteactivity, local: true, data:{turbo: false}) do |f| %>
   <%= hidden_field_tag :comeback, "0" %>
   
   <div id="content_none">
@@ -269,7 +269,8 @@
     <div class="space_small"></div>
     </div>
     <div id="endcontent_orange2" style="border-bottom-left-radius: 9px; border-bottom-right-radius: 9px;">
-      <div class="nav_buttons_bottom">
+      <div class="nav_buttons" style="display: flex; gap: 0; align-items: center;">
+        <%= link_to image_tag("#{session[:locale]}/button_nav_back.gif", alt: t('navigation.back'), title: t('navigation.back')), new_lsd_goal_path, style: "display: inline-block; margin: 0; padding: 0; border: none;" %>
         <%= f.submit 'Save',
             name: 'commit',
             class: 'button-nav-save',

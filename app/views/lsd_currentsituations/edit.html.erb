@@ -1,7 +1,7 @@
 <%= form_with url: lsd_currentsituation_path(@user_id), 
     class: "edit_lsd_currentsituation", 
     id: "edit_lsd_currentsituation_#{@user_id}", 
-    method: :put do |f| %>
+    method: :put ,data: { turbo: false } do |f| %>
   <%= hidden_field_tag :comeback, "0" %>
   <input type="hidden" name="lsd_currentsituation[cs_currentsituation]" />
 

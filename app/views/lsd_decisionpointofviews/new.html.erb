@@ -301,6 +301,16 @@
     let currentStep = 1; // Track current section
     const totalSteps = 4; // Number of sections
 
+    function updateButtons() {
+      document.querySelectorAll(".btn_fkback").forEach(btn => {
+        btn.style.display = currentStep > 1 ? "inline-block" : "none";
+      });
+
+      document.querySelectorAll(".btn_rlback").forEach(btn => {
+        btn.style.display = currentStep > 1 ? "none" : "inline-block";
+      });
+    }
+
     document.querySelectorAll(".btn_fknext").forEach(button => {
       button.addEventListener("click", function (event) {
         event.preventDefault(); // Prevent default behavior
@@ -309,6 +319,7 @@
           document.querySelector(".point_" + currentStep).style.display = "none";
           currentStep++;
           document.querySelector(".point_" + currentStep).style.display = "block";
+          updateButtons();
         }
       });
     });
@@ -321,8 +332,12 @@
           document.querySelector(".point_" + currentStep).style.display = "none";
           currentStep--;
           document.querySelector(".point_" + currentStep).style.display = "block";
+          updateButtons();
         }
       });
     });
+
+    // Initialize button states
+    updateButtons();
   });
 </script>
