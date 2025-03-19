@@ -1,5 +1,5 @@
 <% alternatives.each do |alternative| %>
-  <div class="alternative">
+  <div class="alternative" style="display: flex; align-items: center; gap: 5px;">
     <%= check_box_tag "lsd_decisionpointofview[#{alternative.id}][]", name, params.dig(:lsd_decisionpointofview, alternative.id.to_s)&.include?(name) %>
     <%= label_tag "lsd_decisionpointofview_#{alternative.id}_#{name}", alternative.da_name %>
   </div>
