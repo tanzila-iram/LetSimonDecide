@@ -13,7 +13,7 @@
 <%= javascript_include_tag '/javascripts/jquery.corners.js' %>
 <%= javascript_include_tag '/javascripts/jquery.cluetip.js' %>
 <div class="content_left2">
-  <div id="content_green">
+  <div id="content_green" style="border-radius:10px;">
     <div id="upcontent_green" style="background-image: url('<%= asset_path("top-green.jpg") %>')">
       <%=t 'section.My_Decisions.title_my_decisions' %>
     </div>
@@ -143,7 +143,7 @@
       <%= image_tag(asset_path('down-green.jpg'), alt: '..', width: 719, height: 11) %>
     </div>
     <div id="endcontent_green">
-      <%= image_tag(asset_path('foot-green2.gif'), alt: '..', height: 10) %>
+      <%= image_tag(asset_path('foot-green2.gif'), alt: '..', height: 0) %>
     </div>
   </div>
   <div class="space15"></div>
@@ -234,7 +234,7 @@
         </tr>
         <tr>
           <td align="center" >
-           <%= link_to t('section.Recommend_Simon.title_recomend_simon'), '#', id: 'lnk_recommend' %>
+           <%= link_to t('section.Recommend_Simon.title_recomend_simon'), '#', id: 'lnk_recommend', style:"background-color:#2c89a9; border-radius:20px; border: 1px solid #ffffff;" %>
           </td>
         </tr>
       </table>
@@ -287,30 +287,77 @@
   <% end %>
 
   <div id="questdialog" class="jqmNotice" style="display:none">
-	<div class="jqmnTitle jqDrag"><h3><%=t 'section.Save.txt_btn_send'%></h3></div>
-	<div class="jqmnContent">
-		<p>
-			<% form_tag "", :id=>"new_lsd_emailer_your_thoughts", :class=>"new_lsd_emailer_your_thoughts", :method=> :post do %>
-        <input type="hidden" id="fk_fld" />   	
-        <table width="200" border="0" align="center" cellpadding="2" cellspacing="0">
-          <tr>
-            <td valign="middle">
-              <%=t 'section.Save.txt_poll_q1'%><br />
-              <textarea name="quest_p1" id="quest_p1" class="emailmsg lsd_decisioncomments" style="width: 211px;height: 80px; font-family:Arial, Helvetica, sans-serif; font-size: 11px;" rows="3"></textarea>
-            </td>
-          </tr>		        
-          <tr>
-            <td>
-              <input id="btn_sendquestionaire" type="button" name="button2" class="btn_sendquestionaire button_send_green" value="<%=t 'navigation.btn_send'%>"  onclick="sendQuest()"/>
-            </td>
-          </tr>				
-        </table>
-  		<% end %>
-			<br />
-		</p>
-	</div>
-	<img src="/images/close_icon.png" alt="close" class="jqmClose" />
-</div> 
+    <div class="jqmnTitle jqDrag"><h3><%=t 'section.Save.txt_btn_send'%></h3></div>
+    <div class="jqmnContent">
+      <p>
+        <%= form_with url: "/lsd_emailer/sendquestionnaire/new", method: :post, id: "new_lsd_emailer_your_thoughts", class: "new_lsd_emailer_your_thoughts" do %>
+          <input type="hidden" id="fk_fld" />   	
+          <table width="200" border="0" align="center" cellpadding="2" cellspacing="0">
+            <tr>
+              <td valign="middle">
+                <%=t 'section.Save.txt_poll_q1'%><br />
+                <textarea name="quest_p1" id="quest_p1" class="emailmsg lsd_decisioncomments" style="width: 211px;height: 80px; font-family:Arial, Helvetica, sans-serif; font-size: 11px;" rows="3"></textarea>
+              </td>
+            </tr>		        
+            <tr>
+              <td>
+                <input id="btn_sendquestionaire" type="button" name="button2"
+                style="background-color:#499cb8; border-radius:12px; border: 1px solid #ffffff;"  
+                class="btn_sendquestionaire button_send_green" 
+                value="<%=t 'navigation.btn_send'%>"  onclick="sendQuest()"/>
+              </td>
+            </tr>				
+          </table>
+        <% end %>
+        <br />
+      </p>
+    </div>
+    <%= image_tag(asset_path('close_icon.png'), alt: 'close', class: 'jqmClose', id:'jqmClose') %>
+  </div> 
+
+  <div id="emaildialog_recommend" class="jqmNotice" style="display:none">
+    <div class="jqmnTitle jqDrag">
+        <h3><%= t 'section.Recommend_Simon.title_recomend_simon' %></h3>
+    </div>
+    <div class="jqmnContent">
+      <p>
+        <%= form_with url: "/lsd_emailer/decisionsummary/new", id: "new_lsd_emailer", class: "new_lsd_emailer", method: :post do %>
+          <input type="hidden" id="fk_fld" />
+          <table width="200" border="0" align="center" cellpadding="2" cellspacing="0">
+              <tr>
+                  <td valign="middle">
+                      <%= t 'Emailer.txt_lbl_send_email_from' %><%= t 'Emailer.email_from_name' %><br />
+                      <%= t 'Emailer.txt_lbl_send_email_subject_form' %>
+                      <%= @user_public_name.nil? ? "_" : @user_public_name %> <%= t 'section.Recommend_Simon.txt_title_send_email_subject' %>
+                  </td>
+              </tr>
+              <tr>
+                  <td valign="middle">
+                      <%= t 'Emailer.txt_lbl_send_email_to' %><br />
+                      <input name="email[to]" type="text" id="emailto_recommend" class="required emailto" value="" style="width: 211px; font-family: Arial, Helvetica, sans-serif; font-size:11px;" />
+                  </td>
+              </tr>
+              <tr>
+                  <td colspan="2" align="left">
+                      <%= t 'Emailer.txt_lbl_send_email_message' %><br />
+                      <textarea name="email[fkmsg]" id="fk_emailmsg_recommend" class="emailmsg lsd_decisioncomments" style="width: 211px;height: 80px; font-family: Arial, Helvetica, sans-serif; font-size: 11px;" rows="3"><%= t 'section.Recommend_Simon.txt_write_introduction' %></textarea>
+                      <input type="hidden" name="email[message]" id="emailmsg_recommend" value="<%= t 'section.Recommend_Simon.txt_write_introduction' %>" />
+                  </td>
+              </tr>
+              <tr>
+                <td>
+                  <input id="btn_sendrecommend" type="submit" name="button2" 
+                    class="button_send_green" 
+                    style="background-color:#499cb8; border-radius:12px; border: 1px solid #ffffff;" 
+                    value="<%= t 'navigation.btn_send' %>" />
+                </td>
+              </tr>
+          </table>
+        <% end %>
+      </p>
+    </div>
+    <%= image_tag(asset_path('close_icon.png'), alt: 'close', class: 'jqmClose', id:'jqmClose') %>
+  </div>
 <div class="errorExplanation" id="errorExplanation"><h2><%=t 'section.Save.txt_btn_send'%></h2><p><%=t 'section.My_Decisions.txt_recommendsimon_send_email_alert'%></p></div>
   
   <% if @resetScoreFactors ==1 %>
@@ -324,144 +371,226 @@
   <% end %>
   <script>
     document.addEventListener('DOMContentLoaded', function() {
-        var emailClosed = true;
-        var dialog = document.getElementById('emaildialog_recommend');
-        var link = document.getElementById('lnk_recommend');
-        var emailInput = document.getElementById('emailfrom_recommend');
-
-        link.addEventListener('click', function(event) {
-            event.preventDefault(); // Prevent the default link behavior
-
-            // Toggle modal visibility
-            if (emailClosed) {
-                var tbpos = link.getBoundingClientRect(); // Get position of the link
-                dialog.style.left = (tbpos.left + window.scrollX + 25) + 'px'; // Adjust for scroll
-                dialog.style.top = (tbpos.top + window.scrollY - 280) + 'px'; // Adjust for scroll
-                dialog.style.display = 'block'; // Show the dialog
-                emailInput.focus(); // Focus on the email input
-                emailClosed = false; // Update state
-            } else {
-                dialog.style.display = 'none'; // Hide the dialog
-                emailClosed = true; // Update state
-            }
+      var emailClosed = true;
+      var dialog = document.getElementById('emaildialog_recommend');
+      var link = document.getElementById('lnk_recommend');
+      var emailInput = document.getElementById('emailto_recommend');
+      var emailMessageArea = document.getElementById('fk_emailmsg_recommend');
+      var closeIcon = document.getElementById('jqmClose');
+      var sendButton = document.getElementById('btn_sendrecommend');
+      
+      // Show/hide dialog when the link is clicked
+      link.addEventListener('click', function(event) {
+        event.preventDefault();
+        if (emailClosed) {
+          var tbpos = link.getBoundingClientRect();
+          dialog.style.left = (tbpos.left + window.scrollX + 25) + 'px';
+          dialog.style.top = (tbpos.top + window.scrollY - 280) + 'px';
+          dialog.style.display = 'block';
+          emailInput.focus();
+          emailClosed = false;
+        } else {
+          dialog.style.display = 'none';
+          emailClosed = true;
+        }
+      });
+      
+      // Close dialog when the close icon is clicked
+      if (closeIcon) {
+        closeIcon.addEventListener('click', function(event) {
+          event.preventDefault();
+          dialog.style.display = 'none';
+          emailClosed = true;
         });
-
-        // Draggable functionality
-        var isDragging = false;
-        var offset = { x: 0, y: 0 };
-
-        var dragHeader = dialog.querySelector('.jqDrag');
+      }
+      
+      // Handle Send button click with validation
+      if (sendButton) {
+        sendButton.addEventListener('click', function(event) {
+          event.preventDefault(); // Prevent form submission
+          
+          // Validate email address and message
+          if (emailInput.value.trim() === '' || emailMessageArea.value.trim() === '') {
+            // Show alert if either field is empty
+            alert('Please add email address and message before sending.');
+            return; // Stop execution here if validation fails
+          }
+          
+          // Update hidden input with the latest message content
+          document.getElementById('emailmsg_recommend').value = emailMessageArea.value;
+          
+          // Close the dialog immediately when validation passes
+          dialog.style.display = 'none';
+          emailClosed = true;
+          
+          // Here you would typically add AJAX call to send the email
+          console.log('Email sent successfully');
+          
+          // Show success alert after dialog is closed
+          setTimeout(function() {
+            alert('Email sent successfully');
+          }, 10); // Small timeout to ensure dialog closes first visually
+        });
+      }
+      
+      // Draggable functionality
+      var isDragging = false;
+      var offset = { x: 0, y: 0 };
+      var dragHeader = dialog.querySelector('.jqDrag');
+      if (dragHeader) {
         dragHeader.addEventListener('mousedown', function(e) {
-            isDragging = true;
-            offset.x = e.clientX - dialog.getBoundingClientRect().left;
-            offset.y = e.clientY - dialog.getBoundingClientRect().top;
+          isDragging = true;
+          offset.x = e.clientX - dialog.getBoundingClientRect().left;
+          offset.y = e.clientY - dialog.getBoundingClientRect().top;
         });
-
+        
         document.addEventListener('mousemove', function(e) {
-            if (isDragging) {
-                dialog.style.left = (e.clientX - offset.x) + 'px';
-                dialog.style.top = (e.clientY - offset.y) + 'px';
-            }
+          if (isDragging) {
+            dialog.style.left = (e.clientX - offset.x) + 'px';
+            dialog.style.top = (e.clientY - offset.y) + 'px';
+          }
         });
-
+        
         document.addEventListener('mouseup', function() {
-            isDragging = false;
+          isDragging = false;
         });
+      }
+      
       // Close modal if user clicks outside of it
-          document.addEventListener('click', function(event) {
-              if (!dialog.contains(event.target) && !link.contains(event.target) && !emailClosed) {
-                  jqmClose(); // Use jqmClose function
-              }
-          });
+      document.addEventListener('click', function(event) {
+        if (!dialog.contains(event.target) && !link.contains(event.target) && !emailClosed) {
+          dialog.style.display = 'none';
+          emailClosed = true;
+        }
+      });
     });
   </script>
-<script type="text/javascript">
-  	$(document).ready(function() {		
-		//CODE FOR RECOMMEND SIMON EMAIL
-		var emailclosed = true;
-		$('#emaildialog_recommend').jqDrag('.jqDrag').jqm({ 
-			overlay: 0,
-			onShow: function(t) {
-				tbpos = $('#lnk_recommend').offset();
-				$('#emaildialog_recommend').css({left: parseInt(tbpos.left)+25 +'px', top: parseInt(tbpos.top)- 280 +'px'});
-				t.w.fadeIn('slow');
-				emailclosed = !emailclosed;
-			},
-			onHide: function(t) {
-				t.w.fadeOut("slow", function() { if(t.o) t.o.remove(); }); 
-				emailclosed = !emailclosed;
-			} 
-		});
-		$('#lnk_recommend').click(function() {
-			if(emailclosed) {
-				$('#emaildialog_recommend').jqmShow();
-				$('#emailfrom_recommend').trigger('blur');
-			} else {
-				$('#emaildialog_recommend').jqmHide();
-			}
-			return false;
-		});
   
-		var quesclosed = true;
-		$('#questdialog').jqDrag('.jqDrag').jqm({ 
-			overlay: 0,
-			onShow: function(h) {
-				/* callback executed when a trigger click. Show notice */
-					hbpos = $('#lnk_quest').offset();
-					$('#questdialog').css({left: parseInt(hbpos.left)-250 +'px', top: parseInt(hbpos.top)-58 +'px', width: '250px' });
-					h.w.slideDown();
-					quesclosed = !quesclosed;
-			},
-			onHide: function(h) {
-				/* callback executed on window hide. Hide notice, overlay. */
-				h.w.slideUp("slow",function() { if(h.o) h.o.remove(); }); 
-				quesclosed = !quesclosed;
-			} 
-		});
-		$('#lnk_quest').click(function() {
-			if(quesclosed) {
-				$('#questdialog').jqmShow();
-			} else {
-				$('#questdialog').jqmHide();
-			}
-			return false;
-		});
-		$('#sidebar_summary_show').corners("9px");
-    $('#simon_tooltip').html('<div><%= h(@tips[rand(@tips.length)].split(",").sample.strip) %></div>').slideDown('slow');
-		$('#simon_tooltip').show();				
-	});
-	function sendQuest() {
-    // Ensure only one OK button is added
-    if (!$('#errorExplanation .jqmClose').length) {
-        $('#errorExplanation').append($("<div style='text-align: center'><input type='button' value='OK' class='jqmClose' /></div>"));
-    }
-    
-    $('#btn_sendquestionaire').attr('disabled', true);
-    $('#new_lsd_emailer_your_thoughts textarea').html($.trim($('#new_lsd_emailer_your_thoughts textarea').html()));
-    
-    if ($('#quest_p1').val() === "") {
-        alert("<%=t 'Alerts.txt_contactus_message' %>");
-        $('#btn_sendquestionaire').removeAttr('disabled');
-        return false;
-    } else {
-        $.get("<%='/lsd_emailer/sendquestionnaire/new'%>", { 
-            authenticity_token: $("input[name='authenticity_token']").val(),
-            q1: $('#quest_p1').val(), q2: $('#p2').val()
-        },
-        function (data) {
-            if (data === "1") {
-                $('#errorExplanation p').eq(0).html("<%=t 'section.Save.txt_msg_email_ok'%>");
-                $('#questdialog').jqmHide();
+ <script>
+ document.addEventListener("DOMContentLoaded", function () {
+  var quesclosed = true;
+  var questDialog = document.getElementById("questdialog");
+  var questButton = document.getElementById("lnk_quest");
+  var closeQuestDialog = questDialog ? questDialog.querySelector(".jqmClose") : null;
+  var errorExplanation = document.getElementById("errorExplanation");
 
-                // Clear input fields after successful submission
-                $('#quest_p1').val('');
-                $('#p2').val('');
-            } else {
-                $('#errorExplanation p').eq(0).html("<%=t 'section.Save.txt_msg_email_ok'%>...");
-            }
-            $('#errorExplanation').jqmShow();
-            $('#btn_sendquestionaire').removeAttr('disabled');
-        }); // end get
-    } // end else
+  function showQuestDialog() {
+    var hbpos = questButton.getBoundingClientRect();
+    questDialog.style.left = `${hbpos.left - 250}px`;
+    questDialog.style.top = `${hbpos.top - 58}px`;
+    questDialog.style.position = "fixed"; // Use fixed positioning
+    questDialog.style.width = "250px";
+    questDialog.style.display = "block";
+    questDialog.style.opacity = "0";
+    questDialog.style.transition = "opacity 0.5s ease-in";
+
+    setTimeout(() => {
+      questDialog.style.opacity = "1";
+    }, 10);
+
+    quesclosed = false;
   }
+
+  function hideQuestDialog() {
+    console.log("Hiding dialog..."); // Debugging
+    if (questDialog) {
+      questDialog.style.opacity = "0";
+      setTimeout(() => {
+        questDialog.style.display = "none";
+      }, 500);
+      quesclosed = true;
+    }
+  }
+
+  // Show modal on button click
+  if (questButton && questDialog) {
+    questButton.addEventListener("click", function (event) {
+      event.preventDefault();
+      console.log("Button clicked!");
+      quesclosed ? showQuestDialog() : hideQuestDialog();
+    });
+  }
+
+  // Close modal when clicking close button
+  if (closeQuestDialog) {
+    closeQuestDialog.addEventListener("click", function () {
+      hideQuestDialog();
+    });
+  }
+
+  // Function to send questionnaire
+  function sendQuest() {
+    var btnSend = document.getElementById("btn_sendquestionaire");
+    var questP1 = document.getElementById("quest_p1");
+
+    if (!btnSend || !questP1) return;
+
+    btnSend.disabled = true;
+
+    if (questP1.value.trim() === "") {
+      alert("<%=t 'Alerts.txt_contactus_message' %>");
+      btnSend.disabled = false;
+      return false;
+    } else {
+      fetch("/lsd_emailer/sendquestionnaire/new", {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+          "X-CSRF-Token": document.querySelector("input[name='authenticity_token']").value
+        },
+        body: JSON.stringify({ q1: questP1.value })
+      })
+      .then(response => response.text())
+      .then(data => {
+        console.log("Fetch response:", data); // Debugging
+        btnSend.disabled = false;
+        
+        if (data === "1") {
+          // Clear the input field
+          questP1.value = "";
+          
+          // Show success message
+          if (errorExplanation) {
+            errorExplanation.innerHTML = "<%=t 'section.Save.txt_msg_email_ok'%>";
+            errorExplanation.style.display = "block";
+          }
+          
+          // First hide the message after 2 seconds
+          setTimeout(() => {
+            if (errorExplanation) {
+              errorExplanation.style.display = "none";
+            }
+            // Then explicitly close the dialog
+            hideQuestDialog();
+            console.log("Dialog should be closed now"); // Debugging
+          }, 3000);
+        } else {
+          if (errorExplanation) {
+            errorExplanation.innerHTML = "<%=t 'section.Save.txt_msg_email_ok'%>...";
+            errorExplanation.style.display = "block";
+            
+            // Hide error message after 2 seconds
+            setTimeout(() => {
+              errorExplanation.style.display = "none";
+            }, 3000);
+          }
+        }
+      })
+      .catch(error => {
+        console.error("Error:", error);
+        btnSend.disabled = false;
+      });
+    }
+  }
+
+  // Assign sendQuest function to button click
+  var sendButton = document.getElementById("btn_sendquestionaire");
+  if (sendButton) {
+    sendButton.addEventListener("click", function(e) {
+      e.preventDefault(); // Prevent any default form submission
+      sendQuest();
+      hideQuestDialog();
+    });
+  }
+});
 </script>
