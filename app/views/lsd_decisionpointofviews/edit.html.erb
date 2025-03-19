@@ -208,7 +208,7 @@
           <%#= link_to(image_tag(asset_path("#{session[:locale]}/button_nav_next.gif"), alt: t('navigation.next'), title: t('navigation.next_title')), '#', class: 'btn_fknext', data: { action: 'next' }) %>
           <%= f.submit 'Next',
             name: 'next',
-            formaction: (lsd_decisionpointofview_path + (lsd_decisionpointofview_path.include?('?') ? '&' : '?') + 'comeback=1'),
+            formaction: (lsd_decisionpointofview_path + (lsd_decisionpointofview_path.include?('?') ? '&' : '?') + 'comeback=0'),
             class: 'button-nav-next',
             style: "background: url(#{asset_path("#{session[:locale]}/button_nav_next.gif")}) no-repeat center;
                     border: none;
