@@ -5,14 +5,22 @@ export default class extends Controller {
 
   connect() {
     console.log("Factors controller connected!");
+
+    // Check checkboxes based on input field values
+    this.checkCheckboxesBasedOnInputFields();
   }
 
   toggle() {
     // Find the #factorshelp div manually
     const helpSection = document.querySelector("#factorshelp");
-    
+
     if (helpSection) {
       helpSection.style.display = helpSection.style.display === "none" ? "block" : "none";
+
+      // Check checkboxes based on input field values when help section is toggled
+      if (helpSection.style.display === "block") {
+        this.checkCheckboxesBasedOnInputFields();
+      }
     } else {
       console.error("Missing target: factorshelp");
     }
@@ -22,7 +30,7 @@ export default class extends Controller {
     event.preventDefault();
     const content = event.currentTarget.nextElementSibling;
     if (content) {
-      const isVisible = content.style.height && content.style.height !== "0px";  
+      const isVisible = content.style.height && content.style.height !== "0px";
       if (isVisible) {
         // Collapse Animation
         content.style.height = content.scrollHeight + "px"; // Set current height
@@ -33,7 +41,7 @@ export default class extends Controller {
           content.style.height = "0px"; // Collapse smoothly
           content.style.opacity = "0"; // Fade out simultaneously
         });
-  
+
         content.addEventListener(
           "transitionend",
           function hide(event) {
@@ -57,7 +65,7 @@ export default class extends Controller {
           content.style.height = content.scrollHeight + "px"; // Expand smoothly
           content.style.opacity = "1"; // Fade in simultaneously
         });
-  
+
         content.addEventListener(
           "transitionend",
           function resetHeight(event) {
@@ -71,14 +79,10 @@ export default class extends Controller {
       }
     }
   }
-  
 
   updateTextField(event) {
     const checkbox = event.target; // The checkbox that was clicked
     const value = checkbox.value.split("_&&_")[1].trim(); // Extract factor name
-
-    console.log("Checkbox clicked. Value:", value);
-    console.log("Available text fields:", this.textfieldTargets);
 
     if (this.textfieldTargets.length === 0) {
       console.error("No text fields found! Check your HTML.");
@@ -116,5 +120,19 @@ export default class extends Controller {
         }
       }
     }
+  }
+
+  checkCheckboxesBasedOnInputFields() {
+    this.textfieldTargets.forEach((textField) => {
+      const textFieldValue = textField.value.trim().toLowerCase();
+
+      this.checkboxTargets.forEach((checkbox) => {
+        const checkboxValue = checkbox.value.split("_&&_")[1].trim().toLowerCase();
+
+        if (textFieldValue === checkboxValue) {
+          checkbox.checked = true;
+        }
+      });
+    });
   }
 }
