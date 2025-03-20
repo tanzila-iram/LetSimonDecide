@@ -204,6 +204,7 @@ document.addEventListener('DOMContentLoaded', function() {
               // Hide error message after 2 seconds
               setTimeout(() => {
                 errorExplanation.style.display = "none";
+                hideQuestDialog();
               }, 3000);
             }
           }
@@ -219,9 +220,8 @@ document.addEventListener('DOMContentLoaded', function() {
     var sendButton = document.getElementById("btn_sendquestionaire");
     if (sendButton) {
       sendButton.addEventListener("click", function(e) {
-        e.preventDefault(); // Prevent any default form submission
+        e.preventDefault();
         sendQuest();
-        hideQuestDialog();
       });
     }
   });
