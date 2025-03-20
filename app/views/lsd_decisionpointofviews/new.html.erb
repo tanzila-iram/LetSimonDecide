@@ -222,22 +222,11 @@
     </div>
 
     <div id="endcontent_yellow" style="border-bottom-left-radius: 9px;border-bottom-right-radius: 9px;">
-      <div class="nav_buttons_bottom">
-        <a href="#" class="btn_fkback" onclick="backaction();" style="display: none;">
-          <%= image_tag("#{session[:locale]}/button_nav_back.gif", alt: t('navigation.back'), title: t('navigation.back_title')) %>
-        </a>
-        <a href="<%= @back %>" class="btn_rlback">
-          <%= image_tag("#{session[:locale]}/button_nav_back.gif", alt: t('navigation.back'), title: t('navigation.back_title')) %>
-        </a>
-        <a href="#" onclick="$('#comeback').val(1);$('#new_lsd_decisionpointofview').trigger('submit');return false;">
-          <%= image_tag("#{session[:locale]}/button_nav_save.gif", alt: t('navigation.come_back_later'), title: t('navigation.back_later_title')) %>
-        </a>
-        <a href="#" class="btn_fknext" onclick="gotonext();">
-          <%= image_tag("#{session[:locale]}/button_nav_next.gif", alt: t('navigation.next'), title: t('navigation.next_title')) %>
-        </a>
-        <a href="#" class="btn_rlnext" onclick="validate_submit();return false;" style="display: none;">
-          <%= image_tag("#{session[:locale]}/button_nav_next.gif", alt: t('navigation.next'), title: t('navigation.next_title')) %>
-        </a>
+      <div class="nav_buttons_bottom" style="float:right; display: flex; gap: 0; margin: 0; padding: 11px;">
+          <%= link_to(image_tag(asset_path("#{session[:locale]}/button_nav_back.gif"), alt: t('navigation.back'), title: t('navigation.back_title')), '#', class: 'btn_fkback', data: { action: 'back' }) %>
+          <%= link_to(image_tag(asset_path("#{session[:locale]}/button_nav_back.gif"), alt: t('navigation.back'), title: t('navigation.back_title')), @back, class: 'btn_rlback') %>
+          <%= link_to(image_tag(asset_path("#{session[:locale]}/button_nav_save.gif"), alt: t('navigation.come_back_later'), title: t('navigation.back_later_title')), '#', data: { comeback: 1, submit: 'new_lsd_decisionpointofview' }) %>
+          <%= link_to(image_tag(asset_path("#{session[:locale]}/button_nav_next.gif"), alt: t('navigation.next'), title: t('navigation.next_title')), '#', class: 'btn_fknext', data: { action: 'next' }) %>
       </div>
     </div>
   </div>
