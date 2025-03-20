@@ -9,17 +9,37 @@
 
 <div id="content_none">
 
-  <%= form_with(url: lsd_goal_path(@user_id), method: :patch, class: 'edit_lsd_goal', id: "edit_lsd_goal_#{@user_id}", local: true) do |form| %>
+  <%= form_with(url: lsd_goal_path(@user_id), method: :patch, class: 'edit_lsd_goal', id: "edit_lsd_goal_#{@user_id}", local: true, data: { turbo: false }) do |form| %>
     <%= hidden_field_tag :comeback, "0" %>
     <div id="upcontent_orange2" style="background-image: url('<%= asset_path("top-orange3.jpg") %>')">
       <div class="nav_title"><%= t('section.Goals.title_your_goals') %></div>
+      <div class="nav_buttons" style="display: flex; gap: 0; align-items: center;">
+        <%= form.submit 'Save',
+          name: 'commit',
+          class: 'button-nav-save',
+          style: "background: url(#{asset_path("#{session[:locale]}/button_nav_save.gif")}) no-repeat center;
+            border: none;
+            margin: 0;
+            padding: 0;
+            width: 70px;
+            height: 27px;
+            text-indent: -9999px;
+            display: inline-block;" 
+        %>
+      </div>
     </div>
     <div id="goalsform">
       <div class="note_orangesup_back2">
         <div class="note_orangesup2" style="background-image: url('<%= asset_path("top-orange2.jpg") %>')">
           <%= t('section.Goals.txt_instructions_your_goals').html_safe %>
           <div style="text-align:right">
-            <%= link_to t('section.Goals.btn_need_help'), '#', onclick: "$('#simon_tooltip').hide().html('<div>' + eval('title_2') + '</div>'); $('#helplist').show(); $('#headcontent').css('visibility','visible'); $('#goalsform').hide(); return false;" %>
+            <%= link_to t('section.Goals.btn_need_help'), '#', 
+            onclick: "$('#simon_tooltip').hide().html('<div>' + eval('title_2') + '</div>'); 
+            $('#helplist').show(); 
+            $('#headcontent').css('visibility','visible'); 
+            $('#goalsform').hide(); 
+            $('.nav_buttons').hide();return false;"
+            %>
           </div>
         </div>
         <div class="note_inf_orange2">
@@ -145,10 +165,15 @@
             <tr>
               <td align="left">
                 <button data-controller="help-list" class="button_yellow9" 
-                  data-action="click->help-list#showHelpList"
-                  style="background-image: url('<%= asset_path('button-yellow9.jpg') %>'); ">
+                  style="background-image: url('<%= asset_path('button-yellow9.jpg') %>');"
+                  onclick="$('#simon_tooltip').hide().html('<div>' + eval('title_2') + '</div>'); 
+                          $('#helplist').show(); 
+                          $('#headcontent').css('visibility','visible'); 
+                          $('#goalsform').hide();
+                          $('.nav_buttons').hide();
+                          return false;">
                   <%= t('section.Goals.btn_need_help') %>
-                </button>  
+                </button>
               </td>
               <td align="right">
                 <button 
@@ -180,75 +205,129 @@
               text-indent: -9999px;
               display: inline-block;" 
           %>
-      </div>
+        </div>
       </div>
     </div>
 </div>
 
   <div id="helplist" class="goals_helplist" >	
-	<div class="note_orangesup_back2">
-      <div class="note_orangesup2" style="border-radius:10px;"><%=t 'section.Goals.txt_instructions_more_goals'%></div>
+    <div class="note_orangesup_back2">
+        <div class="note_orangesup2" style="border-radius:10px;"><%=t 'section.Goals.txt_instructions_more_goals'%></div>
+      </div>
+      <div class="content_yellow2_no_pading">
+      <div class="space_small"></div>
+      <div class="note_yellow2">
+        <table width="513" border="0" cellpadding="0">
+          <tr>
+            <td width="50%" align="left" valign="top">
+              <label><input type="checkbox" value="<%=t 'section.Goals.chk_moregoals_be_happy'%>" name="goallist[]" id="goallist_1" /><%=t 'section.Goals.chk_moregoals_be_happy'%></label>
+              <label><input type="checkbox" value="<%=t 'section.Goals.chk_moregoals_be_financially_independent'%>" name="goallist_2" id="goallist[]" /><%=t 'section.Goals.chk_moregoals_be_financially_independent'%></label>
+              <label><input type="checkbox" value="<%=t 'section.Goals.chk_moregoals_be_successful'%>" name="goallist[]" id="goallist_3" /><%=t 'section.Goals.chk_moregoals_be_successful'%></label>
+              <label><input type="checkbox" value="<%=t 'section.Goals.chk_moregoals_be_loved'%>" name="goallist[]" id="goallist_4" /><%=t 'section.Goals.chk_moregoals_be_loved'%></label>
+              <label><input type="checkbox" value="<%=t 'section.Goals.chk_moregoals_be_1_at'%>" name="goallist[]" id="goallist_5" /><%=t 'section.Goals.chk_moregoals_be_1_at'%></label>
+              <label><input type="checkbox" value="<%=t 'section.Goals.chk_moregoals_get_married'%>" name="goallist[]" id="goallist_6" /><%=t 'section.Goals.chk_moregoals_get_married'%></label>
+              <label><input type="checkbox" value="<%=t 'section.Goals.chk_moregoals_have_a_family'%>" name="goallist[]" id="goallist_7" /><%=t 'section.Goals.chk_moregoals_have_a_family'%></label>
+              <label><input type="checkbox" value="<%=t 'section.Goals.chk_moregoals_be_rich'%>" name="goallist[]" id="goallist_8" /><%=t 'section.Goals.chk_moregoals_be_rich'%></label>
+              <label><input type="checkbox" value="<%=t 'section.Goals.chk_moregoals_study_a_career'%>" name="goallist[]" id="goallist_9" /><%=t 'section.Goals.chk_moregoals_study_a_career'%></label>
+              <label><input type="checkbox" value="<%=t 'section.Goals.chk_moregoals_be_a_professional'%>" name="goallist[]" id="goallist_10" /><%=t 'section.Goals.chk_moregoals_be_a_professional'%></label>
+              <label><input type="checkbox" value="<%=t 'section.Goals.chk_moregoals_fulfill_my_potential'%>" name="goallist[]" id="goallist_11" /><%=t 'section.Goals.chk_moregoals_fulfill_my_potential'%></label>
+              <label><input type="checkbox" value="<%=t 'section.Goals.chk_moregoals_make_my_family_proud'%>" name="goallist[]" id="goallist_12" /><%=t 'section.Goals.chk_moregoals_make_my_family_proud'%></label>
+              <label><input type="checkbox" value="<%=t 'section.Goals.chk_moregoals_be_confident'%>" name="goallist[]" id="goallist_13" /><%=t 'section.Goals.chk_moregoals_be_confident'%></label>
+              <label><input type="checkbox" value="<%=t 'section.Goals.chk_moregoals_be_unique'%>" name="goallist[]" id="goallist_14" /><%=t 'section.Goals.chk_moregoals_be_unique'%></label>
+              <label><input type="checkbox" value="<%=t 'section.Goals.chk_moregoals_be_educated'%>" name="goallist[]" id="goallist_15" /><%=t 'section.Goals.chk_moregoals_be_educated'%></label>
+              <label><input type="checkbox" value="<%=t 'section.Goals.chk_moregoals_help_others'%>" name="goallist[]" id="goallist_16" /><%=t 'section.Goals.chk_moregoals_help_others'%></label>
+              <label><input type="checkbox" value="<%=t 'section.Goals.chk_moregoals_be_groundbreaking'%>" name="goallist[]" id="goallist_17" /><%=t 'section.Goals.chk_moregoals_be_groundbreaking'%></label>
+              <label><input type="checkbox" value="<%=t 'section.Goals.chk_moregoals_be_a_positive_role_model'%>" name="goallist[]" id="goallist_18" /><%=t 'section.Goals.chk_moregoals_be_a_positive_role_model'%></label>
+              <label><input type="checkbox" value="<%=t 'section.Goals.chk_moregoals_be_creative'%>" name="goallist[]" id="goallist_19" /><%=t 'section.Goals.chk_moregoals_be_creative'%></label>
+              <label><input type="checkbox" value="<%=t 'section.Goals.chk_moregoals_be_adventurous'%>" name="goallist[]" id="goallist_20" /><%=t 'section.Goals.chk_moregoals_be_adventurous'%></label>		  </td>
+            <td align="left" valign="top">
+              <label><input type="checkbox" value="<%=t 'section.Goals.chk_moregoals_be_stable'%>" name="goallist[]" id="goallist_21" /><%=t 'section.Goals.chk_moregoals_be_stable'%></label>
+              <label><input type="checkbox" value="<%=t 'section.Goals.chk_moregoals_be_a_homeowner'%>" name="goallist[]" id="goallist_22" /><%=t 'section.Goals.chk_moregoals_be_a_homeowner'%></label>
+              <label><input type="checkbox" value="<%=t 'section.Goals.chk_moregoals_be_healthy'%>" name="goallist[]" id="goallist_23" /><%=t 'section.Goals.chk_moregoals_be_healthy'%></label>
+              <label><input type="checkbox" value="<%=t 'section.Goals.chk_moregoals_be_my_own_boss'%>" name="goallist[]" id="goallist_24" /><%=t 'section.Goals.chk_moregoals_be_my_own_boss'%></label>
+              <label><input type="checkbox" value="<%=t 'section.Goals.chk_moregoals_make_history'%>" name="goallist[]" id="goallist_25" /><%=t 'section.Goals.chk_moregoals_make_history'%></label>
+              <label><input type="checkbox" value="<%=t 'section.Goals.chk_moregoals_be_stress-free'%>" name="goallist[]" id="goallist_26" /><%=t 'section.Goals.chk_moregoals_be_stress-free'%></label>
+              <label><input type="checkbox" value="<%=t 'section.Goals.chk_moregoals_be_challenged'%>" name="goallist[]" id="goallist_27" /><%=t 'section.Goals.chk_moregoals_be_challenged'%></label>
+              <label><input type="checkbox" value="<%=t 'section.Goals.chk_moregoals_be_stimulated'%>" name="goallist[]" id="goallist_28" /><%=t 'section.Goals.chk_moregoals_be_stimulated'%></label>
+              <label><input type="checkbox" value="<%=t 'section.Goals.chk_moregoals_be_respected'%>" name="goallist[]" id="goallist_29" /><%=t 'section.Goals.chk_moregoals_be_respected'%></label>
+              <label><input type="checkbox" value="<%=t 'section.Goals.chk_moregoals_find_worklife_balance'%>" name="goallist[]" id="goallist_30" /><%=t 'section.Goals.chk_moregoals_find_worklife_balance'%></label>
+              <label><input type="checkbox" value="<%=t 'section.Goals.chk_moregoals_be_social'%>" name="goallist[]" id="goallist_31" /><%=t 'section.Goals.chk_moregoals_be_social'%></label>
+              <label><input type="checkbox" value="<%=t 'section.Goals.chk_moregoals_be_a_leader'%>" name="goallist[]" id="goallist_32" /><%=t 'section.Goals.chk_moregoals_be_a_leader'%></label>
+              <label><input type="checkbox" value="<%=t 'section.Goals.chk_moregoals_be_a_team_player'%>" name="goallist[]" id="goallist_33" /><%=t 'section.Goals.chk_moregoals_be_a_team_player'%></label>
+              <label><input type="checkbox" value="<%=t 'section.Goals.chk_moregoals_be_a_mentor'%>" name="goallist[]" id="goallist_34" /><%=t 'section.Goals.chk_moregoals_be_a_mentor'%></label>
+              <label><input type="checkbox" value="<%=t 'section.Goals.chk_moregoals_be_cultured'%>" name="goallist[]" id="goallist_35" /><%=t 'section.Goals.chk_moregoals_be_cultured'%></label>
+              <label><input type="checkbox" value="<%=t 'section.Goals.chk_moregoals_travel_the_world'%>" name="goallist[]" id="goallist_36" /><%=t 'section.Goals.chk_moregoals_travel_the_world'%></label>
+              <label><input type="checkbox" value="<%=t 'section.Goals.chk_moregoals_be_a_good_person'%>" name="goallist[]" id="goallist_37" /><%=t 'section.Goals.chk_moregoals_be_a_good_person'%></label>
+              <label><input type="checkbox" value="<%=t 'section.Goals.chk_moregoals_change_the_world'%>" name="goallist[]" id="goallist_38" /><%=t 'section.Goals.chk_moregoals_change_the_world'%></label>
+              <label><input type="checkbox" value="<%=t 'section.Goals.chk_moregoals_run_my_own_race'%>" name="goallist[]" id="goallist_39" /><%=t 'section.Goals.chk_moregoals_run_my_own_race'%></label>
+              <label><input type="checkbox" value="<%=t 'section.Goals.chk_moregoals_be_famous'%>" name="goallist[]" id="goallist_40" /><%=t 'section.Goals.chk_moregoals_be_famous'%></label>
+            </td>
+          </tr>
+        </table>
+      </div>
+      <div class="space_small"></div>
     </div>
-    <div class="content_yellow2_no_pading">
-    <div class="space_small"></div>
-    <div class="note_yellow2">
-      <table width="513" border="0" cellpadding="0">
-        <tr>
-          <td width="50%" align="left" valign="top">
-            <label><input type="checkbox" value="<%=t 'section.Goals.chk_moregoals_be_happy'%>" name="goallist[]" id="goallist_1" /><%=t 'section.Goals.chk_moregoals_be_happy'%></label>
-            <label><input type="checkbox" value="<%=t 'section.Goals.chk_moregoals_be_financially_independent'%>" name="goallist_2" id="goallist[]" /><%=t 'section.Goals.chk_moregoals_be_financially_independent'%></label>
-            <label><input type="checkbox" value="<%=t 'section.Goals.chk_moregoals_be_successful'%>" name="goallist[]" id="goallist_3" /><%=t 'section.Goals.chk_moregoals_be_successful'%></label>
-            <label><input type="checkbox" value="<%=t 'section.Goals.chk_moregoals_be_loved'%>" name="goallist[]" id="goallist_4" /><%=t 'section.Goals.chk_moregoals_be_loved'%></label>
-            <label><input type="checkbox" value="<%=t 'section.Goals.chk_moregoals_be_1_at'%>" name="goallist[]" id="goallist_5" /><%=t 'section.Goals.chk_moregoals_be_1_at'%></label>
-            <label><input type="checkbox" value="<%=t 'section.Goals.chk_moregoals_get_married'%>" name="goallist[]" id="goallist_6" /><%=t 'section.Goals.chk_moregoals_get_married'%></label>
-            <label><input type="checkbox" value="<%=t 'section.Goals.chk_moregoals_have_a_family'%>" name="goallist[]" id="goallist_7" /><%=t 'section.Goals.chk_moregoals_have_a_family'%></label>
-            <label><input type="checkbox" value="<%=t 'section.Goals.chk_moregoals_be_rich'%>" name="goallist[]" id="goallist_8" /><%=t 'section.Goals.chk_moregoals_be_rich'%></label>
-            <label><input type="checkbox" value="<%=t 'section.Goals.chk_moregoals_study_a_career'%>" name="goallist[]" id="goallist_9" /><%=t 'section.Goals.chk_moregoals_study_a_career'%></label>
-            <label><input type="checkbox" value="<%=t 'section.Goals.chk_moregoals_be_a_professional'%>" name="goallist[]" id="goallist_10" /><%=t 'section.Goals.chk_moregoals_be_a_professional'%></label>
-            <label><input type="checkbox" value="<%=t 'section.Goals.chk_moregoals_fulfill_my_potential'%>" name="goallist[]" id="goallist_11" /><%=t 'section.Goals.chk_moregoals_fulfill_my_potential'%></label>
-            <label><input type="checkbox" value="<%=t 'section.Goals.chk_moregoals_make_my_family_proud'%>" name="goallist[]" id="goallist_12" /><%=t 'section.Goals.chk_moregoals_make_my_family_proud'%></label>
-            <label><input type="checkbox" value="<%=t 'section.Goals.chk_moregoals_be_confident'%>" name="goallist[]" id="goallist_13" /><%=t 'section.Goals.chk_moregoals_be_confident'%></label>
-            <label><input type="checkbox" value="<%=t 'section.Goals.chk_moregoals_be_unique'%>" name="goallist[]" id="goallist_14" /><%=t 'section.Goals.chk_moregoals_be_unique'%></label>
-            <label><input type="checkbox" value="<%=t 'section.Goals.chk_moregoals_be_educated'%>" name="goallist[]" id="goallist_15" /><%=t 'section.Goals.chk_moregoals_be_educated'%></label>
-            <label><input type="checkbox" value="<%=t 'section.Goals.chk_moregoals_help_others'%>" name="goallist[]" id="goallist_16" /><%=t 'section.Goals.chk_moregoals_help_others'%></label>
-            <label><input type="checkbox" value="<%=t 'section.Goals.chk_moregoals_be_groundbreaking'%>" name="goallist[]" id="goallist_17" /><%=t 'section.Goals.chk_moregoals_be_groundbreaking'%></label>
-            <label><input type="checkbox" value="<%=t 'section.Goals.chk_moregoals_be_a_positive_role_model'%>" name="goallist[]" id="goallist_18" /><%=t 'section.Goals.chk_moregoals_be_a_positive_role_model'%></label>
-            <label><input type="checkbox" value="<%=t 'section.Goals.chk_moregoals_be_creative'%>" name="goallist[]" id="goallist_19" /><%=t 'section.Goals.chk_moregoals_be_creative'%></label>
-            <label><input type="checkbox" value="<%=t 'section.Goals.chk_moregoals_be_adventurous'%>" name="goallist[]" id="goallist_20" /><%=t 'section.Goals.chk_moregoals_be_adventurous'%></label>		  </td>
-          <td align="left" valign="top">
-            <label><input type="checkbox" value="<%=t 'section.Goals.chk_moregoals_be_stable'%>" name="goallist[]" id="goallist_21" /><%=t 'section.Goals.chk_moregoals_be_stable'%></label>
-            <label><input type="checkbox" value="<%=t 'section.Goals.chk_moregoals_be_a_homeowner'%>" name="goallist[]" id="goallist_22" /><%=t 'section.Goals.chk_moregoals_be_a_homeowner'%></label>
-            <label><input type="checkbox" value="<%=t 'section.Goals.chk_moregoals_be_healthy'%>" name="goallist[]" id="goallist_23" /><%=t 'section.Goals.chk_moregoals_be_healthy'%></label>
-            <label><input type="checkbox" value="<%=t 'section.Goals.chk_moregoals_be_my_own_boss'%>" name="goallist[]" id="goallist_24" /><%=t 'section.Goals.chk_moregoals_be_my_own_boss'%></label>
-            <label><input type="checkbox" value="<%=t 'section.Goals.chk_moregoals_make_history'%>" name="goallist[]" id="goallist_25" /><%=t 'section.Goals.chk_moregoals_make_history'%></label>
-            <label><input type="checkbox" value="<%=t 'section.Goals.chk_moregoals_be_stress-free'%>" name="goallist[]" id="goallist_26" /><%=t 'section.Goals.chk_moregoals_be_stress-free'%></label>
-            <label><input type="checkbox" value="<%=t 'section.Goals.chk_moregoals_be_challenged'%>" name="goallist[]" id="goallist_27" /><%=t 'section.Goals.chk_moregoals_be_challenged'%></label>
-            <label><input type="checkbox" value="<%=t 'section.Goals.chk_moregoals_be_stimulated'%>" name="goallist[]" id="goallist_28" /><%=t 'section.Goals.chk_moregoals_be_stimulated'%></label>
-            <label><input type="checkbox" value="<%=t 'section.Goals.chk_moregoals_be_respected'%>" name="goallist[]" id="goallist_29" /><%=t 'section.Goals.chk_moregoals_be_respected'%></label>
-            <label><input type="checkbox" value="<%=t 'section.Goals.chk_moregoals_find_worklife_balance'%>" name="goallist[]" id="goallist_30" /><%=t 'section.Goals.chk_moregoals_find_worklife_balance'%></label>
-            <label><input type="checkbox" value="<%=t 'section.Goals.chk_moregoals_be_social'%>" name="goallist[]" id="goallist_31" /><%=t 'section.Goals.chk_moregoals_be_social'%></label>
-            <label><input type="checkbox" value="<%=t 'section.Goals.chk_moregoals_be_a_leader'%>" name="goallist[]" id="goallist_32" /><%=t 'section.Goals.chk_moregoals_be_a_leader'%></label>
-            <label><input type="checkbox" value="<%=t 'section.Goals.chk_moregoals_be_a_team_player'%>" name="goallist[]" id="goallist_33" /><%=t 'section.Goals.chk_moregoals_be_a_team_player'%></label>
-            <label><input type="checkbox" value="<%=t 'section.Goals.chk_moregoals_be_a_mentor'%>" name="goallist[]" id="goallist_34" /><%=t 'section.Goals.chk_moregoals_be_a_mentor'%></label>
-            <label><input type="checkbox" value="<%=t 'section.Goals.chk_moregoals_be_cultured'%>" name="goallist[]" id="goallist_35" /><%=t 'section.Goals.chk_moregoals_be_cultured'%></label>
-            <label><input type="checkbox" value="<%=t 'section.Goals.chk_moregoals_travel_the_world'%>" name="goallist[]" id="goallist_36" /><%=t 'section.Goals.chk_moregoals_travel_the_world'%></label>
-            <label><input type="checkbox" value="<%=t 'section.Goals.chk_moregoals_be_a_good_person'%>" name="goallist[]" id="goallist_37" /><%=t 'section.Goals.chk_moregoals_be_a_good_person'%></label>
-            <label><input type="checkbox" value="<%=t 'section.Goals.chk_moregoals_change_the_world'%>" name="goallist[]" id="goallist_38" /><%=t 'section.Goals.chk_moregoals_change_the_world'%></label>
-            <label><input type="checkbox" value="<%=t 'section.Goals.chk_moregoals_run_my_own_race'%>" name="goallist[]" id="goallist_39" /><%=t 'section.Goals.chk_moregoals_run_my_own_race'%></label>
-            <label><input type="checkbox" value="<%=t 'section.Goals.chk_moregoals_be_famous'%>" name="goallist[]" id="goallist_40" /><%=t 'section.Goals.chk_moregoals_be_famous'%></label>
-          </td>
-        </tr>
-      </table>
-    </div>
-    <div class="space_small"></div>
-	</div>
-  <div id="endcontent_orange2" style="border-bottom-left-radius: 9px; border-bottom-right-radius: 9px; margin-left:180px;">		
-    <div class="nav_buttons_bottom">			
-			<a href="#" id="fknext" onclick="$('#simon_tooltip').hide().html('&lt;div&gt;'+title_1+'&lt;/div&gt;'); $('#helplist').hide(); $('#headcontent').css('visibility', 'hidden'); $('#goalsform').show();$('.nav_buttons').show();return false;">
+    <div id="endcontent_orange2" style="border-bottom-left-radius: 9px; border-bottom-right-radius: 9px; margin-left:180px;">		
+      <div class="nav_buttons_bottom">			
+        <a href="#" id="fknext"  
+        onclick="$('#simon_tooltip').hide().html('&lt;div&gt;'+title_1+'&lt;/div&gt;'); 
+        $('#helplist').hide(); 
+        $('#headcontent').css('visibility', 'hidden'); 
+        $('#goalsform').show();
+        $('.nav_buttons').show();return false;
+        ">
           <%= image_tag "#{session[:locale]}/button_nav_next_r.gif", alt: t('navigation.next'), title: t('navigation.next_title') %>
-      </a>
-		</div>
-  </div>
+        </a>
+      </div>
+    </div>
 </div>	
 <% end %>
 
+<script type="text/javascript">
+  var more = <%= (@lsd_goal.size < 4)?4:@lsd_goal.size %>;
+  var title_1 = "<%=t 'section.SimonBubble.usergoals'%>";
+  var title_2 = "<%=t 'section.SimonBubble.usergoals_help'%>";
+  var ngoals = new Array();
+  var nchecks = new Array();
+  var curvalue = "";
+
+  // Function to validate input fields
+  function validateGoals() {
+    var goalsInputs = document.querySelectorAll('input[class="textfield_1"]');
+    var isAtLeastOneGoal = false;
+
+    goalsInputs.forEach(function(input) {
+      if (input.value.trim() !== "") {
+        isAtLeastOneGoal = true;
+      }
+    });
+
+    if (!isAtLeastOneGoal) {
+      alert("Minimum 1 goal is required.");
+      return false;
+    }
+    return true;
+  }
+
+  // Attach the validation function to the form submission
+  document.addEventListener('DOMContentLoaded', function() {
+    var form = document.querySelector('.edit_lsd_goal');
+    if (form) {
+      form.addEventListener('submit', function(event) {
+        if (!validateGoals()) {
+          event.preventDefault(); // Prevent form submission if validation fails
+        }
+      });
+    }
+
+    // Attach the validation function to the next button click
+    var nextButton = document.getElementById('fknext');
+    if (nextButton) {
+      nextButton.addEventListener('click', function(event) {
+        if (!validateGoals()) {
+          event.preventDefault(); // Prevent next action if validation fails
+        }
+      });
+    }
+  });
+</script>
