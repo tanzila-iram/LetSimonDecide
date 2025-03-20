@@ -1,4 +1,4 @@
-<%= form_with(model: @lsd_decisionpointofview, url: lsd_decisionpointofviews_path(@decisionId), id: "edit_lsd_decisionpointofview_#{@decisionId}", method: :patch, data: { turbo: false }, local: true) do |f| %>
+<%= form_with(model: @lsd_decisionpointofview, url: lsd_decisionpointofview_path(@decisionId), id: "edit_lsd_decisionpointofview_#{@decisionId}", method: :put, data: { turbo: false }, local: true) do |f| %>
   <%= f.hidden_field :comeback, value: "0" %>
   <%= f.hidden_field :lsd_decisionpointofview, dpv_total: 0 %>
   <div id="content_2cols">
@@ -8,7 +8,16 @@
         <div class="nav_buttons">
           <%= link_to(image_tag(asset_path("#{session[:locale]}/button_nav_back.gif"), alt: t('navigation.back'), title: t('navigation.back_title')), '#', class: 'btn_fkback', data: { action: 'back' }) %>
           <%= link_to(image_tag(asset_path("#{session[:locale]}/button_nav_back.gif"), alt: t('navigation.back'), title: t('navigation.back_title')), @back, class: 'btn_rlback') %>
-          <%= link_to(image_tag(asset_path("#{session[:locale]}/button_nav_save.gif"), alt: t('navigation.come_back_later'), title: t('navigation.back_later_title')), '#', data: { comeback: 1, submit: 'new_lsd_decisionpointofview' }) %>
+          <%= f.submit 'Save',
+          class: 'button-nav-save',
+          formaction: (lsd_decisionpointofview_path(@decisionId) + (lsd_decisionpointofview_path(@decisionId).include?('?') ? '&' : '?') + 'comeback=1'),
+          style: "background: url(#{asset_path("#{session[:locale]}/button_nav_save.gif")}) no-repeat center;
+                  border: none;
+                  margin: 0;
+                  padding: 0;
+                  width: 70px; /* Adjust width to match image size */
+                  height: 27px; /* Adjust height to match image size */;
+                  text-indent: -9999px;" %>
           <%= link_to(image_tag(asset_path("#{session[:locale]}/button_nav_next.gif"), alt: t('navigation.next'), title: t('navigation.next_title')), '#', class: 'btn_fknext', data: { action: 'next' }) %>
         </div>
       </div>
@@ -65,7 +74,16 @@
     <div class="nav_buttons">
       <%= link_to(image_tag(asset_path("#{session[:locale]}/button_nav_back.gif"), alt: t('navigation.back'), title: t('navigation.back_title')), '#', class: 'btn_fkback', data: { action: 'back' }) %>
       <%= link_to(image_tag(asset_path("#{session[:locale]}/button_nav_back.gif"), alt: t('navigation.back'), title: t('navigation.back_title')), @back, class: 'btn_rlback') %>
-      <%= link_to(image_tag(asset_path("#{session[:locale]}/button_nav_save.gif"), alt: t('navigation.come_back_later'), title: t('navigation.back_later_title')), '#', data: { comeback: 1, submit: 'edit_lsd_decisionpointofview_' + @decisionId.to_s }) %>
+      <%= f.submit 'Save',
+          class: 'button-nav-save',
+          formaction: (lsd_decisionpointofview_path(@decisionId) + (lsd_decisionpointofview_path(@decisionId).include?('?') ? '&' : '?') + 'comeback=1'),
+          style: "background: url(#{asset_path("#{session[:locale]}/button_nav_save.gif")}) no-repeat center;
+                  border: none;
+                  margin: 0;
+                  padding: 0;
+                  width: 70px; /* Adjust width to match image size */
+                  height: 27px; /* Adjust height to match image size */;
+                  text-indent: -9999px;" %>
       <%= link_to(image_tag(asset_path("#{session[:locale]}/button_nav_next.gif"), alt: t('navigation.next'), title: t('navigation.next_title')), '#', class: 'btn_fknext', data: { action: 'next' }) %>
     </div>
   </div>
@@ -123,7 +141,16 @@
     <div class="nav_buttons">
       <%= link_to(image_tag(asset_path("#{session[:locale]}/button_nav_back.gif"), alt: t('navigation.back'), title: t('navigation.back_title')), '#', class: 'btn_fkback', data: { action: 'back' }) %>
       <%= link_to(image_tag(asset_path("#{session[:locale]}/button_nav_back.gif"), alt: t('navigation.back'), title: t('navigation.back_title')), @back, class: 'btn_rlback') %>
-      <%= link_to(image_tag(asset_path("#{session[:locale]}/button_nav_save.gif"), alt: t('navigation.come_back_later'), title: t('navigation.back_later_title')), '#', data: { comeback: 1, submit: 'edit_lsd_decisionpointofview_' + @decisionId.to_s }) %>
+      <%= f.submit 'Save',
+          class: 'button-nav-save',
+          formaction: (lsd_decisionpointofview_path(@decisionId) + (lsd_decisionpointofview_path(@decisionId).include?('?') ? '&' : '?') + 'comeback=1'),
+          style: "background: url(#{asset_path("#{session[:locale]}/button_nav_save.gif")}) no-repeat center;
+                  border: none;
+                  margin: 0;
+                  padding: 0;
+                  width: 70px; /* Adjust width to match image size */
+                  height: 27px; /* Adjust height to match image size */;
+                  text-indent: -9999px;" %>
       <%= link_to(image_tag(asset_path("#{session[:locale]}/button_nav_next.gif"), alt: t('navigation.next'), title: t('navigation.next_title')), '#', class: 'btn_fknext', data: { action: 'next' }) %>
     </div>
   </div>
@@ -181,7 +208,16 @@
     <div class="nav_buttons">
           <%= link_to(image_tag(asset_path("#{session[:locale]}/button_nav_back.gif"), alt: t('navigation.back'), title: t('navigation.back_title')), '#', class: 'btn_fkback', data: { action: 'back' }) %>
           <%= link_to(image_tag(asset_path("#{session[:locale]}/button_nav_back.gif"), alt: t('navigation.back'), title: t('navigation.back_title')), @back, class: 'btn_rlback') %>
-          <%= link_to(image_tag(asset_path("#{session[:locale]}/button_nav_save.gif"), alt: t('navigation.come_back_later'), title: t('navigation.back_later_title')), '#', data: { comeback: 1, submit: 'edit_lsd_decisionpointofview_' + @decisionId.to_s }) %>
+          <%= f.submit 'Save',
+          class: 'button-nav-save',
+          formaction: (lsd_decisionpointofview_path(@decisionId) + (lsd_decisionpointofview_path(@decisionId).include?('?') ? '&' : '?') + 'comeback=1'),
+          style: "background: url(#{asset_path("#{session[:locale]}/button_nav_save.gif")}) no-repeat center;
+                  border: none;
+                  margin: 0;
+                  padding: 0;
+                  width: 70px; /* Adjust width to match image size */
+                  height: 27px; /* Adjust height to match image size */;
+                  text-indent: -9999px;" %>
           <%#= link_to(image_tag(asset_path("#{session[:locale]}/button_nav_next.gif"), alt: t('navigation.next'), title: t('navigation.next_title')), '#', class: 'btn_fknext', data: { action: 'next' }) %>
           <%= f.submit 'Next',
             name: 'next',
