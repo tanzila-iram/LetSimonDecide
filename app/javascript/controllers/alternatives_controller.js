@@ -1,10 +1,17 @@
-import { Controller } from "@hotwired/stimulus"
+import { Controller } from "@hotwired/stimulus";
 
 export default class extends Controller {
   static targets = [
-    "textfield", "helplist", "alternativeList", "helpToggle", "helpContent", "checkbox", "backLink", "button", "row"
+    "textfield",
+    "helplist",
+    "alternativeList",
+    "helpToggle",
+    "helpContent",
+    "checkbox",
+    "backLink",
+    "button",
+    "row",
   ];
-
 
   connect() {
     this.helplistDisplay = false;
@@ -14,6 +21,9 @@ export default class extends Controller {
     this.pair = 1;
     this.textfieldTargets[0]?.focus();
     this.pair = this.findLastVisiblePair();
+
+    // Check checkboxes based on input field values
+    this.checkCheckboxesBasedOnInputFields();
   }
 
   focus(event) {
@@ -39,30 +49,32 @@ export default class extends Controller {
   textFieldChanged(event) {
     let input = event.target;
     let linkedCheckboxId = input.dataset.checkboxValue;
-    let linkedCheckbox = this.checkboxTargets.find(cb => cb.value.split("_")[0] === linkedCheckboxId);
+    let linkedCheckbox = this.checkboxTargets.find((cb) => cb.value.split("_")[0] === linkedCheckboxId);
     let newValue = input.value.trim().toLowerCase();
 
     // Check if the new value is already in another field to prevent duplicates
-    let isDuplicate = this.textfieldTargets.some(t =>
-      t !== input && t.value.trim().toLowerCase() === newValue
+    let isDuplicate = this.textfieldTargets.some(
+      (t) => t !== input && t.value.trim().toLowerCase() === newValue
     );
 
-    // if (isDuplicate) {
-    //   alert("This item is already in the list.");
-    //   input.value = ""; // Reset input field to prevent duplicates
-    //   return;
-    // }
+    if (isDuplicate) {
+      alert("This item is already in the list.");
+      input.value = ""; // Reset input field to prevent duplicates
+      return;
+    }
 
     if (!linkedCheckbox) return;
 
     if (newValue === "" || newValue !== linkedCheckbox.value.split("_").slice(1).join("_").toLowerCase()) {
       linkedCheckbox.checked = false;
       input.dataset.checkboxValue = ""; // Clear stored checkbox reference
+    } else {
+      linkedCheckbox.checked = true;
     }
   }
 
   confirmDelete(event) {
-    console.log("delete action is called")
+    console.log("delete action is called");
     if (!confirm("Are you sure?")) {
       event.preventDefault();
     } else {
@@ -74,7 +86,6 @@ export default class extends Controller {
       });
     }
   }
-
 
   checkExistingOptions(input) {
     for (let checkbox of this.checkboxTargets) {
@@ -127,15 +138,20 @@ export default class extends Controller {
     event.preventDefault();
     this.helplistDisplay = !this.helplistDisplay;
     this.helpContentTarget.style.display = this.helplistDisplay ? "block" : "none";
+
+    // Check checkboxes based on input field values when help section is toggled
+    if (this.helplistDisplay) {
+      this.checkCheckboxesBasedOnInputFields();
+    }
   }
 
   checkBoxChanged(event) {
     let checkbox = event.target;
     let option;
     if (checkbox.value.includes("&&")) {
-        option = checkbox.value.split("_&&_");
+      option = checkbox.value.split("_&&_");
     } else {
-        option = checkbox.value.split("_");
+      option = checkbox.value.split("_");
     }
 
     let optionId = option[0];
@@ -150,7 +166,7 @@ export default class extends Controller {
 
         this.addAlternative();
 
-        let emptyField = this.textfieldTargets.find(t => t.value.trim() === "");
+        let emptyField = this.textfieldTargets.find((t) => t.value.trim() === "");
         if (emptyField) {
           emptyField.value = optionValue.trim();
           this.getAlternativeList(emptyField).value = optionId;
@@ -164,14 +180,14 @@ export default class extends Controller {
   }
 
   uncheckLinkedCheckbox(value) {
-    let checkbox = this.checkboxTargets.find(cb => cb.value.includes(value));
+    let checkbox = this.checkboxTargets.find((cb) => cb.value.includes(value));
     if (checkbox) {
       checkbox.checked = false;
     }
   }
 
   clearLinkedTextField(optionId) {
-    let linkedField = this.textfieldTargets.find(t => t.dataset.checkboxValue === optionId);
+    let linkedField = this.textfieldTargets.find((t) => t.dataset.checkboxValue === optionId);
     if (linkedField) {
       linkedField.value = "";
       linkedField.dataset.checkboxValue = "";
@@ -180,17 +196,17 @@ export default class extends Controller {
   }
 
   filledFieldsCount() {
-    return this.textfieldTargets.filter(t => t.value.trim() !== "").length;
+    return this.textfieldTargets.filter((t) => t.value.trim() !== "").length;
   }
 
   isCheckboxLinked(value) {
-    return this.textfieldTargets.some(t => t.dataset.checkboxValue === value.split("_")[0]);
+    return this.textfieldTargets.some((t) => t.dataset.checkboxValue === value.split("_")[0]);
   }
 
   adjustPairs() {
     let total = Math.ceil((this.nchecks.length + this.nalts.length) / 2);
     for (let i = 2; i <= total; i++) {
-      document.querySelectorAll(`.pair_${i}`).forEach(el => el.style.display = "block");
+      document.querySelectorAll(`.pair_${i}`).forEach((el) => (el.style.display = "block"));
     }
     if (total === 6) {
       document.getElementById("btn_addmore").style.display = "none";
@@ -226,29 +242,29 @@ export default class extends Controller {
 
     // If it's the first addition and current pair is 1, start with pair_1
     if (this.pair === 1) {
-        nextPair = 1;
+      nextPair = 1;
     } else {
-        nextPair = this.pair + 1;
+      nextPair = this.pair + 1;
     }
 
     let nextField = document.querySelector(`.pair_${nextPair}`);
 
     // Ensure we are targeting the first hidden field
     while (nextField && nextField.style.display === "table-row") {
-        nextPair++;
-        nextField = document.querySelector(`.pair_${nextPair}`);
+      nextPair++;
+      nextField = document.querySelector(`.pair_${nextPair}`);
     }
 
     if (nextField) {
-        nextField.style.display = "table-row";
-        this.pair = nextPair;
+      nextField.style.display = "table-row";
+      this.pair = nextPair;
     }
 
     // Hide button when max pairs are visible
     if (this.pair >= 9) {
-        document.getElementById("btn_addmore").style.display = "none";
+      document.getElementById("btn_addmore").style.display = "none";
     }
-}
+  }
 
   toggle() {
     // Find the #factorshelp div manually
@@ -268,5 +284,20 @@ export default class extends Controller {
     if (content) {
       content.style.display = content.style.display === "block" ? "none" : "block";
     }
+  }
+
+  checkCheckboxesBasedOnInputFields() {
+    this.textfieldTargets.forEach((textField) => {
+      const textFieldValue = textField.value.trim().toLowerCase();
+
+      this.checkboxTargets.forEach((checkbox) => {
+        const checkboxValue = checkbox.value.split("_").slice(1).join("_").toLowerCase();
+
+        if (textFieldValue === checkboxValue) {
+          checkbox.checked = true;
+          textField.dataset.checkboxValue = checkbox.value.split("_")[0]; // Link the checkbox to the text field
+        }
+      });
+    });
   }
 }
