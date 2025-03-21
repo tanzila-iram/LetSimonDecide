@@ -9,7 +9,7 @@ class LsdDecision < ApplicationRecord
   has_many :lsd_decisionlifematches, class_name: "LsdDecisionlifematch", foreign_key: "lsd_decisions_id", dependent: :destroy
   has_many :lsd_decisionscorefactors, class_name: "LsdDecisionscorefactor", foreign_key: "lsd_decisions_id", dependent: :destroy
   has_many :lsd_decisionpointofviews, class_name: "LsdDecisionpointofview", foreign_key: "lsd_decisions_id", dependent: :destroy
-  has_many :lsd_decisionmatchsituations, foreign_key: "lsd_decisions_id", dependent: :destroy
+  has_many :lsd_decisionmatchsituations, class_name: "LsdDecisionmatchsituation", foreign_key: "lsd_decisions_id", dependent: :destroy
   has_many :lsd_decisionmatchactivities, class_name: "LsdDecisionmatchactivity", foreign_key: "lsd_decisions_id", dependent: :destroy
   has_many :lsd_decisionmatchpersonalities, foreign_key: "lsd_decisions_id", dependent: :destroy
   has_many :lsd_decisionmatchgoals, class_name: "LsdDecisionmatchgoal", foreign_key: "lsd_decisions_id", dependent: :destroy
