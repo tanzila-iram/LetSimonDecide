@@ -99,6 +99,7 @@ Rails.application.routes.draw do
   get "/decision-tools/features", to: "pages#features"
   get "/decision-media-coverage/press", to: "pages#press"
   get "/blog", to: "pages#blog"
+  post '/community-decisions/simonites-say', to: 'lsd_simoncomments#create'
 
   # Catch-all route
   get ":controller(/:action(/:id))"
