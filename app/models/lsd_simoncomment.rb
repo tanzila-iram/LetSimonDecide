@@ -1,5 +1,5 @@
 class LsdSimoncomment < ApplicationRecord
-  belongs_to :lsd_user
+  belongs_to :lsd_user, foreign_key: "lsd_users_id"
 
   validates :sc_publicname, :sc_message, :state, :locale, presence: true
   validates :sc_ownersimon, numericality: { only_integer: true, greater_than_or_equal_to: 0 }
