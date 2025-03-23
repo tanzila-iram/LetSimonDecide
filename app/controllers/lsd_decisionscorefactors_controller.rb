@@ -12,14 +12,14 @@ class LsdDecisionscorefactorsController < ApplicationController
       redirect_to edit_lsd_decisionscorefactor_path(@lsd_decisionscorefactor[0][:lsd_decisionalternatives_id])
     else
       @user_login = session[:user_login]
-      @decisionName = session[:user_decisionName]
+      @decision_name = session[:user_decisionName]
       @decisionId = session[:user_decision]
       @lsd_decisionscorefactor = LsdDecisionscorefactor.new
       @lsd_decisionfactor = LsdDecisionfactor.list_all(@decisionId)
       @count = LsdDecisionscorefactor.count_records(@decisionId)
       @actualAlternative = @lsd_decisionalternative[@count][:id]
       @actualAlternative_name = @lsd_decisionalternative[@count][:da_name]
-      @back_url = @count == 0 ? new_lsd_decisionfactor_path(importance: "1") : edit_lsd_decisionscorefactor_path(@lsd_decisionalternative[@count-1][:id])
+      @back_url = @count==0 ? lsd_decisionfactors_path+"/new/importance" :  edit_lsd_decisionscorefactor_path(@lsd_decisionalternative[@count-1][:id])
 
       @simonBubbleSays = "scorefactors"
       @jQuery = "new_lsd_decisionscorefactor"
@@ -50,7 +50,7 @@ class LsdDecisionscorefactorsController < ApplicationController
   # GET /lsd_decisionscorefactors/1/edit
   def edit
     @user_login = session[:user_login]
-    @decisionName = session[:user_decisionName]
+    @decision_name = session[:user_decisionName]
     @decisionId = session[:user_decision]
 
     @lsd_alternatives = LsdDecisionalternative.list_all(@decisionId)
