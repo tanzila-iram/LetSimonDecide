@@ -18,7 +18,8 @@
     <div class="note_green" style="background-image: url('<%= asset_path('top-green2.jpg') %>');">
         <table width="690" border="0" cellspacing="0" cellpadding="0">
           <tr>
-            <td colspan="3" align="center" valign="middle" class="line-table-border-dotted"><img src="/images/<%=@images_lang%>/img_gotsomething.gif" alt="" />
+            <td colspan="3" align="center" valign="middle" class="line-table-border-dotted">
+              <%= image_tag "#{@images_lang}/img_gotsomething.gif", alt: "" %>
             <table width="690" border="0" cellpadding="5">
               <tr>
                 <td  class="buttons_features" align="center">
@@ -43,7 +44,7 @@
             <table>
               <tr>
                 <td align="center" valign="middle">
-                  <%= form_tag "", id: "comment_form", method: :post do %>
+                  <%= form_with url: community_decisions_simonites_say_path, id: "comment_form", method: :post do %>
                     <table border="0" align="left" cellpadding="2" cellspacing="0">
                       <% if session[:user_login].nil? %>
                         <tr>
@@ -51,31 +52,42 @@
                             <table>
                               <tr>
                                 <td style="width: 96px; text-align: left;">Public Name:</td>
-                                <td><input id="lsd_simoncomments_sc_publicname" name="lsd_simoncomments[sc_publicname]" /></td>
+                                <td>
+                                  <input id="lsd_simoncomments_sc_publicname" 
+                                        name="lsd_simoncomments[sc_publicname]" 
+                                        required="true" />
+                                </td>
                               </tr>
                             </table>
                           </td>
                         </tr>
                       <% else %>
-                        <input id="lsd_simoncomments_sc_publicname" name="lsd_simoncomments[sc_publicname]" 
-                          value="<%= session[:user_publicname] || session[:user_login] %>" type="hidden" />
+                        <input id="lsd_simoncomments_sc_publicname" 
+                              name="lsd_simoncomments[sc_publicname]" 
+                              value="<%= session[:user_publicname] || session[:user_login] %>" 
+                              type="hidden" />
                       <% end %>
                       <tr>
                         <td colspan="2" align="center">
-                          <input id="lsd_simoncomments_lsd_users_id" name="lsd_simoncomments[lsd_users_id]" 
-                            value="<%= session[:user_id] || 0 %>" type="hidden" />
+                          <input id="lsd_simoncomments_lsd_users_id" 
+                                name="lsd_simoncomments[lsd_users_id]" 
+                                value="<%= session[:user_id] || 0 %>" 
+                                type="hidden" />
                           <textarea id="lsd_simoncomments_sc_message" 
-                            class="emailmsg lsd_decisioncomments" 
-                            name="lsd_simoncomments[sc_message]" 
-                            cols="40" rows="2"></textarea>
+                                    class="emailmsg lsd_decisioncomments" 
+                                    name="lsd_simoncomments[sc_message]" 
+                                    cols="40" rows="2" 
+                                    required="true">
+                          </textarea>
                         </td>
                       </tr>
                       <tr>
                         <td colspan="2" align="center">
                           <button class="button_green_add_comment" 
-                            type="button"
-                            style="background-image: url('<%= asset_path('button-green.jpg') %>'); ">
+                                  type="submit"
+                                  style="background-image: url('<%= asset_path('button-green.jpg') %>');">
                             <%= t('Add Comment') %>
+                          </button>
                         </td>
                       </tr>
                     </table>
@@ -141,40 +153,72 @@
 
 
 
-<script  type="text/javascript">
-  //<!--
-    $(document).ready(function() {
-      $('#register_for_comments').click(function(){
-        location.href="<%= url_for :controller => 'lsd_users', :action => 'new' %>";
+
+<script type="text/javascript">
+  document.addEventListener('DOMContentLoaded', function() {
+    // Handle form submission
+    document.getElementById('comment_form').addEventListener('submit', function(event) {
+      event.preventDefault(); // Prevent default form submission
+
+      // Get form fields
+      var message = document.getElementById('lsd_simoncomments_sc_message').value.trim();
+      var publicName = document.getElementById('lsd_simoncomments_sc_publicname')?.value.trim(); // Optional for logged-in users
+      var userId = document.getElementById('lsd_simoncomments_lsd_users_id').value.trim();
+
+      // Validation
+      if (message === "") {
+        alert("Please enter a comment."); // Alert for empty message field
+        return false;
+      }
+
+      if (!publicName && <%= session[:user_login].nil? %>) {
+        alert("Please enter your public name."); // Alert for empty public name field (if user is not logged in)
+        return false;
+      }
+
+      // Prepare form data
+      var formData = new URLSearchParams();
+      formData.append('lsd_simoncomments[sc_publicname]', publicName || '<%= session[:user_publicname] || session[:user_login] %>');
+      formData.append('lsd_simoncomments[lsd_users_id]', userId);
+      formData.append('lsd_simoncomments[sc_message]', message);
+      formData.append('authenticity_token', AUTH_TOKEN);
+
+      // Send AJAX request
+      fetch("<%= url_for(:action => 'create', :controller => 'lsd_simoncomments') %>", {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/x-www-form-urlencoded',
+        },
+        body: formData
+      })
+      .then(response => response.text())
+      .then(data => {
+        if (data === 'error') {
+          alert('Your comment could not be submitted. Please try again.'); // Error message
+        } else {
+          // Append the new comment to the list
+          var lastInsertComment = document.getElementById('last_insert_comment');
+          var newComment = document.createElement('div');
+          newComment.innerHTML = data;
+          lastInsertComment.insertBefore(newComment, lastInsertComment.firstChild);
+
+          // Clear the message field
+          document.getElementById('lsd_simoncomments_sc_message').value = '';
+
+          // Hide the "no comments" message if it exists
+          var withoutComment = document.getElementById('withoutcomment');
+          if (withoutComment) {
+            withoutComment.style.display = 'none';
+          }
+
+          // Show success message
+          alert('Comment added successfully!');
+        }
+      })
+      .catch(error => {
+        console.error('Error:', error);
+        alert('An error occurred while submitting the comment.');
       });
     });
-
-    function validate_submit() {
-      twords = $('#lsd_simoncomments_sc_message').val().split(' ');
-      if(twords.length > 1 && $("#lsd_simoncomments_sc_publicname").val() != ""){
-          var sc_publicname = $("#lsd_simoncomments_sc_publicname").val();
-          var sc_user_id = $("#lsd_simoncomments_lsd_users_id").val();
-          var sc_mess = $("#lsd_simoncomments_sc_message").val();
-          var varpost = 'lsd_simoncomments[sc_publicname]='+sc_publicname+'&lsd_simoncomments[lsd_users_id]='+sc_user_id+'&lsd_simoncomments[sc_message]='+sc_mess+'&authenticity_token='+encodeURIComponent(AUTH_TOKEN)+''
-
-          $.ajax({
-              type: "POST",
-              url: "<%= url_for(:action => 'create', :controller => 'lsd_simoncomments') %>",
-              async:true,
-              data: varpost,
-              success: function(datos){
-                  if (datos == 'error')
-                    alert('Your information can\'t be send');
-                  else
-                    $('#last_insert_comment').prepend(datos);
-                  $("#lsd_simoncomments_sc_message").val('');
-                  $("#withoutcomment").hide();
-              }
-          });
-      }
-      else
-          alert(<%=(!session[:user_id].nil? ? "'"+(t "section.Summary_Analytics.txt_comment_null")+"'" : "'"+(t "section.Summary_Analytics.txt_comment_null_public")+"'") %>);
-      return false;
-    }
-  //-->
+  });
 </script>

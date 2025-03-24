@@ -108,6 +108,6 @@ class LsdSimoncommentsController < ApplicationController
 
   # Permits the allowed parameters for Simon comment
   def simoncomment_params
-    params.require(:lsd_simoncomments).permit(:sc_publicname, :sc_message, :sc_ownersimon, :locale)
+    params.require(:lsd_simoncomments).permit(:lsd_users_id, :sc_publicname, :sc_message, :sc_ownersimon, :locale)
   end
 end
