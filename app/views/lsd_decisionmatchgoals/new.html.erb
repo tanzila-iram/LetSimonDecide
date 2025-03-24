@@ -90,24 +90,45 @@
   </div>
 <% end %>
 
-<script type="text/javascript">
-  $(document).ready(function() {
-    $('#endcontent_yellow').corners("bottom 9px");
+<script>
+  document.addEventListener("DOMContentLoaded", () => {
+    const neitherCheckbox = document.querySelector("#neither");
+    const checkalternatives = document.querySelectorAll(".checkalternative");
 
-    if ($('.checkalternative:checked').length > 0)
-      $('#neither').prop('checked', false);
+    function logCheckboxStates() {
+      checkalternatives.forEach((cb, idx) => {
+      });
+      console.log("--------------------------");
+    }
 
-    $('#neither').click(function() {
-      if (this.checked) {
-        $('.checkalternative').prop('checked', false);
+    // When "Neither" is clicked
+    neitherCheckbox.addEventListener("change", () => {
+      if (neitherCheckbox.checked) {
+        checkalternatives.forEach(cb => cb.checked = false);
       }
+      logCheckboxStates();
     });
 
-    $('.checkalternative').click(function() {
-      if ($('.checkalternative:checked').length === 0)
-        $('#neither').prop('checked', true);
-      else
-        $('#neither').prop('checked', false);
+    // When any alternative is clicked
+    checkalternatives.forEach((cb, index) => {
+      cb.addEventListener("change", (e) => {
+        if (cb.checked && neitherCheckbox.checked) {
+          neitherCheckbox.checked = false;
+        }
+
+        // If all are unchecked again, check "Neither"
+        const anyChecked = Array.from(checkalternatives).some(c => c.checked);
+        if (!anyChecked) {
+          neitherCheckbox.checked = true;
+        }
+
+        logCheckboxStates();
+      });
     });
+
+    // Initialize on load
+    const anyChecked = Array.from(checkalternatives).some(c => c.checked);
+    neitherCheckbox.checked = !anyChecked;
+    logCheckboxStates();
   });
 </script>
