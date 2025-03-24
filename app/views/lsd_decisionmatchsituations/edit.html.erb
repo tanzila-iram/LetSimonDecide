@@ -1,56 +1,81 @@
 <%= form_with url: "#{lsd_decisionmatchsituations_path}/#{@actualSituation}", id: "edit_lsd_decisionmatchsituation_#{@actualSituation}", method: :put, local: true do %>
   <%= hidden_field_tag :situations, @situations %>
   <%= hidden_field_tag :matchalternatives, @matchAlternatives_list %>
+  <%= hidden_field_tag :comeback, "0", id: "comeback" %>
   <input type="hidden" name="lsd_decisionmatchsituation[dms_alternativesmatch][]" />
 
   <div id="content_2cols">
     <div id="content_yellow">
       <div id="upcontent_orange">
         <div class="nav_title"><%= t 'section.Match_Situations.title_match_situation' %></div>
+
         <div class="nav_buttons">
-          <a href="<%= @previousGoal > 0 ? edit_lsd_decisionmatchsituation_path(@previousGoal) : new_lsd_decisionmatchgoal_path %>">
-            <img src="/images/<%= session[:locale] %>/button_nav_back.gif" alt="<%= t 'navigation.back' %>" title="<%= t 'navigation.back_title' %>" />
+          <a href="<%= @previousGoal > 0 ? edit_lsd_decisionmatchsituation_path(@previousGoal) : 
+            (@hidden_tools["hide_scores"] == 0 ? new_lsd_decisionscorefactor_path : new_lsd_decisionalternative_path) %>">
+            <img src="<%= asset_path("#{session[:locale]}/button_nav_back.gif") %>" alt="<%= t 'navigation.back' %>" title="<%= t 'navigation.back_title' %>" />
           </a>
-          <a href="#" onclick="return false;">
-            <img src="/images/<%= session[:locale] %>/button_nav_save.gif" alt="<%= t 'navigation.come_back_later' %>" title="<%= t 'navigation.back_later_title' %>" />
+          <a href="#" onclick="$('#comeback').val(1);$('#edit_lsd_decisionmatchsituation_<%= @actualSituation %>').trigger('submit');return false;">
+            <img src="<%= asset_path("#{session[:locale]}/button_nav_save.gif") %>" alt="<%= t 'navigation.come_back_later' %>" title="<%= t 'navigation.back_later_title' %>" />
           </a>
           <a href="#" onclick="$('#edit_lsd_decisionmatchsituation_<%= @actualSituation %>').trigger('submit');return false;">
-            <img src="/images/<%= session[:locale] %>/button_nav_next.gif" alt="<%= t 'navigation.next' %>" title="<%= t 'navigation.next_title' %>" />
+            <img src="<%= asset_path("#{session[:locale]}/button_nav_next.gif") %>" alt="<%= t 'navigation.next' %>" title="<%= t 'navigation.next_title' %>" />
           </a>
         </div>
+
+        
       </div>
+
       <div class="note_orangesup_back">
         <div class="space"></div>
-        <div class="note_orangesup"><%= t 'section.Match_Situations.txt_instructions_match_situations' %><br /></div>
-        <div id="endcontent_orange"><img src="/images/down-orange.jpg" alt=".." /></div>
+        <div class="note_orangesup">
+          <%= t 'section.Match_Situations.txt_instructions_match_situations' %><br />
+        </div>
+        <div id="endcontent_orange">
+          <%= image_tag asset_path('down-orange.jpg'), alt: '..' %>
+        </div>
       </div>
-      <div class="space_12"></div> 
+
+      <div class="space_12"></div>
+
       <div class="note_yellow"><br />
         <table class="table_text" border="0" align="center" cellspacing="6">
           <tr>
-            <td height="32"><img src="/images/icon<%= @count %>.gif" alt=".." width="32" height="32" /></td>
-            <td width="446" align="center" background="/images/background-alternatives.jpg">
+            <td height="32">
+              <% icon_index = (@count || 0) + 1 %>
+              <%= image_tag asset_path("icon#{icon_index}.gif"), alt: '..', width: 32, height: 32 %>
+                          </td>
+            <td width="446" align="center" style="background-image: url('<%= asset_path('background-alternatives.jpg') %>');">
               <h4><%= @actualSituation_name %></h4>
             </td>
           </tr>
+
           <tr>
             <td height="32" colspan="2" align="right">
               <table width="450" border="0" align="right">
                 <tr>
-                  <td align="left" with="100%">
+                  <td align="left" width="100%">
                     <% checkall = [] %>
-                    <% @lsd_alternatives.each_with_index do |alternative, i| %>
-                      <% checkall << alternative.id %>
+                    <% i = 0 %>
+                    <% for alternative in @lsd_alternatives do %>
+                      <% checkall[i] = alternative.id %>
+                      <% i += 1 %>
                       <label>
-                        <%= check_box_tag "lsd_decisionmatchsituation[dms_alternativesmatch][]", alternative.id, @matchAlternatives.include?(alternative.id.to_s), class: "checkalternative" %>
+                      <%= check_box_tag(
+                            "lsd_decisionmatchsituation[dms_alternativesmatch][]",
+                            alternative.id,
+                            @matchAlternatives.include?(alternative.id.to_s),
+                            class: "checkalternative"
+                          ) %>
+
                         <%= alternative.da_name %>
+                        
                       </label>
                     <% end %>
-                    <% if checkall.none? { |id| @matchAlternatives.include?(id.to_s) } %>
-                      <%= check_box_tag "neither", 0, true, id: "neither" %><%= t 'navigation.opt_neither' %>
-                    <% else %>
-                      <%= check_box_tag "neither", 0, false, id: "neither" %><%= t 'navigation.opt_neither' %>
-                    <% end %>
+
+                    <label>
+                      <%= check_box_tag("neither", 0, false, id: "neither") %>
+                      <%= t 'navigation.opt_neither' %>
+                    </label>
                   </td>
                 </tr>
               </table>
@@ -59,21 +84,24 @@
         </table>
         <br />
       </div>
+
       <div class="note_inf_yellow"></div>
-      <div class="space_12"></div>  
-      <%= hidden_field_tag :alternatives, checkall.join(":") %>
-      <%= hidden_field_tag :cs_importance, @actualSituation_importance %>
+      <div class="space_12"></div>
+
+      <%= hidden_field_tag :alternatives, checkall.join(":")  %>
+      <%= hidden_field_tag :cs_importance, @actualSituation_importance  %>
     </div>
+
     <div id="endcontent_yellow">
       <div class="nav_buttons_bottom">
-        <a href="<%= @previousGoal > 0 ? edit_lsd_decisionmatchsituation_path(@previousGoal) : new_lsd_decisionmatchgoal_path %>">
-          <img src="/images/<%= session[:locale] %>/button_nav_back.gif" alt="<%= t 'navigation.back' %>" title="<%= t 'navigation.back_title' %>" />
+        <a href="<%= @back_url %>">
+          <%= image_tag asset_path("#{session[:locale]}/button_nav_back.gif"), alt: t('navigation.back'), title: t('navigation.back_title') %>
         </a>
-        <a href="#" onclick="return false;">
-          <img src="/images/<%= session[:locale] %>/button_nav_save.gif" alt="<%= t 'navigation.come_back_later' %>" title="<%= t 'navigation.back_later_title' %>" />
+        <a href="#" onclick="$('#comeback').val(1);$('#new_lsd_decisionmatchsituation').trigger('submit');return false;">
+          <%= image_tag asset_path("#{session[:locale]}/button_nav_save.gif"), alt: t('navigation.come_back_later'), title: t('navigation.back_later_title') %>
         </a>
-        <a href="#" onclick="$('#edit_lsd_decisionmatchsituation_<%= @actualSituation %>').trigger('submit');return false;">
-          <img src="/images/<%= session[:locale] %>/button_nav_next.gif" alt="<%= t 'navigation.next' %>" title="<%= t 'navigation.next_title' %>" />
+        <a href="#" onclick="$('#new_lsd_decisionmatchsituation').trigger('submit');return false;">
+          <%= image_tag asset_path("#{session[:locale]}/button_nav_next.gif"), alt: t('navigation.next'), title: t('navigation.next_title') %>
         </a>
       </div>
     </div>
@@ -81,23 +109,44 @@
 <% end %>
 
 <script>
-  $(document).ready(function() {
-    $('#endcontent_yellow').corners("bottom 9px");
+  document.addEventListener("DOMContentLoaded", () => {
+    const neitherCheckbox = document.querySelector("#neither");
+    const checkalternatives = document.querySelectorAll(".checkalternative");
 
-    if ($('.checkalternative:checked').length > 0) {
-      $('#neither').prop('checked', false);
+    function logCheckboxStates() {
+      checkalternatives.forEach((cb, idx) => {
+      });
+      console.log("--------------------------");
     }
-    $('#neither').on('click', function() {
-      if (this.checked) {
-        $('.checkalternative').prop('checked', false);
+
+    // When "Neither" is clicked
+    neitherCheckbox.addEventListener("change", () => {
+      if (neitherCheckbox.checked) {
+        checkalternatives.forEach(cb => cb.checked = false);
       }
+      logCheckboxStates();
     });
-    $('.checkalternative').on('click', function() {
-      if ($('.checkalternative:checked').length === 0) {
-        $('#neither').prop('checked', true);
-      } else {
-        $('#neither').prop('checked', false);
-      }
+
+    // When any alternative is clicked
+    checkalternatives.forEach((cb, index) => {
+      cb.addEventListener("change", (e) => {
+        if (cb.checked && neitherCheckbox.checked) {
+          neitherCheckbox.checked = false;
+        }
+
+        // If all are unchecked again, check "Neither"
+        const anyChecked = Array.from(checkalternatives).some(c => c.checked);
+        if (!anyChecked) {
+          neitherCheckbox.checked = true;
+        }
+
+        logCheckboxStates();
+      });
     });
+
+    // Initialize on load
+    const anyChecked = Array.from(checkalternatives).some(c => c.checked);
+    neitherCheckbox.checked = !anyChecked;
+    logCheckboxStates();
   });
 </script>
