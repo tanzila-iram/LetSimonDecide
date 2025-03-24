@@ -106,8 +106,7 @@ class PagesController < ApplicationController
     @lsd_simoncomments = LsdSimoncomment.where(locale: I18n.locale).order(sc_creationdate: :desc)
 
     @comments = @lsd_simoncomments.present?
-    @other_locales = LOCALES_AVAILABLE - [ I18n.locale.to_s ]
-
+    @other_locales = LOCALES_AVAILABLE.clone()
     set_poll_meta
   end
 
