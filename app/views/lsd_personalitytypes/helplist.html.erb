@@ -1,4 +1,4 @@
-<%= form_with model: @lsd_personalitytype do |f| %>
+<%= form_with model: @lsd_personalitytype, data: { turbo: false } do |f| %>
   <%= f.hidden_field :pt_tieparams, value: "" %>
   <input type="hidden" value="1" name="fromhelp" id="fromhelp" />
   
