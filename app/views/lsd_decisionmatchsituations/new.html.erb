@@ -1,27 +1,39 @@
-<%= form_with model: @lsd_decisionmatchsituation, local: true do |f| %>
+<%= form_with model: @lsd_decisionmatchsituation, url: lsd_decisionmatchsituations_path, local: true, html: { id: "new_lsd_decisionmatchsituation" } do |f| %>
   <%= f.hidden_field :lsd_currentsituations_id, value: @actualSituation %>
   <%= hidden_field_tag :comeback, "0" %>
+
   <div id="content_2cols">
     <div id="content_yellow">
       <div id="upcontent_orange">
         <div class="nav_title"><%= t 'section.Match_Situations.title_match_situation' %></div>
         <div class="nav_buttons">
-          <%= link_to image_tag("/images/#{session[:locale]}/button_nav_back.gif", alt: t('navigation.back'), title: t('navigation.back_title')), @back_url %>
-          <%= link_to image_tag("/images/#{session[:locale]}/button_nav_save.gif", alt: t('navigation.come_back_later'), title: t('navigation.back_later_title')), '#', onclick: "$('#comeback').val(1);$('#new_lsd_decisionmatchsituation').trigger('submit');return false;" %>
-          <%= link_to image_tag("/images/#{session[:locale]}/button_nav_next.gif", alt: t('navigation.next'), title: t('navigation.next_title')), '#', onclick: "$('#new_lsd_decisionmatchsituation').trigger('submit');return false;" %>
+          <%= link_to image_tag(asset_path("#{session[:locale]}/button_nav_back.gif"), alt: t('navigation.back'), title: t('navigation.back_title')), @back_url %>
+          <%= link_to image_tag(asset_path("#{session[:locale]}/button_nav_save.gif"), alt: t('navigation.come_back_later'), title: t('navigation.back_later_title')), '#', onclick: "$('#comeback').val(1);$('#new_lsd_decisionmatchsituation').trigger('submit');return false;" %>
+          <%= link_to image_tag(asset_path("#{session[:locale]}/button_nav_next.gif"), alt: t('navigation.next'), title: t('navigation.next_title')), '#', onclick: "$('#new_lsd_decisionmatchsituation').trigger('submit');return false;" %>
         </div>
       </div>
+
       <div class="note_orangesup_back">
         <div class="space"></div>
-        <div class="note_orangesup"><%= t 'section.Match_Situations.txt_instructions_match_situations' %><br /></div>
-        <div id="endcontent_orange"><%= image_tag('down-orange.jpg', alt: '..') %></div>
+        <div class="note_orangesup">
+          <%= t 'section.Match_Situations.txt_instructions_match_situations' %><br />
+        </div>
+        <div id="endcontent_orange">
+          <%= image_tag asset_path('down-orange.jpg'), alt: '..' %>
+        </div>
       </div>
+
       <div class="space_12"></div>
+
       <div class="note_yellow"><br />
         <table class="table_text" border="0" align="center" cellspacing="6">
           <tr>
-            <td height="32"><%= image_tag("/images/icon#{@count + 1}.gif", alt: '..', width: 32, height: 32) %></td>
-            <td width="446" align="center" style="background-image: url('/images/background-alternatives.jpg');"><h4><%= @actualSituation_name %></h4></td>
+            <td height="32">
+              <%= image_tag asset_path("icon#{@count + 1}.gif"), alt: '..', width: 32, height: 32 %>
+            </td>
+            <td width="446" align="center" style="background-image: url('<%= asset_path('background-alternatives.jpg') %>');">
+              <h4><%= @actualSituation_name %></h4>
+            </td>
           </tr>
           <tr>
             <td height="32" colspan="2" align="right">
@@ -37,7 +49,8 @@
                       </label>
                     <% end %>
                     <label>
-                      <%= check_box_tag "neither", 0, false, id: "neither" %><%= t 'navigation.opt_neither' %>
+                      <%= check_box_tag "neither", 0, false, id: "neither" %>
+                      <%= t 'navigation.opt_neither' %>
                     </label>
                   </td>
                 </tr>
@@ -47,41 +60,63 @@
         </table>
         <br />
       </div>
+
       <div class="note_inf_yellow"></div>
       <div class="space_12"></div>
       <%= hidden_field_tag :alternatives, checkall.join(":") %>
       <%= hidden_field_tag :cs_importance, @actualSituation_importance %>
     </div>
+
     <div id="endcontent_yellow">
       <div class="nav_buttons_bottom">
-        <%= link_to image_tag("/images/#{session[:locale]}/button_nav_back.gif", alt: t('navigation.back'), title: t('navigation.back_title')), @back_url %>
-        <%= link_to image_tag("/images/#{session[:locale]}/button_nav_save.gif", alt: t('navigation.come_back_later'), title: t('navigation.back_later_title')), '#', onclick: "$('#comeback').val(1);$('#new_lsd_decisionmatchsituation').trigger('submit');return false;" %>
-        <%= link_to image_tag("/images/#{session[:locale]}/button_nav_next.gif", alt: t('navigation.next'), title: t('navigation.next_title')), '#', onclick: "$('#new_lsd_decisionmatchsituation').trigger('submit');return false;" %>
+        <%= link_to image_tag(asset_path("#{session[:locale]}/button_nav_back.gif"), alt: t('navigation.back'), title: t('navigation.back_title')), @back_url %>
+        <%= link_to image_tag(asset_path("#{session[:locale]}/button_nav_save.gif"), alt: t('navigation.come_back_later'), title: t('navigation.back_later_title')), '#', onclick: "$('#comeback').val(1);$('#new_lsd_decisionmatchsituation').trigger('submit');return false;" %>
+        <%= link_to image_tag(asset_path("#{session[:locale]}/button_nav_next.gif"), alt: t('navigation.next'), title: t('navigation.next_title')), '#', onclick: "$('#new_lsd_decisionmatchsituation').trigger('submit');return false;" %>
       </div>
     </div>
   </div>
 <% end %>
 
-<script type="text/javascript">
-  $(document).ready(function() {
-    $('#endcontent_yellow').corners("bottom 9px");
 
-    if($('.checkalternative:checked').length > 0) {
-      $('#neither').prop('checked', false);
+<script>
+  document.addEventListener("DOMContentLoaded", () => {
+    const neitherCheckbox = document.querySelector("#neither");
+    const checkalternatives = document.querySelectorAll(".checkalternative");
+
+    function logCheckboxStates() {
+      checkalternatives.forEach((cb, idx) => {
+      });
+      console.log("--------------------------");
     }
 
-    $('#neither').click(function() {
-      if(this.checked) {
-        $('.checkalternative').prop('checked', false);
+    // When "Neither" is clicked
+    neitherCheckbox.addEventListener("change", () => {
+      if (neitherCheckbox.checked) {
+        checkalternatives.forEach(cb => cb.checked = false);
       }
+      logCheckboxStates();
     });
 
-    $('.checkalternative').click(function() {
-      if($('.checkalternative:checked').length == 0) {
-        $('#neither').prop('checked', true);
-      } else {
-        $('#neither').prop('checked', false);
-      }
+    // When any alternative is clicked
+    checkalternatives.forEach((cb, index) => {
+      cb.addEventListener("change", (e) => {
+        if (cb.checked && neitherCheckbox.checked) {
+          neitherCheckbox.checked = false;
+        }
+
+        // If all are unchecked again, check "Neither"
+        const anyChecked = Array.from(checkalternatives).some(c => c.checked);
+        if (!anyChecked) {
+          neitherCheckbox.checked = true;
+        }
+
+        logCheckboxStates();
+      });
     });
+
+    // Initialize on load
+    const anyChecked = Array.from(checkalternatives).some(c => c.checked);
+    neitherCheckbox.checked = !anyChecked;
+    logCheckboxStates();
   });
 </script>
