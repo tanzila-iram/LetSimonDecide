@@ -15,21 +15,72 @@ class LsdDecisionmatchsituationsController < ApplicationController
   def new
     @lsd_situations = LsdCurrentsituation.list_all(session[:user_id])
     @count = LsdDecisionmatchsituation.count_records(session[:user_decision])
-
-    if @lsd_situations.size == @count
+    if(@lsd_situations.size == @count)
       @lsd_decisionmatchsituation = LsdDecisionmatchsituation.list_all(session[:user_decision])
-      redirect_to edit_lsd_decisionmatchsituation_path(@lsd_decisionmatchsituation[0][:lsd_currentsituations_id])
+      redirect_to lsd_decisionmatchsituations_path+"/"+@lsd_decisionmatchsituation[0][:lsd_currentsituations_id].to_s+"/edit"
     else
-      initialize_new_decision_match
+      @user_login = session[:user_login]
+      @decisionName = session[:user_decisionName]
+      @decisionId = session[:user_decision]
+
+      #create new instance
+      @lsd_decisionmatchsituation = LsdDecisionmatchsituation.new
+      @lsd_alternatives = LsdDecisionalternative.list_all(@decisionId)
+
+      @actualSituation = @lsd_situations[@count][:id]
+      @actualSituation_name = @lsd_situations[@count][:cs_currentsituation]
+      @actualSituation_importance = @lsd_situations[@count][:cs_importancelevel]
+
+      @simonBubbleSays = "matchsituations"
+      @jQuery = "new_lsd_decisionmatchsituation"
+
+      #verify if life profile has data for using the life match tool
+      @hidden_tools = Hash.new
+      LsdDecision.hide_tools(@decisionId, @hidden_tools)
+
+      @back_url = @count==0 ? new_lsd_decisionmatchgoal_path :  edit_lsd_decisionmatchsituation_path(@lsd_situations[@count-1][:id])
       respond_to do |format|
-        format.html
+        format.html # new.html.erb
       end
     end
   end
 
   # GET /lsd_decisionmatchsituations/1/edit
   def edit
-    initialize_edit_decision_match
+    @user_login = session[:user_login]
+    @decisionName = session[:user_decisionName]
+    @decisionId = session[:user_decision]
+
+    @lsd_situations = LsdCurrentsituation.list_all(session[:user_id])
+    @lsd_alternatives = LsdDecisionalternative.list_all(@decisionId)
+
+    @actualSituation = params[:id]
+    @SituationInfo = LsdCurrentsituation.find(@actualSituation)
+    @actualSituation_name = @SituationInfo.cs_currentsituation
+    @actualSituation_importance = @SituationInfo.cs_importancelevel
+
+    @situations = @lsd_situations[0][:id].to_s
+    @count = 1
+    @previousGoal = 0
+    for i in 1 .. @lsd_situations.size-1 do
+        @situations = @situations + "|" + @lsd_situations[i][:id].to_s
+        if(@actualSituation.to_s == @lsd_situations[i][:id].to_s)
+          @count = i+1
+          @previousGoal = @lsd_situations[i-1][:id]
+        end
+    end
+
+    #split alternatives match
+    @matchAlternatives_list = LsdDecisionmatchsituation.getMatch(@actualSituation, @decisionId)
+    @matchAlternatives = (@matchAlternatives_list=="")? []:@matchAlternatives_list.split(":")
+
+    @simonBubbleSays = "matchsituations"
+    @jQuery = "edit_lsd_decisionmatchsituation_"+@actualSituation.to_s
+
+    #verify if life profile has data for using the life match tool
+    @hidden_tools = Hash.new
+    LsdDecision.hide_tools(@decisionId, @hidden_tools)
+
   end
 
   # POST /lsd_decisionmatchsituations
@@ -54,20 +105,62 @@ class LsdDecisionmatchsituationsController < ApplicationController
 
   # PUT /lsd_decisionmatchsituations/1
   def update
-    @temp = params[:lsd_decisionmatchsituation][:dms_alternativesmatch] || []
-    @old_alternatives = params[:matchalternatives].to_s.split(":")
-    @situationtotal = LsdCurrentsituation.count_records(session[:user_id])
-    @total = @situationtotal - (params[:cs_importance].to_i - 1)
+    if (params[:lsd_decisionmatchsituation][:dms_alternativesmatch][0]=="")
+      params[:lsd_decisionmatchsituation][:dms_alternativesmatch].delete_at(0)
+    end
+
+    @temp =  (params[:lsd_decisionmatchsituation][:dms_alternativesmatch].size > 0) ? params[:lsd_decisionmatchsituation][:dms_alternativesmatch] : []
+    @situationstotal = LsdCurrentsituation.count_records(session[:user_id])
+    @old_alternatives = params[:matchalternatives]=="" ? [] : params[:matchalternatives].split(":")
+
+    params[:lsd_decisionmatchsituation][:dms_alternativesmatch] = (params[:lsd_decisionmatchsituation][:dms_alternativesmatch].size > 0) ? params[:lsd_decisionmatchsituation][:dms_alternativesmatch].join(":") : ""
 
     respond_to do |format|
-      if LsdDecisionmatchsituation.updateSituationMatch(@temp.join(":"), params[:id], session[:user_decision])
-        update_alternatives_match(@temp, @old_alternatives, @total)
-        navigate_after_update(format)
+      if LsdDecisionmatchsituation.updateSituationMatch(params[:lsd_decisionmatchsituation][:dms_alternativesmatch], params[:id], session[:user_decision])
+        #for each alternative update alternative total
+        @total = @situationstotal.to_i-(params[:cs_importance].to_i-1)
+
+        for alternative in @temp do
+          if(@old_alternatives.include?("#{alternative}"))
+            @old_alternatives.delete("#{alternative}")
+          else
+            LsdDecisionlifematch.updateAlternativeSituationTotal(alternative, @total)
+          end
+        end #end for alternative
+
+        #remove the total from alternatives un-matched
+        for alternative in @old_alternatives do
+          LsdDecisionlifematch.updateAlternativeSituationTotal_set(alternative, @total)
+        end
+
+        if(params[:comeback].to_s == "1")
+          LsdDecision.update_comeback("'lsd_decisionmatchgoals'", session[:user_decision])
+          format.html { redirect_to lsd_decisions_path }
+        else
+          @situationsArray = params[:situations].split("|")  #come by id|id|id
+          @situation_index = @situationsArray.index(params[:id])
+          if(@situationsArray.size-1 == @situation_index)
+            if(LsdDecisionmatchpersonality.existrecord(session[:user_decision])>0)
+              format.html { redirect_to lsd_decisionmatchpersonalities_path+"/"+session[:user_decision].to_s+"/edit"  }
+            else
+              format.html { redirect_to new_lsd_decisionmatchpersonality_path  }
+            end
+          else
+            if(LsdDecisionmatchsituation.count_records(session[:user_decision]) < @situationstotal)
+              format.html { redirect_to new_lsd_decisionmatchsituation_path  }
+            else
+              format.html { redirect_to lsd_decisionmatchsituations_path+"/"+@situationsArray[@situation_index+1].to_s+"/edit"  }
+            end
+          end
+        end #end save and comeback
       else
-        format.html { redirect_to edit_lsd_decisionmatchsituation_path(params[:id]), status: :unprocessable_entity }
+        format.html { redirect_to lsd_decisionmatchsituations_path+"/"+params[:id].to_s+"/edit" }
+
+        #format.html { render :action => "edit" }
       end
     end
   end
+
 
   # DELETE /lsd_decisionmatchsituations/1
   def destroy
@@ -90,7 +183,7 @@ class LsdDecisionmatchsituationsController < ApplicationController
   end
 
   def lsd_decisionmatchsituation_params
-    params.require(:lsd_decisionmatchsituation).permit(:dms_alternativesmatch, :lsd_decisions_id)
+    params.require(:lsd_decisionmatchsituation).permit(:dms_alternativesmatch, :lsd_decisions_id, :lsd_currentsituations_id)
   end
 
   def initialize_new_decision_match
@@ -142,7 +235,7 @@ class LsdDecisionmatchsituationsController < ApplicationController
       format.html { redirect_to lsd_decisions_path }
     else
       if LsdDecisionmatchsituation.count_records(session[:user_decision]) == @situationtotal
-        format.html { redirect_to new_lsd_decisionmatchpersonalities_path }
+        format.html { redirect_to new_lsd_decisionmatchpersonality_path }
       else
         format.html { redirect_to new_lsd_decisionmatchsituation_path }
       end
