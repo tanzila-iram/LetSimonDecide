@@ -1,6 +1,6 @@
 class LsdDecisionmatchsituation < ApplicationRecord
   belongs_to :lsd_currentsituation, foreign_key: "lsd_currentsituations_id"
-  belongs_to :lsd_decision
+  belongs_to :lsd_decision, class_name: "LsdDecision", foreign_key: "lsd_decisions_id"
 
   validates :dms_alternativesmatch, presence: true
   # Return 1 if the personality match information is created for a decision, otherwise 0

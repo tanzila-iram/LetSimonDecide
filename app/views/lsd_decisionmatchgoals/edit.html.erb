@@ -2,11 +2,12 @@
     class: "edit_lsd_decisionmatchgoal", 
     id: "edit_lsd_decisionmatchgoal_#{@actualGoal}", 
     method: :put do |form| %>
+
   <%= hidden_field_tag :goals, @goals %>
   <%= hidden_field_tag :matchalternatives, @matchAlternatives_list %>
   <%= hidden_field_tag :comeback, "0", id: "comeback" %>
   <input type="hidden" name="lsd_decisionmatchgoal[dmg_alternativesmatch][]" />
-  
+
   <div id="content_2cols">
     <div id="content_yellow">
       <div id="upcontent_orange">
@@ -14,13 +15,13 @@
         <div class="nav_buttons">
           <a href="<%= @previousGoal > 0 ? edit_lsd_decisionmatchgoal_path(@previousGoal) : 
             (@hidden_tools["hide_scores"] == 0 ? new_lsd_decisionscorefactor_path : new_lsd_decisionalternative_path) %>">
-            <img src="/images/<%= session[:locale] %>/button_nav_back.gif" alt="<%= t 'navigation.back' %>" title="<%= t 'navigation.back_title' %>" />
+            <img src="<%= asset_path("#{session[:locale]}/button_nav_back.gif") %>" alt="<%= t 'navigation.back' %>" title="<%= t 'navigation.back_title' %>" />
           </a>
           <a href="#" onclick="$('#comeback').val(1);$('#edit_lsd_decisionmatchgoal_<%= @actualGoal %>').trigger('submit');return false;">
-            <img src="/images/<%= session[:locale] %>/button_nav_save.gif" alt="<%= t 'navigation.come_back_later' %>" title="<%= t 'navigation.back_later_title' %>" />
+            <img src="<%= asset_path("#{session[:locale]}/button_nav_save.gif") %>" alt="<%= t 'navigation.come_back_later' %>" title="<%= t 'navigation.back_later_title' %>" />
           </a>
           <a href="#" onclick="$('#edit_lsd_decisionmatchgoal_<%= @actualGoal %>').trigger('submit');return false;">
-            <img src="/images/<%= session[:locale] %>/button_nav_next.gif" alt="<%= t 'navigation.next' %>" title="<%= t 'navigation.next_title' %>" />
+            <img src="<%= asset_path("#{session[:locale]}/button_nav_next.gif") %>" alt="<%= t 'navigation.next' %>" title="<%= t 'navigation.next_title' %>" />
           </a>
         </div>
       </div>
@@ -31,7 +32,7 @@
           <%= t 'section.Match_Goals.txt_instructions_match_goals' %><br />
         </div>
         <div id="endcontent_orange">
-          <img src="/images/down-orange.jpg" alt=".." />
+          <img src="<%= asset_path('down-orange.jpg') %>" alt=".." />
         </div>
       </div>
 
@@ -40,9 +41,9 @@
         <table class="table_text" border="0" align="center" cellspacing="6">
           <tr>
             <td height="32">
-              <img src="/images/icon<%= @count %>.gif" alt=".." width="32" height="32" />
+              <img src="<%= asset_path("icon#{@count}.gif") %>" alt=".." width="32" height="32" />
             </td>
-            <td width="446" height="32" align="center" background="/images/background-alternatives.jpg">
+            <td width="446" height="32" align="center" background="<%= asset_path('background-alternatives.jpg') %>">
               <h4><%= @actualGoal_name %></h4>
             </td>
           </tr>
@@ -84,13 +85,13 @@
       <div class="nav_buttons_bottom">
         <a href="<%= @previousGoal > 0 ? edit_lsd_decisionmatchgoal_path(@previousGoal) : 
                       (@hidden_tools["hide_scores"] == 0 ? new_lsd_decisionscorefactor_path : new_lsd_decisionalternative_path) %>">
-          <img src="/images/<%= session[:locale] %>/button_nav_back.gif" alt="<%= t 'navigation.back' %>" title="<%= t 'navigation.back_title' %>" />
+          <img src="<%= asset_path("#{session[:locale]}/button_nav_back.gif") %>" alt="<%= t 'navigation.back' %>" title="<%= t 'navigation.back_title' %>" />
         </a>
         <a href="#" onclick="$('#comeback').val(1);$('#edit_lsd_decisionmatchgoal_<%= @actualGoal %>').trigger('submit');return false;">
-          <img src="/images/<%= session[:locale] %>/button_nav_save.gif" alt="<%= t 'navigation.come_back_later' %>" title="<%= t 'navigation.back_later_title' %>" />
+          <img src="<%= asset_path("#{session[:locale]}/button_nav_save.gif") %>" alt="<%= t 'navigation.come_back_later' %>" title="<%= t 'navigation.back_later_title' %>" />
         </a>
         <a href="#" onclick="$('#edit_lsd_decisionmatchgoal_<%= @actualGoal %>').trigger('submit');return false;">
-          <img src="/images/<%= session[:locale] %>/button_nav_next.gif" alt="<%= t 'navigation.next' %>" title="<%= t 'navigation.next_title' %>" />
+          <img src="<%= asset_path("#{session[:locale]}/button_nav_next.gif") %>" alt="<%= t 'navigation.next' %>" title="<%= t 'navigation.next_title' %>" />
         </a>
       </div>
     </div>
@@ -102,20 +103,40 @@
     const neitherCheckbox = document.querySelector("#neither");
     const checkalternatives = document.querySelectorAll(".checkalternative");
 
-    if (Array.from(checkalternatives).some(cb => cb.checked)) {
-      neitherCheckbox.checked = false;
+    function logCheckboxStates() {
+      checkalternatives.forEach((cb, idx) => {
+      });
+      console.log("--------------------------");
     }
 
+    // When "Neither" is clicked
     neitherCheckbox.addEventListener("change", () => {
       if (neitherCheckbox.checked) {
         checkalternatives.forEach(cb => cb.checked = false);
       }
+      logCheckboxStates();
     });
 
-    checkalternatives.forEach(cb => {
-      cb.addEventListener("change", () => {
-        neitherCheckbox.checked = !Array.from(checkalternatives).some(c => c.checked);
+    // When any alternative is clicked
+    checkalternatives.forEach((cb, index) => {
+      cb.addEventListener("change", (e) => {
+        if (cb.checked && neitherCheckbox.checked) {
+          neitherCheckbox.checked = false;
+        }
+
+        // If all are unchecked again, check "Neither"
+        const anyChecked = Array.from(checkalternatives).some(c => c.checked);
+        if (!anyChecked) {
+          neitherCheckbox.checked = true;
+        }
+
+        logCheckboxStates();
       });
     });
+
+    // Initialize on load
+    const anyChecked = Array.from(checkalternatives).some(c => c.checked);
+    neitherCheckbox.checked = !anyChecked;
+    logCheckboxStates();
   });
 </script>

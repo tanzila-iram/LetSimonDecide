@@ -305,7 +305,7 @@ class LsdDecisionscorefactorsController < ApplicationController
   def redirect_to_lifematch_or_pointofview(format)
     if LsdDecisionmatchgoal.count_records(session[:user_decision]) > 0
       @matchgoals = LsdDecisionmatchgoal.list_all(session[:user_decision])
-      format.html { redirect_to lsd_decisionmatchgoals_path(@matchgoals[0][:lsd_goals_id].to_s + "/edit") }
+      format.html { redirect_to edit_lsd_decisionmatchgoal_path(@matchgoals[0][:lsd_goals_id].to_s) }
     else
       format.html { redirect_to new_lsd_decisionmatchgoal_path }
     end

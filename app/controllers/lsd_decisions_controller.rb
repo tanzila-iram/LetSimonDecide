@@ -1238,6 +1238,8 @@ class LsdDecisionsController < ApplicationController
 
   def handle_standard_redirect
     @lsd_decisionscorefactor = LsdDecisionscorefactor.list_all(session[:user_decision])
+    @lsd_decisionmatchgoal = LsdDecisionmatchgoal.list_all(session[:user_decision])
+    @lsd_decisionmatchsituation = LsdDecisionmatchsituation.list_all(session[:user_decision])
     if params[:fflag] == "1"
       session[:factorflag] = 1
       redirect_to lsd_decisionscorefactors_path + "/" + @lsd_decisionscorefactor[0][:lsd_decisionalternatives_id].to_s + "/edit"

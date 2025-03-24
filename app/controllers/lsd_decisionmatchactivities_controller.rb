@@ -14,18 +14,34 @@ class LsdDecisionmatchactivitiesController < ApplicationController
 
   # GET /lsd_decisionmatchactivities/new
   def new
-    if LsdDecisionmatchactivity.existrecord(session[:user_decision], @lsd_alternatives.first[:id]) == 1
+    @lsd_alternatives = LsdDecisionalternative.list_all(session[:user_decision])
+    if(LsdDecisionmatchactivity.existrecord(session[:user_decision],@lsd_alternatives[0][:id])==1)
       redirect_to edit_lsd_decisionmatchactivity_path(session[:user_decision])
     else
+      @user_login = session[:user_login]
+      @decision_name = session[:user_decisionName]
+      @decisionId = session[:user_decision]
+
       @lsd_decisionmatchactivity = LsdDecisionmatchactivity.new
       @lsd_activities = LsdFavoriteactivity.list_all(session[:user_id])
+
       @simonBubbleSays = "matchactivities"
       @jQuery = "new_lsd_decisionmatchactivity"
-      @hidden_tools = LsdDecision.hide_tools(session[:user_decision])
-      @next_section = @hidden_tools["hide_pointofview"] == 0 ? "Match_Points_of_View.title_match_factspoints" : "Decision_Processing.title_goTo"
+
+      #verify if life profile has data for using the life match tool
+      @hidden_tools = Hash.new
+      LsdDecision.hide_tools(@decisionId, @hidden_tools)
+
+      #verify next tool
+      if(@hidden_tools["hide_pointofview"]==0) #point of view tool is selected
+         @next_section = "Match_Points_of_View.title_match_factspoints"
+      else
+         @next_section = "Decision_Processing.title_goTo"
+      end
 
       respond_to do |format|
-        format.html
+        format.html # new.html.erb
+        format.xml  { render :xml => @lsd_decisionmatchactivity }
       end
     end
   end
