@@ -5,7 +5,7 @@
 
   <div id="content_2cols">
     <div id="content_yellow">
-      <div id="upcontent_orange">
+      <div id="upcontent_orange" style="background-image: url('<%= asset_path("top-orange.jpg") %>')">
         <div class="nav_title"><%= t 'section.Match_Personality.title_match_personality' %></div>
         <div class="nav_buttons">
           <%= link_to image_tag("/images/#{session[:locale]}/button_nav_back.gif", alt: t('navigation.back'), title: t('navigation.back_title')), new_lsd_decisionmatchsituation_path %>
@@ -20,16 +20,14 @@
 
       <div class="note_orangesup_back">
         <div class="space"></div>
-        <div class="note_orangesup">
+        <div class="note_orangesup" style="border-radius:10px;">
           <%= t 'section.Match_Personality.txt_instructions_match_personality' %><br />
         </div>
-        <div id="endcontent_orange">
-          <%= image_tag('/images/down-orange.jpg', alt: '..') %>
-        </div>
+       
       </div>
 
       <div class="space_12"></div>
-      <div class="note_yellow">
+      <div class="note_yellow" style="border-radius:10px;"> 
         <table class="table_text" width="660" border="0" align="center" cellpadding="0" cellspacing="4">
           <tr>
             <td colspan="2">
@@ -37,7 +35,7 @@
               <div id="check_alternative"></div>
             </td>
             <td width="128" height="28" align="center" valign="top">
-              <%= image_tag("/images/icon-big-#{@actualPersonality_dominant}.gif", alt: "Dominant", name: @actualPersonality_dominant, width: 128, height: 128, class: "draggableitem dominanttype", id: @actualPersonality_dominant) %>
+              <%= image_tag(asset_path("icon-big-#{@actualPersonality_dominant}.gif"), alt: "Dominant", name: @actualPersonality_dominant, width: 128, height: 128, class: "draggableitem dominanttype", id: @actualPersonality_dominant) %>
               <div id="dom_tt" class="tt_left">
                 <% @typedetails[@actualPersonality_dominant.to_s]&.each do |typedetail| %>
                   <%= t "section.Personality.#{typedetail}" %><br />
@@ -46,7 +44,7 @@
             </td>
             <td align="center" valign="top">&nbsp;</td>
             <td width="128" align="center" valign="top">
-              <%= image_tag("/images/icon-big-#{@actualPersonality_alternative}.gif", alt: "Alternative", width: 128, height: 128, class: "draggableitem alternativetype", id: @actualPersonality_alternative) %><br />
+              <%= image_tag(asset_path("icon-big-#{@actualPersonality_alternative}.gif"), alt: "Alternative", width: 128, height: 128, class: "draggableitem alternativetype", id: @actualPersonality_alternative) %><br />
               <div id="alt_tt" class="tt_right">
                 <% @typedetails[@actualPersonality_alternative.to_s]&.each do |typedetail| %>
                   <%= t "section.Personality.#{typedetail}" %><br />
@@ -54,46 +52,53 @@
               </div>
             </td>
           </tr>
-
           <tr>
             <td width="32">&nbsp;</td>
             <td width="338">&nbsp;</td>
-            <td width="128" height="28" align="center" valign="middle" background="/images/end-icons.gif">
+            <td width="128" height="28" align="center" valign="middle" style="background-image: url('<%= asset_path("end-icons.gif") %>');">
               <strong><%= t "section.Match_Personality.title_dominant" %></strong>
             </td>
             <td width="10" align="center" valign="middle">&nbsp;</td>
-            <td align="center" valign="middle" background="/images/end-icons.gif">
+            <td align="center" valign="middle" style="background-image: url('<%= asset_path("end-icons.gif") %>');">
               <strong><%= t "section.Match_Personality.title_alternative" %></strong>
             </td>
           </tr>
-
           <% @lsd_alternatives.each_with_index do |alternative, i| %>
           <tr>
-            <td><%= image_tag("/images/icon#{i + 1}.gif", alt: "..", width: 32, height: 32) %></td>
+            <td><%= image_tag(asset_path("icon#{i + 1}.gif"), alt: "..", width: 32, height: 32) %></td>
             <td class="whitetextbg2" align="center" style="height:26px" id="alternativename_<%= alternative.id %>">
               <%= alternative.da_name %>
             </td>
-            <td align="center">
-              <%= check_box_tag "chb_dominant", alternative.id, false, id: "dom_#{alternative.id}", class: "chbclickimg chdominant" %>
-            </td>
-            <td align="center">&nbsp;</td>
-            <td align="center">
-              <%= check_box_tag "chb_alternative", alternative.id, false, id: "alt_#{alternative.id}", class: "chbclickimg chalternative" %>
-            </td>
+           <td align="center">
+            <%= check_box_tag "chb_dominant", alternative.id, false, 
+              id: "dom_#{alternative.id}", 
+              class: "chbclickimg chdominant", 
+              data: { unchecked_img: asset_path('radio_button_0.gif'), checked_img: asset_path('radio_button_1.gif') } %></td>
+          <td align="center">&nbsp;</td>
+          <td align="center">
+            <%= check_box_tag "chb_alternative", alternative.id, false, 
+              id: "alt_#{alternative.id}", 
+              class: "chbclickimg chalternative", 
+              data: { unchecked_img: asset_path('radio_button_0.gif'), checked_img: asset_path('radio_button_1.gif') } %></td>
           </tr>
           <% end %>
-
           <tr>
             <td></td>
             <td align="center" class="personalitymatch_neither" id="alternativename_0">
               <%= t 'navigation.opt_neither' %>
             </td>
             <td align="center">
-              <%= check_box_tag "chb_dominant", 0, true, id: "dom_0", class: "chbclickimg chdominant" %>
+              <%= check_box_tag "chb_dominant", 0, true, 
+                id: "dom_0", 
+                class: "chbclickimg chdominant", 
+                data: { unchecked_img: asset_path('radio_button_0.gif'), checked_img: asset_path('radio_button_1.gif') } %></td>
             </td>
             <td align="center">&nbsp;</td>
             <td align="center">
-              <%= check_box_tag "chb_alternative", 0, true, id: "alt_0", class: "chbclickimg chalternative" %>
+              <%= check_box_tag "chb_alternative", 0, true, 
+                id: "alt_0", 
+                class: "chbclickimg chalternative", 
+                data: { unchecked_img: asset_path('radio_button_0.gif'), checked_img: asset_path('radio_button_1.gif') } %></td>
             </td>
           </tr>
         </table>
@@ -105,7 +110,7 @@
       <div class="space_12"></div>
     </div>
 
-    <div id="endcontent_yellow">
+    <div id="endcontent_yellow" style="border-bottom-left-radius: 9px;border-bottom-right-radius: 9px;">
       <div class="nav_buttons_bottom">
         <%= link_to image_tag("/images/#{session[:locale]}/button_nav_back.gif", alt: t('navigation.back'), title: t('navigation.back_title')), new_lsd_decisionmatchsituation_path %>
         <%= link_to '#', onclick: "$('#comeback').val(1);validate_submit();return false;" do %>
@@ -118,3 +123,68 @@
     </div>
   </div>
 <% end %>
+
+<script>
+function CheckImg(selector, domTxt = '', altTxt = '') {
+  const elements = document.querySelectorAll(selector);
+
+  elements.forEach(function (checkbox) {
+    checkbox.style.display = 'none';  // Hide the original checkbox
+    checkbox.style.visibility = 'hidden';
+
+    // Get image paths from data attributes
+    const uncheckedImg = checkbox.dataset.uncheckedImg;
+    const checkedImg = checkbox.dataset.checkedImg;
+
+    const imgArray = [uncheckedImg, checkedImg];
+
+    // Create and insert an image element for the checkbox
+    const img = document.createElement('img');
+    img.src = checkbox.checked ? imgArray[1] : imgArray[0];
+    checkbox.parentNode.insertBefore(img, checkbox.nextSibling);
+
+    img.addEventListener('click', function () {
+      const isChecked = !checkbox.checked;
+      const value = checkbox.value;
+
+      if (isChecked) {
+        if (checkbox.classList.contains('chdominant')) {
+          document.querySelectorAll('.chdominant').forEach(domCheckbox => {
+            domCheckbox.checked = false;
+            domCheckbox.nextElementSibling.src = imgArray[0];
+          });
+          document.getElementById('dominant').value = value;
+          document.getElementById('check_dominant').innerHTML = value !== '0' 
+            ? document.getElementById(`alternativename_${value}`).innerText + ' ' + domTxt 
+            : '';
+        } else if (checkbox.classList.contains('chalternative')) {
+          document.querySelectorAll('.chalternative').forEach(altCheckbox => {
+            altCheckbox.checked = false;
+            altCheckbox.nextElementSibling.src = imgArray[0];
+          });
+          document.getElementById('alternative').value = value;
+          document.getElementById('check_alternative').innerHTML = value !== '0' 
+            ? document.getElementById(`alternativename_${value}`).innerText + ' ' + altTxt 
+            : '';
+        }
+      } else {
+        if (checkbox.classList.contains('chdominant')) {
+          document.getElementById('dominant').value = '0';
+          document.getElementById('check_dominant').innerHTML = '';
+        } else {
+          document.getElementById('alternative').value = '0';
+          document.getElementById('check_alternative').innerHTML = '';
+        }
+      }
+
+      img.src = isChecked ? imgArray[1] : imgArray[0];
+      checkbox.checked = isChecked;
+    });
+  });
+}
+
+document.addEventListener('DOMContentLoaded', function () {
+  CheckImg('.chbclickimg', 'selected as dominant', 'selected as alternative');
+});
+
+</script>
