@@ -14,6 +14,7 @@ class LsdDecisionpointofviewsController < ApplicationController
 
   # GET /lsd_decisionpointofviews/new
   def new
+    @decisionId = session[:user_decision]
     if LsdDecisionpointofview.count_records(session[:user_decision]) > 0
       redirect_to edit_lsd_decisionpointofview_path(session[:user_decision])
     else
