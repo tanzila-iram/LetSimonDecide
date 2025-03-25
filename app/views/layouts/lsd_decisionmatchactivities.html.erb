@@ -68,10 +68,18 @@ $(document).ready(function() {
     <div id="note_menu">
       <ul>
         <li class="lisubtitle"><%=t 'section.Select_Tool.lnk_life_match_menu'%></li>
-        <li class="limenutitle"><a href="<%=new_lsd_decisionmatchgoal_path%>"><%=t 'section.Match_Goals.lnk_match_goals_menu' %></a></li>
-        <li class="limenutitle"><a href="<%=new_lsd_decisionmatchsituation_path%>"><%=t 'section.Match_Situations.lnk_match_situations_menu' %></a></li>
-        <li class="limenutitle"><a href="<%=edit_lsd_decisionmatchpersonality_path(session[:user_decision])%>"><%=t 'section.Match_Personality.lnk_match_personality_menu' %></a></li>
-        <li class="liselected2" style="background-image: url('<%= asset_path("bullet.gif") %>')"><a href="#"><%=t 'section.Match_Activities.lnk_match_activities_menu' %></a></li>	
+        <li class="limenutitle">
+          <%= link_to t('section.Match_Goals.lnk_match_goals_menu'), new_lsd_decisionmatchgoal_path, data: { turbo: false } %>
+        </li>
+        <li class="limenutitle">
+          <%= link_to t('section.Match_Situations.lnk_match_situations_menu'), new_lsd_decisionmatchsituation_path, data: { turbo: false } %>
+        </li>
+        <li class="limenutitle">
+          <%= link_to t('section.Match_Personality.lnk_match_personality_menu'), edit_lsd_decisionmatchpersonality_path(session[:user_decision]), data: { turbo: false } %>
+        </li>
+        <li class="liselected2" style="background-image: url('<%= asset_path("bullet.gif") %>')">
+          <%= link_to t('section.Match_Activities.lnk_match_activities_menu'), "#", data: { turbo: false } %>
+        </li>	
       </ul>
     </div>
     <% if(@hidden_tools["hide_pointofview"]==0 && session[:user_decisionNavigation][10]==1 && session[:user_decisionNewTools][0]==0 && session[:user_decisionNewTools][1]==0) %>	
