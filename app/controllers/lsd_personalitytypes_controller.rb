@@ -202,27 +202,28 @@ class LsdPersonalitytypesController < ApplicationController
   # PUT /lsd_personalitytypes/1
   def update
     @lsd_personalitytype = LsdPersonalitytype.find_by_lsd_users_id(session[:user_id])
-    params[:lsd_personalitytype][:pt_tieparams] = "foo"
-
-    # Ensure fields are not empty
-    if lsd_personalitytype_params[:pt_dominanttype].blank? || lsd_personalitytype_params[:pt_alternativetype].blank?
+    
+    # Create a copy of the params with the additional parameter
+    personality_params = lsd_personalitytype_params.to_h
+    personality_params[:pt_tieparams] = "foo"
+    
+    # Check for blank fields
+    if personality_params[:pt_dominanttype].blank? || personality_params[:pt_alternativetype].blank?
       flash[:alert] = "Please provide both Primary and Secondary Personality Types"
       return redirect_to edit_lsd_personalitytype_path(@lsd_personalitytype)
     end
-
+    
     closedecisions = 0
-
     if @lsd_personalitytype.pt_tieparams == "foo" &&
-       (@lsd_personalitytype.pt_dominanttype != lsd_personalitytype_params[:pt_dominanttype] ||
-        @lsd_personalitytype.pt_alternativetype != lsd_personalitytype_params[:pt_alternativetype])
+       (@lsd_personalitytype.pt_dominanttype != personality_params[:pt_dominanttype] ||
+        @lsd_personalitytype.pt_alternativetype != personality_params[:pt_alternativetype])
       closedecisions = 1
     end
-
+    
     respond_to do |format|
-      if @lsd_personalitytype.update(lsd_personalitytype_params)
+      if @lsd_personalitytype.update(personality_params)
         LsdDecision.closeDecision(session[:user_id]) if closedecisions == 1
         flash[:notice] = "Personality type updated successfully."
-
         if params[:cometie] == "1"
           format.html { redirect_to "#{lsd_personalitytypes_path}/show" }
         elsif params[:comeback].to_s == "1"
