@@ -66,17 +66,31 @@ $(document).ready(function() {
         </div>
     <% end %>
     <div id="note_menu">
-      <ul>
-        <li class="lisubtitle"><%=t 'section.Select_Tool.lnk_life_match_menu'%></li>
-        <li class="limenutitle"><a href="<%=new_lsd_decisionmatchgoal_path%>"><%=t 'section.Match_Goals.lnk_match_goals_menu' %></a></li>
-        <li class="liselected2" style="background-image: url('<%= asset_path("bullet.gif") %>')"><a href="#"><%=t 'section.Match_Situations.lnk_match_situations_menu' %></a></li>
-        <% if session[:user_decisionNavigation][8]==1 %>	
-        <li class="limenutitle"><a href="<%=new_lsd_decisionmatchpersonality_path%>"><%=t 'section.Match_Personality.lnk_match_personality_menu' %></a></li>
-        <% end %>
-        <% if session[:user_decisionNavigation][9]==1 %>	
-        <li class="limenutitle"><a href="<%=new_lsd_decisionmatchactivity_path%>"><%=t 'section.Match_Activities.lnk_match_activities_menu' %></a></li>	
-        <% end %>
-      </ul>
+    <ul>
+      <li class="lisubtitle"><%= t 'section.Select_Tool.lnk_life_match_menu' %></li>
+
+      <li class="limenutitle">
+        <%= link_to t('section.Match_Goals.lnk_match_goals_menu'), new_lsd_decisionmatchgoal_path, data: { turbo: false } %>
+      </li>
+
+      <li class="liselected2" style="background-image: url('<%= asset_path("bullet.gif") %>')">
+        <%= link_to t('section.Match_Situations.lnk_match_situations_menu'), '#', data: { turbo: false } %>
+      </li>
+
+      <% if session[:user_decisionNavigation][8] == 1 %>
+        <li class="limenutitle">
+          <%= link_to t('section.Match_Personality.lnk_match_personality_menu'), new_lsd_decisionmatchpersonality_path, data: { turbo: false } %>
+        </li>
+      <% end %>
+
+      <% if session[:user_decisionNavigation][9] == 1 %>
+        <li class="limenutitle">
+          <%= link_to t('section.Match_Activities.lnk_match_activities_menu'), new_lsd_decisionmatchactivity_path, data: { turbo: false } %>
+        </li>
+      <% end %>
+    </ul>
+
+
     </div>
     <% if(@hidden_tools["hide_pointofview"]==0 && session[:user_decisionNavigation][10]==1 && session[:user_decisionNewTools][0]==0 && session[:user_decisionNewTools][1]==0) %>	
         <div class="main_menu">
