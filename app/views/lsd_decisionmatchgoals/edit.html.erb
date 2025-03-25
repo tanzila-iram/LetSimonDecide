@@ -1,7 +1,7 @@
 <%= form_with url: "#{lsd_decisionmatchgoals_path}/#{@actualGoal}", 
     class: "edit_lsd_decisionmatchgoal", 
     id: "edit_lsd_decisionmatchgoal_#{@actualGoal}", 
-    method: :put do |form| %>
+    method: :put,data: { turbo: false } do |form| %>
 
   <%= hidden_field_tag :goals, @goals %>
   <%= hidden_field_tag :matchalternatives, @matchAlternatives_list %>
