@@ -1,4 +1,4 @@
-<%= form_with model: @lsd_decisionmatchgoal, id: 'new_lsd_decisionmatchgoal' do |f| %>
+<%= form_with model: @lsd_decisionmatchgoal, id: 'new_lsd_decisionmatchgoal',data: { turbo: false } do |f| %>
   <%= f.hidden_field :lsd_goals_id, value: @actualGoal %>
   <%= hidden_field_tag :comeback, "0" %>
 
