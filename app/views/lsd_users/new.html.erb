@@ -70,7 +70,12 @@
           <tr>
             <td valign="middle"><%= t 'section.Personal_information.lbl_publicname' %>:</td>
             <td valign="middle">
-              <%= text_field_tag 'lsd_userprofile[up_publicname]', '', required: true, class: "input1 required with_tooltip", maxlength: 28, title: "|#{t 'section.Personal_information.txt_publicname_help'}", style: "width: 170px;" %>
+              <%= text_field_tag 'lsd_userprofile[up_publicname]', '', required: true, class: "input1 required with_tooltip", 
+                maxlength: 20, 
+                pattern: "[A-Za-z]{1,20}", 
+                title: "Please enter a valid public name: letters only, max length 20 characters", 
+                style: "width: 170px;" 
+              %>
             </td>
           </tr>
           <tr>
