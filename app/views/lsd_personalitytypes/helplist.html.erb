@@ -125,11 +125,19 @@
                 title: t('navigation.back_title')) %>
         <% end %>
 
-        <%= link_to '#', onclick: 'verifysubmit(); return false;' do %>
-          <%= image_tag("#{session[:locale]}/button_nav_next.gif", 
-                alt: t('navigation.next'), 
-                title: t('navigation.next_title')) %>
-        <% end %>
+        <%= f.submit 'Next',
+          name: 'next',
+          class: 'button-nav-next',
+          params: { comeback: "0" },
+          style: "background: url(#{asset_path("#{session[:locale]}/button_nav_next.gif")}) no-repeat center;
+            border: none;
+            margin: 0;
+            padding: 0;
+            width: 70px;
+            height: 27px;
+            text-indent: -9999px;
+            display: inline-block;" 
+        %>
       </div>
     </div>
   </div>
