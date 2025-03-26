@@ -5,7 +5,7 @@
     <div id="upcontent_orange2" style="background-image: url('<%= asset_path("top-orange3.jpg") %>')">
       <div class="nav_title"><%= t 'section.Activities.title_your_favorite_activities' %></div>
         <div class="nav_buttons" style="display: flex; gap: 0; align-items: center;">
-          <%= link_to image_tag("#{session[:locale]}/button_nav_back.gif", alt: t('navigation.back'), title: t('navigation.back')), new_lsd_goal_path, style: "display: inline-block; margin: 0; padding: 0; border: none;" %>
+          <%= link_to image_tag("#{session[:locale]}/button_nav_back.gif", alt: t('navigation.back'), title: t('navigation.back')), new_lsd_personalitytype_path, style: "display: inline-block; margin: 0; padding: 0; border: none;" %>
           <%= f.submit 'Save',
             name: 'commit',
             class: 'button-nav-save',
@@ -312,8 +312,9 @@
     checkboxes.forEach(checkbox => {
       checkbox.addEventListener('change', function() {
         const value = this.value;
+        
+        // Find the first empty input field
         let foundEmptyField = false;
-
         inputFields.forEach(inputField => {
           if (!foundEmptyField && inputField.value === '') {
             inputField.value = value;
@@ -321,16 +322,36 @@
           }
         });
 
+        // If no empty field is found and checkbox is checked
         if (!foundEmptyField && this.checked) {
-          alert('All activity fields are filled. Please uncheck a box to add a new activity.');
+          alert('All activity fields are filled. Please uncheck a box or clear an existing activity to add a new one.');
           this.checked = false;
         } else if (!this.checked) {
+          // Uncheck logic - remove the activity from input fields
           inputFields.forEach(inputField => {
             if (inputField.value === value) {
               inputField.value = '';
             }
           });
         }
+      });
+    });
+
+    // Add event listener to input fields to prevent manual duplicate entries
+    inputFields.forEach((inputField, index) => {
+      inputField.addEventListener('input', function() {
+        const currentValue = this.value.trim().toLowerCase();
+        
+        // Check for duplicates in other input fields
+        inputFields.forEach((otherField, otherIndex) => {
+          if (index !== otherIndex) {
+            const otherValue = otherField.value.trim().toLowerCase();
+            if (currentValue !== '' && currentValue === otherValue) {
+              alert('This activity is already added. Please enter a different activity.');
+              this.value = '';
+            }
+          }
+        });
       });
     });
   });
