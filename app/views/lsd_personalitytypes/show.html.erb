@@ -7,7 +7,8 @@
               alt: t('navigation.back'), 
               title: t('navigation.back_title')
             ), 
-            new_lsd_goal_path, 
+            @back_url,
+            data: { turbo: false }, 
             style: "display: inline-block; margin: 0; padding: 0; border: none;" %>
         <!-- Next Button -->
         <%= link_to 'Next', 
@@ -109,14 +110,15 @@
   <div id="endcontent_orange2" style="border-bottom-left-radius: 9px; border-bottom-right-radius: 9px;">
     <div class="nav_buttons" style="display: flex; gap: 0; align-items: center;">
       <!-- Back Button -->
-      <%= link_to image_tag("#{session[:locale]}/button_nav_back.gif", 
-            alt: t('navigation.back'), 
-            title: t('navigation.back_title')
-          ), 
-          new_lsd_goal_path, 
-          style: "display: inline-block; margin: 0; padding: 0; border: none;" %>
-      <!-- Next Button -->
-      <%= link_to '', 
+       <%= link_to image_tag("#{session[:locale]}/button_nav_back.gif", 
+              alt: t('navigation.back'), 
+              title: t('navigation.back_title')
+            ), 
+            @back_url,
+            data: { turbo: false }, 
+            style: "display: inline-block; margin: 0; padding: 0; border: none;" %>
+        <!-- Next Button -->
+        <%= link_to 'Next', 
             lsd_lifeprofiles_path + "/show" ,
             params: { next: 'Next', comeback: "0" }, 
             form: { style: "display: inline;" }, 
