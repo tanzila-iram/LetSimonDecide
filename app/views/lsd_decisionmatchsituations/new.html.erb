@@ -1,4 +1,4 @@
-<%= form_with model: @lsd_decisionmatchsituation, url: lsd_decisionmatchsituations_path, local: true, html: { id: "new_lsd_decisionmatchsituation" } do |f| %>
+<%= form_with model: @lsd_decisionmatchsituation, url: lsd_decisionmatchsituations_path, local: true, html: { id: "new_lsd_decisionmatchsituation" },data: { turbo: false } do |f| %>
   <%= f.hidden_field :lsd_currentsituations_id, value: @actualSituation %>
   <%= hidden_field_tag :comeback, "0" %>
 

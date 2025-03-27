@@ -74,28 +74,28 @@
             <% temp[i] = alternative.id; i += 1 %>
             <% checkedD = @lsd_decisionmatchpersonality.dmp_bestfit == alternative.id ? 'checked="checked"' : "" %>
             <% checkedA = @lsd_decisionmatchpersonality.dmp_goodfit == alternative.id ? 'checked="checked"' : "" %>
-            <tr>
-              <td>
-                <%= image_tag asset_path("icon#{i}.gif"), alt: "..", width: 32, height: 32 %>
-              </td>
-              <td class="whitetextbg2" align="center" style="height:26px" id="alternativename_<%= alternative.id %>">
-                <%= alternative.da_name %>
-              </td>
-              <td align="center">
-                <% if checkedD.present? %>
-                  <script>$('#check_dominant').html("<%= alternative.da_name %> <%= t 'section.Match_Personality.txt_dominant_checkphrase' %>");</script>
-                <% end %>
-                <input type="checkbox" name="chb_dominant" id="dom_<%= alternative.id %>" class="chbclickimg chdominant" value="<%= alternative.id %>" <%= checkedD %> />
-              </td>
-              <td align="center">&nbsp;</td>
-              <td align="center">
-                <% if checkedA.present? %>
-                  <script>$('#check_alternative').html("<%= alternative.da_name %> <%= t 'section.Match_Personality.txt_alternative_checkphrase' %>");</script>
-                <% end %>
-                <input type="checkbox" name="chb_alternative" id="alt_<%= alternative.id %>" class="chbclickimg chalternative" value="<%= alternative.id %>" <%= checkedA %> />
-              </td>
-            </tr>
-          <% end %>
+         <tr>
+            <td>
+              <%= image_tag asset_path("icon#{i}.gif"), alt: "..", width: 32, height: 32 %>
+            </td>
+            <td class="whitetextbg2" align="center" style="height:26px" id="alternativename_<%= alternative.id %>">
+              <%= alternative.da_name %>
+            </td>
+            <td align="center">
+              <%= check_box_tag "chb_dominant", alternative.id, checkedD.present?,
+                id: "dom_#{alternative.id}",
+                class: "chbclickimg chdominant",
+                data: { unchecked_img: asset_path('radio_button_0.gif'), checked_img: asset_path('radio_button_1.gif') } %>
+            </td>
+            <td align="center">&nbsp;</td>
+            <td align="center">
+              <%= check_box_tag "chb_alternative", alternative.id, checkedA.present?,
+                id: "alt_#{alternative.id}",
+                class: "chbclickimg chalternative",
+                data: { unchecked_img: asset_path('radio_button_0.gif'), checked_img: asset_path('radio_button_1.gif') } %>
+            </td>
+          </tr>
+        <% end %>
 
           <tr>
             <td></td>
@@ -103,15 +103,17 @@
               <%= t 'navigation.opt_neither' %>
             </td>
             <td align="center">
-              <% checkedD = @lsd_decisionmatchpersonality.dmp_bestfit == 0 ? 'checked="checked"' : "" %>
-              <% if checkedD.present? %><script>$('#check_dominant').html("");</script><% end %>
-              <input type="checkbox" name="chb_dominant" id="dom_0" class="chbclickimg chdominant" value="0" <%= checkedD %> />
+              <%= check_box_tag "chb_dominant", 0, @lsd_decisionmatchpersonality.dmp_bestfit == 0,
+                id: "dom_0",
+                class: "chbclickimg chdominant",
+                data: { unchecked_img: asset_path('radio_button_0.gif'), checked_img: asset_path('radio_button_1.gif') } %>
             </td>
             <td align="center">&nbsp;</td>
             <td align="center">
-              <% checkedA = @lsd_decisionmatchpersonality.dmp_goodfit == 0 ? 'checked="checked"' : "" %>
-              <% if checkedA.present? %><script>$('#check_alternative').html("");</script><% end %>
-              <input type="checkbox" name="chb_alternative" id="alt_0" class="chbclickimg chalternative" value="0" <%= checkedA %> />
+              <%= check_box_tag "chb_alternative", 0, @lsd_decisionmatchpersonality.dmp_goodfit == 0,
+                id: "alt_0",
+                class: "chbclickimg chalternative",
+                data: { unchecked_img: asset_path('radio_button_0.gif'), checked_img: asset_path('radio_button_1.gif') } %>
             </td>
           </tr>
         </table>
@@ -138,3 +140,67 @@
     </div>
   </div>
 <% end %>
+<script>
+function CheckImg(selector, domTxt = '', altTxt = '') {
+  const elements = document.querySelectorAll(selector);
+
+  elements.forEach(function (checkbox) {
+    checkbox.style.display = 'none';  // Hide the original checkbox
+    checkbox.style.visibility = 'hidden';
+
+    // Get image paths from data attributes
+    const uncheckedImg = checkbox.dataset.uncheckedImg;
+    const checkedImg = checkbox.dataset.checkedImg;
+
+    const imgArray = [uncheckedImg, checkedImg];
+
+    // Create and insert an image element for the checkbox
+    const img = document.createElement('img');
+    img.src = checkbox.checked ? imgArray[1] : imgArray[0];
+    checkbox.parentNode.insertBefore(img, checkbox.nextSibling);
+
+    img.addEventListener('click', function () {
+      const isChecked = !checkbox.checked;
+      const value = checkbox.value;
+
+      if (isChecked) {
+        if (checkbox.classList.contains('chdominant')) {
+          document.querySelectorAll('.chdominant').forEach(domCheckbox => {
+            domCheckbox.checked = false;
+            domCheckbox.nextElementSibling.src = imgArray[0];
+          });
+          document.getElementById('dominant').value = value;
+          document.getElementById('check_dominant').innerHTML = value !== '0'
+            ? document.getElementById(`alternativename_${value}`).innerText + ' ' + domTxt
+            : '';
+        } else if (checkbox.classList.contains('chalternative')) {
+          document.querySelectorAll('.chalternative').forEach(altCheckbox => {
+            altCheckbox.checked = false;
+            altCheckbox.nextElementSibling.src = imgArray[0];
+          });
+          document.getElementById('alternative').value = value;
+          document.getElementById('check_alternative').innerHTML = value !== '0'
+            ? document.getElementById(`alternativename_${value}`).innerText + ' ' + altTxt
+            : '';
+        }
+      } else {
+        if (checkbox.classList.contains('chdominant')) {
+          document.getElementById('dominant').value = '0';
+          document.getElementById('check_dominant').innerHTML = '';
+        } else {
+          document.getElementById('alternative').value = '0';
+          document.getElementById('check_alternative').innerHTML = '';
+        }
+      }
+
+      img.src = isChecked ? imgArray[1] : imgArray[0];
+      checkbox.checked = isChecked;
+    });
+  });
+}
+
+document.addEventListener('DOMContentLoaded', function () {
+  CheckImg('.chbclickimg', 'selected as dominant', 'selected as alternative');
+});
+
+</script>
