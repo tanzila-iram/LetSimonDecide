@@ -72,7 +72,7 @@
             <td valign="middle">
               <%= text_field_tag 'lsd_userprofile[up_publicname]', '', required: true, class: "input1 required with_tooltip", 
                 maxlength: 20, 
-                pattern: "[A-Za-z]{1,20}", 
+                pattern: "[A-Za-z]+(?: [A-Za-z]+)*",
                 title: "Please enter a valid public name: letters only, max length 20 characters", 
                 style: "width: 170px;" 
               %>
