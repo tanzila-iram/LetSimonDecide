@@ -542,16 +542,16 @@
         <td bgcolor="#FFFFFF"><strong><%= t('section.Summary_Analytics.txt_total_points') %></strong></td>
         <td align="center" bgcolor="#FFFFFF">&nbsp;</td>
         <td align="center" bgcolor="#FFFFFF">
-          <strong><%= number_to_human(@total_points[0], precision: 2, separator: '.') %></strong>
+          <strong><%= @total_points[0].round(2) %></strong>
         </td>
         <td align="center" bgcolor="#FFFFFF">&nbsp;</td>
         <td align="center" bgcolor="#FFFFFF">
-          <strong><%= number_to_human(@total_points[1], precision: 2, separator: '.') %></strong>
+          <strong><%= @total_points[1].round(2) %></strong>
         </td>
         <% if @min_to_max.size > 2 %>
           <td align="center" bgcolor="#FFFFFF">&nbsp;</td>
           <td align="center" bgcolor="#FFFFFF">
-            <strong><%= number_to_human(@total_points[2], precision: 2, separator: '.') %></strong>
+            <strong><%= @total_points[2].round(2) %></strong>
           </td>
         <% end %>
       </tr>
