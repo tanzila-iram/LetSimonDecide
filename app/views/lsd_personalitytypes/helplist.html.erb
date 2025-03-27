@@ -118,7 +118,7 @@
     </div>
 
     <div id="endcontent_orange2"style="border-bottom-left-radius: 9px; border-bottom-right-radius: 9px;" >
-      <div class="nav_buttons_bottom">
+      <div class="nav_buttons" style="display: flex; gap: 0; align-items: center;">
         <%= link_to new_lsd_personalitytype_path do %>
           <%= image_tag("#{session[:locale]}/button_nav_back.gif", 
                 alt: t('navigation.back'), 
