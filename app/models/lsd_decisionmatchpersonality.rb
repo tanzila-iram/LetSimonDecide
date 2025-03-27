@@ -7,28 +7,28 @@ class LsdDecisionmatchpersonality < ApplicationRecord
   validates :dmp_poorfit, presence: true
 
   # Methods
-
-  # Check if a record exists for a given decision ID
+  # Returns 1 if a personality match record exists for a decision, 0 otherwise
   def self.existrecord(decision_id)
-    where(lsd_decisions_id: decision_id).exists? ? 1 : 0
+    LsdDecisionmatchpersonality.exists?(lsd_decisions_id: decision_id) ? 1 : 0
   end
 
-  # Alternative method name to check if a record exists for a decision ID
+  # Returns 1 if a personality match record exists for a decision, 0 otherwise
   def self.existrecord_fordecision(decision_id)
-    existrecord(decision_id)
+    exists?(lsd_decisions_id: decision_id) ? 1 : 0
   end
 
-  # Retrieve all records for a given decision ID
+  # Returns the first match record for the given decision ID, or nil
   def self.list_all(decision_id)
-    where(lsd_decisions_id: decision_id)
+    LsdDecisionmatchpersonality.find_by(lsd_decisions_id: decision_id)
   end
 
-  # Update the personality match for a given decision ID
+  # Updates match fit levels for a specific decision ID
   def self.updatePersonalityMatch(bestfit, goodfit, poorfit, decision_id)
-    where(lsd_decisions_id: decision_id).update_all(
+    LsdDecisionmatchpersonality.where(lsd_decisions_id: decision_id).update_all(
       dmp_bestfit: bestfit,
       dmp_goodfit: goodfit,
       dmp_poorfit: poorfit
     )
   end
+
 end
