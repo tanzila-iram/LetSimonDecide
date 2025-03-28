@@ -72,9 +72,9 @@
                   decisionalternative&.da_name,
                   id: "alternative_#{i}",
                   class: 'textfield_1 required',
-                  maxlength: 20, 
-                  pattern:"^[A-Za-z0-9]+(?: [A-Za-z0-9]+)*$",
-                  title: "Please enter a valid letters only, max length 20 characters",
+                  maxlength: 80, 
+                  pattern: "^[\s]*([A-Za-z0-9']+(?:-[A-Za-z0-9']+)*)(?:[\s]+([A-Za-z0-9']+(?:-[A-Za-z0-9']+)*))*[\s]*$",
+                  title: "Please enter a valid letters only",
                   data: { alternatives_target: "textfield", action: "input->alternatives#textFieldChanged" } %>
                 <%= hidden_field_tag "alternative_list_#{i}", 0,
                   data: { alternatives_target: "alternativeList" } %>
