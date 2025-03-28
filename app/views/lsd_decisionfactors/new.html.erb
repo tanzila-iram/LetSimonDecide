@@ -71,7 +71,9 @@
 												id: "factor_#{i}",
 												value: instance_variable_get("@val#{i}"),
 												class: 'textfield_1 required',
-												maxlength: 80,
+												maxlength: 70,
+                        pattern: "^[\s]*([A-Za-z0-9]+(?:-[A-Za-z0-9]+)*)(?:[\s]+([A-Za-z0-9]+(?:-[A-Za-z0-9]+)*))*[\s]*$",
+                        title: "Please enter a valid factors letters only",
 												data: { factors_target: "textfield" } %>
 
                 <%= f.hidden_field :lsd_factors_id, name: "lsd_decisionfactor[factor_lists][]", value: 0,
@@ -80,7 +82,7 @@
 								</tr>
 						<% end %>
 						<td align="center">&nbsp;</td>
-            <td height="30" align="right"><input type="button" id="btn_addmore" name="button" style="background: url(<%= asset_path('button-yellow2.gif') %>) no-repeat center;" class="button_yellow2" value="<%=t 'section.Factors.btn_add_more' %>" onclick="jQuery('.pair_'+pair).show(); $('#totalfactors').val(pair); pair++; if(pair==7)$(this).hide();" /></td>
+            <td height="30" align="right"><input type="button" id="btn_addmore" name="button" style="background: url(<%= asset_path('button-yellow2.gif') %>) no-repeat center;" class="button_yellow2" value="<%=t 'section.Factors.btn_add_more' %>" onclick="jQuery('.pair_'+pair).show(); $('#totalfactors').val(pair); pair++; if(pair==9)$(this).hide();" /></td>
 
 						<% if !@help_factors.nil? && @help_factors.size > 0 %>
 								<tr>
