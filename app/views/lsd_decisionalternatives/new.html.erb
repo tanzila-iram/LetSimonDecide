@@ -56,9 +56,9 @@
                     id: "alternative_#{i}",
                     value: instance_variable_get("@val#{i}"),
                     class: 'textfield_1 required',
-                    maxlength: 20, 
-                    pattern:"^[A-Za-z0-9]+(?: [A-Za-z0-9]+)*$",
-                    title: "Please enter a valid alternatives letters only, max length 20 characters", 
+                    maxlength: 80, 
+                    pattern: "^[\s]*([A-Za-z0-9']+(?:-[A-Za-z0-9']+)*)(?:[\s]+([A-Za-z0-9']+(?:-[A-Za-z0-9']+)*))*[\s]*$",
+                    title: "Please enter a valid alternatives letters only", 
                     data: { alternatives_target: "textfield", action: "input->alternatives#textFieldChanged" } %>
                   <%= f.hidden_field :lsd_alternatives_id, name: "lsd_decisionalternative[alternative_lists][]", value: 0,
                     data: { alternatives_target: "alternativeList" } %>
