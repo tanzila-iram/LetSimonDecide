@@ -28,7 +28,7 @@
               <%= link_to "#{t 'section.Situation.title_your_current_situation'}", lsd_currentsituations_path + '/new', data: { turbo: false } %>
             </li>
             <li>
-              <%= link_to "#{t 'section.Personality.title_your_personality_type'}", lsd_personalitytypes_path + '/new', data: { turbo: false } %>
+              <%= link_to "#{t 'section.Personality.title_your_personality_type'}", @personality_link , data: { turbo: false } %>
             </li>
             <li>
               <%= link_to "#{t 'section.Activities.title_your_favorite_activities'}", lsd_favoriteactivities_path + '/new', data: { turbo: false } %>

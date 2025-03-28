@@ -1,16 +1,27 @@
-<%= form_with(model: @lsd_personalitytype, local: true) do |f| %>
+<%= form_with(model: @lsd_personalitytype,url: lsd_personalitytype_path(@lsd_personalitytype), 
+   method: :patch, local: true, id: 'tiebreak-form',data: { turbo: false }) do |f| %>
   <%= hidden_field_tag :cometie, "1" %>
+  <%= hidden_field_tag :from_tiebreak, "1" %>
+  <%= hidden_field_tag :tie_type, "alternative" %>
   <div id="content_none">
     <div id="upcontent_orange2" style="background-image: url('<%= asset_path("top-orange3.jpg") %>')">
       <div class="nav_title"><%= t 'section.Personality.title_personality_type_tie' %></div>
-     <div class="nav_buttons">
+      <div class="nav_buttons">
         <%= link_to lsd_personalitytypes_path("/new/helplist") do %>
           <%= image_tag("button_nav_back.gif", alt: t('navigation.back'), title: t('navigation.back_title')) %>
         <% end %>
-
-        <%= link_to lsd_personalitytype_path(@lsd_personalitytype), method: :patch, form: { id: "edit_lsd_personalitytype_#{@lsd_personalitytype.id}" }, class: 'btn-next' do %>
-          <%= image_tag("button_nav_next.gif", alt: t('navigation.next'), title: t('navigation.next_title')) %>
-        <% end %>
+        <%= f.submit 'Next',
+          name: 'next',
+          class: 'button-nav-next',
+          style: "background: url(#{asset_path("#{session[:locale]}/button_nav_next.gif")}) no-repeat center;
+            border: none;
+            margin: 0;
+            padding: 0;
+            width: 70px;
+            height: 27px;
+            text-indent: -9999px;
+            display: inline-block;" 
+        %>  
       </div>
     </div>
     
@@ -38,7 +49,7 @@
                 <div class="droptdcontainer" id="cont_dominant">&nbsp;</div>
               </td>
             </tr>
-          <% i = i + 1 %>
+            <% i = i + 1 %>
           <% end %>
           
           <tr>
@@ -69,104 +80,110 @@
     </div>
     
     <div id="endcontent_orange2" style="border-bottom-left-radius: 9px; border-bottom-right-radius: 9px;">
-      <div class="nav_buttons_bottom">
+      <div class="nav_buttons" style="display: flex; gap: 0; align-items: center;">
         <%= link_to lsd_personalitytypes_path("/new/helplist") do %>
           <%= image_tag("button_nav_back.gif", alt: t('navigation.back'), title: t('navigation.back_title')) %>
         <% end %>
 
-        <%= link_to lsd_personalitytype_path(@lsd_personalitytype), method: :patch, form: { id: "edit_lsd_personalitytype_#{@lsd_personalitytype.id}" }, class: 'btn-next' do %>
-          <%= image_tag("button_nav_next.gif", alt: t('navigation.next'), title: t('navigation.next_title')) %>
-        <% end %>
-      </div>
+        <%= f.submit 'Next',
+          name: 'next',
+          class: 'button-nav-next',
+          style: "background: url(#{asset_path("#{session[:locale]}/button_nav_next.gif")}) no-repeat center;
+            border: none;
+            margin: 0;
+            padding: 0;
+            width: 70px;
+            height: 27px;
+            text-indent: -9999px;
+            display: inline-block;" 
+        %> 
+         </div>
     </div>
   </div>
 <% end %>
 
 <script type="text/javascript">
-	document.addEventListener('DOMContentLoaded', () => {
-    const tiedominant = <%= (@define == 2 && @temp2.length == 2) ? 'true' : 'false' %>;
-
-    // Make elements draggable
-    document.querySelectorAll('.draggableitem').forEach(item => {
-        item.setAttribute('draggable', true);
-
-        item.addEventListener('dragstart', (e) => {
-            e.dataTransfer.setData('text/plain', item.id);
-        });
-    });
-
-    // Make containers droppable
-    document.querySelectorAll('.droptdcontainer').forEach(container => {
-        container.addEventListener('dragover', (e) => {
-            e.preventDefault();
-            container.classList.add('droptdcontainer-hover');
-        });
-
-        container.addEventListener('dragleave', () => {
-            container.classList.remove('droptdcontainer-hover');
-        });
-
-        container.addEventListener('drop', (e) => {
-            e.preventDefault();
-            container.classList.remove('droptdcontainer-hover');
-
-            const draggableId = e.dataTransfer.getData('text/plain');
-            const thetxt = document.getElementById(`txt_${draggableId}`);
-            const dominantInput = document.getElementById('dominanttype');
-            const alternativeInput = document.getElementById('alternativetype');
-
-            if (!thetxt) return;
-
-            if (container.id === 'cont_dominant') {
-                container.innerHTML = thetxt.innerHTML;
-                dominantInput.value = draggableId;
-
-                if (alternativeInput.value === dominantInput.value) {
-                    document.getElementById('cont_alternative').innerHTML = '';
-                    alternativeInput.value = '';
-                }
-
-                if (tiedominant === 'true') {
-                    const otherItem = [...document.querySelectorAll('.draggableitem')]
-                        .find(item => item.id !== draggableId);
-
-                    if (otherItem) {
-                        const otherTxt = document.getElementById(`txt_${otherItem.id}`);
-                        document.getElementById('cont_alternative').innerHTML = otherTxt.innerHTML;
-                        alternativeInput.value = otherItem.id;
-                    }
-                }
-            } else {
-                container.innerHTML = thetxt.innerHTML;
-                alternativeInput.value = draggableId;
-
-                if (alternativeInput.value === dominantInput.value) {
-                    document.getElementById('cont_dominant').innerHTML = '';
-                    dominantInput.value = '';
-                }
-
-                if (tiedominant === 'true') {
-                    const otherItem = [...document.querySelectorAll('.draggableitem')]
-                        .find(item => item.id !== draggableId);
-
-                    if (otherItem) {
-                        const otherTxt = document.getElementById(`txt_${otherItem.id}`);
-                        document.getElementById('cont_dominant').innerHTML = otherTxt.innerHTML;
-                        dominantInput.value = otherItem.id;
-                    }
-                }
-            }
-        });
-    });
-
-    // Optional: Rounded corners replacement (replace `.corners()` if needed)
-    const applyRoundedCorners = (selector, radius = '9px') => {
-        document.querySelectorAll(selector).forEach(el => {
-            el.style.borderRadius = radius;
-        });
-    };
-
-    applyRoundedCorners('#endcontent_orange2, #content_yellow2', '0 0 9px 9px');
-    applyRoundedCorners('.whitetextbg2');
+document.addEventListener('DOMContentLoaded', () => {
+  // Debugging - log form submission
+  const form = document.getElementById('tiebreak-form');
+  
+  form.addEventListener('submit', function(e) {
+    console.log('Form submitting...');
+    console.log('Dominant type:', document.getElementById('dominanttype').value);
+    console.log('Alternative type:', document.getElementById('alternativetype').value);
   });
+
+  // Your existing drag-and-drop code
+  const tiedominant = <%= (@define == 2 && @temp2.length == 2) ? 'true' : 'false' %>;
+
+  document.querySelectorAll('.draggableitem').forEach(item => {
+    item.setAttribute('draggable', true);
+    item.addEventListener('dragstart', (e) => {
+      e.dataTransfer.setData('text/plain', item.id);
+    });
+  });
+
+  document.querySelectorAll('.droptdcontainer').forEach(container => {
+    container.addEventListener('dragover', (e) => {
+      e.preventDefault();
+      container.classList.add('droptdcontainer-hover');
+    });
+
+    container.addEventListener('dragleave', () => {
+      container.classList.remove('droptdcontainer-hover');
+    });
+
+    container.addEventListener('drop', (e) => {
+      e.preventDefault();
+      container.classList.remove('droptdcontainer-hover');
+
+      const draggableId = e.dataTransfer.getData('text/plain');
+      const thetxt = document.getElementById(`txt_${draggableId}`);
+      const dominantInput = document.getElementById('dominanttype');
+      const alternativeInput = document.getElementById('alternativetype');
+
+      if (!thetxt) return;
+
+      if (container.id === 'cont_dominant') {
+        container.innerHTML = thetxt.innerHTML;
+        dominantInput.value = draggableId;
+
+        if (alternativeInput.value === dominantInput.value) {
+          document.getElementById('cont_alternative').innerHTML = '';
+          alternativeInput.value = '';
+        }
+
+        if (tiedominant === 'true') {
+          const otherItem = [...document.querySelectorAll('.draggableitem')]
+            .find(item => item.id !== draggableId);
+
+          if (otherItem) {
+            const otherTxt = document.getElementById(`txt_${otherItem.id}`);
+            document.getElementById('cont_alternative').innerHTML = otherTxt.innerHTML;
+            alternativeInput.value = otherItem.id;
+          }
+        }
+      } else {
+        container.innerHTML = thetxt.innerHTML;
+        alternativeInput.value = draggableId;
+
+        if (alternativeInput.value === dominantInput.value) {
+          document.getElementById('cont_dominant').innerHTML = '';
+          dominantInput.value = '';
+        }
+
+        if (tiedominant === 'true') {
+          const otherItem = [...document.querySelectorAll('.draggableitem')]
+            .find(item => item.id !== draggableId);
+
+          if (otherItem) {
+            const otherTxt = document.getElementById(`txt_${otherItem.id}`);
+            document.getElementById('cont_dominant').innerHTML = otherTxt.innerHTML;
+            dominantInput.value = otherItem.id;
+          }
+        }
+      }
+    });
+  });
+});
 </script>
