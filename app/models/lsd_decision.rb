@@ -216,7 +216,7 @@ class LsdDecision < ApplicationRecord
   # Verify if Life Match is enabled
   def self.verifyLifematch(decisionid, hidden_tools, userid)
     @lifematch_tool = LsdLifeprofilehistory.getdecisionHistory(decisionid)
-    @ds = LsdDecisionstyle.getresumerecord(userid)
+    @ds = LsdDecisionstyle.getresume_record(userid)
 
     hidden_tools["hide_scores"] = 0
     hidden_tools["hide_lifematch"] = 0
