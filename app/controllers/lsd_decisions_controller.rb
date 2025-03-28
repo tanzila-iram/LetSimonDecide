@@ -861,6 +861,10 @@ class LsdDecisionsController < ApplicationController
                 format.html { render action: "edit" }
             end # end if update
         else # the decision does not come from share or outcome pages and has already an answer
+          referer_path = URI(request.referer || "").path
+          if referer_path.match?(/^\/lsd_decisions\/\d+\/edit$/)
+            format.html { redirect_to lsd_decisions_path }
+          end
           if (params[:lsd_decision][:lsd_checklist_id]==@lsd_decision.lsd_checklist_id.to_s || (params[:lsd_decision][:lsd_checklist_id]=="0" && params[:lsd_decision][:d_name]==@lsd_decision.d_name)) && params[:lsd_decision][:d_importance]==@lsd_decision.d_importance.to_s && params[:lsd_decision][:d_objective]==@lsd_decision.d_objective.to_s
             format.html { redirect_to lsd_decisions_path+"/new/tools?#{params[:lsd_decision][:lsd_checklist_id]}==#{@lsd_decision.lsd_checklist_id}&&#{params[:lsd_decision][:d_name]}==#{@lsd_decision.d_name}&&#{params[:lsd_decision][:d_importance]}==#{@lsd_decision.d_importance}&&#{params[:lsd_decision][:d_objective]}==#{@lsd_decision.d_objective}&&Says==#{session[:user_decisionNavigation][11]}" } # the edition is from selecting tools
           else
