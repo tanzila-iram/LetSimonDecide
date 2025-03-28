@@ -209,9 +209,9 @@ class LsdDecisionsController < ApplicationController
   end
 
   def simonsays
-    # new jucachap
+    #new jucachap
     conexion_off = false
-    if !params[:disp].nil? && params[:disp].strip != "" && params[:disp] == "iphone" # validacion correcta para parametros pasados por GET
+    if !params[:disp].nil? && params[:disp].strip != "" && params[:disp] == "iphone" #validacion correcta para parametros pasados por GET
 
       conexion_off = true
     end
@@ -220,7 +220,7 @@ class LsdDecisionsController < ApplicationController
       @decisionId = params[:dec_id]
       temp = false
     else
-    # end jucachap
+    #end jucachap
 
     @user_login = session[:user_login]
     @decisionName = session[:user_decisionName]
@@ -229,12 +229,12 @@ class LsdDecisionsController < ApplicationController
 
     temp = session[:user_decisionNewTools][0]==1 || session[:user_decisionNewTools][1]==1 || session[:user_decisionNewTools][2]==1
 
-      # new jucachap
+    #new jucachap
     end
-    # end jucachap
+    #end jucachap
 
-    # if ( session[:user_decisionNewTools][0]==1 || session[:user_decisionNewTools][1]==1 || session[:user_decisionNewTools][2]==1 )
-    if temp
+    #if ( session[:user_decisionNewTools][0]==1 || session[:user_decisionNewTools][1]==1 || session[:user_decisionNewTools][2]==1 )
+    if( temp )
         redirect_to edit_lsd_decision_path(@decisionId)
     else
       @decisionAlternatives = LsdDecisionalternative.list_all(@decisionId)    # for alternative name
@@ -242,8 +242,8 @@ class LsdDecisionsController < ApplicationController
       total = Hash.new
       name = Hash.new
       importance_factor = Hash.new
-      total_factor = Hash.new # this hash is not used here but it is necessary
-      actualfactors = LsdDecisionfactor.list_all(@decisionId) # Array.new #this array is not used here but it is necessary
+      total_factor = Hash.new #this hash is not used here but it is necessary
+      actualfactors = LsdDecisionfactor.list_all(@decisionId) #Array.new #this array is not used here but it is necessary
 
       for alternative in @decisionAlternatives do
          total["#{alternative.id}"] = 0
@@ -255,7 +255,7 @@ class LsdDecisionsController < ApplicationController
       total_pointofview = Hash.new
 
       @lsd_decision = LsdDecision.decisionresume(@decisionId)
-      # available tools
+      #available tools
       @tools = @lsd_decision.d_selectedtools_text.split ","
 
       LsdDecision.retrieveTotals(total, total_factor, actualfactors, importance_factor, total_scores, total_lifematch, total_pointofview, name, @decisionId, @tools)
@@ -263,38 +263,39 @@ class LsdDecisionsController < ApplicationController
       @alternativebestOption = Hash.new
 
       LsdDecision.selectBestOption(total, @alternativebestOption)
-      alternativeSelected = @alternativebestOption["alternativeSelected"] # @temp[@temp.size-1][0] #get the last sub array key
-      @alternativeName = alternativeSelected > 0 ? name["#{alternativeSelected}"] : (t "section.My_Decisions.txt_upps_tie")
+      alternativeSelected = @alternativebestOption["alternativeSelected"] #@temp[@temp.size-1][0] #get the last sub array key
+      @alternativeName = alternativeSelected > 0 ? name["#{alternativeSelected}"] : (t 'section.My_Decisions.txt_upps_tie')
       alternativesTie = alternativeSelected < 0 ? @alternativebestOption["alternativesTie"] : "foo"
 
-      # update the decision best option
+      #update the decision best option
       LsdDecision.updateSelectedAlternative(@decisionId, alternativeSelected, alternativesTie)
       LsdDecision.update_comeback("'lsd_decisions/show/decisionsummary'", @decisionId)
 
-      # new jucachap
+      #new jucachap
       if !conexion_off
-        # end jucachap
-        # update to the last menu option
+      #end jucachap
+        #update to the last menu option
         for i in 11..13 do
           session[:user_decisionNavigation][i]=1
         end
-        if @lsd_decision.lsd_checklist_id!=0
+        if(@lsd_decision.lsd_checklist_id!=0)
           hasresources = LsdChecklist.has_resources(@lsd_decision.lsd_checklist_id)
-          if !hasresources.nil? && hasresources==1
+
+          if !hasresources.nil? && hasresources[0].resources==1
             session[:user_decisionNavigation][14]=@lsd_decision.lsd_checklist_id
           end
         end
         LsdDecision.updateSectionCreated(session[:user_decisionNavigation], @decisionId)
-      # new jucachap
+      #new jucachap
       else
-        LsdDecision.updateSectionCreated([ 1, 1, 1, 1, 1, 1, 0, 0, 0, 0, 0, 1, 1, 1, 0, nil, nil ], @decisionId)
+        LsdDecision.updateSectionCreated([1, 1, 1, 1, 1, 1, 0, 0, 0, 0, 0, 1, 1, 1, 0, nil, nil], @decisionId)
       end
-      # end jucachap
+      #end jucachap
 
       @selected_simon_says = 1
 
-      # here is necesary for breadcrumbs
-      # verify if life profile has data for using the life match tool
+      #here is necesary for breadcrumbs
+      #verify if life profile has data for using the life match tool
       @hidden_tools = Hash.new
       LsdDecision.hide_tools(@decisionId, @hidden_tools)
 
@@ -302,40 +303,39 @@ class LsdDecisionsController < ApplicationController
       <a href=\""+edit_lsd_decision_path(@decisionId)+"\">#{t 'Breadcrumbs.decision_profile'} </a> <img src=\"/images/arrow.gif\" alt=\"..\" width=\"5\" height=\"9\" />
       <a href=\""+lsd_decisions_path+"/new/tools\"> #{t 'Breadcrumbs.decision_tools'} </a> <img src=\"/images/arrow.gif\" alt=\"..\" width=\"5\" height=\"9\" />
       <a href=\""+edit_lsd_decisionalternative_path(@decisionId)+"\">#{t 'Breadcrumbs.decision_alternatives'}</a>"
-      if @hidden_tools["hide_scores"]==0
+      if(@hidden_tools["hide_scores"]==0)
         @breadcrumb = @breadcrumb+" <img src=\"/images/arrow.gif\" alt=\"..\" width=\"5\" height=\"9\" /><a href=\""+edit_lsd_decisionfactor_path(@decisionId)+"\">#{t 'Breadcrumbs.decision_factors'}</a>"
       end
-      if @hidden_tools["hide_scores"]==0
+      if(@hidden_tools["hide_scores"]==0)
         @breadcrumb = @breadcrumb+" <img src=\"/images/arrow.gif\" alt=\"..\" width=\"5\" height=\"9\" /><a href=\""+new_lsd_decisionscorefactor_path+"\">#{t 'Breadcrumbs.decision_scorefactors'}</a>"
       end
-      if @hidden_tools["hide_lifematch"]==0
+      if(@hidden_tools["hide_lifematch"]==0)
         @breadcrumb = @breadcrumb+" <img src=\"/images/arrow.gif\" alt=\"..\" width=\"5\" height=\"9\" /><a href=\""+new_lsd_decisionmatchgoal_path+"\">#{t 'Breadcrumbs.decision_lifematch'}</a>"
       end
-      if @hidden_tools["hide_pointofview"]==0
+      if(@hidden_tools["hide_pointofview"]==0)
         @breadcrumb = @breadcrumb+" <img src=\"/images/arrow.gif\" alt=\"..\" width=\"5\" height=\"9\" /><a href=\""+edit_lsd_decisionpointofview_path(@decisionId)+"\">#{t 'Breadcrumbs.decision_pointsofview'}</a>"
       end
       @breadcrumb = @breadcrumb+" <img src=\"/images/arrow.gif\" alt=\"..\" width=\"5\" height=\"9\" /><a href=\"#\">#{t 'Breadcrumbs.decision_simonsays'}</a>"
 
 
       respond_to do |format|
-        # new jucachap
+        #new jucachap
         if !conexion_off
-          # end jucachap
+        #end jucachap
           format.html # simonsays.html.erb
-        # new jucachap
+        #new jucachap
         else
           if alternativesTie != "foo"
             @alternatives_tie = ", \"alternatives_tie\" : \"#{alternativesTie}\""
           else
             @alternatives_tie = ""
           end
-          format.html { render text: "{\"result\" : [ { \"best_alternative_id\" : \"#{alternativeSelected}\", \"best_alternative_name\" : \"#{@alternativeName}\"#{@alternatives_tie} } ], \"sid\" : \"#{@cod_verify_iphone}-#{params[:sid]}\", \"status\" : \"200\" }" }
+          format.html { render :text => "{\"result\" : [ { \"best_alternative_id\" : \"#{alternativeSelected}\", \"best_alternative_name\" : \"#{@alternativeName}\"#{@alternatives_tie} } ], \"sid\" : \"#{@cod_verify_iphone}-#{params[:sid]}\", \"status\" : \"200\" }" }
         end
-        # end jucachap
+        #end jucachap
       end
     end
   end
-  # end DECISION SYMON SUGGESTION
 
   # GET /lsd_decisions/show/decisionsummary
   def decisionsummary
@@ -861,6 +861,10 @@ class LsdDecisionsController < ApplicationController
                 format.html { render action: "edit" }
             end # end if update
         else # the decision does not come from share or outcome pages and has already an answer
+          referer_path = URI(request.referer || "").path
+          if referer_path.match?(/^\/lsd_decisions\/\d+\/edit$/)
+            format.html { redirect_to lsd_decisions_path }
+          end
           if (params[:lsd_decision][:lsd_checklist_id]==@lsd_decision.lsd_checklist_id.to_s || (params[:lsd_decision][:lsd_checklist_id]=="0" && params[:lsd_decision][:d_name]==@lsd_decision.d_name)) && params[:lsd_decision][:d_importance]==@lsd_decision.d_importance.to_s && params[:lsd_decision][:d_objective]==@lsd_decision.d_objective.to_s
             format.html { redirect_to lsd_decisions_path+"/new/tools?#{params[:lsd_decision][:lsd_checklist_id]}==#{@lsd_decision.lsd_checklist_id}&&#{params[:lsd_decision][:d_name]}==#{@lsd_decision.d_name}&&#{params[:lsd_decision][:d_importance]}==#{@lsd_decision.d_importance}&&#{params[:lsd_decision][:d_objective]}==#{@lsd_decision.d_objective}&&Says==#{session[:user_decisionNavigation][11]}" } # the edition is from selecting tools
           else

@@ -1,4 +1,4 @@
-<%= form_with url: "#{lsd_decisionmatchsituations_path}/#{@actualSituation}", id: "edit_lsd_decisionmatchsituation_#{@actualSituation}", method: :put, local: true do %>
+<%= form_with url: "#{lsd_decisionmatchsituations_path}/#{@actualSituation}", id: "edit_lsd_decisionmatchsituation_#{@actualSituation}", method: :put, local: true,data: { turbo: false } do %>
   <%= hidden_field_tag :situations, @situations %>
   <%= hidden_field_tag :matchalternatives, @matchAlternatives_list %>
   <%= hidden_field_tag :comeback, "0", id: "comeback" %>
@@ -10,9 +10,8 @@
         <div class="nav_title"><%= t 'section.Match_Situations.title_match_situation' %></div>
 
         <div class="nav_buttons">
-          <a href="<%= @previousGoal > 0 ? edit_lsd_decisionmatchsituation_path(@previousGoal) : 
-            (@hidden_tools["hide_scores"] == 0 ? new_lsd_decisionscorefactor_path : new_lsd_decisionalternative_path) %>">
-            <img src="<%= asset_path("#{session[:locale]}/button_nav_back.gif") %>" alt="<%= t 'navigation.back' %>" title="<%= t 'navigation.back_title' %>" />
+          <a href="<%=@previousGoal>0 ? edit_lsd_decisionmatchsituation_path(@previousGoal) : new_lsd_decisionmatchgoal_path%>">
+            <img src="<%= asset_path("#{session[:locale]}/button_nav_back.gif") %>" alt="<%=t 'navigation.back' %>" title="<%=t 'navigation.back_title' %>" />
           </a>
           <a href="#" onclick="$('#comeback').val(1);$('#edit_lsd_decisionmatchsituation_<%= @actualSituation %>').trigger('submit');return false;">
             <img src="<%= asset_path("#{session[:locale]}/button_nav_save.gif") %>" alt="<%= t 'navigation.come_back_later' %>" title="<%= t 'navigation.back_later_title' %>" />
@@ -94,15 +93,15 @@
 
     <div id="endcontent_yellow">
       <div class="nav_buttons_bottom">
-        <a href="<%= @back_url %>">
-          <%= image_tag asset_path("#{session[:locale]}/button_nav_back.gif"), alt: t('navigation.back'), title: t('navigation.back_title') %>
-        </a>
-        <a href="#" onclick="$('#comeback').val(1);$('#new_lsd_decisionmatchsituation').trigger('submit');return false;">
-          <%= image_tag asset_path("#{session[:locale]}/button_nav_save.gif"), alt: t('navigation.come_back_later'), title: t('navigation.back_later_title') %>
-        </a>
-        <a href="#" onclick="$('#new_lsd_decisionmatchsituation').trigger('submit');return false;">
-          <%= image_tag asset_path("#{session[:locale]}/button_nav_next.gif"), alt: t('navigation.next'), title: t('navigation.next_title') %>
-        </a>
+        <a href="<%=@previousGoal>0 ? edit_lsd_decisionmatchsituation_path(@previousGoal) : new_lsd_decisionmatchgoal_path%>">
+            <img src="<%= asset_path("#{session[:locale]}/button_nav_back.gif") %>" alt="<%=t 'navigation.back' %>" title="<%=t 'navigation.back_title' %>" />
+          </a>
+          <a href="#" onclick="$('#comeback').val(1);$('#edit_lsd_decisionmatchsituation_<%= @actualSituation %>').trigger('submit');return false;">
+            <img src="<%= asset_path("#{session[:locale]}/button_nav_save.gif") %>" alt="<%= t 'navigation.come_back_later' %>" title="<%= t 'navigation.back_later_title' %>" />
+          </a>
+          <a href="#" onclick="$('#edit_lsd_decisionmatchsituation_<%= @actualSituation %>').trigger('submit');return false;">
+            <img src="<%= asset_path("#{session[:locale]}/button_nav_next.gif") %>" alt="<%= t 'navigation.next' %>" title="<%= t 'navigation.next_title' %>" />
+          </a>
       </div>
     </div>
   </div>

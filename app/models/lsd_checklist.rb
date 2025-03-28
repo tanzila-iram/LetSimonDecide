@@ -30,8 +30,9 @@ class LsdChecklist < ApplicationRecord
 
   # Check if a checklist has resources
   def self.has_resources(checklist_id)
-    find_by(id: checklist_id)&.resources
-  end
+    res = find_by_sql(["SELECT resources FROM lsd_checklists WHERE id = #{checklist_id} LIMIT 1"])
+    res ? res : nil
+  end #end
 
   # Retrieve factor categories for a checklist
   def self.factorcategories(checklist_id)

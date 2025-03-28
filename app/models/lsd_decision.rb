@@ -1,6 +1,7 @@
 class LsdDecision < ApplicationRecord
   belongs_to :lsd_user, class_name: "LsdUser", foreign_key: "lsd_users_id"
-  belongs_to :lsd_checklist
+  belongs_to :lsd_checklist, foreign_key: :lsd_checklist_id
+
 
   has_many :lsd_decisionalternatives, class_name: "LsdDecisionalternative", foreign_key: "lsd_decisions_id", dependent: :destroy
   has_many :lsd_decisioncomments, foreign_key: "lsd_decisions_id", dependent: :destroy
@@ -161,72 +162,88 @@ class LsdDecision < ApplicationRecord
   end
 
   # Return Simon's Bubble text
-  def self.simonBubble(user_id, importance, recommended_tool)
+  def self.simonBubble(user_id, importance, recommendedtool)
     style = LsdDecisionstyle.getdecisionstyle(user_id).to_s
-
-    recommended_tool["tool"] = "lifematch" if %w[opt_importance_very_important opt_importance_important].include?(importance)
 
     case importance
     when "opt_importance_very_important"
-      recommended_tool["bubble"] = case style
-      when "opt_decisionstyle_analytical" then "decisiontool_analytical_veryimportant"
-      when "opt_decisionstyle_balanced" then "decisiontool_balanced_veryimportant"
-      when "opt_decisionstyle_intuitive" then "decisiontool_intuitive_veryimportant"
-      else "decisiontool_veryimportant"
+      case style
+      when "opt_decisionstyle_analytical"
+        recommendedtool["bubble"] = "decisiontool_analytical_veryimportant"
+        recommendedtool["tool"] = "lifematch"
+      when "opt_decisionstyle_balanced"
+        recommendedtool["bubble"] = "decisiontool_balanced_veryimportant"
+        recommendedtool["tool"] = "lifematch"
+      when "opt_decisionstyle_intuitive"
+        recommendedtool["bubble"] = "decisiontool_intuitive_veryimportant"
+      else
+        recommendedtool["bubble"] = "decisiontool_veryimportant"
       end
+
     when "opt_importance_important"
-      recommended_tool["bubble"] = case style
-      when "opt_decisionstyle_analytical" then "decisiontool_analytical_important"
-      when "opt_decisionstyle_balanced" then "decisiontool_balanced_important"
-      when "opt_decisionstyle_intuitive" then "decisiontool_intuitive_important"
-      else "decisiontool_important"
+      case style
+      when "opt_decisionstyle_analytical"
+        recommendedtool["bubble"] = "decisiontool_analytical_important"
+        recommendedtool["tool"] = "lifematch"
+      when "opt_decisionstyle_balanced"
+        recommendedtool["bubble"] = "decisiontool_balanced_important"
+        recommendedtool["tool"] = "lifematch"
+      when "opt_decisionstyle_intuitive"
+        recommendedtool["bubble"] = "decisiontool_intuitive_important"
+      else
+        recommendedtool["bubble"] = "decisiontool_important"
       end
+
     when "opt_importance_somewhat_important"
-      recommended_tool["tool"] = "pointsofview"
-      recommended_tool["bubble"] = case style
-      when "opt_decisionstyle_analytical" then "decisiontool_analytical_somewhatimportant"
-      when "opt_decisionstyle_balanced" then "decisiontool_balanced_somewhatimportant"
-      when "opt_decisionstyle_intuitive" then "decisiontool_intuitive_somewhatimportant"
-      else "decisiontool_somewhatimportant"
+      case style
+      when "opt_decisionstyle_analytical"
+        recommendedtool["bubble"] = "decisiontool_analytical_somewhatimportant"
+        recommendedtool["tool"] = "pointsofview"
+      when "opt_decisionstyle_balanced"
+        recommendedtool["bubble"] = "decisiontool_balanced_somewhatimportant"
+        recommendedtool["tool"] = "pointsofview"
+      when "opt_decisionstyle_intuitive"
+        recommendedtool["bubble"] = "decisiontool_intuitive_somewhatimportant"
+        recommendedtool["tool"] = "pointsofview"
+      else
+        recommendedtool["bubble"] = "decisiontool_somewhatimportant"
+        recommendedtool["tool"] = "pointsofview"
       end
     end
   end
 
+
   # Verify if Life Match is enabled
   def self.verifyLifematch(decisionid, hidden_tools, userid)
-    lifematch_tool = LsdLifeprofilehistory.getdecisionHistory(decisionid)
-    ds = LsdDecisionstyle.getresume_record(userid)
+    @lifematch_tool = LsdLifeprofilehistory.getdecisionHistory(decisionid)
+    @ds = LsdDecisionstyle.getresume_record(userid)
 
     hidden_tools["hide_scores"] = 0
     hidden_tools["hide_lifematch"] = 0
     hidden_tools["hide_pointofview"] = 0
-
-    # Ensure that all necessary fields are available before proceeding
-    if lifematch_tool.goals.to_s.blank? || lifematch_tool.currentsituations.to_s.blank? ||
-       lifematch_tool.activities.to_s.blank? || lifematch_tool.personalitytype.to_s.blank? || ds.nil?
-      if LsdGoal.count_records(userid).positive? &&
-         LsdCurrentsituation.count_records(userid).positive? &&
-         LsdPersonalitytype.count_records(userid).positive? &&
-         LsdFavoriteactivity.count_records(userid).positive? && !ds.nil?
-        # If all conditions met, update history
-        LsdLifeprofilehistory.updateHistory(userid, decisionid, foo: "1")
+    if(@lifematch_tool.goals.to_s == "" || @lifematch_tool.currentsituations.to_s == "" || @lifematch_tool.activities.to_s == "" || @lifematch_tool.personalitytype.to_s == "" || @ds.nil?)
+      if(LsdGoal.count_records(userid)>0 && LsdCurrentsituation.count_records(userid)>0 && LsdPersonalitytype.count_records(userid)>0 && LsdFavoriteactivity.count_records(userid)>0 && !@ds.nil?)
+        temp = Hash.new
+        temp[:foo]="1"
+        LsdLifeprofilehistory.updateHistory(userid, decisionid, temp)
       else
-        hidden_tools["hide_lifematch"] = 1
+        hidden_tools["hide_lifematch"]=1
       end
     end
   end
 
   # Review all data for match life profile
   def self.verifyLifeMatch_data(decision)
-    LsdDecisionmatchgoal.existrecord_fordecision(decision) &&
-      LsdDecisionmatchsituation.existrecord_fordecision(decision) &&
-      LsdDecisionmatchpersonality.existrecord_fordecision(decision) &&
-      LsdDecisionmatchactivity.existrecord_fordecision(decision)
+    (LsdDecisionmatchgoal.existrecord_fordecision(decision) && LsdDecisionmatchsituation.existrecord_fordecision(decision) && LsdDecisionmatchpersonality.existrecord_fordecision(decision) && LsdDecisionmatchactivity.existrecord_fordecision(decision))
   end
 
   # Handle section comeback option
   def self.goto_url(seccioncomeback)
-    seccioncomeback == "none" ? lsd_decisionalternatives_path + "/new" : seccioncomeback
+    if (seccioncomeback == "none")
+      lsd_decisionalternatives_path + "/new"
+    else
+      seccioncomeback
+    end
   end
 
   # List all user session decisions
@@ -281,254 +298,342 @@ class LsdDecision < ApplicationRecord
     )
   end
 
-  # Retrieve alternative totals and factors total
+ #retrieve the alternative totals /  and factors total: total_factors
   def self.retrieveTotals(total, total_factors, actualfactors, factor_importance, total_s, total_m, total_p, name, decision, activetools)
-    toolsweights = {}
+    @toolsweights = Hash.new
     totalfactors = actualfactors.size
-
-    LsdDecision.calculateWeights(decision, totalfactors, toolsweights, activetools)
+    LsdDecision.calculateWeights(decision,totalfactors,@toolsweights,activetools)
 
     if activetools.include?("chk_selectedtools_myscores")
-      score_factors = LsdDecisionscorefactor.list_all(decision)
-      if score_factors.present?
-        i = 55
-        score_factors.each do |alternative|
-          alternative_weight = (alternative.dsf_total.to_f / (totalfactors * (totalfactors + 1) / 2)) / 5 # ponderacion
-          subtotal = (alternative_weight * toolsweights.fetch("scores", 0.0)) + (i * 0.00000000000001)
+      scoreFactors = LsdDecisionscorefactor.list_all(decision)
+      if !scoreFactors.nil?
+        i=55
+        for alternative in scoreFactors do
+            alternative_weight = (alternative.dsf_total.to_f/(totalfactors*(totalfactors+1)/2))/5 #ponderacion
+            subtotal = (alternative_weight * @toolsweights["scores"])+(i*0.00000000000001)
 
-          total[alternative.lsd_decisionalternatives_id.to_s] += subtotal
-          total_s[alternative.lsd_decisionalternatives_id.to_s] = subtotal
-          i += 1
+            total["#{alternative.lsd_decisionalternatives_id}"] = total["#{alternative.lsd_decisionalternatives_id}"] + subtotal
+            total_s["#{alternative.lsd_decisionalternatives_id}"] = subtotal #alternative_weight
+            #allows check each value
+          # total_s["#{alternative.lsd_decisionalternatives_id}_txt"] = "#{alternative.dsf_total} -- #{totalfactors*(totalfactors+1)/2} -- #{@toolsweights["scores"]} -- #{subtotal} -- #{alternative_weight}" #alternative_weight
+            i+=1
         end
-        total_s["percentage"] = toolsweights["scores"]
-
-        # For score factors details
-        score_factors.each do |factorlist|
-          factorlist.dsf_factorscores.split(";").each do |factorscore|
-            factors_array = factorscore.split(":")
-            if actualfactors.include?(factors_array[0].to_i)
-              total_factors["#{factorlist.lsd_decisionalternatives_id}_#{factors_array[0]}"] = factor_importance[factors_array[0].to_s] * factors_array[1].to_i
+        total_s["percentage"] = @toolsweights["scores"]
+        #for score factors detail
+        if(total_factors.size>0)
+          for factorlist in scoreFactors do
+            factorscores = factorlist.dsf_factorscores.split ";"
+            for factorscore in factorscores do
+              factors_array = factorscore.split ":"
+              if(actualfactors.include?(factors_array[0].to_i))
+                total_factors["#{factorlist.lsd_decisionalternatives_id}_#{factors_array[0]}"] = factor_importance["#{factors_array[0]}"]*factors_array[1].to_i
+                #total_factors["#{factors_array[0]}"] = total_factors["#{factors_array[0]}"] + (factors_array[1]=="" ? 0 : (factor_importance["#{factors_array[0]}"]*factors_array[1].to_i))
+              end
             end
           end
-        end
-      end
-    end
-    @toolsweights ||= {}
+        end #end if total_factors exist
+      end #end score factors
+    end #if tool is selected
 
     if activetools.include?("chk_selectedtools_mylifematch")
       lifeMatch = LsdDecisionlifematch.list_all(decision)
-      unless lifeMatch.nil?
-        lifeMatch.each do |alternative|
-          subtotal_goals = (alternative.dlm_goals_total.to_f / @toolsweights["goals_ponderate"]) * @toolsweights["goals"]
-          subtotal_situation = (alternative.dlm_situation_total.to_f / @toolsweights["situation_ponderate"]) * @toolsweights["situation"]
-          subtotal_personality = (alternative.dlm_personality_total.to_f / @toolsweights["personality_ponderate"]) * @toolsweights["personality"]
-          subtotal_activities = (alternative.dlm_activities_total.to_f / @toolsweights["activities_ponderate"]) * @toolsweights["activities"]
+      if !lifeMatch.nil?
+        for alternative in lifeMatch do
+            subtotal_goals = (alternative.dlm_goals_total.to_f/@toolsweights["goals_ponderate"])*@toolsweights["goals"]
+            subtotal_situation = (alternative.dlm_situation_total.to_f/@toolsweights["situation_ponderate"])*@toolsweights["situation"]
+            subtotal_personality = (alternative.dlm_personality_total.to_f/@toolsweights["personality_ponderate"])*@toolsweights["personality"]
+            subtotal_activities = (alternative.dlm_activities_total.to_f/@toolsweights["activities_ponderate"])*@toolsweights["activities"]
 
-          total["#{alternative.lsd_decisionalternative_id}"] += subtotal_goals + subtotal_situation + subtotal_personality + subtotal_activities
-          total_m["#{alternative.lsd_decisionalternative_id}"] = subtotal_goals + subtotal_situation + subtotal_personality + subtotal_activities
+            total["#{alternative.lsd_decisionalternative_id}"] = total["#{alternative.lsd_decisionalternative_id}"] + (subtotal_goals+subtotal_situation+subtotal_personality+subtotal_activities)
+            total_m["#{alternative.lsd_decisionalternative_id}"] = subtotal_goals+subtotal_situation+subtotal_personality+subtotal_activities #alternative.dlm_goals_total.to_i+alternative.dlm_situation_total.to_i+alternative.dlm_personality_total.to_i+alternative.dlm_activities_total.to_i
 
-          # store sub-tool totals
-          total_m["#{alternative.lsd_decisionalternative_id}_goal"] = alternative.dlm_goals_total.to_i
-          total_m["#{alternative.lsd_decisionalternative_id}_situation"] = alternative.dlm_situation_total.to_i
-          total_m["#{alternative.lsd_decisionalternative_id}_personality"] = alternative.dlm_personality_total.to_i
-          total_m["#{alternative.lsd_decisionalternative_id}_activity"] = alternative.dlm_activities_total.to_i
+            #store sub-tool totals
+            total_m["#{alternative.lsd_decisionalternative_id}_goal"] = alternative.dlm_goals_total.to_i
+            total_m["#{alternative.lsd_decisionalternative_id}_situation"] = alternative.dlm_situation_total.to_i
+            total_m["#{alternative.lsd_decisionalternative_id}_personality"] = alternative.dlm_personality_total.to_i
+            total_m["#{alternative.lsd_decisionalternative_id}_activity"] = alternative.dlm_activities_total.to_i
 
-          total_m["#{alternative.lsd_decisionalternative_id}_goal_txt"] = "#{subtotal_goals}  #{@toolsweights["goals"]}"
-          total_m["#{alternative.lsd_decisionalternative_id}_situation_txt"] = "#{subtotal_situation}  #{@toolsweights["situation"]}"
-          total_m["#{alternative.lsd_decisionalternative_id}_personality_txt"] = "#{subtotal_personality}  #{@toolsweights["personality"]}"
-          total_m["#{alternative.lsd_decisionalternative_id}_activity_txt"] = "#{subtotal_activities}  #{@toolsweights["activities"]}"
+            total_m["#{alternative.lsd_decisionalternative_id}_goal_txt"] = "#{subtotal_goals}  #{@toolsweights["goals"]}" #alternative.dlm_goals_total.to_i
+            total_m["#{alternative.lsd_decisionalternative_id}_situation_txt"] = "#{subtotal_situation}  #{@toolsweights["situation"]}" #alternative.dlm_situation_total.to_i
+            total_m["#{alternative.lsd_decisionalternative_id}_personality_txt"] = "#{subtotal_personality}  #{@toolsweights["personality"]}" #alternative.dlm_personality_total.to_i
+            total_m["#{alternative.lsd_decisionalternative_id}_activity_txt"] = "#{subtotal_activities}  #{@toolsweights["activities"]}" #alternative.dlm_activities_total.to_i
         end
-        total_m["percentage"] = @toolsweights["goals"] + @toolsweights["situation"] + @toolsweights["activities"] + @toolsweights["personality"]
+        total_m["percentage"] = @toolsweights["goals"]+@toolsweights["situation"]+@toolsweights["activities"]+@toolsweights["personality"]
         total_m["lifematch"] = @toolsweights["lifematch_txt"]
-      end
-    end
+      end  #end life match
+    end #if tool is selected
 
     if activetools.include?("chk_selectedtools_mypointsofview")
       pointofView = LsdDecisionpointofview.list_all(decision)
-      unless pointofView.nil?
-        pointofView.each do |alternative|
-          subtotal = (alternative.dpv_total.to_f / 20) * (@toolsweights["mypoints"] || 0) # Default to 0 if nil
-          total["#{alternative.lsd_decisionalternatives_id}"] += subtotal
-          total_p["#{alternative.lsd_decisionalternatives_id}"] = subtotal
+      if !pointofView.nil?
+        for alternative in pointofView do
+            subtotal = (alternative.dpv_total.to_f/20)*@toolsweights["mypoints"]
+            total["#{alternative.lsd_decisionalternatives_id}"] = total["#{alternative.lsd_decisionalternatives_id}"] + subtotal
+            total_p["#{alternative.lsd_decisionalternatives_id}"] = subtotal #alternative.dpv_total.to_i
+            #total_p["#{alternative.lsd_decisionalternatives_id}_txt"] = "#{alternative.dpv_total}--#{@toolsweights["mypoints"]}" #alternative.dpv_total.to_i
 
-          # store point of view totals
-          points = alternative.dpv_match.split(":")
-          total_p["#{alternative.lsd_decisionalternatives_id}_facts"] = points.include?("facts") ? 5 : 0
-          total_p["#{alternative.lsd_decisionalternatives_id}_feelings"] = points.include?("feelings") ? 5 : 0
-          total_p["#{alternative.lsd_decisionalternatives_id}_pessimistic"] = points.include?("pessimistic") ? 5 : 0
-          total_p["#{alternative.lsd_decisionalternatives_id}_optimistic"] = points.include?("optimistic") ? 5 : 0
+            #store point of view totals
+            points = alternative.dpv_match.split ":"
+
+            total_p["#{alternative.lsd_decisionalternatives_id}_facts"] = (points.include?("facts")?5:0)
+            total_p["#{alternative.lsd_decisionalternatives_id}_feelings"] = (points.include?("feelings")?5:0)
+            total_p["#{alternative.lsd_decisionalternatives_id}_pessimistic"] = (points.include?("pessimistic")?5:0)
+            total_p["#{alternative.lsd_decisionalternatives_id}_optimistic"] = (points.include?("optimistic")?5:0)
         end
-      end
+      end #end points of view
       total_p["percentage"] = @toolsweights["mypoints"]
-    end
-  end
+    end #if tool is selected
+  end #end def
 
   # calculate score totals for summary
-  def self.calculateSummaryScores(total_scores, star_scores, min_to_max, factorsScore, factorsSort, url_images)
-    total_scores[0] += factorsScore["#{min_to_max[-1][0]}"]
-    total_scores[1] += factorsScore["#{min_to_max[-2][0]}"]
-    total_scores[2] += min_to_max.size - 3 >= 0 ? factorsScore["#{min_to_max[-3][0]}"] : 0
+  def self.calculateSummaryScores(total_scores, star_scores, min_to_max, factors_score, factors_sort, url_images)
+    red_star = "<img src=\"#{url_images}images/small_red_star.gif\" width=\"15\" height=\"15\" border=\"0\" />"
+
+    total_scores[0] += factors_score[min_to_max[-1][0].to_s] || 0
+    total_scores[1] += factors_score[min_to_max[-2][0].to_s] || 0
+    total_scores[2] += (min_to_max.size - 3 >= 0 ? factors_score[min_to_max[-3][0].to_s] || 0 : 0)
+
     max = total_scores[0]
+    star_scores[0] = red_star
     star_scores[1] = star_scores[2] = ""
-    star_scores[0] = "<img src=\"#{url_images}images/small_red_star.gif\" width=\"15\" height=\"15\" border=\"0\" />"
 
     if total_scores[1] >= max
       max = total_scores[1]
-      star_scores[0] = total_scores[1] == total_scores[0] ? "<img src=\"#{url_images}images/small_red_star.gif\" width=\"15\" height=\"15\" border=\"0\" />" : ""
-      star_scores[1] = "<img src=\"#{url_images}images/small_red_star.gif\" width=\"15\" height=\"15\" border=\"0\" />"
+      star_scores[0] = total_scores[1] == total_scores[0] ? red_star : ""
+      star_scores[1] = red_star
     end
 
     if total_scores[2] >= max
       max = total_scores[2]
-      star_scores[0] = total_scores[2] == total_scores[0] ? "<img src=\"#{url_images}images/small_red_star.gif\" width=\"15\" height=\"15\" border=\"0\" />" : ""
-      star_scores[1] = total_scores[2] == total_scores[1] ? "<img src=\"#{url_images}images/small_red_star.gif\" width=\"15\" height=\"15\" border=\"0\" />" : ""
-      star_scores[2] = "<img src=\"#{url_images}images/small_red_star.gif\" width=\"15\" height=\"15\" border=\"0\" />"
+      star_scores[0] = total_scores[2] == total_scores[0] ? red_star : ""
+      star_scores[1] = total_scores[2] == total_scores[1] ? red_star : ""
+      star_scores[2] = red_star
     end
   end
 
   # calculate life match totals for summary
   def self.calculateSummaryLifeMatch(total_life, star_life, min_to_max, lifematch, url_images)
-    total_life[0] += lifematch["#{min_to_max[-1][0]}"]
-    total_life[1] += lifematch["#{min_to_max[-2][0]}"]
-    total_life[2] += min_to_max.size - 3 >= 0 ? lifematch["#{min_to_max[-3][0]}"] : 0
+    red_star = "<img src=\"#{url_images}images/small_red_star.gif\" width=\"15\" height=\"15\" border=\"0\" />"
+
+    total_life[0] += lifematch[min_to_max[-1][0].to_s] || 0
+    total_life[1] += lifematch[min_to_max[-2][0].to_s] || 0
+    total_life[2] += (min_to_max.size - 3 >= 0 ? lifematch[min_to_max[-3][0].to_s] || 0 : 0)
+
     max = total_life[0]
+    star_life[0] = red_star
     star_life[1] = star_life[2] = ""
-    star_life[0] = "<img src=\"#{url_images}images/small_red_star.gif\" width=\"15\" height=\"15\" border=\"0\" />"
 
     if total_life[1] >= max
       max = total_life[1]
-      star_life[0] = total_life[1] == total_life[0] ? "<img src=\"#{url_images}images/small_red_star.gif\" width=\"15\" height=\"15\" border=\"0\" />" : ""
-      star_life[1] = "<img src=\"#{url_images}images/small_red_star.gif\" width=\"15\" height=\"15\" border=\"0\" />"
+      star_life[0] = total_life[1] == total_life[0] ? red_star : ""
+      star_life[1] = red_star
     end
 
     if total_life[2] >= max
       max = total_life[2]
-      star_life[0] = total_life[2] == total_life[0] ? "<img src=\"#{url_images}images/small_red_star.gif\" width=\"15\" height=\"15\" border=\"0\" />" : ""
-      star_life[1] = total_life[2] == total_life[1] ? "<img src=\"#{url_images}images/small_red_star.gif\" width=\"15\" height=\"15\" border=\"0\" />" : ""
-      star_life[2] = "<img src=\"#{url_images}images/small_red_star.gif\" width=\"15\" height=\"15\" border=\"0\" />"
+      star_life[0] = total_life[2] == total_life[0] ? red_star : ""
+      star_life[1] = total_life[2] == total_life[1] ? red_star : ""
+      star_life[2] = red_star
     end
   end
 
+
   # calculate Points of View totals for summary
-  def self.calculateSummaryPointsofView(total_points, star_points, min_to_max, pointsofView, url_images)
-    total_points[0] += pointsofView["#{min_to_max[-1][0]}"]
-    total_points[1] += pointsofView["#{min_to_max[-2][0]}"]
-    total_points[2] += min_to_max.size - 3 >= 0 ? pointsofView["#{min_to_max[-3][0]}"] : 0
+  def self.calculateSummaryPointsofView(total_points, star_points, min_to_max, pointsof_view, url_images)
+    red_star = "<img src=\"#{url_images}images/small_red_star.gif\" width=\"15\" height=\"15\" border=\"0\" />"
+
+    total_points[0] += pointsof_view[min_to_max[-1][0].to_s] || 0
+    total_points[1] += pointsof_view[min_to_max[-2][0].to_s] || 0
+    total_points[2] += (min_to_max.size - 3 >= 0 ? pointsof_view[min_to_max[-3][0].to_s] || 0 : 0)
+
     max = total_points[0]
-    star_points[0] = "<img src=\"#{url_images}images/small_red_star.gif\" width=\"15\" height=\"15\" border=\"0\" />"
+    star_points[0] = red_star
     star_points[1] = star_points[2] = ""
 
     if total_points[1] >= max
       max = total_points[1]
-      star_points[0] = total_points[1] == total_points[0] ? "<img src=\"#{url_images}images/small_red_star.gif\" width=\"15\" height=\"15\" border=\"0\" />" : ""
-      star_points[1] = "<img src=\"#{url_images}images/small_red_star.gif\" width=\"15\" height=\"15\" border=\"0\" />"
+      star_points[0] = total_points[1] == total_points[0] ? red_star : ""
+      star_points[1] = red_star
     end
 
     if total_points[2] >= max
       max = total_points[2]
-      star_points[0] = total_points[2] == total_points[0] ? "<img src=\"#{url_images}images/small_red_star.gif\" width=\"15\" height=\"15\" border=\"0\" />" : ""
-      star_points[1] = total_points[2] == total_points[1] ? "<img src=\"#{url_images}images/small_red_star.gif\" width=\"15\" height=\"15\" border=\"0\" />" : ""
-      star_points[2] = "<img src=\"#{url_images}images/small_red_star.gif\" width=\"15\" height=\"15\" border=\"0\" />"
+      star_points[0] = total_points[2] == total_points[0] ? red_star : ""
+      star_points[1] = total_points[2] == total_points[1] ? red_star : ""
+      star_points[2] = red_star
     end
   end
 
   # select best alternative
-  def self.selectBestOption(total, alternativebestOption)
-    temp = total.sort_by { |k, v| v } # sort the hash min to max
-    temp_size = temp.size - 1
-    tie = temp[temp_size][0].to_s
-    alternativeSelected = temp[temp_size][0]
-    (temp_size - 1).downto(0) do |i|
-      if temp[i][1] == temp[temp_size][1]
-        tie += ":#{temp[i][0]}"
-        alternativeSelected = -1
+  def self.selectBestOption(total, alternative_best_option)
+    sorted = total.sort_by { |_, v| v } # Sort from min to max
+    last_index = sorted.size - 1
+    max_value = sorted[last_index][1]
+
+    tie_keys = [sorted[last_index][0]]
+    selected_alternative = sorted[last_index][0]
+
+    (last_index - 1).downto(0) do |i|
+      if sorted[i][1] == max_value
+        tie_keys << sorted[i][0]
+        selected_alternative = -1
         break
       end
     end
-    alternativebestOption["alternativeSelected"] = alternativeSelected.to_i
-    alternativebestOption["alternativesTie"] = tie
+
+    alternative_best_option["alternativeSelected"] = selected_alternative.to_i
+    alternative_best_option["alternativesTie"] = tie_keys.map(&:to_s).join(":")
   end
 
   # calculate each tool weight
-  def self.calculateWeights(decision_id, totalFactors, toolsweights, tools)
+  def self.calculateWeights(decision_id, total_factors, tools_weights, tools)
     if tools.include?("chk_selectedtools_mylifematch")
-      lifeprofile_history = LsdLifeprofilehistory.getdecisionHistory(decision_id)
-      g = lifeprofile_history.total_goals
-      cs = lifeprofile_history.total_currentsituations
-      fa = lifeprofile_history.total_activities
+      history = LsdLifeprofilehistory.getdecisionHistory(decision_id)
+      g, cs, fa = history.total_goals, history.total_currentsituations, history.total_activities
 
-      temp = LsdDecisionmatchpersonality.list_all(decision_id)
-      pt = temp.dmp_bestfit == 0 ? (temp.dmp_total).to_f : temp.dmp_bestfit.to_f
+      personality_match = LsdDecisionmatchpersonality.list_all(decision_id)
+      pt = personality_match.dmp_bestfit.zero? ? (personality_match.dmp_goodfit.zero? ? 0 : 1) : 1
 
-      toolsweights["goals"] = g
-      toolsweights["situation"] = cs
-      toolsweights["activities"] = fa
-      toolsweights["personality"] = pt
-      toolsweights["goals_ponderate"] = 100
-      toolsweights["situation_ponderate"] = 100
-      toolsweights["activities_ponderate"] = 100
-      toolsweights["personality_ponderate"] = 100
+      tools_weights["goals_ponderate"]     = g * (g + 1) / 2.0
+      tools_weights["situation_ponderate"] = cs * (cs + 1) / 2.0
+      tools_weights["activities_ponderate"]= fa * (fa + 1) / 2.0
+      tools_weights["personality_ponderate"] = 3.0
+    else
+      %w[goals situation activities personality].each { |k| tools_weights[k] = 0.0 }
+      %w[goals_ponderate situation_ponderate activities_ponderate personality_ponderate].each { |k| tools_weights[k] = 1.0 }
+    end
 
-      toolsweights["lifematch_txt"] = "Total de la vida"
+    weights = {}
+    LsdDecision.weightsTable_lifematch(weights)
+
+    if tools.include?("chk_selectedtools_myscores")
+      if tools.include?("chk_selectedtools_mylifematch") || tools.include?("chk_selectedtools_mypointsofview")
+        case total_factors
+        when 0..3
+          tools_weights["scores"] = 33.3333
+          if tools.include?("chk_selectedtools_mylifematch")
+            tools_weights["goals"]      = weights["ga_3_#{g}"]
+            tools_weights["situation"]  = weights["s_3_#{cs}"]
+            tools_weights["activities"] = weights["ga_3_#{fa}"]
+            tools_weights["personality"]= weights["p_3_#{pt}"]
+          else
+            tools_weights["scores"] = 44.3333
+          end
+        when 4..7
+          tools_weights["scores"] = 38.8889
+          if tools.include?("chk_selectedtools_mylifematch")
+            tools_weights["goals"]      = weights["ga_7_#{g}"]
+            tools_weights["situation"]  = weights["s_7_#{cs}"]
+            tools_weights["activities"] = weights["ga_7_#{fa}"]
+            tools_weights["personality"]= weights["p_7_#{pt}"]
+          else
+            tools_weights["scores"] = 50.7704
+          end
+        when 8..11
+          tools_weights["scores"] = 44.4444
+          if tools.include?("chk_selectedtools_mylifematch")
+            tools_weights["goals"]      = weights["ga_11_#{g}"]
+            tools_weights["situation"]  = weights["s_11_#{cs}"]
+            tools_weights["activities"] = weights["ga_11_#{fa}"]
+            tools_weights["personality"]= weights["p_11_#{pt}"]
+          else
+            tools_weights["scores"] = 56.7889
+          end
+        else
+          tools_weights["scores"] = 50.0
+          if tools.include?("chk_selectedtools_mylifematch")
+            tools_weights["goals"]      = weights["ga_15_#{g}"]
+            tools_weights["situation"]  = weights["s_15_#{cs}"]
+            tools_weights["activities"] = weights["ga_15_#{fa}"]
+            tools_weights["personality"]= weights["p_15_#{pt}"]
+          else
+            tools_weights["scores"] = 62.49875
+          end
+        end
+      else
+        tools_weights["scores"] = 100.0
+      end
+    else
+      tools_weights["scores"] = 0.0
+      if tools.include?("chk_selectedtools_mylifematch")
+        tools_weights["goals"]      = weights["ga_3_#{g}"]
+        tools_weights["situation"]  = weights["s_3_#{cs}"]
+        tools_weights["activities"] = weights["ga_3_#{fa}"]
+        tools_weights["personality"]= weights["p_3_#{pt}"]
+      end
+    end
+
+    tools_weights["lifematch"] = %w[goals situation personality activities].sum { |k| tools_weights[k] }
+
+    if tools.include?("chk_selectedtools_mypointsofview")
+      tools_weights["mypoints"] = 100.0 - (tools_weights["lifematch"] + tools_weights["scores"])
+    else
+      tools_weights["mypoints"] = 0.0
+      if tools.include?("chk_selectedtools_mylifematch") && tools.include?("chk_selectedtools_myscores")
+        total = tools_weights["scores"] + tools_weights["lifematch"]
+        score_boost = (tools_weights["scores"] / total) * (100.0 - total)
+        tools_weights["scores"] += score_boost
+
+        %w[goals situation activities personality].each do |k|
+          tools_weights[k] = tools_weights[k] / tools_weights["lifematch"] * (100.0 - tools_weights["scores"])
+        end
+
+        tools_weights["lifematch"] = %w[goals situation personality activities].sum { |k| tools_weights[k] }
+      end
+    end
+
+    if tools_weights["mypoints"] == 0.0 && tools_weights["scores"] == 0.0
+      tools_weights["goals"]      = weights["ga_3_#{g}"] / tools_weights["lifematch"] * 100.0
+      tools_weights["situation"]  = weights["s_3_#{cs}"] / tools_weights["lifematch"] * 100.0
+      tools_weights["activities"] = weights["ga_3_#{fa}"] / tools_weights["lifematch"] * 100.0
+      tools_weights["personality"]= weights["p_3_#{pt}"] / tools_weights["lifematch"] * 100.0
+
+      tools_weights["lifematch"] = %w[goals situation personality activities].sum { |k| tools_weights[k] }
     end
   end
 
   # Contains the weights in a table
   def self.weightsTable_lifematch(weights)
-    # tool_factors_XX
-    # ga: goals and activities
-    # s: current situation
-    # p: personality
-    weights["ga_3_1"] = 8.10074074074074
-    weights["ga_3_2"] = 8.10074074074074
-    weights["ga_3_3"] = 8.56425925925926
-    weights["ga_3_4"] = 8.56425925925926
-    weights["ga_3_5"] = 9.02777777777778
-    weights["ga_3_6"] = 9.02777777777778
+    # Goals and Activities (ga)
+    %w[3 7 11 15].each do |factor_count|
+      values = case factor_count
+               when "3"  then [8.10074074074074, 8.10074074074074, 8.56425925925926, 8.56425925925926, 9.02777777777778, 9.02777777777778]
+               when "7"  then [7.42567901234568, 7.42567901234568, 7.85057098765432, 7.85057098765432, 8.27546296296296, 8.27546296296296]
+               when "11" then [6.75061728395062, 6.75061728395062, 7.13688271604938, 7.13688271604938, 7.52314814814815, 7.52314814814815]
+               when "15" then [6.07555555555556, 6.07555555555556, 6.42319444444444, 6.42319444444444, 6.77083333333333, 6.77083333333333]
+               end
+      values.each_with_index do |val, i|
+        weights["ga_#{factor_count}_#{i + 1}"] = val
+      end
+    end
 
-    weights["ga_7_1"] = 7.42567901234568
-    weights["ga_7_2"] = 7.42567901234568
-    weights["ga_7_3"] = 7.85057098765432
-    weights["ga_7_4"] = 7.85057098765432
-    weights["ga_7_5"] = 8.27546296296296
-    weights["ga_7_6"] = 8.27546296296296
+    # Current Situation (s)
+    {
+      "3"  => [8.10074074074074, 8.56425925925926, 9.02777777777778],
+      "7"  => [7.42567901234568, 7.85057098765432, 8.27546296296296],
+      "11" => [6.75061728395062, 7.13688271604938, 7.52314814814815],
+      "15" => [6.07555555555556, 6.42319444444444, 6.77083333333333]
+    }.each do |factor_count, values|
+      values.each_with_index do |val, i|
+        weights["s_#{factor_count}_#{i + 1}"] = val
+      end
+    end
 
-    weights["ga_11_1"] = 6.75061728395062
-    weights["ga_11_2"] = 6.75061728395062
-    weights["ga_11_3"] = 7.13688271604938
-    weights["ga_11_4"] = 7.13688271604938
-    weights["ga_11_5"] = 7.52314814814815
-    weights["ga_11_6"] = 7.52314814814815
-
-    weights["ga_15_1"] = 6.07555555555556
-    weights["ga_15_2"] = 6.07555555555556
-    weights["ga_15_3"] = 6.42319444444444
-    weights["ga_15_4"] = 6.42319444444444
-    weights["ga_15_5"] = 6.77083333333333
-    weights["ga_15_6"] = 6.77083333333333
-
-    weights["s_3_1"] = 8.10074074074074
-    weights["s_3_2"] = 8.56425925925926
-    weights["s_3_3"] = 9.02777777777778
-
-    weights["s_7_1"] = 7.42567901234568
-    weights["s_7_2"] = 7.85057098765432
-    weights["s_7_3"] = 8.27546296296296
-
-    weights["s_11_1"] = 6.75061728395062
-    weights["s_11_2"] = 7.13688271604938
-    weights["s_11_3"] = 7.52314814814815
-
-    weights["s_15_1"] = 6.07555555555556
-    weights["s_15_2"] = 6.42319444444444
-    weights["s_15_3"] = 6.77083333333333
-
-    weights["p_3_1"] = 9.02777777777778
-    weights["p_7_1"] = 8.27546296296296
-    weights["p_11_1"] = 7.52314814814815
-    weights["p_15_1"] = 6.77083333333333
-    weights["p_3_0"] = weights["p_7_0"] = weights["p_11_0"] = weights["p_15_0"] = 0.0
+    # Personality (p)
+    {
+      "3_1"  => 9.02777777777778,
+      "7_1"  => 8.27546296296296,
+      "11_1" => 7.52314814814815,
+      "15_1" => 6.77083333333333,
+      "3_0"  => 0.0,
+      "7_0"  => 0.0,
+      "11_0" => 0.0,
+      "15_0" => 0.0
+    }.each do |key, val|
+      weights["p_#{key}"] = val
+    end
   end
+
 
   # Retrieve decision type - checklist id
   def self.decisionChecklistId(decision)
