@@ -51,26 +51,55 @@ export default class extends Controller {
     let linkedCheckboxId = input.dataset.checkboxValue;
     let linkedCheckbox = this.checkboxTargets.find((cb) => cb.value.split("_")[0] === linkedCheckboxId);
     let newValue = input.value.trim().toLowerCase();
-
+  
     // Check if the new value is already in another field to prevent duplicates
     let isDuplicate = this.textfieldTargets.some(
-      (t) => t !== input && t.value.trim().toLowerCase() === newValue
+      (t) => t !== input && t.value.trim().toLowerCase() === newValue && newValue !== ""
     );
-
+  
     if (isDuplicate) {
       alert("This item is already in the list.");
       input.value = ""; // Reset input field to prevent duplicates
+      if (linkedCheckbox) {
+        linkedCheckbox.checked = false;
+      }
       return;
     }
-
+  
     if (!linkedCheckbox) return;
-
+  
     if (newValue === "" || newValue !== linkedCheckbox.value.split("_").slice(1).join("_").toLowerCase()) {
       linkedCheckbox.checked = false;
       input.dataset.checkboxValue = ""; // Clear stored checkbox reference
     } else {
       linkedCheckbox.checked = true;
     }
+  }
+  
+  checkDuplicateEntries(input) {
+    const newValue = input.value.trim().toLowerCase();
+    if (newValue === "") return false;
+  
+    // Check against other text fields
+    for (let textfield of this.textfieldTargets) {
+      if (textfield !== input && textfield.value.trim().toLowerCase() === newValue) {
+        alert("This item is already in the list.");
+        input.value = this.curvalue;
+        return true;
+      }
+    }
+  
+    // Check against checkbox values
+    for (let checkbox of this.checkboxTargets) {
+      const checkboxValue = checkbox.value.split("_").slice(1).join("_").toLowerCase();
+      if (newValue === checkboxValue) {
+        alert("This item is already available in the options list.");
+        input.value = this.curvalue;
+        return true;
+      }
+    }
+  
+    return false;
   }
 
   confirmDelete(event) {
@@ -100,16 +129,7 @@ export default class extends Controller {
     return false;
   }
 
-  checkDuplicateEntries(input) {
-    for (let textfield of this.textfieldTargets) {
-      if (textfield !== input && input.value.toLowerCase() === textfield.value.toLowerCase()) {
-        alert("This item is already in the list.");
-        input.value = this.curvalue;
-        return true;
-      }
-    }
-    return false;
-  }
+
 
   updateAlternativeList(input) {
     let index = this.nalts.indexOf(this.curvalue);
@@ -261,7 +281,7 @@ export default class extends Controller {
     }
 
     // Hide button when max pairs are visible
-    if (this.pair >= 9) {
+    if (this.pair >= 10) {
       document.getElementById("btn_addmore").style.display = "none";
     }
   }
