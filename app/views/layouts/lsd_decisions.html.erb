@@ -228,7 +228,7 @@
                     </li>
                   <% end %>
 
-                  <% if session[:user_decisionNavigation][1] == 1 %>
+                  <% if session[:user_decisionNavigation][1] == 1 && !current_page?(new_lsd_decision_path) %>
                     <li class="<%= 'liselected2' if @selected_select_tools.present? %>" style="<%= 'background-image: url(' + asset_path('bullet.gif') + '); background-repeat: no-repeat;' if @selected_select_tools.present? %>">
                       <%= link_to t('section.Select_Tool.lnk_select_tools_menu'), new_tools_lsd_decisions_path, class: (@selected_select_tools.present? ? '' : 'lititle') %>
                     </li>
@@ -320,7 +320,7 @@
               </div>
             <% end %>
 
-            <% if session[:user_decisionNavigation][11] == 1 && session[:user_decisionNewTools][0] == 0 && session[:user_decisionNewTools][1] == 0 && session[:user_decisionNewTools][2] == 0 %>
+            <% if session[:user_decisionNavigation][11] == 1 && session[:user_decisionNewTools][0] == 0 && session[:user_decisionNewTools][1] == 0 && session[:user_decisionNewTools][2] == 0 && !current_page?(new_lsd_decision_path) %>
               <div class="main_menu">
                 <ul>
                   <li>
@@ -332,7 +332,7 @@
               </div>
             <% end %>
 
-            <% if session[:user_decisionNavigation][12] == 1 && session[:user_decisionNewTools][0] == 0 && session[:user_decisionNewTools][1] == 0 && session[:user_decisionNewTools][2] == 0 %>
+            <% if session[:user_decisionNavigation][12] == 1 && session[:user_decisionNewTools][0] == 0 && session[:user_decisionNewTools][1] == 0 && session[:user_decisionNewTools][2] == 0 && !current_page?(new_lsd_decision_path) %>
               <div class="main_menu">
                 <ul>
                   <li>
