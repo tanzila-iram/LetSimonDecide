@@ -9,8 +9,10 @@
           <%= link_to(image_tag(asset_path("#{session[:locale]}/button_nav_back.gif"), alt: t('navigation.back'), title: t('navigation.back_title')), '#', class: 'btn_fkback', data: { action: 'back' }) %>
           <%= link_to(image_tag(asset_path("#{session[:locale]}/button_nav_back.gif"), alt: t('navigation.back'), title: t('navigation.back_title')), @back, class: 'btn_rlback') %>
           <%= link_to(image_tag(asset_path("#{session[:locale]}/button_nav_save.gif"), alt: t('navigation.come_back_later'), title: t('navigation.back_later_title')), '#', data: { comeback: 1, submit: 'new_lsd_decisionpointofview' }) %>
-          <%= link_to(image_tag(asset_path("#{session[:locale]}/button_nav_next.gif"), alt: t('navigation.next'), title: t('navigation.next_title')), '#', class: 'btn_fknext', data: { action: 'next' }) %>
-        </div>
+          <%= render partial: 'shared/next_button', locals: { jQuery: @jQuery } %>
+
+
+          </div>
       </div>
       <div class="note_orangesup_back">
         <div class="space"></div>
@@ -61,7 +63,8 @@
           <%= link_to(image_tag(asset_path("#{session[:locale]}/button_nav_back.gif"), alt: t('navigation.back'), title: t('navigation.back_title')), '#', class: 'btn_fkback', data: { action: 'back' }) %>
           <%= link_to(image_tag(asset_path("#{session[:locale]}/button_nav_back.gif"), alt: t('navigation.back'), title: t('navigation.back_title')), @back, class: 'btn_rlback') %>
           <%= link_to(image_tag(asset_path("#{session[:locale]}/button_nav_save.gif"), alt: t('navigation.come_back_later'), title: t('navigation.back_later_title')), '#', data: { comeback: 1, submit: 'edit_lsd_decisionpointofview_' + @decisionId.to_s }) %>
-          <%= link_to(image_tag(asset_path("#{session[:locale]}/button_nav_next.gif"), alt: t('navigation.next'), title: t('navigation.next_title')), '#', class: 'btn_fknext', data: { action: 'next' }) %>
+          <%= render partial: 'shared/next_button', locals: { jQuery: @jQuery } %>
+
         </div>
       </div>
       <div class="note_orangesup_back">
@@ -113,7 +116,8 @@
           <%= link_to(image_tag(asset_path("#{session[:locale]}/button_nav_back.gif"), alt: t('navigation.back'), title: t('navigation.back_title')), '#', class: 'btn_fkback', data: { action: 'back' }) %>
           <%= link_to(image_tag(asset_path("#{session[:locale]}/button_nav_back.gif"), alt: t('navigation.back'), title: t('navigation.back_title')), @back, class: 'btn_rlback') %>
           <%= link_to(image_tag(asset_path("#{session[:locale]}/button_nav_save.gif"), alt: t('navigation.come_back_later'), title: t('navigation.back_later_title')), '#', data: { comeback: 1, submit: 'edit_lsd_decisionpointofview_' + @decisionId.to_s }) %>
-          <%= link_to(image_tag(asset_path("#{session[:locale]}/button_nav_next.gif"), alt: t('navigation.next'), title: t('navigation.next_title')), '#', class: 'btn_fknext', data: { action: 'next' }) %>
+          <%= render partial: 'shared/next_button', locals: { jQuery: @jQuery } %>
+
         </div>
       </div>
       <div class="note_orangesup_back">
@@ -166,17 +170,22 @@
           <%= link_to(image_tag(asset_path("#{session[:locale]}/button_nav_back.gif"), alt: t('navigation.back'), title: t('navigation.back_title')), @back, class: 'btn_rlback') %>
           <%= link_to(image_tag(asset_path("#{session[:locale]}/button_nav_save.gif"), alt: t('navigation.come_back_later'), title: t('navigation.back_later_title')), '#', data: { comeback: 1, submit: 'edit_lsd_decisionpointofview_' + @decisionId.to_s }) %>
           <%#= link_to(image_tag(asset_path("#{session[:locale]}/button_nav_next.gif"), alt: t('navigation.next'), title: t('navigation.next_title')), '#', class: 'btn_fknext', data: { action: 'next' }) %>
+
+          <%= link_to(
+            image_tag(asset_path("#{session[:locale]}/button_nav_next.gif"),
+              alt: t('navigation.next'),
+              title: t('navigation.next_title')
+            ),
+            '#',
+            class: 'btn_custom_final_submit'
+          ) %>
+
+
           <%= f.submit 'Next',
-            name: 'next',
-            formaction: (lsd_decisionpointofviews_path + (lsd_decisionpointofviews_path.include?('?') ? '&' : '?') + 'comeback=0'),
-            class: 'button-nav-next',
-            style: "background: url(#{asset_path("#{session[:locale]}/button_nav_next.gif")}) no-repeat center;
-                    border: none;
-                    margin: 0;
-                    padding: 0;
-                    width: 70px; /* Adjust width to match image size */
-                    height: 27px; /* Adjust height to match image size */;
-              text-indent: -9999px;" %> 
+                      name: 'next',
+                      formaction: (lsd_decisionpointofviews_path + (lsd_decisionpointofviews_path.include?('?') ? '&' : '?') + 'comeback=0'),
+                    id: 'hidden_final_submit',
+                    style: "display: none;" %>
         </div>
       </div>
       <div class="note_orangesup_back">
@@ -226,7 +235,7 @@
           <%= link_to(image_tag(asset_path("#{session[:locale]}/button_nav_back.gif"), alt: t('navigation.back'), title: t('navigation.back_title')), '#', class: 'btn_fkback', data: { action: 'back' }) %>
           <%= link_to(image_tag(asset_path("#{session[:locale]}/button_nav_back.gif"), alt: t('navigation.back'), title: t('navigation.back_title')), @back, class: 'btn_rlback') %>
           <%= link_to(image_tag(asset_path("#{session[:locale]}/button_nav_save.gif"), alt: t('navigation.come_back_later'), title: t('navigation.back_later_title')), '#', data: { comeback: 1, submit: 'new_lsd_decisionpointofview' }) %>
-          <%= link_to(image_tag(asset_path("#{session[:locale]}/button_nav_next.gif"), alt: t('navigation.next'), title: t('navigation.next_title')), '#', class: 'btn_fknext', data: { action: 'next' }) %>
+          <%= render partial: 'shared/next_button', locals: { jQuery: @jQuery } %>
       </div>
     </div>
   </div>
@@ -236,6 +245,27 @@
   document.addEventListener("DOMContentLoaded", function () {
     let currentStep = 1; // Track current section
     const totalSteps = 4; // Number of sections
+
+    const fakeBtn = document.querySelector(".btn_custom_final_submit");
+    const form = document.querySelector("form");
+    const realSubmitBtn = document.getElementById("hidden_final_submit");
+
+    if (fakeBtn && form && realSubmitBtn) {
+      fakeBtn.addEventListener("click", function (event) {
+        event.preventDefault();
+
+        const finalStep = document.querySelector(".point_4");
+        const checked = finalStep.querySelectorAll("input[type='radio']:checked, input[type='checkbox']:checked");
+
+        if (checked.length === 0) {
+          alert("<%= j t('Alerts.txt_select_min_1_alternative') %>");
+          return;
+        }
+
+        // ✅ Trigger real submit button click (which includes form values)
+        realSubmitBtn.click();
+      });
+    }
 
     function updateButtons() {
       document.querySelectorAll(".btn_fkback").forEach(btn => {
@@ -249,10 +279,21 @@
 
     document.querySelectorAll(".btn_fknext").forEach(button => {
       button.addEventListener("click", function (event) {
-        event.preventDefault(); // Prevent default behavior
+        event.preventDefault(); // Stop the link from navigating
 
+        const currentStepContainer = document.querySelector('.point_' + currentStep);
+
+        // Look for any checked radio or checkbox input inside the current step
+        const checked = currentStepContainer.querySelectorAll('input[type="checkbox"]:checked, input[type="radio"]:checked');
+
+        if (checked.length === 0) {
+          alert("<%= j t('Alerts.txt_select_min_1_alternative') %>");
+          return; // Don't continue
+        }
+
+        // ✅ Move to the next screen
         if (currentStep < totalSteps) {
-          document.querySelector(".point_" + currentStep).style.display = "none";
+          currentStepContainer.style.display = "none";
           currentStep++;
           document.querySelector(".point_" + currentStep).style.display = "block";
           updateButtons();
