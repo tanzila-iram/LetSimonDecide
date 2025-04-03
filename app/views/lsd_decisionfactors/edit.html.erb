@@ -1,6 +1,14 @@
+<script type="text/javascript">
+// At the top of your edit form's JavaScript
+  var pair = Math.max(2, Math.ceil(<%= @lsd_decisionfactor.size %> / 2.0));
+	var pair = 2;
+	var nalts = new Array();
+	var nchecks = new Array();
+	var curvalue = "";
+</script>
 <%= link_to "removedecision", lsd_decisions_path(@decisionId), method: :delete, style: "display:none", id: "removeform" %>
 
-<%= form_with url: lsd_decisionfactors_path(@decisionId), method: :put, id: "edit_lsd_decisionfactor_#{@decisionId}", class: "edit_lsd_decisionfactor", local: true do |f| %>
+<%= form_with url: lsd_decisionfactors_path(@decisionId), method: :put, id: "edit_lsd_decisionfactor_#{@decisionId}", class: "edit_lsd_decisionfactor", data: { turbo: false }, local: true do |f| %>
   <%= hidden_field_tag :comeback, "0" %>
   <%= hidden_field_tag :totalfactors, @lsd_decisionfactor.size %>
   <div id="content_2cols">
@@ -51,37 +59,31 @@
         <table border="0" align="center" cellpadding="0" cellspacing="11">
           <% i = 0; @actual_factors = "" %>
 
-          <% (1..10).each do |i| %>
-            <tr class="<%= "pair_#{(i/2.0).ceil}" if i > 5 %>" style="<%= 'display: none' if i > 5 %>">
-
-            <% decisionfactor = @lsd_decisionfactor[i - 1] %>
-            <tr class="pair_<%= i %>"
-                data-factor-id="<%= decisionfactor&.id %>"
-                data-factors-target="row"
-                style="display: <%= decisionfactor ? 'table-row' : 'none' %>">
-
+          <% (1..15).each do |i| %>
+            <tr class="<%= "pair_#{(i/2.0).ceil}" if i > 5 %>" 
+                style="<%= 'display: none' unless @lsd_decisionfactor[i-1] || i <= 5 %>"
+                data-factor-id="<%= @lsd_decisionfactor[i-1]&.id %>"
+                data-factors-target="row">
               <td align="center">
                 <%= image_tag("icon#{i}.gif", alt: "..", width: 32, height: 32) %>
               </td>
-              <td width="448" height="32" align="center" valign="middle" style="background: url(<%= asset_path('background-factors.jpg') %>) no-repeat center;"> 
-			      <!-- Hidden field to store factor ID -->
-                <%= hidden_field_tag "lsd_decisionfactor[factor_ids][]", decisionfactor&.id %>
-
-                <!-- Text field for factor name -->
+              <td width="448" height="32" align="center" valign="middle" style="background: url(<%= asset_path('background-factors.jpg') %>) no-repeat center;">
+                <%= hidden_field_tag "lsd_decisionfactor[factor_ids][]", @lsd_decisionfactor[i-1]&.id %>
                 <%= text_field_tag "lsd_decisionfactor[df_names][]",
-                      decisionfactor&.df_name,
+                      @lsd_decisionfactor[i-1]&.df_name,
                       id: "factor_#{i}",
                       class: 'textfield_1 required',
                       maxlength: 70,
+                      pattern: "^[\s]*([A-Za-z0-9]+(?:-[A-Za-z0-9]+)*)(?:[\s]+([A-Za-z0-9]+(?:-[A-Za-z0-9]+)*))*[\s]*$",
+                      title: "Please enter a valid factors letters only",
                       data: { factors_target: "textfield", action: "input->factors#textFieldChanged" } %>
-
               </td>
             </tr>
           <% end %>
 
           <tr>
             <td align="center">&nbsp;</td>
-            <td height="30" align="right"><input type="button" id="btn_addmore" name="button" style="background: url(<%= asset_path('button-yellow2.gif') %>) no-repeat center;" class="button_yellow2" value="<%=t 'section.Factors.btn_add_more' %>" onclick="jQuery('.pair_'+pair).show(); $('#totalfactors').val(pair); pair++; if(pair==7)$(this).hide();" /></td>
+            <td height="30" align="right"><input type="button" id="btn_addmore" name="button" style="background: url(<%= asset_path('button-yellow2.gif') %>) no-repeat center;" class="button_yellow2" value="<%=t 'section.Factors.btn_add_more' %>" onclick="jQuery('.pair_'+pair).show(); $('#totalfactors').val(pair); pair++; if(pair==9)$(this).hide();" /></td>
 
             </td>
 
