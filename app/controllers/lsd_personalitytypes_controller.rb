@@ -115,15 +115,36 @@ class LsdPersonalitytypesController < ApplicationController
     if params[:fromhelp].nil?
       # Normal form submission
       personality_type_params[:pt_tieparams] = "foo"
+      
+      # Check if primary or secondary type is empty
+      if personality_type_params[:pt_dominanttype].blank? || personality_type_params[:pt_alternativetype].blank?
+        @lsd_personalitytype = LsdPersonalitytype.new(personality_type_params) # Initialize new object
+        respond_to do |format|
+          format.html { 
+            flash[:alert] = "Please select both primary and secondary personality types"
+            render action: "new" 
+          }
+        end
+        return
+      end
+      
       @lsd_personalitytype = LsdPersonalitytype.new(personality_type_params)
       
       respond_to do |format|
         if @lsd_personalitytype.save
-          format.html { redirect_to @lsd_personalitytype }
+          # Check for comeback and commit type
+          if params[:comeback] == "0" && params[:commit] == "Save"
+            format.html { redirect_to '/lsd_lifeprofiles/show' }
+          elsif params[:comeback] == "1" && params[:next]
+            format.html { redirect_to "#{lsd_personalitytypes_path}/show" }
+          else
+            # Default redirect
+            format.html { redirect_to @lsd_personalitytype }
+          end
         else
           format.html { render action: "new" }
         end
-      end
+      end  
     else
       # Help list submission
       hash = {
@@ -180,7 +201,6 @@ class LsdPersonalitytypesController < ApplicationController
 
 
   def update
-    
     @lsd_personalitytype = LsdPersonalitytype.find_by(lsd_users_id: session[:user_id])
     
     # Initialize update parameters
@@ -192,7 +212,6 @@ class LsdPersonalitytypesController < ApplicationController
       
       # For alternative ties, ensure we have both types
       if params[:tie_type] == "alternative"
-        
         # 1. First get dominant type (priority order):
         #    - From form params if submitted
         #    - From existing record
@@ -208,7 +227,6 @@ class LsdPersonalitytypesController < ApplicationController
           redirect_to "#{lsd_personalitytypes_path}/new/tiebreak"
           return
         end
-        
       end
     end
   
@@ -219,9 +237,17 @@ class LsdPersonalitytypesController < ApplicationController
     end
       
     if @lsd_personalitytype.update(update_params)
-      
       flash[:notice] = "Personality type updated successfully."
-      redirect_to "#{lsd_personalitytypes_path}/show"
+      
+      # Handle redirect based on comeback and button pressed
+      if params[:comeback] == "0" && params[:commit] == "Save"
+        redirect_to '/lsd_lifeprofiles/show'
+      elsif params[:comeback] == "1" && params[:next]
+        redirect_to "#{lsd_personalitytypes_path}/show"
+      else
+        # Default redirect if no specific conditions met
+        redirect_to "#{lsd_personalitytypes_path}/show"
+      end
     else
       flash[:alert] = "Failed to update personality type: #{@lsd_personalitytype.errors.full_messages.join(', ')}"
       render action: "edit"
