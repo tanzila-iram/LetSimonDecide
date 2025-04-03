@@ -41,21 +41,22 @@ class LsdCurrentsituationsController < ApplicationController
     @lsd_currentsituation = LsdCurrentsituation.new(
       currentsituation_params.merge(lsd_users_id: session[:user_id], cs_importancelevel: 1)
     )
-
+  
     if Array(currentsituation_params[:cs_currentsituation]).all?(&:blank?)
       flash[:alert] = "Please add at least one Situation."
       redirect_to new_lsd_currentsituation_path and return
     end
-
+  
     create_additional_situations if params[:new_from_edit].blank?
-
+  
     respond_to do |format|
       if @lsd_currentsituation.save
         save_additional_situations if params[:new_from_edit].blank?
-
-        if params[:comeback].to_s == "1"
-          LsdUser.update_comeback("'lsd_currentsituations'", session[:user_id])
-          format.html { redirect_to lsd_decisions_path }
+  
+        if params[:comeback] == "1"
+          # Fix: Pass `1` (integer) instead of a string
+          LsdUser.update_comeback(1, session[:user_id])
+          format.html { redirect_to '/lsd_lifeprofiles/show' }
         else
           format.html { redirect_to new_lsd_personalitytype_path }
         end
