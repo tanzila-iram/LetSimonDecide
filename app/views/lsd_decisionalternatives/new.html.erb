@@ -1,6 +1,6 @@
 <%#= render 'form', lsd_decisionalternative: @lsd_decisionalternative %>
 <%= link_to "removedecision", "#{lsd_decisions_path}/#{@decisionId}", method: :delete, style: "display:none", id: "removeform" %>
-<%= form_with(model: @lsd_decisionalternative, url: lsd_decisionalternatives_path, method: :post, local: true ) do |f| %>
+<%= form_with(model: @lsd_decisionalternative, url: lsd_decisionalternatives_path, method: :post, local: true, data: { turbo: false } ) do |f| %>
   <%= f.hidden_field :count_alternatives, value: @count_alternatives %>
 
   <div id="content_2cols" data-controller="alternatives">
@@ -51,17 +51,19 @@
               <td align="center"><%= image_tag "icon#{i}.gif", alt: "..", width: 32, height: 32 %></td>
               <td width="448" height="32" align="center" 
                 style="background-image: url(<%= asset_path('background-factors.jpg') %>); background-size: cover; border-radius:7px;">
-                <%= f.text_field :da_name,
+                  <%= f.text_field :da_name,
                     name: "lsd_decisionalternative[da_names][]",
                     id: "alternative_#{i}",
                     value: instance_variable_get("@val#{i}"),
                     class: 'textfield_1 required',
-                    maxlength: 70,
+                    maxlength: 80, 
+                    pattern: "^[\s]*([A-Za-z0-9']+(?:-[A-Za-z0-9']+)*)(?:[\s]+([A-Za-z0-9']+(?:-[A-Za-z0-9']+)*))*[\s]*$",
+                    title: "Please enter a valid alternatives letters only", 
                     data: { alternatives_target: "textfield", action: "input->alternatives#textFieldChanged" } %>
-                <%= f.hidden_field :lsd_alternatives_id, name: "lsd_decisionalternative[alternative_lists][]", value: 0,
-                      data: { alternatives_target: "alternativeList" } %>
-                <%= hidden_field_tag "alternative_list_#{i}", 0,
-                      data: { alternatives_target: "alternativeList" } %>
+                  <%= f.hidden_field :lsd_alternatives_id, name: "lsd_decisionalternative[alternative_lists][]", value: 0,
+                    data: { alternatives_target: "alternativeList" } %>
+                  <%= hidden_field_tag "alternative_list_#{i}", 0,
+                    data: { alternatives_target: "alternativeList" } %>
               </td>
             </tr>
           <% end %>
