@@ -8,6 +8,7 @@
         <%= f.submit 'Save',
           name: 'commit',
           class: 'button-nav-save',
+          onclick: "document.getElementById('comeback').value = '1';",
           style: "background: url(#{asset_path("#{session[:locale]}/button_nav_save.gif")}) no-repeat center;
             border: none;
             margin: 0;
@@ -97,6 +98,7 @@
         <%= f.submit 'Save',
           name: 'commit',
           class: 'button-nav-save',
+          onclick: "document.getElementById('comeback').value = '1';",
           style: "background: url(#{asset_path("#{session[:locale]}/button_nav_save.gif")}) no-repeat center;
             border: none;
             margin: 0;
