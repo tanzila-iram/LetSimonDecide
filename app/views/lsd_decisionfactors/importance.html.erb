@@ -2,7 +2,7 @@
   var curvalue = "";
   var infocus = "";
 </script>
-<%= form_with model: @lsd_decisionfactor, local: true do |f| %>
+<%= form_with model: @lsd_decisionfactor, data: { turbo: false }, local: true do |f| %>
   <%= f.hidden_field :df_importance, value: "3" %>
   <%= hidden_field_tag :factors, @factorList %>
   <%= hidden_field_tag :actualfactors, @factorList %>
