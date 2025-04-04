@@ -8,11 +8,19 @@
         <div class="nav_buttons">
           <%= link_to(image_tag(asset_path("#{session[:locale]}/button_nav_back.gif"), alt: t('navigation.back'), title: t('navigation.back_title')), '#', class: 'btn_fkback', data: { action: 'back' }) %>
           <%= link_to(image_tag(asset_path("#{session[:locale]}/button_nav_back.gif"), alt: t('navigation.back'), title: t('navigation.back_title')), @back, class: 'btn_rlback') %>
-          <%= link_to(image_tag(asset_path("#{session[:locale]}/button_nav_save.gif"), alt: t('navigation.come_back_later'), title: t('navigation.back_later_title')), '#', data: { comeback: 1, submit: 'new_lsd_decisionpointofview' }) %>
+          <%= f.submit t('navigation.come_back_later'),
+            class: 'button-nav-save',
+            formaction: lsd_decisionpointofviews_path + '?comeback=1',
+            title: t('navigation.back_later_title'),
+            style: "background: url(#{asset_path("#{session[:locale]}/button_nav_save.gif")}) no-repeat center;
+                    border: none;
+                    margin: 0;
+                    padding: 0;
+                    width: 70px;
+                    height: 27px;
+                    text-indent: -9999px;" %>
           <%= render partial: 'shared/next_button', locals: { jQuery: @jQuery } %>
-
-
-          </div>
+        </div>
       </div>
       <div class="note_orangesup_back">
         <div class="space"></div>
@@ -62,9 +70,18 @@
         <div class="nav_buttons">
           <%= link_to(image_tag(asset_path("#{session[:locale]}/button_nav_back.gif"), alt: t('navigation.back'), title: t('navigation.back_title')), '#', class: 'btn_fkback', data: { action: 'back' }) %>
           <%= link_to(image_tag(asset_path("#{session[:locale]}/button_nav_back.gif"), alt: t('navigation.back'), title: t('navigation.back_title')), @back, class: 'btn_rlback') %>
-          <%= link_to(image_tag(asset_path("#{session[:locale]}/button_nav_save.gif"), alt: t('navigation.come_back_later'), title: t('navigation.back_later_title')), '#', data: { comeback: 1, submit: 'edit_lsd_decisionpointofview_' + @decisionId.to_s }) %>
+          <%= f.submit t('navigation.come_back_later'),
+            class: 'button-nav-save',
+            formaction: (edit_lsd_decisionpointofview_path(@decisionId) + (edit_lsd_decisionpointofview_path(@decisionId).include?('?') ? '&' : '?') + 'comeback=1'),
+            title: t('navigation.back_later_title'),
+            style: "background: url(#{asset_path("#{session[:locale]}/button_nav_save.gif")}) no-repeat center;
+                    border: none;
+                    margin: 0;
+                    padding: 0;
+                    width: 70px;
+                    height: 27px;
+                    text-indent: -9999px;" %>
           <%= render partial: 'shared/next_button', locals: { jQuery: @jQuery } %>
-
         </div>
       </div>
       <div class="note_orangesup_back">
@@ -115,9 +132,18 @@
         <div class="nav_buttons">
           <%= link_to(image_tag(asset_path("#{session[:locale]}/button_nav_back.gif"), alt: t('navigation.back'), title: t('navigation.back_title')), '#', class: 'btn_fkback', data: { action: 'back' }) %>
           <%= link_to(image_tag(asset_path("#{session[:locale]}/button_nav_back.gif"), alt: t('navigation.back'), title: t('navigation.back_title')), @back, class: 'btn_rlback') %>
-          <%= link_to(image_tag(asset_path("#{session[:locale]}/button_nav_save.gif"), alt: t('navigation.come_back_later'), title: t('navigation.back_later_title')), '#', data: { comeback: 1, submit: 'edit_lsd_decisionpointofview_' + @decisionId.to_s }) %>
+          <%= f.submit t('navigation.come_back_later'),
+            class: 'button-nav-save',
+            formaction: (edit_lsd_decisionpointofview_path(@decisionId) + (edit_lsd_decisionpointofview_path(@decisionId).include?('?') ? '&' : '?') + 'comeback=1'),
+            title: t('navigation.back_later_title'),
+            style: "background: url(#{asset_path("#{session[:locale]}/button_nav_save.gif")}) no-repeat center;
+                    border: none;
+                    margin: 0;
+                    padding: 0;
+                    width: 70px;
+                    height: 27px;
+                    text-indent: -9999px;" %>
           <%= render partial: 'shared/next_button', locals: { jQuery: @jQuery } %>
-
         </div>
       </div>
       <div class="note_orangesup_back">
@@ -168,9 +194,18 @@
         <div class="nav_buttons">
           <%= link_to(image_tag(asset_path("#{session[:locale]}/button_nav_back.gif"), alt: t('navigation.back'), title: t('navigation.back_title')), '#', class: 'btn_fkback', data: { action: 'back' }) %>
           <%= link_to(image_tag(asset_path("#{session[:locale]}/button_nav_back.gif"), alt: t('navigation.back'), title: t('navigation.back_title')), @back, class: 'btn_rlback') %>
-          <%= link_to(image_tag(asset_path("#{session[:locale]}/button_nav_save.gif"), alt: t('navigation.come_back_later'), title: t('navigation.back_later_title')), '#', data: { comeback: 1, submit: 'edit_lsd_decisionpointofview_' + @decisionId.to_s }) %>
+          <%= f.submit t('navigation.come_back_later'),
+            class: 'button-nav-save',
+            formaction: (edit_lsd_decisionpointofview_path(@decisionId) + (edit_lsd_decisionpointofview_path(@decisionId).include?('?') ? '&' : '?') + 'comeback=1'),
+            title: t('navigation.back_later_title'),
+            style: "background: url(#{asset_path("#{session[:locale]}/button_nav_save.gif")}) no-repeat center;
+                    border: none;
+                    margin: 0;
+                    padding: 0;
+                    width: 70px;
+                    height: 27px;
+                    text-indent: -9999px;" %>
           <%#= link_to(image_tag(asset_path("#{session[:locale]}/button_nav_next.gif"), alt: t('navigation.next'), title: t('navigation.next_title')), '#', class: 'btn_fknext', data: { action: 'next' }) %>
-
           <%= link_to(
             image_tag(asset_path("#{session[:locale]}/button_nav_next.gif"),
               alt: t('navigation.next'),
@@ -179,8 +214,6 @@
             '#',
             class: 'btn_custom_final_submit'
           ) %>
-
-
           <%= f.submit 'Next',
                       name: 'next',
                       formaction: (lsd_decisionpointofviews_path + (lsd_decisionpointofviews_path.include?('?') ? '&' : '?') + 'comeback=0'),
@@ -234,7 +267,19 @@
       <div class="nav_buttons_bottom" style="float:right; display: flex; gap: 0; margin: 0; padding: 11px;">
           <%= link_to(image_tag(asset_path("#{session[:locale]}/button_nav_back.gif"), alt: t('navigation.back'), title: t('navigation.back_title')), '#', class: 'btn_fkback', data: { action: 'back' }) %>
           <%= link_to(image_tag(asset_path("#{session[:locale]}/button_nav_back.gif"), alt: t('navigation.back'), title: t('navigation.back_title')), @back, class: 'btn_rlback') %>
-          <%= link_to(image_tag(asset_path("#{session[:locale]}/button_nav_save.gif"), alt: t('navigation.come_back_later'), title: t('navigation.back_later_title')), '#', data: { comeback: 1, submit: 'new_lsd_decisionpointofview' }) %>
+          <%= f.submit t('navigation.come_back_later'),
+      class: 'button-nav-save',
+      formaction: lsd_decisionpointofviews_path + '?comeback=1',
+      title: t('navigation.back_later_title'),
+      style: "background: url(#{asset_path("#{session[:locale]}/button_nav_save.gif")}) no-repeat center;
+              border: none;
+              margin: 0;
+              padding: 0;
+              width: 70px;
+              height: 27px;
+              text-indent: -9999px;" %>
+
+
           <%= render partial: 'shared/next_button', locals: { jQuery: @jQuery } %>
       </div>
     </div>
