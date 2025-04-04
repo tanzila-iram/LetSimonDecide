@@ -73,7 +73,7 @@
                   id: "alternative_#{i}",
                   class: 'textfield_1 required',
                   maxlength: 80, 
-                  pattern: "^[\s]*([A-Za-z0-9']+(?:-[A-Za-z0-9']+)*)(?:[\s]+([A-Za-z0-9']+(?:-[A-Za-z0-9']+)*))*[\s]*$",
+                  pattern: "^[\s]*([A-Za-z0-9'\/]+(?:-[A-Za-z0-9'\/]+)*)(?:[\s]+([A-Za-z0-9'\/]+(?:-[A-Za-z0-9'\/]+)*))*[\s]*$",
                   title: "Please enter a valid letters only",
                   data: { alternatives_target: "textfield", action: "input->alternatives#textFieldChanged" } %>
                 <%= hidden_field_tag "alternative_list_#{i}", 0,
