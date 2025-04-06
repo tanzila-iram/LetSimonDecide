@@ -8,7 +8,7 @@
         <%= t 'section.Personality.title_personality_type_help' %>
       </div>
       <div class="nav_buttons" style="display: flex; gap: 0; align-items: center;">
-        <%= link_to image_tag("#{session[:locale]}/button_nav_back.gif", alt: t('navigation.back'), title: t('navigation.back_title')), new_lsd_goal_path, style: "display: inline-block; margin: 0; padding: 0; border: none;" %>
+        <%= link_to image_tag("#{session[:locale]}/button_nav_back.gif", alt: t('navigation.back'), title: t('navigation.back_title')), new_lsd_personalitytype_path, style: "display: inline-block; margin: 0; padding: 0; border: none;" %>
         <%= f.submit 'Save',
           name: 'commit',
           class: 'button-nav-save',
