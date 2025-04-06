@@ -83,8 +83,13 @@
 
           <tr>
             <td align="center">&nbsp;</td>
-            <td height="30" align="right"><input type="button" id="btn_addmore" name="button" style="background: url(<%= asset_path('button-yellow2.gif') %>) no-repeat center;" class="button_yellow2" value="<%=t 'section.Factors.btn_add_more' %>" onclick="jQuery('.pair_'+pair).show(); $('#totalfactors').val(pair); pair++; if(pair==9)$(this).hide();" /></td>
-
+			<td height="30" align="right">
+			    <input type="button" id="btn_addmore" name="button" 
+					style="background: url(<%= asset_path('button-yellow2.gif') %>) no-repeat center;" 
+					class="button_yellow2" 
+					value="<%=t 'section.Factors.btn_add_more' %>" 
+					onclick="addNextHiddenPair();" />
+			</td>
             </td>
 
           </tr>
@@ -215,6 +220,26 @@
   </div>
 <% end %>
 
+<script>
+function addNextHiddenPair() {
+  // Find the first hidden pair
+  for (var i = 1; i <= 9; i++) {
+    if ($('.pair_' + i).is(':hidden')) {
+      // Show this pair
+      $('.pair_' + i).show();
+      $('#totalfactors').val(i);
+      
+      // Check if we've reached the limit (9 pairs)
+      if (i >= 8) {
+        $('#btn_addmore').hide();
+      }
+      
+      // Only show one pair per click
+      break;
+    }
+  }
+}
+</script>
 <script type="text/javascript">
 	var helplist_display = 0;
 	$(document).ready(function() {
