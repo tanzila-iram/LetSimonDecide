@@ -4,6 +4,9 @@
 	var nchecks = new Array();
 	var curvalue = "";
 </script>
+<script>
+  var buttonPairCounter = 3; // Start with the current number of visible pairs
+</script>
 
 <%= link_to "removedecision", lsd_decisions_path+"/#{@decisionId}", :method => :delete, "style"=>"display:none", :id=>"removeform" %>
 
@@ -82,7 +85,7 @@
 								</tr>
 						<% end %>
 						<td align="center">&nbsp;</td>
-            <td height="30" align="right"><input type="button" id="btn_addmore" name="button" style="background: url(<%= asset_path('button-yellow2.gif') %>) no-repeat center;" class="button_yellow2" value="<%=t 'section.Factors.btn_add_more' %>" onclick="jQuery('.pair_'+pair).show(); $('#totalfactors').val(pair); pair++; if(pair==9)$(this).hide();" /></td>
+            <td height="30" align="right"><input type="button" id="btn_addmore" name="button" style="background: url(<%= asset_path('button-yellow2.gif') %>) no-repeat center;" class="button_yellow2" value="<%=t 'section.Factors.btn_add_more' %>" onclick="buttonPairCounter++; jQuery('.pair_'+buttonPairCounter).show(); $('#totalfactors').val(buttonPairCounter); if(buttonPairCounter==9)$(this).hide();" /></td>
 
 						<% if !@help_factors.nil? && @help_factors.size > 0 %>
 								<tr>
