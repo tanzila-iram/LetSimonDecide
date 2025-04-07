@@ -118,33 +118,28 @@ class LsdPersonalitytypesController < ApplicationController
       
       # Check if primary or secondary type is empty
       if personality_type_params[:pt_dominanttype].blank? || personality_type_params[:pt_alternativetype].blank?
-        @lsd_personalitytype = LsdPersonalitytype.new(personality_type_params) # Initialize new object
-        respond_to do |format|
-          format.html { 
-            flash[:alert] = "Please select both primary and secondary personality types"
-            render action: "new" 
-          }
-        end
+        @lsd_personalitytype = LsdPersonalitytype.new(personality_type_params)
+        flash.now[:alert] = "Please select both primary and secondary personality types" # Use flash.now for render
+        render :new
         return
       end
       
       @lsd_personalitytype = LsdPersonalitytype.new(personality_type_params)
       
-      respond_to do |format|
-        if @lsd_personalitytype.save
-          # Check for comeback and commit type
-          if params[:comeback] == "0" && params[:commit] == "Save"
-            format.html { redirect_to '/lsd_lifeprofiles/show' }
-          elsif params[:comeback] == "1" && params[:next]
-            format.html { redirect_to "#{lsd_personalitytypes_path}/show" }
-          else
-            # Default redirect
-            format.html { redirect_to @lsd_personalitytype }
-          end
+      if @lsd_personalitytype.save
+        # Clear any existing flash messages
+        flash.discard(:alert)
+        
+        if params[:comeback] == "0" && params[:commit] == "Save"
+          redirect_to '/lsd_lifeprofiles/show', notice: 'Personality type was successfully created.'
+        elsif params[:comeback] == "1" && params[:next]
+          redirect_to lsd_personalitytypes_show_path, notice: 'Personality type was successfully created.'
         else
-          format.html { render action: "new" }
+          redirect_to @lsd_personalitytype, notice: 'Personality type was successfully created.'
         end
-      end  
+      else
+        render :new
+      end
     else
       # Help list submission
       hash = {

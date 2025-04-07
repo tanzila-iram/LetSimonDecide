@@ -7,7 +7,7 @@ import "jquery-validate";
 import "jquery-jqmodal";
 import "jquery-ui-datepicker";
 import "jquery-bigframe";
-
+Turbo.session.drive = false
 // import "jqDrag";
 
 import "controllers"

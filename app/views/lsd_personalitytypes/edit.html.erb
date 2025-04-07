@@ -22,7 +22,7 @@
     </div>
     <div class="note_orangesup_back2">
       <div class="note_orangesup2" style="padding:10px; border-radius: 10px;">
-        <%= t 'section.Personality.txt_instructions_your_personality_type' %><br />
+        <%= t('section.Personality.txt_instructions_your_personality_type').html_safe %><br />
         <div class="helplink">
           <%= link_to "#{t 'section.Personality.btn_need_help_defining_your_personality'}", lsd_personalitytypes_path + "/new/helplist" %>
           &nbsp;&nbsp;&nbsp;
