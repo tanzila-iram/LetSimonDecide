@@ -1,83 +1,173 @@
-<%= javascript_tag do %>
-//<![CDATA[
-var simonbubble = [
-    "<%= t('section.SimonBubble.summary_analytics_tie_useall') %>",
-    "<%= t('section.SimonBubble.summary_analytics_tie_email') %>",
-    "<%= t('section.SimonBubble.summary_analytics_1_to_10') %>",
-    "<%= t('section.SimonBubble.summary_analytics_10_to_30') %>",
-    "<%= t('section.SimonBubble.summary_analytics_30_more') %>"
-];
-//]]>
-<% end %>
-
+<script type="text/javascript">
+//<!--
+	var simonbubble = new Array("<%=t 'section.SimonBubble.summary_analytics_tie_useall'%>", "<%=t 'section.SimonBubble.summary_analytics_tie_email'%>", "<%=t 'section.SimonBubble.summary_analytics_1_to_10'%>", "<%=t 'section.SimonBubble.summary_analytics_10_to_30'%>", "<%=t 'section.SimonBubble.summary_analytics_30_more'%>" );
+//-->
+</script>
+<script type="text/javascript">
+	var lang = "<%=@locale%>"	
+  var alertMessage = "<%=t 'Alerts.txt_contactus_message' %>"
+  var successMessage = "<%=t 'section.Save.txt_msg_email_ok'%>"
+	//hide the left menu contained in the decision layout			
+	$('#menu_left').hide();			
+</script>
 <%= form_with model: @lsd_decision, local: true do |f| %>
-  <%= hidden_field_tag :save_decision, 1 %>
-  <%= hidden_field_tag :chk, 0 %>
-  <div id="content_2cols">
-    <div id="content_yellow">
-      <div id="upcontent_orange">
-        <div class="nav_title"><%= t('section.Save.title_save') %></div>
-        <div class="nav_buttons">
-          <% if @lsd_decision.lsd_checklist_id != 0 && session[:user_decisionNavigation]&.dig(14).to_i > 0 %>
-            <%= link_to image_tag("/images/#{session[:locale]}/button_nav_back.gif", alt: t('navigation.back'), title: t('navigation.back_title')), @back_url %>
-            <%= button_tag type: 'button', onclick: 'validateSubmit();', class: 'nav-button' do %>
-              <%= image_tag("/images/#{session[:locale]}/button_nav_save.gif", alt: t('navigation.come_back_later'), title: t('navigation.back_later_title')) %>
-            <% end %>
-            <%= button_tag type: 'button', onclick: "$('#chk').val('<%= @lsd_decision.lsd_checklist_id %>'); validateSubmit();", class: 'nav-button' do %>
-              <%= image_tag("/images/#{session[:locale]}/button_nav_next.gif", alt: t('navigation.next'), title: t('navigation.next_title')) %>
-            <% end %>
-          <% else %>
-            <%= link_to image_tag("/images/#{session[:locale]}/button_nav_back.gif", alt: t('navigation.back'), title: t('navigation.back_title')), @back_url %>
-            <%= button_tag type: 'button', onclick: 'validateSubmit();', class: 'nav-button' do %>
-              <%= image_tag("/images/#{session[:locale]}/button_nav_save_rr.gif", alt: t('navigation.come_back_later'), title: t('navigation.back_later_title')) %>
-            <% end %>
+<%= hidden_field_tag :save_decision, 1 %>
+<%= hidden_field_tag :chk, 0 %>
+<div id="content_2cols">
+<div id="content_yellow">
+    <div id="upcontent_orange" style="background-image: url('<%= asset_path("top-orange.jpg") %>')">
+      <div class="nav_title"><%=t 'section.Save.title_save' %></div>
+	  	<div class="nav_buttons" style="display: flex; ">
+        <% if @lsd_decision.lsd_checklist_id != 0 && session[:user_decisionNavigation][14].present? && session[:user_decisionNavigation][14] > 0 %>
+          <%= link_to image_tag("#{session[:locale]}/button_nav_back.gif", alt: t('navigation.back'), title: t('navigation.back_title')), show_decisionsummary_lsd_decisions_path, style: "background: none; border: none; padding: 0;" %>
+          
+          <%= button_tag(type: 'submit', name: "save_only", title: t('navigation.back_later_title'), style: "background: none; border: none; padding: 0;") do %>
+            <%= image_tag("#{session[:locale]}/button_nav_save.gif", alt: t('navigation.come_back_later')) %>
           <% end %>
-        </div>
-      </div>
-      <div class="note_orangesup_back">
-        <div class="space_5"></div>
-      </div>
-      <div class="note_yellow5">
-        <table border="0" align="center" cellpadding="0" cellspacing="0">
-          <tr>
-            <td>&nbsp;</td>
-            <td width="16" height="32">&nbsp;</td>
-            <td>
-              <table width="347" border="0" cellspacing="0" cellpadding="0">
-                <tr>
-                  <td>
-                    <div class="helplink">
-                      <img src="/images/arrow.gif" alt=".." width="5" height="9" />
-                      <a href="#" class="lnk_helpbox" id="lnk_help"><%= t('Breadcrumbs.help') %></a>
-                    </div>
-                  </td>
-                </tr>
-              </table>
-            </td>
-          </tr>
-        </table>
-        <div class="space"></div>
-      </div>
-    </div>
-    <div id="endcontent_yellow">
-      <div class="nav_buttons_bottom">
-        <% if @lsd_decision.lsd_checklist_id != 0 && session[:user_decisionNavigation]&.dig(14).to_i > 0 %>
-          <%= link_to image_tag("/images/#{session[:locale]}/button_nav_back.gif", alt: t('navigation.back'), title: t('navigation.back_title')), @back_url %>
-          <%= button_tag type: 'button', onclick: 'validateSubmit();', class: 'nav-button' do %>
-            <%= image_tag("/images/#{session[:locale]}/button_nav_save.gif", alt: t('navigation.come_back_later'), title: t('navigation.back_later_title')) %>
-          <% end %>
-          <%= button_tag type: 'button', onclick: "$('#chk').val('<%= @lsd_decision.lsd_checklist_id %>'); validateSubmit();", class: 'nav-button' do %>
-            <%= image_tag("/images/#{session[:locale]}/button_nav_next.gif", alt: t('navigation.next'), title: t('navigation.next_title')) %>
+
+          <%= button_tag(type: 'submit', name: "save_and_next", title: t('navigation.next_title'), style: "background: none; border: none; padding: 0;") do %>
+            <%= image_tag("#{session[:locale]}/button_nav_next.gif", alt: t('navigation.next')) %>
           <% end %>
         <% else %>
-          <%= link_to image_tag("/images/#{session[:locale]}/button_nav_back.gif", alt: t('navigation.back'), title: t('navigation.back_title')), @back_url %>
-          <%= button_tag type: 'button', onclick: 'validateSubmit();', class: 'nav-button' do %>
-            <%= image_tag("/images/#{session[:locale]}/button_nav_save_rr.gif", alt: t('navigation.come_back_later'), title: t('navigation.back_later_title')) %>
+          <%= link_to image_tag("#{session[:locale]}/button_nav_back.gif", alt: t('navigation.back'), title: t('navigation.back_title')), @back_url, style: "background: none; border: none; padding: 0;" %>
+          
+          <%= button_tag(type: 'submit', name: "save_only", title: t('navigation.back_later_title'), style: "background: none; border: none; padding: 0;") do %>
+            <%= image_tag("#{session[:locale]}/button_nav_save_rr.gif", alt: t('navigation.come_back_later')) %>
           <% end %>
         <% end %>
       </div>
-    </div>
+	</div>
+  <div class="note_orangesup_back">
+    <div class="space_5"></div>  
   </div>
+
+	<div class="note_yellow5" >
+		<table border="0" align="center" cellpadding="0" cellspacing="0">
+      <tr>
+        <td>&nbsp;</td>
+        <td width="16" height="32">&nbsp;</td>
+          <td >
+            <table width="347" border="0" cellspacing="0" cellpadding="0">
+              <tr>
+                <div id="helpdialog" class="jqmNotice jqmID3" style="display:none; background-image: url('<%= asset_path("bg_help1.jpg") %>'); margin-top:33px; margin-left:100px;" >
+                  <div class="jqmnTitle" style="display: flex; justify-content: space-between; align-items: center;">
+                    <div style="display: flex; align-items: center;">
+                      <h3 style="margin-right: 10px;">Help</h3>
+                    </div>
+                    <%= image_tag asset_path('close_icon.png'), alt: 'close', id: 'helpCloseBtn', style: 'cursor: pointer;' %>
+                  </div>
+                  <div class="jqmnContent">
+                    <p style="text-align: left;"><%= t('Helpdialog.save_decision') %></p>
+                  </div>
+                </div>
+                <div class="helplink" style="padding-bottom: 6px;">
+                  <%= image_tag "arrow.gif", alt: "..", width: 5, height: 9 %>
+                  <a href="#" class="lnk_helpbox" id="lnk_help"><%= t 'Breadcrumbs.help' %></a>
+                </div>
+             </tr>
+            </table>
+          </td>
+      </tr>
+      <tr>
+        <td></td>
+      </tr>
+      <tr>
+        <td width="350" height="175" align="center" bgcolor="#FFFFFF" style="border-radius: 10px;padding: 5px;"><table width="350" border="0" cellspacing="3" cellpadding="0">
+          <tr>
+            <td height="35" align="center" valign="top"><%=t 'section.Save.txt_do_you_agree' %></td>
+          </tr>
+        </table>
+          <%= image_tag("icon-save-decision1.jpg", width: "290", height: "98") %>
+          <table width="320" border="0" cellspacing="0" cellpadding="0">
+            <tr>
+              <td width="33%" align="center"><%=t 'section.Save.opt_yes' %></td>
+              <td width="33%" align="center"><%=t 'section.Save.opt_no' %></td>
+              <td width="34%" align="center"><%=t 'section.Save.opt_not_sure' %></td>
+            </tr>
+            <tr>
+              <td width="33%" align="center"><input type="radio" name="lsd_decision[d_useragree]" id="lsd_decision_d_useragree_Y" value="1" <%=(@lsd_decision.d_useragree==1) ? "checked":"" %> /></td>
+              <td width="33%" align="center"><input type="radio" name="lsd_decision[d_useragree]" id="lsd_decision_d_useragree_N" value="0" <%=(@lsd_decision.d_useragree==0) ? "checked":"" %> /></td>
+              <td width="34%" align="center"><input type="radio" name="lsd_decision[d_useragree]" id="lsd_decision_d_useragree_NS" value="3" <%=(@lsd_decision.d_useragree==3 ) ? "checked":"" %> /></td>
+            </tr>
+          </table>
+          </td>
+        <td>&nbsp;</td>
+        <td width="350" align="center" bgcolor="#FFFFFF" style="border-radius: 10px;"><table width="350" border="0" cellspacing="3" cellpadding="0">
+          <tr>
+            <td height="35" align="center" valign="top">
+            <%=t 'section.Save.txt_other_simonities_see' %><br />
+            <%=t 'section.Save.txt_data_shared' %></td>
+          </tr>
+        </table>
+          <%= image_tag("icon-save-decision-#{@locale}.jpg", width: "256", height: "98", border: "0", usemap: "#previewmap") %>
+          <table width="320" border="0" cellspacing="0" cellpadding="0">
+            <tr>
+              <td align="center"><%=t 'section.Save.opt_yes' %></td>
+              <td width="50%" align="center"><%=t 'section.Save.opt_no' %></td>
+            </tr>
+            <tr>
+              <td align="center"><input type="radio" name="lsd_decision[d_public]" id="lsd_decision_d_public_Y" value="1" <%=(@lsd_decision.d_public==1) ? "checked":"" %> /></td>
+              <td align="center"><input type="radio" name="lsd_decision[d_public]" id="lsd_decision_d_public_N" value="0" <%=(@lsd_decision.d_public==0) ? "checked":"" %>/></td>
+            </tr>
+          </table></td>
+      </tr>
+      <tr>
+        <td><%= image_tag("space1.jpg", width: "1", height: "9") %></td>
+      </tr>
+      <tr>
+        <td colspan="3" align="center">&nbsp;<br /></td>				
+      </tr>
+      <tr>
+        <td colspan="3" align="right">
+          <div align="left"><%=(@lsd_decision.d_bestoption==-1)?(t 'section.Save.txt_tietext') : "" %></div><br />
+          <input type="button" 
+            name="questionnaire" 
+            class="button_yellow_save" 
+            style="background-image: url('<%= asset_path('button_yellow_save.gif') %>');"
+            value="<%=t 'section.Save.txt_btn_send'%>" 
+            class="lnk_questbox" id="lnk_quest"
+          />
+        </td>
+      </tr>
+    </table>
+    <div class="space"></div>
+	</div>
+</div>
+
+<div id="endcontent_yellow" style="border-bottom-left-radius: 9px; border-bottom-right-radius: 9px;">
+  	<div class="nav_buttons_bottom" style="display: flex; float: right;">
+      <% if @lsd_decision.lsd_checklist_id != 0 && session[:user_decisionNavigation][14].present? && session[:user_decisionNavigation][14] > 0 %>
+        <%= link_to image_tag("#{session[:locale]}/button_nav_back.gif", alt: t('navigation.back'), title: t('navigation.back_title')), show_decisionsummary_lsd_decisions_path, style: "background: none; border: none; padding: 0;" %>
+        
+        <%= button_tag(type: 'submit', name: "save_only", title: t('navigation.back_later_title'), style: "background: none; border: none; padding: 0;") do %>
+          <%= image_tag("#{session[:locale]}/button_nav_save.gif", alt: t('navigation.come_back_later')) %>
+        <% end %>
+
+        <%= button_tag(type: 'submit', name: "save_and_next", title: t('navigation.next_title'), style: "background: none; border: none; padding: 0;") do %>
+          <%= image_tag("#{session[:locale]}/button_nav_next.gif", alt: t('navigation.next')) %>
+        <% end %>
+      <% else %>
+        <%= link_to image_tag("#{session[:locale]}/button_nav_back.gif", alt: t('navigation.back'), title: t('navigation.back_title')), show_decisionsummary_lsd_decisions_path, style: "background: none; border: none; padding: 0;" %>
+        
+        <%= button_tag(type: 'submit', name: "save_only", title: t('navigation.back_later_title'), style: "background: none; border: none; padding: 0;") do %>
+          <%= image_tag("#{session[:locale]}/button_nav_save_rr.gif", alt: t('navigation.come_back_later')) %>
+        <% end %>
+      <% end %>
+    </div>
+
+   </div>
+</div>   
+<% end %>
+  
+<% if @lsd_decision.d_blocked %>
+<div id="sidebar_summary_show_content">
+  <div id="sidebar_summary_show">
+	<div align="left">
+		<%=t 'section.My_Decisions.txt_blocked_decision' %>
+		<%=link_to "#{t 'section.My_Decisions.lnk_copyfromsummary'}", lsd_decisions_path+"/show/decisiongoto?cb="+@lsd_decision.d_seccioncomeback.to_s+"&d="+@lsd_decision.id.to_s+"&n="+@lsd_decision.d_name.to_s+"&bd="+@lsd_decision.d_blocked.to_s+"&bo="+@lsd_decision.d_bestoption.to_s+"&fflag="+@lsd_decision.d_factorflag.to_s+"&c=1" %> 
+	</div>
+ </div>
+</div>	
 <% end %>
  
 <div id="previewframe" class="jqmPreview" style="display: none">
@@ -89,133 +179,172 @@ var simonbubble = [
 	<area shape="rect" coords="31,39,91,67" href="#" onclick="$('#previewframe').jqmShow();return false;" alt="Preview" />
 </map>
 
-<div id="questdialog" class="jqmNotice" style="display: none;">
-  <div class="jqmnTitle jqDrag">
-    <h3><%= t('section.Save.txt_btn_send') %></h3>
+<div id="questdialog" class="jqmNotice" style="display:none">
+    <div class="jqmnTitle jqDrag"><h3><%=t 'section.Save.txt_btn_send'%></h3></div>
+    <div class="jqmnContent">
+      <p>
+        <%= form_with url: "/lsd_emailer/sendquestionnaire/new", method: :post, id: "new_lsd_emailer_your_thoughts", class: "new_lsd_emailer_your_thoughts" do %>
+          <input type="hidden" id="fk_fld" />   	
+          <table width="200" border="0" align="center" cellpadding="2" cellspacing="0">
+            <tr>
+              <td valign="middle">
+                <%=t 'section.Save.txt_poll_q1'%><br />
+                <textarea name="quest_p1" id="quest_p1" class="emailmsg lsd_decisioncomments" style="width: 211px;height: 80px; font-family:Arial, Helvetica, sans-serif; font-size: 11px;" rows="3"></textarea>
+              </td>
+            </tr>		        
+            <tr>
+              <td>
+                <input id="btn_sendquestionaire" type="button" name="button2"
+                style="background-color:#499cb8; border-radius:12px; border: 1px solid #ffffff;"  
+                class="btn_sendquestionaire button_send_green" 
+                value="<%=t 'navigation.btn_send'%>"  onclick="sendQuest()"/>
+              </td>
+            </tr>				
+          </table>
+        <% end %>
+        <br />
+      </p>
+    </div>
+    <%= image_tag(asset_path('close_icon.png'), alt: 'close', class: 'jqmClose', id:'jqmClose') %>
   </div>
-  <div class="jqmnContent">
-    <p>
-      <%= form_with url: "", id: "new_lsd_emailer_your_thoughts", html: { class: "new_lsd_emailer_your_thoughts" }, method: :post do %>
-        <%= hidden_field_tag :fk_fld, nil, id: "fk_fld" %>
-        <table width="200" border="0" align="center" cellpadding="2" cellspacing="0">
-          <tr>
-            <td valign="middle">
-              <%= t('section.Save.txt_poll_q1') %><br />
-              <%= text_area_tag :quest_p1, nil, id: "quest_p1", class: "quest_p1", style: "width: 205px; height: 80px; font-family: Arial; font-size: 11px;", rows: 3 %>
-            </td>
-          </tr>
-          <tr>
-            <td>
-              <%= button_tag t('navigation.btn_send'), id: "btn_sendquestionaire", name: "button2", class: "btn_sendquestionaire button_send_green", onclick: "sendQuest()" %>
-            </td>
-          </tr>
-        </table>
-      <% end %>
-    </p>
-  </div>
-  <%= image_tag "close_icon.png", alt: "close", class: "jqmClose" %>
-</div>
 
 <div class="errorExplanation" id="errorExplanation"><h2><%=t 'section.Save.txt_btn_send'%></h2><p><%=t 'section.My_Decisions.txt_recommendsimon_send_email_alert'%></p></div>
 
+
 <script type="text/javascript">
-	$('#errorExplanation').append($("<div style='text-align: center'><input type='button' value='OK' class='jqmClose' /></div>"));
-	$(document).ready(function() {
-		$('#simon_tooltip').show();
-		$('.whitetextbg').corners();
-		$('#endcontent_yellow').corners("bottom 9px");
-		$('#helpdialog').find('p').html("<%=t 'Helpdialog.save_decision' %>");
+  // Error handling element
+  var errorExplanation = document.getElementById('errorExplanation');
+  errorExplanation.innerHTML += "<div style='text-align: center'><input type='button' value='OK' class='jqmClose' onclick='this.parentNode.parentNode.style.display=\"none\"' /></div>";
 
-		var loadInIframeModal = function(hash) {
-			var $trigger = $(hash.t);
-			var $modal = $(hash.w);
-			//var myUrl = '<%=lsd_decisions_path%>/show/<%= session[:user_decision]%>?preview=1';
-                        var myUrl = '/decision-making/<%= (@lsd_decision.lsd_checklist_id.to_i == 0 ? (@lsd_decision.d_language.to_s=="en-US" ? "help-me-decide" : "ayudame-a-decidir") : "#{@lsd_decision.d_name.to_s.strip.gsub(/COPY-/, "").gsub(/\s/, "-").gsub(/[^\w-]/, '').downcase}") %>/<%= session[:user_decision]%>?preview=1';
-			var myTitle= 'Title';
-			var $modalContent = $("iframe", $modal);
-			$('#previewframe').css('height', '90%');
-			$modalContent.html('').attr('src', myUrl);
-			$modal.fadeIn();
-		}
-		$('#previewframe').jqm({ 
-			overlay: 50,
-			modal: true,
-			target: '#jqmContent',
-			onShow: loadInIframeModal,
-			onHide: function(h) {
-				h.w.fadeOut("slow",function() { if(h.o) h.o.remove(); }); 
-			} 
-		});
+  // Form validation and submission
+  function validate_submit() {
+    var userAgreeChecked = document.querySelector('input[name="lsd_decision[d_useragree]"]:checked');
+    var publicChecked = document.querySelector('input[name="lsd_decision[d_public]"]:checked');
+    var form = document.querySelector('#edit_lsd_decision_<%=@decisionId%>');
+    
+    if (!userAgreeChecked) {
+      alert("<%=t 'Alerts.txt_decision_agree'%>");
+      return false;
+    }
+    
+    if (!publicChecked) {
+      alert("<%=t 'Alerts.txt_decision_share'%>");
+      return false;
+    }
+    
+    if (form) {
+      form.submit();
+    }
+  }
 
-		<% if @lsd_decision.d_blocked %>
-			$('#simon_tooltip').hide();
-			$('#menu_left').hide();
-			$('#sidebar_summary_show').corners("9px");
-		<% end %>
-		
-		var quesclosed = true;
-		$('#questdialog').jqDrag('.jqDrag').jqm({ 
-			overlay: 0,
-			onShow: function(h) {
-				/* callback executed when a trigger click. Show notice */
-					hbpos = $('#lnk_quest').offset();
-					$('#questdialog').css({left: parseInt(hbpos.left)-250 +'px', top: parseInt(hbpos.top)-58 +'px', width: '250px' });
-					h.w.slideDown();
-					quesclosed = !quesclosed;
-			},
-			onHide: function(h) {
-				/* callback executed on window hide. Hide notice, overlay. */
-				h.w.slideUp("slow",function() { if(h.o) h.o.remove(); }); 
-				quesclosed = !quesclosed;
-			} 
-		});
-		$('#lnk_quest').click(function() {
-			if(quesclosed) {
-				$('#questdialog').jqmShow();
-			} else {
-				$('#questdialog').jqmHide();
-			}
-			return false;
-		});
-		
-	});
-	function validate_submit(){
-		if($(':radio[name="lsd_decision[d_useragree]"]:checked').length != 0)
-			if($(':radio[name="lsd_decision[d_public]"]:checked').length != 0)
-				$('#edit_lsd_decision_<%=@decisionId%>').trigger('submit');
-			else
-				alert("<%=t 'Alerts.txt_decision_share'%>");
-		else
-			alert("<%=t 'Alerts.txt_decision_agree'%>");
-			
-	}	
-	
-	//send questionnaire email
-	function sendQuest(){
-		$('#btn_sendquestionaire').attr('disabled',true);
-		$('#new_lsd_emailer_your_thoughts textarea').html($.trim($('#new_lsd_emailer_your_thoughts textarea').html()));
-		if ($('#quest_p1').val() == "") {
-			alert("<%=t 'Alerts.txt_contactus_message' %>");
-			$('#btn_sendquestionaire').removeAttr('disabled');
-			return false;
-		}
-		else {
-			$.get("<%='/lsd_emailer/sendquestionnaire/new'%>", { 
-				 authenticity_token: $("input[name='authenticity_token']").val(),
-				 q1: $('#quest_p1').val(), q2: $('#p2').val()
-			 },
-			 function (data){
-				 if(data=="1"){
-					 $('#errorExplanation p').eq(0).html("<%=t 'section.Save.txt_msg_email_ok'%>");
-					 $('#questdialog').jqmHide();
-				 }	
-				 else{
-					 $('#errorExplanation p').eq(0).html("<%=t 'section.Save.txt_msg_email_ok'%>...");
-				 }
-				 $('#errorExplanation').jqmShow();
-				 $('#btn_sendquestionaire').removeAttr('disabled');
-			 } //end function			 
-		 ); //end get		 
-	  }//end else
-	}	
+  // Questionnaire email sending
+  function sendQuest() {
+    var btn = document.getElementById('btn_sendquestionaire');
+    var textarea = document.getElementById('quest_p1');
+    var errorElement = document.getElementById('errorExplanation');
+    
+    btn.disabled = true;
+    
+    if (!textarea.value.trim()) {
+      alert("<%=t 'Alerts.txt_contactus_message' %>");
+      btn.disabled = false;
+      return false;
+    }
+    
+    var xhr = new XMLHttpRequest();
+    xhr.open('GET', "<%='/lsd_emailer/sendquestionnaire/new'%>" + 
+      "?authenticity_token=" + encodeURIComponent(document.querySelector("input[name='authenticity_token']").value) +
+      "&q1=" + encodeURIComponent(textarea.value) +
+      "&q2=" + encodeURIComponent(document.getElementById('p2') ? document.getElementById('p2').value : ""), true);
+    
+    xhr.onload = function() {
+      if (xhr.status === 200) {
+        if (xhr.responseText === "1") {
+          errorElement.querySelector('p').innerHTML = "<%=t 'section.Save.txt_msg_email_ok'%>";
+          document.getElementById('questdialog').style.display = 'none';
+        } else {
+          errorElement.querySelector('p').innerHTML = "<%=t 'section.Save.txt_msg_email_ok'%>...";
+        }
+        errorElement.style.display = 'block';
+      }
+      btn.disabled = false;
+    };
+    
+    xhr.send();
+  }
+
+  // Initialize modal functionality
+  function initModals() {
+    // Preview frame modal
+    var previewFrame = document.getElementById('previewframe');
+    var previewLinks = document.querySelectorAll('[onclick*="previewframe"]');
+    
+    previewLinks.forEach(function(link) {
+      link.onclick = function(e) {
+        e.preventDefault();
+        var myUrl = '/decision-making/<%= (@lsd_decision.lsd_checklist_id.to_i == 0 ? (@lsd_decision.d_language.to_s=="en-US" ? "help-me-decide" : "ayudame-a-decidir") : "#{@lsd_decision.d_name.to_s.strip.gsub(/COPY-/, "").gsub(/\s/, "-").gsub(/[^\w-]/, '').downcase}") %>/<%= session[:user_decision]%>?preview=1';
+        previewFrame.querySelector('iframe').src = myUrl;
+        previewFrame.style.display = 'block';
+      };
+    });
+    
+    // Close buttons
+    var closeButtons = document.querySelectorAll('.jqmClose');
+    closeButtons.forEach(function(button) {
+      button.onclick = function(e) {
+        e.preventDefault();
+        var modal = this.closest('[class*="jqm"]');
+        if (modal) modal.style.display = 'none';
+      };
+    });
+    
+    // Questionnaire dialog
+    var questDialog = document.getElementById('questdialog');
+    var lnkQuest = document.getElementById('lnk_quest');
+    var quesclosed = true;
+    
+    if (lnkQuest) {
+      lnkQuest.onclick = function(e) {
+        e.preventDefault();
+        if (quesclosed) {
+          var rect = this.getBoundingClientRect();
+          questDialog.style.left = (rect.left - 250) + 'px';
+          questDialog.style.top = (rect.top - 58) + 'px';
+          questDialog.style.width = '250px';
+          questDialog.style.display = 'block';
+        } else {
+          questDialog.style.display = 'none';
+        }
+        quesclosed = !quesclosed;
+      };
+    }
+  }
+
+  // Initialize when DOM is loaded
+  document.addEventListener('DOMContentLoaded', function() {
+    initModals();
+    
+    <% if @lsd_decision.d_blocked %>
+      document.getElementById('simon_tooltip').style.display = 'none';
+      document.getElementById('menu_left').style.display = 'none';
+    <% end %>
+    
+    // Update all onclick handlers to use vanilla JS
+    var saveButtons = document.querySelectorAll('[onclick="validate_submit();return false;"]');
+    saveButtons.forEach(function(button) {
+      button.onclick = function(e) {
+        e.preventDefault();
+        validate_submit();
+      };
+    });
+    
+    var nextButtons = document.querySelectorAll('[onclick*="$(\'#chk\').val"]');
+    nextButtons.forEach(function(button) {
+      button.onclick = function(e) {
+        e.preventDefault();
+        document.getElementById('chk').value = '<%=@lsd_decision.lsd_checklist_id%>';
+        validate_submit();
+      };
+    });
+  });
 </script>

@@ -1,111 +1,142 @@
-<script type="text/javascript">
-  var activity = <%= @all_what.size + 1 %>;
+<script>
+  // Initialize the activity counter
+  document.addEventListener('DOMContentLoaded', function() {
+    window.activity = <%= @all_what.size + 1 %>;
+  });
 </script>
 
-<div id="content_yellow">
-  <div id="upcontent_orange">
-    <div class="nav_title"><%= t 'section.Action_Plan.title_actionplan' %></div>
-    <div class="nav_buttons">
-      <%= link_to image_tag("/images/#{session[:locale]}/button_nav_back.gif", alt: t('navigation.back'), title: t('navigation.back_title')), lsd_decisions_path %>
-      <%= link_to(image_tag("/images/#{session[:locale]}/button_nav_save_rr.gif", alt: t('navigation.come_back_later'), title: t('navigation.back_later_title')), '#', onclick: "$('#comeback').val(0);$('#edit_lsd_decisionactionplan_#{@lsd_decisionactionplans.id}').trigger('submit'); return false;") %>
-    </div>
-  </div>
+<%= form_with(model: @lsd_decisionactionplan, id: "action-plan-form", local: true, method: :put) do |f| %>
+    <%= hidden_field_tag :comeback, "0" %>
 
-  <div class="note_orangesup_back">
-    <div class="space"></div>
-    <div class="note_orangesup">
-      <%= t 'section.Action_Plan.txt_instructions' %><br />
-      <div class="helplink">
-        <img src="/images/arrow.gif" alt=".." width="5" height="9" />
-        <%= link_to t('Breadcrumbs.help'), '#', class: 'lnk_helpbox', id: 'lnk_help' %>
+  <div id="content_yellow">
+    <div id="upcontent_orange" style="background-image: url('<%= asset_path("top-orange.jpg") %>')">
+      <div class="nav_title"><%= t 'section.Action_Plan.title_actionplan' %></div>
+      <div class="nav_buttons">
+        <%= link_to image_tag("#{session[:locale]}/button_nav_back.gif", alt: t('navigation.back'), title: t('navigation.back_title')), lsd_decisions_path %>
+        <a href="#" onclick="event.preventDefault(); document.getElementById('action-plan-form').submit();">
+          <%= image_tag("#{session[:locale]}/button_nav_save_rr.gif", alt: t('navigation.come_back_later'), title: t('navigation.back_later_title')) %>
+        </a>
       </div>
     </div>
-    <div id="endcontent_orange">
-      <img src="/images/down-orange.jpg" alt=".." />
+
+    <div class="note_orangesup_back">
+      <div class="space"></div>
+      <div class="note_orangesup" style="border-radius:10px;">
+        <%= t 'section.Action_Plan.txt_instructions' %><br />
+        <div id="helpdialog" class="jqmNotice jqmID3" style="display:none; background-image: url('<%= asset_path("bg_help1.jpg") %>'); margin-top:30px; margin-left:448px;" >
+            <div class="jqmnTitle" style="display: flex; justify-content: space-between; align-items: center;">
+              <div style="display: flex; align-items: center;">
+                <h3 style="margin-right: 10px;">Help</h3>
+              </div>
+              <%= image_tag asset_path('close_icon.png'), alt: 'close', id: 'helpCloseBtn', style: 'cursor: pointer;' %>
+            </div>
+            <div class="jqmnContent">
+              <p><%= t('Helpdialog.action_plan') %></p>
+            </div>
+          </div>
+          <div class="helplink" style="padding-bottom: 6px;">
+            <%= image_tag "arrow.gif", alt: "..", width: 5, height: 9 %>
+          <a href="#" class="lnk_helpbox" id="lnk_help"><%= t 'Breadcrumbs.help' %></a>
+        </div>
+      </div>
+      
     </div>
-  </div>
 
-  <div class="note_yellow_title3">
-    <table width="732" border="0" cellspacing="2" cellpadding="0" align="left">
-      <tr>
-        <td>&nbsp;</td>
-        <td width="75" align="center"><input type="button" id="lnk_tip" class="button_print" value="<%= t('navigation.btn_email') %>" /></td>
-        <td width="75"><input type="button" class="button_print" value="<%= t('navigation.btn_print') %>" onclick="window.print();" /></td>
-      </tr>
-    </table>
-  </div>
+    <div class="note_yellow_title3">
+      <table width="732" border="0" cellspacing="2" cellpadding="0" align="left">
+        <tr>
+          <td>&nbsp;</td>
+          
+          <td width="75" align="center">
+            <input type="button" id="lnk_tip" class="button_print" 
+              value="<%= t('navigation.btn_email') %>" 
+              style="background-image: url('<%= asset_path('button-print.gif') %>'); background-size: cover; border: none; width: 63px; height: 21px; cursor: pointer;"  />
+          </td>
+          <td width="75">
+            <input type="button" class="button_print" 
+              value="<%= t('navigation.btn_print') %>" 
+              onclick="window.print();" 
+              style="background-image: url('<%= asset_path('button-print.gif') %>'); background-size: cover; border: none; width: 63px; height: 21px; cursor: pointer;" />
+          </td>
 
-  <%= form_for(@lsd_decisionactionplans) do |f| %>
-    <%= hidden_field_tag :comeback, "0" %>
-    <div class="note_yellow">
+        </tr>
+      </table>
+    </div>
+     
+    <div class="note_yellow" style="border-radius:10px;">
       <strong><%= t 'section.Action_Plan.txt_date_time' %>: </strong><%= @decisionCreateDate %><br />
-      <strong><%= t 'section.Action_Plan.txt_decision_name' %>: </strong><%= @lsd_decisionInfo.d_name %><br />
-      <strong><%= t 'section.Action_Plan.txt_decision_objective' %>: </strong><%= @lsd_decisionInfo.d_objective %><br />
+      <strong><%= t 'section.Action_Plan.txt_decision_name' %>: </strong><%= @lsd_decision_info.d_name %><br />
+      <strong><%= t 'section.Action_Plan.txt_decision_objective' %>: </strong><%= @lsd_decision_info.d_objective %><br />
       <strong><%= t 'section.Action_Plan.txt_best_alternative' %>: </strong><%= @bestalternative %>
     </div>
-    <div class="note_inf_green"><img src="/images/down-yellow.jpg" alt=".." width="720" height="10" /></div>
     <div class="space"></div>
 
     <div class="note_yellow_title3">
-      <table class="dp_input_varios" width="720" cellpadding="0" cellspacing="0">
+      <table class="dp_input_varios" width="720" border="0" cellpadding="0" cellspacing="0">
         <tr class="no-padding">
-          <td width="255"><img src="/images/top-yellow7.jpg" width="270" height="9" /></td>
+          <td width="255"><%= image_tag("top-yellow7.jpg", width: "270", height: "9") %></td>
           <td width="12" class="dpiv_separator"></td>
-          <td width="170"><img src="/images/top-yellow7-a.jpg" width="170" height="9" /></td>
+          <td width="170"><%= image_tag("top-yellow7-a.jpg", width: "170", height: "9") %></td>
           <td width="12" class="dpiv_separator"></td>
-          <td><img src="/images/top-yellow7-b.jpg" width="125" height="9" /></td>
+          <td><%= image_tag("top-yellow7-b.jpg", width: "125", height: "9") %></td>
           <td width="12" class="dpiv_separator"></td>
-          <td width="134"><img src="/images/top-yellow7-b.jpg" width="134" height="9" /></td>
+          <td width="134"><%= image_tag("top-yellow7-b.jpg", width: "134", height: "9") %></td>
         </tr>
         <tr>
-          <td><strong><%= t 'section.Action_Plan.txt_what_next' %></strong></td>
+          <td><strong><%=t 'section.Action_Plan.txt_what_next' %></strong></td>
           <td class="dpiv_separator"></td>
-          <td><strong><%= t 'section.Action_Plan.txt_who_responsible' %></strong></td>
+          <td><strong><%=t 'section.Action_Plan.txt_who_responsible' %></strong></td>
           <td class="dpiv_separator"></td>
-          <td><strong><%= t 'section.Action_Plan.txt_when' %></strong></td>
+          <td><strong><%=t 'section.Action_Plan.txt_when' %></strong></td>
           <td class="dpiv_separator"></td>
-          <td><strong><%= t 'section.Action_Plan.txt_status' %></strong></td>
+          <td><strong><%=t 'section.Action_Plan.txt_status' %></strong></td>
         </tr>
-
-        <% @all_what.each_with_index do |what, i| %>
-          <% temp = @all_status["w_#{i}"] %>
+        <% for i in 0 .. @all_what.size-1 do
+          temp = @all_status["w_#{i}"]
+        %>
           <tr>
-            <td><strong><%= i + 1 %>.</strong>&nbsp;<%= text_field_tag "what#{i + 1}", what, size: 26, maxlength: 35 %></td>
+            <td><strong><%=i+1%>.</strong>&nbsp;<input type="text" name="what<%=i+1%>" size="26" maxlength="35" value="<%=@all_what["w_#{i}"]%>" /></td>
             <td class="dpiv_separator"></td>
-            <td><%= text_field_tag "who#{i + 1}", @all_who["w_#{i}"], size: 15 %></td>
+            <td><input type="text" name="who<%=i+1%>" size="15" value="<%=@all_who["w_#{i}"]%>" /></td>
             <td class="dpiv_separator"></td>
-            <td><%= text_field_tag "when#{i + 1}", @all_when["w_#{i}"], size: 10 %></td>
+            <td><input type="text" name="when<%=i+1%>" size="10" value="<%=@all_when["w_#{i}"]%>" /></td>
             <td class="dpiv_separator"></td>
-            <td><%= select_tag "status#{i + 1}", options_for_select([["#{t 'section.Action_Plan.opt_status_not_started'}", "opt_status_not_started"], ["#{t 'section.Action_Plan.opt_status_in_progress'}", "opt_status_in_progress"], ["#{t 'section.Action_Plan.opt_status_completed'}", "opt_status_completed"]], selected: temp) %></td>
+            <td><%= select_tag "status#{i+1}", options_for_select([["#{t 'section.Action_Plan.opt_status_not_started'}", "opt_status_not_started"],
+                ["#{t 'section.Action_Plan.opt_status_in_progress'}", "opt_status_in_progress"],
+                ["#{t 'section.Action_Plan.opt_status_completed'}", "opt_status_completed"]],
+                ["#{temp}"]) %></td>
           </tr>
         <% end %>
-
-        <% ( @all_what.size .. 9 ).each do |i| %>
-          <tr class="activity_<%= i + 1 %>" style="display: none">
-            <td><strong><%= i + 1 %>.</strong>&nbsp;<%= text_field_tag "what#{i + 1}", '', size: 26, maxlength: 35 %></td>
+        <% for i in @all_what.size .. 9 do %>
+          <tr class="activity_<%=i+1%>" style="display: none">
+            <td><strong><%=i+1%>.</strong>&nbsp;<input type="text" name="what<%=i+1%>" size="26" maxlength="35" value="" /></td>
             <td class="dpiv_separator"></td>
-            <td><%= text_field_tag "who#{i + 1}", '', size: 15 %></td>
+            <td><input type="text" name="who<%=i+1%>" size="15" value="" /></td>
             <td class="dpiv_separator"></td>
-            <td><%= text_field_tag "when#{i + 1}", '', size: 10 %></td>
+            <td><input type="text" name="when<%=i+1%>" size="10" value="" /></td>
             <td class="dpiv_separator"></td>
-            <td><%= select_tag "status#{i + 1}", options_for_select([["#{t 'section.Action_Plan.opt_status_not_started'}", "opt_status_not_started"], ["#{t 'section.Action_Plan.opt_status_in_progress'}", "opt_status_in_progress"], ["#{t 'section.Action_Plan.opt_status_completed'}", "opt_status_completed"]], selected: 'opt_status_not_started') %></td>
+            <td><%= select_tag "status#{i+1}", options_for_select([["#{t 'section.Action_Plan.opt_status_not_started'}", "opt_status_not_started"],
+              ["#{t 'section.Action_Plan.opt_status_in_progress'}", "opt_status_in_progress"],
+              ["#{t 'section.Action_Plan.opt_status_completed'}", "opt_status_completed"]],
+              ["opt_status_not_started"]) %>
+            </td>
           </tr>
         <% end %>
-
         <tr class="no-padding">
-          <td><img src="/images/down-yellow7.jpg" width="270" height="9" /></td>
+          <td><%= image_tag("down-yellow7.jpg", width: "270", height: "9") %></td>
           <td class="dpiv_separator"></td>
-          <td><img src="/images/down-yellow7-a.jpg" width="170" height="9" /></td>
+          <td><%= image_tag("down-yellow7-a.jpg", width: "170", height: "9") %></td>
           <td class="dpiv_separator"></td>
-          <td><img src="/images/down-yellow7-b.jpg" width="125" height="9" /></td>
+          <td><%= image_tag("down-yellow7-b.jpg", width: "125", height: "9") %></td>
           <td class="dpiv_separator"></td>
-          <td><img src="/images/down-yellow7-b.jpg" width="134" height="9" /></td>
+          <td><%= image_tag("down-yellow7-b.jpg", width: "134", height: "9") %></td>
         </tr>
-        
         <tr>
           <td colspan="7" class="dpiv_separator" style="text-align: right;">
             <br />
-            <%= button_tag t('section.Action_Plan.btn_add_more'), class: 'button_yellow2_bg_yellow', onclick: "$('.activity_' + activity).show(); activity++; if(activity == 11) { $(this).hide(); }" %>
+            <input type="button" id="btn_addmore" name="button" class="button_yellow2_bg_yellow" 
+            value="<%=t 'section.Action_Plan.btn_add_more' %>"
+            style="background-image: url('<%= asset_path('button-yellow2_bg_yellow.gif') %>'); background-size: cover; border: none; width: 76px; height: 21px; cursor: pointer;"  />
           </td>
         </tr>
       </table>
@@ -113,13 +144,14 @@
     <div class="space"></div>
   </div>
 
-  <div id="endcontent_yellow">
+  <div id="endcontent_yellow" style="border-bottom-left-radius: 9px;border-bottom-right-radius: 9px;">
     <div class="nav_buttons_bottom">
-      <%= link_to image_tag("/images/#{session[:locale]}/button_nav_back.gif", alt: t('navigation.back'), title: t('navigation.back_title')), lsd_decisions_path %>
-      <%= link_to(image_tag("/images/#{session[:locale]}/button_nav_save_rr.gif", alt: t('navigation.come_back_later'), title: t('navigation.back_later_title')), '#', onclick: "$('#comeback').val(0);$('#edit_lsd_decisionactionplan_#{@lsd_decisionactionplans.id}').trigger('submit'); return false;") %>
+      <%= link_to image_tag("#{session[:locale]}/button_nav_back.gif", alt: t('navigation.back'), title: t('navigation.back_title')), lsd_decisions_path %>
+        <a href="#" onclick="event.preventDefault(); document.getElementById('action-plan-form').submit();">
+          <%= image_tag("#{session[:locale]}/button_nav_save_rr.gif", alt: t('navigation.come_back_later'), title: t('navigation.back_later_title')) %>
+        </a>
     </div>
   </div>
-
 <% end %>
 
 <% if @sendEmailOk == 1 %>
@@ -135,35 +167,165 @@
   </script>
 <% end %>
 
-<script type="text/javascript">
-  $(document).ready(function() {
-    $('.background154, .background600, .whitetextbg').corners();
-    $('#endcontent_yellow').corners("bottom 9px");
-
-    // Action Plan Email
-    var emailclosed = true;
-    $('#emaildialog').jqDrag('.jqDrag').jqm({
-      overlay: 0,
-      onShow: function(t) {
-        tbpos = $('#lnk_tip').offset();
-        thpos = $('#lnk_help').offset();
-        $('#emaildialog').css({ left: parseInt(thpos.left) - 470 + 'px', top: parseInt(tbpos.top) - parseInt($('#emaildialog').height()) + 300 + 'px', width: '250px' });
-        t.w.fadeIn('slow');
-        emailclosed = !emailclosed;
-      },
-      onHide: function(t) {
-        t.w.fadeOut("slow", function() { if(t.o) t.o.remove(); });
-        emailclosed = !emailclosed;
-      }
-    });
-
-    $('#lnk_tip').click(function() {
-      if(emailclosed) {
-        $('#emaildialog').jqmShow();
+<script>
+  document.addEventListener('DOMContentLoaded', function() {
+    // Initialize counter based on existing items
+    let activity = <%= @all_what.size + 1 %>;
+    const maxActivities = 10;
+    
+    document.getElementById('btn_addmore')?.addEventListener('click', function() {
+      const nextRow = document.querySelector(`.activity_${activity}`);
+      
+      if (nextRow) {
+        nextRow.style.display = 'table-row';
+        activity++;
+        
+        // Hide button if we've reached max activities
+        if (activity > maxActivities) {
+          this.style.display = 'none';
+        }
       } else {
-        $('#emaildialog').jqmHide();
+        console.error('Could not find next activity row');
       }
-      return false;
     });
   });
+</script>
+
+<script type="text/javascript">
+ document.addEventListener('DOMContentLoaded', function() {
+  // Initialize email dialog state
+  let emailclosed = true;
+  const emailDialog = document.getElementById('emaildialog');
+  const dragHandle = emailDialog?.querySelector('.jqDrag');
+  const tipLink = document.getElementById('lnk_tip');
+  const closeButton = emailDialog?.querySelector('.jqmClose');
+  
+  // Initialize dialog if elements exist
+  if (emailDialog && dragHandle && tipLink && closeButton) {
+    // Make dialog draggable
+    makeDraggable(emailDialog, dragHandle);
+    
+    // Position and show/hide dialog
+    tipLink.addEventListener('click', function(e) {
+      e.preventDefault();
+      toggleEmailDialog();
+    });
+    
+    // Close button
+    closeButton.addEventListener('click', function(e) {
+      e.preventDefault();
+      hideEmailDialog();
+    });
+    
+    // Close when clicking outside
+    document.addEventListener('click', function(e) {
+      if (!emailclosed && !emailDialog.contains(e.target) && e.target !== tipLink) {
+        hideEmailDialog();
+      }
+    });
+  }
+
+  function toggleEmailDialog() {
+    if (emailclosed) {
+      showEmailDialog();
+    } else {
+      hideEmailDialog();
+    }
+  }
+
+  function showEmailDialog() {
+    // Position dialog near the tip link
+    const tipPos = getOffset(tipLink);
+    emailDialog.style.left = `${tipPos.left - emailDialog.offsetWidth + 30}px`;
+    emailDialog.style.top = `${tipPos.top + tipLink.offsetHeight + 10}px`;
+    
+    fadeIn(emailDialog, 300);
+    emailclosed = false;
+  }
+
+  function hideEmailDialog() {
+    fadeOut(emailDialog, 300);
+    emailclosed = true;
+  }
+
+  // Helper functions
+  function getOffset(element) {
+    const rect = element.getBoundingClientRect();
+    return {
+      left: rect.left + window.scrollX,
+      top: rect.top + window.scrollY
+    };
+  }
+
+  function fadeIn(element, duration) {
+    element.style.display = 'block';
+    element.style.opacity = '0';
+    
+    let start = null;
+    function step(timestamp) {
+      if (!start) start = timestamp;
+      const progress = timestamp - start;
+      const opacity = Math.min(progress / duration, 1);
+      element.style.opacity = opacity.toString();
+      
+      if (progress < duration) {
+        window.requestAnimationFrame(step);
+      }
+    }
+    
+    window.requestAnimationFrame(step);
+  }
+
+  function fadeOut(element, duration) {
+    element.style.opacity = '1';
+    
+    let start = null;
+    function step(timestamp) {
+      if (!start) start = timestamp;
+      const progress = timestamp - start;
+      const opacity = Math.max(1 - progress / duration, 0);
+      element.style.opacity = opacity.toString();
+      
+      if (progress < duration) {
+        window.requestAnimationFrame(step);
+      } else {
+        element.style.display = 'none';
+      }
+    }
+    
+    window.requestAnimationFrame(step);
+  }
+
+  function makeDraggable(element, handle) {
+    let pos1 = 0, pos2 = 0, pos3 = 0, pos4 = 0;
+    
+    handle.onmousedown = dragMouseDown;
+    
+    function dragMouseDown(e) {
+      e = e || window.event;
+      e.preventDefault();
+      pos3 = e.clientX;
+      pos4 = e.clientY;
+      document.onmouseup = closeDragElement;
+      document.onmousemove = elementDrag;
+    }
+    
+    function elementDrag(e) {
+      e = e || window.event;
+      e.preventDefault();
+      pos1 = pos3 - e.clientX;
+      pos2 = pos4 - e.clientY;
+      pos3 = e.clientX;
+      pos4 = e.clientY;
+      
+      element.style.top = (element.offsetTop - pos2) + "px";
+      element.style.left = (element.offsetLeft - pos1) + "px";
+    }
+    
+    function closeDragElement() {
+      document.onmouseup = null;
+      document.onmousemove = null;
+    }
+  }
+});
 </script>

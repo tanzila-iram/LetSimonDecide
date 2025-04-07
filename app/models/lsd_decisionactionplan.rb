@@ -1,6 +1,6 @@
 class LsdDecisionactionplan < ApplicationRecord
   # Associations
-  belongs_to :lsd_decision
+  belongs_to :lsd_decision, class_name: 'LsdDecision', foreign_key: 'lsd_decisions_id'
 
   # Validations
   validates :lsd_decisions_id, presence: true
@@ -24,14 +24,19 @@ class LsdDecisionactionplan < ApplicationRecord
       who_arr["w_0"] = params.dig(:lsd_decisionactionplan, :ap_who)
       status_arr["w_0"] = params.dig(:lsd_decisionactionplan, :ap_status)
     end
-
+  
     (2..10).each do |i|
-      if params[:"what#{i}"]&.strip&.present? && params[:"who#{i}"]&.strip&.present? && params[:"when#{i}"]&.strip&.present?
-        what_arr["w_#{i - 1}"] = params[:"what#{i}"]
-        who_arr["w_#{i - 1}"] = params[:"who#{i}"]
-        when_arr["w_#{i - 1}"] = params[:"when#{i}"]
-        status_arr["w_#{i - 1}"] = params[:"status#{i}"]
-      end
+      next unless params[:"what#{i}"]&.strip&.present? &&
+                  params[:"who#{i}"]&.strip&.present? &&
+                  params[:"when#{i}"]&.strip&.present?
+  
+      key = "w_#{i - 1}"  # Correctly format key as a string
+  
+      what_arr[key] = params[:"what#{i}"]
+      who_arr[key] = params[:"who#{i}"]
+      when_arr[key] = params[:"when#{i}"]
+      status_arr[key] = params[:"status#{i}"]
     end
   end
+  
 end

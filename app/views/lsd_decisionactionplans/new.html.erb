@@ -2,30 +2,40 @@
   var activity = 1;
 </script>
 
-<%= form_with(model: @lsd_decisionactionplans, local: true) do |f| %>
+<%= form_with(model: @lsd_decisionactionplan, id: "action-plan-form", local: true, data: { turbo: false }) do |f| %>
   <%= hidden_field_tag :comeback, "0" %>
 
   <div id="content_yellow">
-    <div id="upcontent_orange">
+    <div id="upcontent_orange" style="background-image: url('<%= asset_path("top-orange.jpg") %>')">
       <div class="nav_title"><%= t('section.Action_Plan.title_actionplan') %></div>
       <div class="nav_buttons">
-        <%= link_to image_tag("/images/#{session[:locale]}/button_nav_back.gif", alt: t('navigation.back'), title: t('navigation.back_title')), lsd_decisions_path %>
-        <a href="#" onclick="$('#comeback').val(0); $('#new_lsd_decisionactionplan').trigger('submit'); return false;">
-          <img src="/images/<%= session[:locale] %>/button_nav_save_rr.gif" alt="<%= t('navigation.come_back_later') %>" title="<%= t('navigation.back_later_title') %>" />
+        <%= link_to image_tag("button_nav_back.gif", alt: t('navigation.back'), title: t('navigation.back_title')), lsd_decisions_path %>
+        <a href="#" onclick="document.getElementById('action-plan-form').reportValidity(); if (document.getElementById('action-plan-form').checkValidity()) { document.getElementById('action-plan-form').submit(); } return false;">
+          <%= image_tag("#{session[:locale]}/button_nav_save_rr.gif", alt: t('navigation.come_back_later'), title: t('navigation.back_later_title')) %>
         </a>
       </div>
     </div>
 
     <div class="note_orangesup_back">
       <div class="space"></div>
-      <div class="note_orangesup">
+      <div class="note_orangesup" style="border-radius:10px;">
         <%= t('section.Action_Plan.txt_instructions') %><br />
-        <div class="helplink">
-          <img src="/images/arrow.gif" alt=".." width="5" height="9" />
-          <a href="#" class="lnk_helpbox" id="lnk_help"><%= t('Breadcrumbs.help') %></a>
+        <div id="helpdialog" class="jqmNotice jqmID3" style="display:none; background-image: url('<%= asset_path("bg_help1.jpg") %>'); margin-top:30px; margin-left:448px;" >
+            <div class="jqmnTitle" style="display: flex; justify-content: space-between; align-items: center;">
+              <div style="display: flex; align-items: center;">
+                <h3 style="margin-right: 10px;">Help</h3>
+              </div>
+              <%= image_tag asset_path('close_icon.png'), alt: 'close', id: 'helpCloseBtn', style: 'cursor: pointer;' %>
+            </div>
+            <div class="jqmnContent">
+              <p><%= t('Helpdialog.action_plan') %></p>
+            </div>
+          </div>
+          <div class="helplink" style="padding-bottom: 6px;">
+            <%= image_tag "arrow.gif", alt: "..", width: 5, height: 9 %>
+          <a href="#" class="lnk_helpbox" id="lnk_help"><%= t 'Breadcrumbs.help' %></a>
         </div>
       </div>
-      <div id="endcontent_orange"><img src="/images/down-orange.jpg" alt=".." /></div>
     </div>
 
     <div class="space"></div>
@@ -36,19 +46,19 @@
       <strong><%= t('section.Action_Plan.txt_best_alternative') %>: </strong><%= @bestalternative %>
     </div>
 
-    <div class="note_inf_green"><img src="/images/down-yellow.jpg" alt=".." width="720" height="10" /></div>
+    <div class="note_inf_green"><%= image_tag("down-yellow.jpg", alt: "..", width: 720, height: 10) %></div>
 
     <div class="space_6"></div>
     <div class="note_yellow_title3">
       <table class="dp_input_varios" width="720" cellpadding="0" cellspacing="0">
         <tr class="no-padding">
-          <td width="255"><img src="/images/top-yellow7.jpg" width="255" height="9" /></td>
+          <td width="255"><%= image_tag("top-yellow7.jpg", width: 255, height: 9) %></td>
           <td width="12" class="dpiv_separator"></td>
-          <td width="170"><img src="/images/top-yellow7-a.jpg" width="170" height="9" /></td>
+          <td width="170"><%= image_tag("top-yellow7-a.jpg", width: 170, height: 9) %></td>
           <td width="12" class="dpiv_separator"></td>
-          <td><img src="/images/top-yellow7-b.jpg" width="125" height="9" /></td>
+          <td><%= image_tag("top-yellow7-b.jpg", width: 125, height: 9) %></td>
           <td width="12" class="dpiv_separator"></td>
-          <td width="134"><img src="/images/top-yellow7-b.jpg" width="134" height="9" /></td>
+          <td width="134"><%= image_tag("top-yellow7-b.jpg", width: 134, height: 9) %></td>
         </tr>
 
         <tr>
@@ -62,18 +72,26 @@
         </tr>
 
         <tr>
-          <td><strong>1.</strong><%= f.text_field :ap_what, class: "required", size: "26", maxlength: "35" %></td>
+          <td><strong>1.</strong>
+            <%= f.text_field :ap_what, class: "required", size: "26", maxlength: "35" %>
+          </td>
           <td class="dpiv_separator"></td>
-          <td><%= f.text_field :ap_who, class: "required", size: "15" %></td>
+          <td><%= f.text_field :ap_who, class: "required", size: "15" %>
+          </td>
           <td class="dpiv_separator"></td>
-          <td><%= f.text_field :ap_when, class: "required", size: "10" %></td>
+          <td><%= f.text_field :ap_when, class: "required", size: "10"
+            
+            %>
+          </td>
           <td class="dpiv_separator"></td>
           <td><%= f.select :ap_status, options_for_select([["#{t('section.Action_Plan.opt_status_not_started')}", "opt_status_not_started"], ["#{t('section.Action_Plan.opt_status_in_progress')}", "opt_status_in_progress"], ["#{t('section.Action_Plan.opt_status_completed')}", "opt_status_completed"]], "opt_status_not_started") %></td>
         </tr>
 
-        <% (2..10).each do |i| %>
-          <tr<%= " class='activity_#{i - 5}' style='display: none;'" if i > 5 %>>
-            <td><strong><%= i %>.</strong><%= text_field_tag "what#{i}", nil, size: "26", maxlength: "35" %></td>
+        <% (1..10).each do |i| %>
+          <tr class="activity_<%=i%>" style="display: none">
+            <td><strong><%= i %>.</strong>
+              <%= text_field_tag "what#{i}", nil, size: "26", maxlength: "35"%>
+            </td>
             <td class="dpiv_separator"></td>
             <td><%= text_field_tag "who#{i}", nil, size: "15" %></td>
             <td class="dpiv_separator"></td>
@@ -84,20 +102,22 @@
         <% end %>
 
         <tr class="no-padding">
-          <td><img src="/images/down-yellow7.jpg" width="255" height="9" /></td>
+          <td><%= image_tag("down-yellow7.jpg", width: 255, height: 9) %></td>
           <td class="dpiv_separator"></td>
-          <td><img src="/images/down-yellow7-a.jpg" width="170" height="9" /></td>
+          <td><%= image_tag("down-yellow7-a.jpg", width: 170, height: 9) %></td>
           <td class="dpiv_separator"></td>
-          <td><img src="/images/down-yellow7-b.jpg" width="125" height="9" /></td>
+          <td><%= image_tag("down-yellow7-b.jpg", width: 125, height: 9) %></td>
           <td class="dpiv_separator"></td>
-          <td><img src="/images/down-yellow7-b.jpg" width="134" height="9" /></td>
+          <td><%= image_tag("down-yellow7-b.jpg", width: 134, height: 9) %></td>
         </tr>
 
         <tr>
           <td colspan="7" class="dpiv_separator" style="text-align:right;">
             <br />
-            <%= button_tag t('section.Action_Plan.btn_add_more'), type: 'button', class: 'button_yellow2_bg_yellow', onclick: "$('.activity_' + activity).show(); activity++; if(activity == 6) $(this).hide();" %>
-          </td>
+           <input type="button" id="btn_addmore" name="button" class="button_yellow2_bg_yellow" 
+            value="<%=t 'section.Action_Plan.btn_add_more' %>"
+            style="background-image: url('<%= asset_path('button-yellow2_bg_yellow.gif') %>'); background-size: cover; border: none; width: 76px; height: 21px; cursor: pointer;"  />
+            </td>
         </tr>
       </table>
     </div>
@@ -105,16 +125,39 @@
     <div class="space"></div>
   </div>
 
-  <div id="endcontent_yellow">
+  <div id="endcontent_yellow" style="border-bottom-left-radius: 9px;border-bottom-right-radius: 9px;">
     <div class="nav_buttons_bottom">
-      <%= link_to image_tag("/images/#{session[:locale]}/button_nav_back.gif", alt: t('navigation.back'), title: t('navigation.back_title')), lsd_decisions_path %>
-      <a href="#" onclick="$('#comeback').val(0); $('#new_lsd_decisionactionplan').trigger('submit'); return false;">
-        <img src="/images/<%= session[:locale] %>/button_nav_save_rr.gif" alt="<%= t('navigation.come_back_later') %>" title="<%= t('navigation.back_later_title') %>" />
+      <%= link_to image_tag("button_nav_back.gif", alt: t('navigation.back'), title: t('navigation.back_title')), lsd_decisions_path %>
+      <a href="#" onclick="document.getElementById('action-plan-form').reportValidity(); if (document.getElementById('action-plan-form').checkValidity()) { document.getElementById('action-plan-form').submit(); } return false;">
+        <%= image_tag("#{session[:locale]}/button_nav_save_rr.gif", alt: t('navigation.come_back_later'), title: t('navigation.back_later_title')) %>
       </a>
     </div>
   </div>
-
 <% end %>
+
+<script>
+  document.addEventListener('DOMContentLoaded', function() {
+    let activity = 1; // Start counting from 1 (first hidden row is activity_2)
+    const maxActivities = 10;
+    const addMoreButton = document.getElementById('btn_addmore');
+    
+    if (addMoreButton) {
+      addMoreButton.addEventListener('click', function() {
+        activity++; // Move to next activity
+        const nextRow = document.querySelector(`.activity_${activity}`);
+        
+        if (nextRow) {
+          nextRow.style.display = 'table-row';
+          
+          // Hide button if we've reached max activities
+          if (activity >= maxActivities) {
+            this.style.display = 'none';
+          }
+        }
+      });
+    }
+  });
+</script>
 
 <script type="text/javascript">
   $(document).ready(function() {

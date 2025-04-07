@@ -1,4 +1,6 @@
 class LsdDecision < ApplicationRecord
+  require 'ostruct'
+  attr_accessor :da_name
   belongs_to :lsd_user, class_name: "LsdUser", foreign_key: "lsd_users_id"
   belongs_to :lsd_checklist, foreign_key: :lsd_checklist_id
 
@@ -14,6 +16,7 @@ class LsdDecision < ApplicationRecord
   has_many :lsd_decisionmatchactivities, class_name: "LsdDecisionmatchactivity", foreign_key: "lsd_decisions_id", dependent: :destroy
   has_many :lsd_decisionmatchpersonalities, foreign_key: "lsd_decisions_id", dependent: :destroy
   has_many :lsd_decisionmatchgoals, class_name: "LsdDecisionmatchgoal", foreign_key: "lsd_decisions_id", dependent: :destroy
+  has_many :lsd_decisionactionplans, class_name: "LsdDecisionactionplan", foreign_key: 'lsd_decisions_id', dependent: :destroy
   # has_one :lsd_personalitytype, class_name: 'LsdPersonalitytype', foreign_key: 'lsd_users_id'
   # has_one :lsd_lifeprofilehistory, class_name: 'LsdLifeprofilehistory', foreign_key: 'lsd_decisions_id'
 
@@ -697,20 +700,24 @@ class LsdDecision < ApplicationRecord
   # Get decision information for action plan template
   def self.getForActionPlan(decision)
     temp = find_by_sql([ "SELECT D.d_name, D.d_objective, D.d_creationdate, D.d_bestoption
-      FROM lsd_decisions D WHERE D.id = ? LIMIT 1", decision ])
-
+                          FROM lsd_decisions D WHERE D.id = ? LIMIT 1", decision ])
+    
+    return nil if temp.blank?  # Ensure it doesn't return an empty result
+  
     if temp[0].d_bestoption == -1 # There is a tie
       temp[0]
     else
       temp2 = find_by_sql([ "SELECT A.da_name FROM lsd_decisionalternatives A WHERE A.id = ? LIMIT 1", temp[0].d_bestoption ])
-      temp[0][:da_name] = temp2[0].da_name
+      temp[0].define_singleton_method(:da_name) { temp2[0]&.da_name } # Add da_name dynamically
       temp[0]
     end
   end
+  
+  
 
   # Decision has action plan
   def self.updateActionPlan(decision)
-    update_all("d_actionplan = 1", "id = ?", [ decision ])
+    where(id: decision).update_all(d_actionplan: 1)
   end
 
   # Flag=1: summary is blocked, user needs to complete the score factors
