@@ -1,3 +1,5 @@
+require 'rexml/document'
+
 class LsdDecisionscorefactorsController < ApplicationController
   before_action :verify_user
   protect_from_forgery except: [ :create, :update ]
@@ -6,40 +8,80 @@ class LsdDecisionscorefactorsController < ApplicationController
   def new
     @lsd_decisionalternative = LsdDecisionalternative.list_all(session[:user_decision])
     @temp_countScoreFactors = LsdDecisionscorefactor.count_records(session[:user_decision])
-
-    if @temp_countScoreFactors == @lsd_decisionalternative.size
+    if(@temp_countScoreFactors== @lsd_decisionalternative.size) #all alternative was matched
       @lsd_decisionscorefactor = LsdDecisionscorefactor.list_all(session[:user_decision])
-      redirect_to edit_lsd_decisionscorefactor_path(@lsd_decisionscorefactor[0][:lsd_decisionalternatives_id])
+      redirect_to lsd_decisionscorefactors_path+"/"+@lsd_decisionscorefactor[0][:lsd_decisionalternatives_id].to_s+"/edit"
     else
-      @user_login = session[:user_login]
-      @decision_name = session[:user_decisionName]
+      @user_login = session[:user_login]        
+      @decisionName = session[:user_decisionName]
       @decisionId = session[:user_decision]
+      
       @lsd_decisionscorefactor = LsdDecisionscorefactor.new
       @lsd_decisionfactor = LsdDecisionfactor.list_all(@decisionId)
+      
       @count = LsdDecisionscorefactor.count_records(@decisionId)
       @actualAlternative = @lsd_decisionalternative[@count][:id]
       @actualAlternative_name = @lsd_decisionalternative[@count][:da_name]
+      
       @back_url = @count==0 ? lsd_decisionfactors_path+"/new/importance" :  edit_lsd_decisionscorefactor_path(@lsd_decisionalternative[@count-1][:id])
-
-      @simonBubbleSays = "scorefactors"
+      
+      @simonBubbleSays = "scorefactors"      
       @jQuery = "new_lsd_decisionscorefactor"
-
+      
+      #verify if life profile has data for using the life match tool
       @hidden_tools = Hash.new
-      LsdDecision.hide_tools(@decisionId, @hidden_tools)
-
+      LsdDecision.hide_tools(@decisionId, @hidden_tools)    
+      
+      #for show the tips related to the decision
       checklistId = LsdDecision.decisionChecklistId(@decisionId)
-      @checklistTips = checklistId > 0 ? LsdScorefactortip.getAllCheckListTips(checklistId, session[:locale]) : nil
+      @checklistTips = checklistId>0 ? LsdScorefactortip.getAllCheckListTips(checklistId, session[:locale]) : nil
+      
+      @result_set = REXML::Document.new()
 
-      # ✅ Replacing REXML with Nokogiri
-       @result_set = Nokogiri::XML::Document.new
-
-      # Google search if no checklist patterns
-      search_google(@decisionName, checklistId)
+      #jucachap (edited by)
+      if checklistId.to_i == 0 #cuando el id del checklist es cero se hace la busqueda solo por google con el nombre de la decision
+        uri = URI.parse("http://ajax.googleapis.com/ajax/services/search/web?v=1.0&q=#{@decisionName.gsub(' ','%20')}") rescue nil
+        #uri = nil
+        if !uri.nil?
+          @gsearch = Net::HTTP.get(URI.parse("http://ajax.googleapis.com/ajax/services/search/web?v=1.0&q=#{@decisionName.gsub(' ','%20').gsub('¿','')}")) #&callback=foo&context=bar
+          begin
+            # Check if @gsearch is a valid JSON object
+            valid_json = JSON.parse(@gsearch)
+            decoded = ActiveSupport::JSON.decode(@gsearch)
+            @gsearchYAML = decoded.presence || { 'responseData' => { 'results' => [] } }
+          rescue JSON::ParserError, TypeError
+            # Send the empty response
+            @gsearchYAML = { 'responseData' => { 'results' => [] } }
+          end
+        end
+      else # se hace la busqueda usando los patrones establecidos en checklisttranslation (patterns)
+        patron_google = LsdChecklist.google(checklistId, session[:locale])
+        patron_google = @decisionName if (patron_google.to_s == "foo" || patron_google.to_s == "")
+        # uri = URI.parse("http://ajax.googleapis.com/ajax/services/search/web?v=1.0&q=#{patron_google.to_s.gsub(' ','%20')}") rescue nil
+        # #uri = nil
+        # if !uri.nil? #LsdDecisionscorefactor.validateURI("http://ajax.googleapis.com/ajax/services/search/web?v=1.0&q=#{@decisionName.gsub(' ','%20')}")
+        #   @gsearch = Net::HTTP.get(URI.parse("http://ajax.googleapis.com/ajax/services/search/web?v=1.0&q=#{patron_google.to_s.gsub(' ','%20').gsub('¿','')}")) #&callback=foo&context=bar
+        #   @gsearchYAML = ActiveSupport::JSON.decode( @gsearch )
+        # end
+      end
+      #end.jucachap
+      templocale=session[:locale]
+      uri = URI.parse("http://#{templocale.to_s.split("-")[0]}.wikipedia.org/w/api.php?action=opensearch&search=#{@actualAlternative_name.split("(")[0].gsub(' ','_')}&format=xml") rescue nil
+      #uri = nil
+      if !uri.nil? #LsdDecisionscorefactor.validateURI("http://ajax.googleapis.com/ajax/services/search/web?v=1.0&q=#{@decisionName.gsub(' ','%20')}")
+        templocale = session[:locale]
+        xml_result_set = Net::HTTP.get_response(URI("http://#{templocale.to_s.split("-")[0]}.wikipedia.org/w/api.php?action=opensearch&search=#{@actualAlternative_name.split("(")[0].gsub(' ','_').gsub('¿','')}&format=xml"))
+        @result_set = REXML::Document.new(xml_result_set.body)
+      end
+    
+      @wikititles = Array.new
+      @wikidescriptions = Array.new
+      @wikiurl = Array.new
 
       respond_to do |format|
         format.html # new.html.erb
       end
-    end
+    end    
   end
 
   # GET /lsd_decisionscorefactors/1
@@ -49,46 +91,93 @@ class LsdDecisionscorefactorsController < ApplicationController
 
   # GET /lsd_decisionscorefactors/1/edit
   def edit
-    @user_login = session[:user_login]
-    @decision_name = session[:user_decisionName]
+    @user_login = session[:user_login]        
+    @decisionName = session[:user_decisionName]  
     @decisionId = session[:user_decision]
-
+    
     @lsd_alternatives = LsdDecisionalternative.list_all(@decisionId)
     @lsd_decisionfactor = LsdDecisionfactor.list_all(@decisionId)
-    @actualAlternative = params[:id]
+    
+    @actualAlternative = params[:id] 
     @actualAlternative_name = LsdDecisionalternative.find(@actualAlternative).da_name
+    
     @count = 0
-
-    # List alternatives and set back URL
-    @back_url = new_importance_lsd_decisionfactors_path
-    @alternatives = @lsd_alternatives.map { |alt| alt[:id].to_s }.join("|")
-    set_back_url_for_edit(@actualAlternative)
-
-    # Get factor scores
-    @matchFactors_list = LsdDecisionscorefactor.getMatch(@actualAlternative, @decisionId)
-    @matchFactors = @matchFactors_list.split(";")
-    @factorscores = parse_factorscores(@matchFactors)
-
-    # Set score text
-    @scoretxt = factor_score_text(@factorscores[@lsd_decisionfactor[0].id])
-
-    @simonBubbleSays = "scorefactors"
-    @jQuery = "edit_lsd_decisionscorefactor_#{@actualAlternative}"
-
-    @hidden_tools = Hash.new
-    LsdDecision.hide_tools(@decisionId, @hidden_tools)
-
-    checklistId = LsdDecision.decisionChecklistId(@decisionId)
-    @checklistTips = checklistId > 0 ? LsdScorefactortip.getAllCheckListTips(checklistId, session[:locale]) : nil
-
-    # ✅ Replacing REXML with Nokogiri
-    @result_set = Nokogiri::XML::Document.new
-    # Google search if no checklist patterns
-    search_google(@decisionName, checklistId)
-
-    respond_to do |format|
-      format.html # edit.html.erb
+    
+    #do an alternatives id list
+    @back_url = lsd_decisionfactors_path+"/new/importance"
+    @alternatives = @lsd_alternatives[0][:id].to_s
+    for i in 1 .. @lsd_alternatives.size-1 do
+        @alternatives = @alternatives + "|" + @lsd_alternatives[i][:id].to_s
+        params[:"#{i}"] = @lsd_alternatives[i][:id].to_s + "--" + @actualAlternative.to_s
+        if(@lsd_alternatives[i][:id].to_s == @actualAlternative.to_s)
+          @count = i
+          @back_url = edit_lsd_decisionscorefactor_path(@lsd_alternatives[i-1][:id])
+        end        
     end
+    
+    #split factors scores
+    @matchFactors_list = LsdDecisionscorefactor.getMatch(@actualAlternative, @decisionId)
+    @matchFactors = @matchFactors_list.split(";") #factorid:score ; factorid:score ...    
+    @factorscores = Hash.new
+    for i in 0 .. @matchFactors.size-1 do
+      @temp = @matchFactors[i].split(":")  #factor_id : score
+      @factorscores[@temp[0]] = @temp[1]
+    end
+    
+    #get the initial text for phrase
+    case @factorscores["#{@lsd_decisionfactor[0].id}"]
+      when "1" then @scoretxt = "worst"
+      when "2" then @scoretxt = "poor"
+      when "3" then @scoretxt = "fair"
+      when "4" then @scoretxt = "great"
+      when "5" then @scoretxt = "best"  
+    end    
+
+    @simonBubbleSays = "scorefactors"    
+    @jQuery = "edit_lsd_decisionscorefactor_"+@actualAlternative.to_s
+    
+    #get selected tools
+    @hidden_tools = Hash.new
+    LsdDecision.hide_tools(@decisionId, @hidden_tools)    
+    
+    #for show the tips related to the decision
+    checklistId = LsdDecision.decisionChecklistId(@decisionId)
+    @checklistTips = checklistId>0 ? LsdScorefactortip.getAllCheckListTips(checklistId, session[:locale]) : nil
+    
+    @result_set = REXML::Document.new()
+
+    #jucachap (edited by)
+    if checklistId.to_i == 0 #cuando el id del checklist es cero se hace la busqueda solo por google con el nombre de la decision
+    # uri = URI.parse("http://ajax.googleapis.com/ajax/services/search/web?v=1.0&q=#{@decisionName.gsub(' ','%20')}") rescue nil
+    # #uri = nil
+    #   if !uri.nil?
+    #     @gsearch = Net::HTTP.get(URI.parse("http://ajax.googleapis.com/ajax/services/search/web?v=1.0&q=#{@decisionName.gsub(' ','%20').gsub('¿','')}")) #&callback=foo&context=bar
+    #     @gsearchYAML = ActiveSupport::JSON.decode( @gsearch )
+    #   end
+    else # se hace la busqueda usando los patrones establecidos en checklisttranslation (patterns)
+      patron_google = LsdChecklist.google(checklistId, session[:locale])
+      patron_google = @decisionName if (patron_google.to_s == "foo" || patron_google.to_s == "")
+      # uri = URI.parse("http://ajax.googleapis.com/ajax/services/search/web?v=1.0&q=#{patron_google.to_s.gsub(' ','%20')}") rescue nil
+      # #uri = nil
+      # if !uri.nil? #LsdDecisionscorefactor.validateURI("http://ajax.googleapis.com/ajax/services/search/web?v=1.0&q=#{@decisionName.gsub(' ','%20')}")
+      #   @gsearch = Net::HTTP.get(URI.parse("http://ajax.googleapis.com/ajax/services/search/web?v=1.0&q=#{patron_google.to_s.gsub(' ','%20').gsub('¿','')}")) #&callback=foo&context=bar
+      #   @gsearchYAML = ActiveSupport::JSON.decode( @gsearch )
+      # end
+    end
+    #end.jucachap
+    templocale=session[:locale]
+    uri = URI.parse("http://#{templocale.to_s.split("-")[0]}.wikipedia.org/w/api.php?action=opensearch&search=#{@actualAlternative_name.split("(")[0].gsub(' ','_')}&format=xml") rescue nil
+    #uri = nil
+    if !uri.nil? #LsdDecisionscorefactor.validateURI("http://ajax.googleapis.com/ajax/services/search/web?v=1.0&q=#{@decisionName.gsub(' ','%20')}")
+      templocale = session[:locale]
+      xml_result_set = Net::HTTP.get_response(URI("http://#{templocale.to_s.split("-")[0]}.wikipedia.org/w/api.php?action=opensearch&search=#{@actualAlternative_name.split("(")[0].gsub(' ','_').gsub('¿','')}&format=xml"))
+      @result_set = REXML::Document.new(xml_result_set.body)
+    end
+      
+    @wikititles    = Array.new
+    @wikidescriptions = Array.new
+    @wikiurl = Array.new
+    
   end
 
   # POST /lsd_decisionscorefactors

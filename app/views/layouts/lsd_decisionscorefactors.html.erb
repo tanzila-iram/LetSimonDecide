@@ -1,6 +1,7 @@
 <!DOCTYPE >
 <html >
 <head>
+  <meta name="turbo-visit-control" content="reload">
   <%= javascript_importmap_tags %>
   <%= stylesheet_link_tag 'style' %>
 
@@ -170,7 +171,32 @@
         </div>
       <% end %>
         <%= image_tag "left-menu-inf.jpg", alt: "..", width: 170, height: 25 %>
-    </div>  
+    </div> 
+	<%  i = 0
+	@result_set.elements.each('SearchSuggestion/Section/Item/Text') do | element |
+      @wikititles << element
+	  @wikidescriptions[i]=@result_set.elements['SearchSuggestion/Section'][i][1] 
+	  @wikiurl[i]=@result_set.elements['SearchSuggestion/Section'][i][2][0]
+	  i=i+1
+    end
+%>  
+
+  <div class="simonExternResources"> 
+  	  <% if !@gsearch.nil? || @wikititles.length >0 %>
+		  <div id="smart_search_title"><h2><%=t 'section.simon_smart_searches'%></h2></div>
+	  <% end %> 
+  	 <% if !@gsearch.nil? %>
+		<a href="#note_yellow_google">
+			<%= image_tag("bt_google.gif", id: "googleWidget", border: 0) %>
+		</a>
+		<% end %>
+
+		<% if @wikititles.length > 0 %>
+		<a href="#note_yellow_wiki">
+			<%= image_tag("bt_wiki.gif", id: "wikiWidget") %>
+		</a>
+		<% end %>
+  </div> 
  </div>  
 
 <%= yield  %>
@@ -178,7 +204,7 @@
 <% if !@gsearch.nil? %>
 <div class="content_yellow_externalResources" id="note_yellow_google">
 	<div class="note_yellow_google">
-		<div align="center"><img src="/images/logo_google.gif"></div>
+		<div align="center"><%= image_tag("logo_google.gif") %></div>
 		<% for resultGoogle in @gsearchYAML['responseData']['results'] do %>
 			<%=link_to( resultGoogle['titleNoFormatting'], resultGoogle['unescapedUrl'], :class=>'title_menuleft', :target => "_new")%> <br />
 			<%
@@ -275,38 +301,60 @@
 </div>
 
 <script type="text/javascript">
-	//hide the left menu contained in the decision layout
-	$(document).ready(function() {
-		$('.content_yellow_externalResources, .note_yellow_google, .note_yellow_wiki').corners("9px")
-		$('#note_yellow_google').hide();
-		$('#note_yellow_wiki').hide();
-		
-		var googlecolosed = true;
-		$('#googleWidget').click(function() {
-			if(googlecolosed) {
-				$('#note_yellow_wiki').hide();
-				$('#note_yellow_google').show();			
-				wikicolosed=true;
-			} else {
-				$('#note_yellow_google').hide();
-			}
-			googlecolosed = !googlecolosed
-		});	
-		
-		var wikicolosed = true;
-		$('#wikiWidget').click(function() {
-			if(wikicolosed) {
-				$('#note_yellow_wiki').show();
-				$('#note_yellow_google').hide();			
-				googlecolosed=true;
-			} else {
-				$('#note_yellow_wiki').hide();
-			}
-			wikicolosed = !wikicolosed
-		});	
-			
-	});
-</script>	
+  document.addEventListener("DOMContentLoaded", function () {
+    // Apply border-radius to specific elements (similar to .corners("9px"))
+    const roundCorners = (selector, radius) => {
+      document.querySelectorAll(selector).forEach(el => {
+        el.style.borderRadius = radius;
+      });
+    };
+
+    roundCorners('.content_yellow_externalResources, .note_yellow_google, .note_yellow_wiki', '9px');
+
+    // Hide Google and Wiki notes initially
+    const googleNote = document.getElementById('note_yellow_google');
+    const wikiNote = document.getElementById('note_yellow_wiki');
+
+    if (googleNote) googleNote.style.display = 'none';
+    if (wikiNote) wikiNote.style.display = 'none';
+
+    let googleClosed = true;
+    let wikiClosed = true;
+
+    const googleWidget = document.getElementById('googleWidget');
+    const wikiWidget = document.getElementById('wikiWidget');
+
+    if (googleWidget) {
+      googleWidget.addEventListener('click', function () {
+        event.preventDefault(); // Prevents default action like navigation
+        if (googleClosed) {
+          if (wikiNote) wikiNote.style.display = 'none';
+          if (googleNote) googleNote.style.display = 'block';
+          wikiClosed = true;
+        } else {
+          if (googleNote) googleNote.style.display = 'none';
+        }
+        googleClosed = !googleClosed;
+      });
+    }
+
+    if (wikiWidget) {
+      wikiWidget.addEventListener('click', function () {
+        event.preventDefault(); // Prevents default action like navigation
+        if (wikiClosed) {
+          if (wikiNote) wikiNote.style.display = 'block';
+          if (googleNote) googleNote.style.display = 'none';
+          googleClosed = true;
+        } else {
+          if (wikiNote) wikiNote.style.display = 'none';
+        }
+        wikiClosed = !wikiClosed;
+      });
+    }
+  });
+</script>
+
+
 <script type="text/javascript">
 	var gaJsHost = (("https:" == document.location.protocol) ? "https://ssl." : "http://www.");
 	document.write(unescape("%3Cscript src='" + gaJsHost + "google-analytics.com/ga.js' type='text/javascript'%3E%3C/script%3E"));

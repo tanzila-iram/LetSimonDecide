@@ -1074,7 +1074,7 @@ en-US:
       opt_importance_somewhat_important: "Somewhat Important"
       opt_importance_very_important_example: "Simon considers a very important decision to be one in which you face multiple factors and alternatives, both personal and analytical. Your goals, current situation, personality type, and activities play a role in very important decisions, such as Choosing a College, Location, or Significant Other."
       opt_importance_important_example: "Simon considers an important decision to be a critical decision that may or may not depend on your goals, current situation, personality type, and activities. Examples of an important decision are Choosing Health Insurance, a Business Partner, or an Investment."
-      opt_importance_somewhat_important_example: "Simon considers a decision to be somewhat important when it is not critical to your life. There may be less details and analysis involved, and the outcome may not be long-term. Examples include Choosing a Phone Carrier, a Vacation, or a Bicycle.<br / >&nbsp;"
+      opt_importance_somewhat_important_example: "Simon considers a decision to be somewhat important when it is not critical to your life. There may be less details and analysis involved, and the outcome may not be long-term. Examples include Choosing a Phone Carrier, a Vacation, or a Bicycle."
       btn_example: "Examples"
       lnk_decision_profile_menu: "DECISION PROFILE"    
     Select_Tool:

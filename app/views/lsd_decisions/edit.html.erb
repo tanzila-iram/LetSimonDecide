@@ -1,33 +1,73 @@
+<%= javascript_importmap_tags %>
 <script type="text/javascript">
-	var importance = new Array();
-	importance[0]='<%="#{t 'section.Decision_Profile.opt_importance_very_important'}".to_s.gsub(/('|"|\0)/, "\\\\\\1") %>';
-	importance[1]='<%="#{t 'section.Decision_Profile.opt_importance_important'}".to_s.gsub(/('|"|\0)/, "\\\\\\1") %>';
-	importance[2]='<%="#{t 'section.Decision_Profile.opt_importance_somewhat_important'}".to_s.gsub(/('|"|\0)/, "\\\\\\1") %>';
-	
-	var importance_example = new Array();
-	importance_example[0]='<%="#{t 'section.Decision_Profile.opt_importance_very_important_example'}".to_s.gsub(/('|"|\0)/, "\\\\\\1") %>';
-	importance_example[1]='<%="#{t 'section.Decision_Profile.opt_importance_important_example'}".to_s.gsub(/('|"|\0)/, "\\\\\\1") %>';
-	importance_example[2]='<%="#{t 'section.Decision_Profile.opt_importance_somewhat_important_example'}".to_s.gsub(/('|"|\0)/, "\\\\\\1") %>';
-	
-	var importance_value = new Array();
-	importance_value[0]='opt_importance_very_important';
-	importance_value[1]='opt_importance_important';
-	importance_value[2]='opt_importance_somewhat_important';
-	
-	var chk_descriptions = new Array();
-	<% for checklist in @lsd_checklist do %>
-		chk_descriptions[<%=checklist.id%>] = '<%=checklist.description.to_s.gsub(/('|"|\0)/, "\\\\\\1")%> ';
-	<% end %>
-	
-	function decisionType_description(){
-		temp = $('#decisiontype').val().split("||");
-		if(temp[0]==0)
-			$('#descriptiontxt').html("")
-		else
-			$('#descriptiontxt').html(chk_descriptions[temp[0]])
-	}
+  // Modern JavaScript array declarations
+  const importance = [
+    '<%= j(t('section.Decision_Profile.opt_importance_very_important')) %>',
+    '<%= j(t('section.Decision_Profile.opt_importance_important')) %>',
+    '<%= j(t('section.Decision_Profile.opt_importance_somewhat_important')) %>'
+  ];
+
+  const importance_example = [
+    '<%= j(t('section.Decision_Profile.opt_importance_very_important_example')) %>',
+    '<%= j(t('section.Decision_Profile.opt_importance_important_example')) %>',
+    '<%= j(t('section.Decision_Profile.opt_importance_somewhat_important_example')) %>'
+  ];
+
+  const importance_value = [
+    'opt_importance_very_important',
+    'opt_importance_important',
+    'opt_importance_somewhat_important'
+  ];
+
+  // Initialize checklist descriptions object
+  const chk_descriptions = {};
+  <% @lsd_checklist.each do |checklist| %>
+    chk_descriptions[<%= checklist.id %>] = '<%= j(checklist.description) %>';
+  <% end %>
+
+  function decisionType_description() {
+    const selectElement = document.getElementById('decisiontype');
+    const descriptionElement = document.getElementById('descriptiontxt');
+    
+    if (!selectElement || !descriptionElement) {
+      console.error('Required elements not found');
+      return;
+    }
+    
+    const selectedValue = selectElement.value;
+    
+    if (!selectedValue) {
+      descriptionElement.textContent = "";
+      return;
+    }
+    
+    const [checklistId, ...rest] = selectedValue.split("||");
+    
+    if (checklistId === "0" || checklistId === "-1") {
+      descriptionElement.textContent = "";
+    } else {
+      const id = parseInt(checklistId);
+      if (chk_descriptions && chk_descriptions[id]) {
+        descriptionElement.innerHTML = chk_descriptions[id];
+      } else {
+        console.warn('No description found for ID:', id);
+        descriptionElement.textContent = "";
+      }
+    }
+  }
+
+  // Initialize on page load
+  document.addEventListener('DOMContentLoaded', function() {
+    decisionType_description(); // Initialize with current value
+    
+    const selectElement = document.getElementById('decisiontype');
+    if (selectElement) {
+      selectElement.addEventListener('change', decisionType_description);
+    } else {
+      console.error('decisiontype select element not found');
+    }
+  });
 </script>
-<%#= javascript_include_tag 'help-link-modal.js' %>
 <% 
 	case @lsd_decision.d_importance.to_s
     when "opt_importance_very_important" then example="opt_importance_very_important_example"
@@ -49,14 +89,14 @@
       <div class="space"></div>
         <div class="note_orangesup" style="background-image: url('<%= asset_path("top-orange4.jpg") %>'); border-radius:10px; padding-bottom: 10px;">       
             <%=t 'section.Decision_Profile.txt_instructions' %><br />
-          <div id="helpdialog" class="jqmNotice" style="display:none;">
+        <div id="helpdialog" class="jqmNotice jqmID3" style="display:none; background-image: url('<%= asset_path("bg_help1.jpg") %>'); margin-top:30px; margin-left:440px;" >
           <div class="jqmnTitle" style="display: flex; justify-content: space-between; align-items: center;">
             <div style="display: flex; align-items: center;">
               <h3 style="margin-right: 10px;">Help</h3>
             </div>
               <%= image_tag(asset_path("close_icon.png"), alt: "close", id: "helpCloseBtn", style: "cursor: pointer;") %>          </div>
             <div class="jqmnContent">
-            <p><%= t 'Helpdialog.decision_process' %></p>
+            <p><%= t('Helpdialog.decision_new').html_safe %></p>
           </div>
         </div>
         <a href="#" id="lnk_help" style="float: right;">
@@ -256,8 +296,5 @@
     document.getElementById('lsd_decision_d_importance').value = importance_value[index];
     document.getElementById('importanceexample').innerHTML = importanceexample[index];
 
-    console.log("✅ Updated Importance:", importance[index]);
-    console.log("✅ Example Text:", importanceexample[index]);
-    console.log("✅ Hidden Field Value:", importance_value[index]);
   }
 </script>

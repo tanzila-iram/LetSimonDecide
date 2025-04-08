@@ -2,7 +2,8 @@ class LsdDecision < ApplicationRecord
   require 'ostruct'
   attr_accessor :da_name
   belongs_to :lsd_user, class_name: "LsdUser", foreign_key: "lsd_users_id"
-  belongs_to :lsd_checklist, foreign_key: :lsd_checklist_id
+  belongs_to :lsd_checklist, foreign_key: :lsd_checklist_id, optional: true
+  validates :d_name, presence: true
 
 
   has_many :lsd_decisionalternatives, class_name: "LsdDecisionalternative", foreign_key: "lsd_decisions_id", dependent: :destroy

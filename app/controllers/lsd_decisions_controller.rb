@@ -809,52 +809,58 @@ class LsdDecisionsController < ApplicationController
   # POST /lsd_decisions.xml
   def create
     # Assign user and language based on device type
-
+ 
     if params[:disp].nil? # Web
       verify_authenticity_token
-      # params[:lsd_decision][:lsd_users_id] = session[:user_id]
       params[:lsd_decision][:d_language] = I18n.locale
     else # Mobile (iPhone)
       params[:lsd_decision][:lsd_users_id] = params[:sid]
       params[:lsd_decision][:d_language] = params[:locale]
       params[:lsd_decision][:d_iphone] = 1
     end
-
+    
     # Set session language
     session[:user_decisionLanguage] = I18n.locale
-
+    
     # Parse checklist parameters
-    checklist_data = params[:lsd_decision][:lsd_checklist_id].split("||")
-
+    checklist_data = params[:lsd_decision][:lsd_checklist_id].to_s.split("||")
+    
+    # Fix for custom decision name - check for "-1" as custom identifier
+    is_custom_decision = checklist_data[0].to_s == "-1"
+    
     # Validation: Ensure a decision type is selected or a name is provided
-    if checklist_data[0].to_s == "0" && params[:lsd_decision][:d_name].blank?
+    if is_custom_decision && params[:lsd_decision][:d_name].blank?
       flash[:alert] = "Please select Decision type or add your own Decision."
       redirect_to new_lsd_decision_path and return
     end
-
-    if checklist_data[0].to_s == "0"
+    
+    # Set decision name and session values based on decision type
+    if is_custom_decision
+      # Custom decision - use the provided name
       session[:user_decisionName] = params[:lsd_decision][:d_name]
+      # Set checklist_id to 0 for custom decisions
+      params[:lsd_decision][:lsd_checklist_id] = "0"
     else
+      # Selected from checklist - use the name from checklist
       params[:lsd_decision][:d_name] = checklist_data[1]
       session[:user_decisionName] = checklist_data[1]
       session[:user_decisionGrydz] = checklist_data[2] || "foo"
+      params[:lsd_decision][:lsd_checklist_id] = checklist_data[0]
     end
-
-    params[:lsd_decision][:lsd_checklist_id] = checklist_data[0]
+    
     params[:lsd_decision][:d_completedate] = DateTime.now
-
+    
     # Initialize new decision
     @lsd_decision = LsdDecision.new(lsd_decision_params)
-
+    
     respond_to do |format|
       if @lsd_decision.save
         session[:user_decision] = @lsd_decision.returnLastDecisionId
-
+        
         if params[:disp] == "iphone"
           LsdDecision.add_tool_off(session[:user_decision])
           LsdLifeprofilehistory.create_history(params[:sid], session[:user_decision])
           LsdDecision.update_comeback("'lsd_decisionalternatives'", session[:user_decision])
-
           format.json do
             render json: { result: [ { dec_id: session[:user_decision], sid: "#{@cod_verify_iphone}-#{params[:sid]}" } ], status: "200" }
           end
@@ -863,10 +869,8 @@ class LsdDecisionsController < ApplicationController
           session[:user_decisionNavigation][0] = 1
           session[:user_decisionNavigation][1] = 1
           session[:user_decisionNewTools] = Array.new(3, 0)
-
           LsdLifeprofilehistory.create_history(lsd_decision_params[:lsd_users_id], session[:user_decision])
           LsdDecision.update_comeback("'lsd_decisions'", session[:user_decision])
-
           if params[:comeback] == "1"
             format.html { redirect_to lsd_decisions_path }
           else
@@ -874,12 +878,14 @@ class LsdDecisionsController < ApplicationController
           end
         end
       else
+        @lsd_checklist = LsdChecklist.list_all(I18n.locale)
+        puts @lsd_decision.errors.full_messages.inspect # Add this for debugging
         format.html { render :new }
         format.json { render json: { result: [ { code: "3" } ], status: "500" }, status: :internal_server_error }
       end
     end
   end
-
+  
   # PUT /lsd_decisions/1
   def update
     # new jucachap
