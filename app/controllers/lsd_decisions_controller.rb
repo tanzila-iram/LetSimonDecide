@@ -167,83 +167,21 @@ class LsdDecisionsController < ApplicationController
 
   # GET /lsd_decisions/show/decisiongoto
   def decisiongoto
-    if(params[:d] && params[:n] && params[:cb])      
-      session[:user_decision] =  params[:d]
-      session[:user_decisionName] =  params[:n]
-      session[:user_decisionLanguage] =  params[:dlang]
-      
-      sectioncreated_and_newtools = LsdDecision.decisionSectionCreated_and_newtools(session[:user_decision])
-      session[:user_decisionNewTools] = sectioncreated_and_newtools['d_newselectedtool'].split(";") #retrieve new tools
-      temp=sectioncreated_and_newtools['d_seccioncreated'].split(";") # retrieve seccion created
-      #for is necesary for changing the secction number type
-      for x in 0..(temp.size-1) do
-        session[:user_decisionNavigation][x] = temp[x].to_i
-      end               
-      session[:user_decisionNewTools][0]=session[:user_decisionNewTools][0].to_i
-      session[:user_decisionNewTools][1]=session[:user_decisionNewTools][1].to_i
-      session[:user_decisionNewTools][2]=session[:user_decisionNewTools][2].to_i
-      
-      exterResources=LsdDecision.decision_checklist_extern_resources(session[:user_decision])
-      if !exterResources.nil?
-        session[:user_decisionGrydz] = exterResources.grydz_script
-      end
-                         
-        if(!params[:ap].nil?)      
-          if(params[:ap] == "true" ) #action plan
-            redirect_to params[:cb]
-          else
-            redirect_to params[:cb]+"/new"
-          end        
-        else                    
-          if(params[:bd]=="true") #blocked decision
-            if(params[:bo].to_i > 0) #(best_option) decision finished Navigate only by viewing information
-                if(!params[:c].nil? && params[:c]=="1") #copy a blocked and finished decision
-                  redirect_to duplicatedecision_complete(session[:user_decision], session[:user_decisionNavigation][3])
-                else
-                  redirect_to lsd_decisions_path+"/show/decisionsummary"
-                end
-            #reactivate the decision                    
-            else
-                if LsdDecision.verifyLifeMatch_data(session[:user_decision])==0
-                  redirect_to lsd_decisions_path+"/show/activatedecision?foo=1"  #reactivate the decision              
-                else 
-                  redirect_to lsd_decisions_path+"/show/decisionprocess"
-                end
-            end #if a decision was taken
-          else                 
-              #review if the user need to fill the score factors and if the simonsays and summary is blocked
-              if(params[:fflag]=="1")
-                session[:factorflag]=1
-                @lsd_decisionscorefactor = LsdDecisionscorefactor.listAll(session[:user_decision])                                                   
-                redirect_to lsd_decisionscorefactors_path+"/"+@lsd_decisionscorefactor[0][:lsd_decisionalternatives_id].to_s+"/edit"
-              else  
-                if(!params[:c].nil? && params[:c]=="1")#copy the decision
-                  redirect_to duplicatedecision_complete(session[:user_decision], session[:user_decisionNavigation][3])
-                else
-                  case params[:cb]
-                    when "lsd_decisions" then redirect_to lsd_decisions_path+"/"+session[:user_decision]+"/edit"
-                    when "lsd_decisionalternatives" then redirect_to lsd_decisionalternatives_path+"/"+session[:user_decision]+"/edit"
-                    when "lsd_decisionfactors" then redirect_to lsd_decisionfactors_path+"/"+session[:user_decision]+"/edit"
-                    when "lsd_decisionscorefactors" then @lsd_decisionscorefactor = LsdDecisionscorefactor.list_all(session[:user_decision])                                                   
-                                                         redirect_to lsd_decisionscorefactors_path+"/"+@lsd_decisionscorefactor[0][:lsd_decisionalternatives_id].to_s+"/edit"
-                    when "lsd_decisionmatchgoals" then @lsd_decisionmatchgoal = LsdDecisionmatchgoal.list_all(session[:user_decision])                                                 
-                                                       redirect_to lsd_decisionmatchgoals_path+"/"+@lsd_decisionmatchgoal[0][:lsd_goals_id].to_s+"/edit"
-                    when "lsd_decisionmatchsituations" then @lsd_decisionmatchsituation = LsdDecisionmatchsituation.list_all(session[:user_decision])                                                      
-                                                            redirect_to lsd_decisionmatchsituations_path+"/"+@lsd_decisionmatchsituation[0][:lsd_currentsituations_id].to_s+"/edit"
-                    when "lsd_decisionmatchpersonalities" then redirect_to lsd_decisionmatchpersonalities_path+"/"+session[:user_decision].to_s+"/edit"
-                    when "lsd_decisionmatchactivities" then redirect_to lsd_decisionmatchactivities_path+"/"+session[:user_decision].to_s+"/edit"
-                    when "lsd_decisionpointofviews" then redirect_to lsd_decisionpointofviews_path+"/"+session[:user_decision].to_s+"/edit"
-                    else
-                      redirect_to "/"+params[:cb]
-                  end #end case
-                end #end if copy the decision                
-              end
-          end #end if blocked
-        end      
-    else#no params
+    if params[:d].present? && params[:n].present? && params[:cb].present?
+      # Store decision-related session data
+      store_decision_params
+
+      # Process new tools and sections
+      process_decision_tools_and_sections
+
+      # External resources
+      handle_external_resources
+
+      # Redirect logic
+      handle_redirect_logic
+    else
       redirect_to lsd_decisions_path
     end
-  
   end
 
   # GET /lsd_decisions/show/yourprocess
@@ -1374,7 +1312,7 @@ class LsdDecisionsController < ApplicationController
     when "lsd_decisionpointofviews"
       redirect_to lsd_decisionpointofviews_path + "/" + session[:user_decision].to_s + "/edit"
     else
-      redirect_to "/" + params[:cb]
+        redirect_to "/" + params[:cb].sub(/\A\//, "")
     end
   end
 

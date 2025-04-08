@@ -3,6 +3,7 @@
 	var simonbubble = new Array("<%=t 'section.SimonBubble.summary_analytics_tie_useall'%>", "<%=t 'section.SimonBubble.summary_analytics_tie_email'%>", "<%=t 'section.SimonBubble.summary_analytics_1_to_10'%>", "<%=t 'section.SimonBubble.summary_analytics_10_to_30'%>", "<%=t 'section.SimonBubble.summary_analytics_30_more'%>" );
 //-->
 </script>
+  <%= javascript_importmap_tags %>
 <script type="text/javascript">
 	var lang = "<%=@locale%>"	
   var alertMessage = "<%=t 'Alerts.txt_contactus_message' %>"
@@ -29,7 +30,7 @@
             <%= image_tag("#{session[:locale]}/button_nav_next.gif", alt: t('navigation.next')) %>
           <% end %>
         <% else %>
-          <%= link_to image_tag("#{session[:locale]}/button_nav_back.gif", alt: t('navigation.back'), title: t('navigation.back_title')), @back_url, style: "background: none; border: none; padding: 0;" %>
+          <%= link_to image_tag("#{session[:locale]}/button_nav_back.gif", alt: t('navigation.back'), title: t('navigation.back_title')), show_decisionsummary_lsd_decisions_path, style: "background: none; border: none; padding: 0;" %>
           
           <%= button_tag(type: 'submit', name: "save_only", title: t('navigation.back_later_title'), style: "background: none; border: none; padding: 0;") do %>
             <%= image_tag("#{session[:locale]}/button_nav_save_rr.gif", alt: t('navigation.come_back_later')) %>
