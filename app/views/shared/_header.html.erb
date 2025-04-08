@@ -62,14 +62,43 @@
     </div>
 
     <div id="header_left">
-      <div id="logo">
-        <%= link_to image_tag("logo-let-simon-decide_#{I18n.locale}.gif", alt: 'let simon decide decision making', width: '361', height: '62', border: '0'), '/' %>
-      </div>
-      <%= image_tag 'exclamation_mark.gif', id: 'excmark', alt: t('topbar.simon_tip_exclamation'), onclick: 'toggle_simon_tooltip();' %>
-      <div id="simon_tooltip">
-        <div><%= @simonmessage&.show == 1 ? @simonmessage.msg : '' %></div>
-      </div>
+  <div id="logo">
+    <%= link_to image_tag("logo-let-simon-decide_#{I18n.locale}.gif", alt: 'let simon decide decision making', width: '361', height: '62', border: '0'), '/' %>
+  </div>
+    <% unless %w[lsd_decisions lsd_decisionalternatives lsd_decisionfactors lsd_goals lsd_currentsituations
+      lsd_personalitytypes lsd_favoriteactivities
+      ].include?(controller_name) && %w[new edit show].include?(action_name) || 
+      [
+        '/decision-tools/features',
+        '/decision-help/checklists',
+        '/college-career-money-decision/resources',
+        '/decision-tools/testimonials',
+        '/community-decisions/simonites-say',
+        '/decision-making-team/contact',
+        '/decision-media-coverage/press',
+        '/',
+        '/lsd_users/new',
+        '/lsd_session/new'
+      ].include?(request.path)
+    %>
+    <%= image_tag 'exclamation_mark.gif', id: 'excmark', alt: t('topbar.simon_tip_exclamation'), onclick: 'toggle_simon_tooltip();' %>
+    <div id="simon_tooltip">
+      <div><%= @simonmessage&.show == 1 ? @simonmessage.msg : '' %></div>
     </div>
+    <%= render 'shared/simon_tooltip' %>
+  <% end %>
+  <% if controller_name == 'lsd_decisionalternatives' && ['new', 'edit'].include?(action_name) %>
+    <%= image_tag 'exclamation_mark.gif', 
+      id: 'exclamation-tooltip-trigger',
+      class: 'tooltip-trigger',
+      style: 'float: right;margin-left: 10px;margin-top: 58px;cursor: pointer;' 
+    %>
+
+    <div id="simon-tooltip" class="tooltip-content" style="display: none;">
+      <%= render 'shared/simon_tooltip' %>
+    </div>
+  <% end %>
+</div>
   </div>
 
 </div>
@@ -149,3 +178,29 @@
     letter-spacing: -1px;
   }
 </style>
+<script>
+  document.addEventListener('DOMContentLoaded', function() {
+    const trigger = document.getElementById('exclamation-tooltip-trigger');
+    const tooltip = document.getElementById('simon-tooltip');
+
+    if (trigger && tooltip) {
+      // Toggle tooltip on click
+      trigger.addEventListener('click', function(e) {
+        e.stopPropagation(); // Prevent event bubbling
+        tooltip.style.display = tooltip.style.display === 'block' ? 'none' : 'block';
+        
+        // Position the tooltip near the trigger
+        const rect = trigger.getBoundingClientRect();
+        tooltip.style.top = `${rect.top + window.scrollY + rect.height}px`;
+        tooltip.style.left = `${rect.left + window.scrollX}px`;
+      });
+
+      // Close tooltip when clicking outside
+      document.addEventListener('click', function(e) {
+        if (!tooltip.contains(e.target) && e.target !== trigger) {
+          tooltip.style.display = 'none';
+        }
+      });
+    }
+  });
+</script>

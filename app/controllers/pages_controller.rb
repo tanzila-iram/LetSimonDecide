@@ -117,6 +117,7 @@ class PagesController < ApplicationController
   end
 
   def about
+    @simonBubbleSays = "You didn’t think I was working alone, did you?"
     set_breadcrumb("about")
     set_page_title("Team of experts who decide to give decision help, tips, and advice.")
     @meta_description = "Decision making experts who give advice to help you figure out how you should decide."
@@ -133,6 +134,7 @@ class PagesController < ApplicationController
 
   # GET request: Privacy
   def privacy
+    @simonBubbleSays = "I don’t share your personal information and you won’t receive spam from me!"
     set_breadcrumb("privacy")
     set_page_title("Let Simon Decide respects the privacy of your account information and how you decide.")
     @meta_description = "Users should feel confident that Let Simon Decide chooses to protect the privacy of community members and their decisions."
@@ -141,6 +143,7 @@ class PagesController < ApplicationController
 
   # GET request: Promise
   def promise
+    @simonBubbleSays = "To decide on your best option, my advice is to use my favorite ingredients: simplicity, facts, feelings, and sharing."
     set_breadcrumb("promise")
     set_page_title("Decision making advice to help you decide")
     @meta_description = "Why you should use Let Simon Decide for advice to make the right decision."
@@ -148,6 +151,7 @@ class PagesController < ApplicationController
 
   # GET request: Simon Rules
   def simonrules
+    @simonBubbleSays = "Decide to be a good Simonite."
     set_breadcrumb("rules")
     set_page_title("Decision making rules you should follow on Let Simon Decide.")
     @meta_description = "Rules users should follow if they decide to use decision making tools and advice."

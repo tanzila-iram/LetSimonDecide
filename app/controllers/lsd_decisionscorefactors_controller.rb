@@ -24,8 +24,8 @@ class LsdDecisionscorefactorsController < ApplicationController
       @actualAlternative_name = @lsd_decisionalternative[@count][:da_name]
       
       @back_url = @count==0 ? lsd_decisionfactors_path+"/new/importance" :  edit_lsd_decisionscorefactor_path(@lsd_decisionalternative[@count-1][:id])
-      
-      @simonBubbleSays = "scorefactors"      
+
+      @simonBubbleSays = "I will combine these scores and your rankings to identify which alternative matches best with the factors that are most important to you."
       @jQuery = "new_lsd_decisionscorefactor"
       
       #verify if life profile has data for using the life match tool

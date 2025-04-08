@@ -38,7 +38,7 @@ class LsdDecisionmatchpersonalitiesController < ApplicationController
       @typedetails["chk_bear"] = ["hlp_bear_respectful", "hlp_bear_selfdirected", "hlp_bear_private", "hlp_bear_stoic", "hlp_bear_solitary", "hlp_bear_thoughtful", "hlp_bear_dependable", "hlp_bear_cooperative", "hlp_bear_solicitous", "hlp_bear_conventional"]
       @typedetails["chk_giraffe"] = ["hlp_giraffe_pleasure_seeking", "hlp_giraffe_flexible", "hlp_giraffe_adventurous", "hlp_giraffe_nonconforming", "hlp_giraffe_friendly", "hlp_giraffe_impetuous", "hlp_giraffe_impulsive", "hlp_giraffe_casual", "hlp_giraffe_unconcerned", "hlp_giraffe_relaxed"]
 
-      @simonBubbleSays = "matchpersonality"
+      @simonBubbleSays = "The better the option fits with you and your personality, the higher it will score in my decision analysis."
       @jQuery = "new_lsd_decisionmatchpersonality"
 
           #verify if life profile has data for using the life match tool
@@ -77,7 +77,7 @@ class LsdDecisionmatchpersonalitiesController < ApplicationController
     @typedetails["chk_bear"] = ["hlp_bear_respectful", "hlp_bear_selfdirected", "hlp_bear_private", "hlp_bear_stoic", "hlp_bear_solitary", "hlp_bear_thoughtful", "hlp_bear_dependable", "hlp_bear_cooperative", "hlp_bear_solicitous", "hlp_bear_conventional"]
     @typedetails["chk_giraffe"] = ["hlp_giraffe_pleasure_seeking", "hlp_giraffe_flexible", "hlp_giraffe_adventurous", "hlp_giraffe_nonconforming", "hlp_giraffe_friendly", "hlp_giraffe_impetuous", "hlp_giraffe_impulsive", "hlp_giraffe_casual", "hlp_giraffe_unconcerned", "hlp_giraffe_relaxed"]
 
-    @simonBubbleSays = "matchpersonality"
+    @simonBubbleSays = "The better the option fits with you and your personality, the higher it will score in my decision analysis."
     @jQuery = "edit_lsd_decisionmatchpersonality_"+@actualPersonality.to_s
 
     #verify if life profile has data for using the life match tool

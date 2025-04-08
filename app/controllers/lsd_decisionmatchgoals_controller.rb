@@ -34,7 +34,7 @@ class LsdDecisionmatchgoalsController < ApplicationController
       @actualGoal_name = @lsd_usergoals[@count][:g_goals]
       @actualGoal_importance = @lsd_usergoals[@count][:g_importance]
 
-      @simonBubbleSays = "matchgoals"
+      @simonBubbleSays = "Checking your alternatives against your goals is a must. In my analysis, I will give points not only to the alternatives you choose but also to the ones that bring you closer to your goals."
       @jQuery = "new_lsd_decisionmatchgoal"
 
       #verify if life profile has data for using the life match tool
@@ -80,7 +80,7 @@ class LsdDecisionmatchgoalsController < ApplicationController
     @matchAlternatives_list = LsdDecisionmatchgoal.getMatch(@actualGoal, @decisionId)
     @matchAlternatives = @matchAlternatives_list.split(":")
 
-    @simonBubbleSays = "matchgoals"
+    @simonBubbleSays = "Checking your alternatives against your goals is a must. In my analysis, I will give points not only to the alternatives you choose but also to the ones that bring you closer to your goals."
     @jQuery = "edit_lsd_decisionmatchgoal_"+@actualGoal.to_s
 
     #verify if life profile has data for using the life match tool

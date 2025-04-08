@@ -31,7 +31,7 @@ class LsdDecisionmatchsituationsController < ApplicationController
       @actualSituation_name = @lsd_situations[@count][:cs_currentsituation]
       @actualSituation_importance = @lsd_situations[@count][:cs_importancelevel]
 
-      @simonBubbleSays = "matchsituations"
+      @simonBubbleSays = "I will give more points to the alternatives that fit best with what is going on in your life today."
       @jQuery = "new_lsd_decisionmatchsituation"
 
       #verify if life profile has data for using the life match tool

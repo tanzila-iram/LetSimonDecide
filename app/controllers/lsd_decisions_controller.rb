@@ -51,7 +51,7 @@ class LsdDecisionsController < ApplicationController
         "hide_pointofview" => 0
       }
 
-      @simon_bubble_says = "mydecisions"
+      @simonBubbleSays = "It's important to identify which decisions deserve more or less of your time. That way, you can prioritize accordingly."
       @breadcrumb = helpers.link_to t("Breadcrumbs.my_decisions"), "#"
 
       @recommend_ok = flash[:emailok].present?
@@ -355,7 +355,7 @@ class LsdDecisionsController < ApplicationController
       @user_login = session[:user_login]
       @decisionId = session[:user_decision]
       @user_public_name = session[:user_publicname]
-      @simonBubbleSays = "summary_analytics"
+      @simonBubbleSays = "We have a tie! I recommend that you go to 'Select Your Tool' and choose another tool to get a definitive answer. Try going through the process with someone else to get a different perspective."
       locale = session[:locale]
     end
 
@@ -683,7 +683,7 @@ class LsdDecisionsController < ApplicationController
       LsdDecision.simonBubble(session[:user_id], @lsd_decision.d_importance.to_s, @recommended_tool)
     end
 
-    @simon_bubble_says = @recommended_tool["bubble"]
+    @simonBubbleSays="I recommend that you use MY SCORES or MY POINTS OF VIEW."
 
     @breadcrumb = view_context.safe_join([
       view_context.link_to(t("Breadcrumbs.my_decisions"), lsd_decisions_path),

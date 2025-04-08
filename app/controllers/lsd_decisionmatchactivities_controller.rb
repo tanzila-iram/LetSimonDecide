@@ -25,7 +25,7 @@ class LsdDecisionmatchactivitiesController < ApplicationController
       @lsd_decisionmatchactivity = LsdDecisionmatchactivity.new
       @lsd_activities = LsdFavoriteactivity.list_all(session[:user_id])
 
-      @simonBubbleSays = "matchactivities"
+      @simonBubbleSays = "To make sure I don't send a snow bunny to the desert or a city boy to the farm, I carefully compare your alternatives with all your hobbies and pastimes."
       @jQuery = "new_lsd_decisionmatchactivity"
 
       #verify if life profile has data for using the life match tool
@@ -56,7 +56,7 @@ class LsdDecisionmatchactivitiesController < ApplicationController
       hash[match.lsd_decisionalternatives_id] = match.dma_activities
     end
 
-    @simonBubbleSays = "matchactivities"
+    @simonBubbleSays = "To make sure I don't send a snow bunny to the desert or a city boy to the farm, I carefully compare your alternatives with all your hobbies and pastimes."
     @jQuery = "edit_lsd_decisionmatchactivity_#{session[:user_decision]}"
     @hidden_tools = LsdDecision.hide_tools(session[:user_decision])
   end

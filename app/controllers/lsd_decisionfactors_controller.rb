@@ -94,11 +94,11 @@ class LsdDecisionfactorsController < ApplicationController
   def importance
     @decisionId = session[:user_decision]
     @user_login = session[:user_login]
-    @decisionName = session[:user_decisionName]
+    @decision_name = session[:user_decisionName]
     @lsd_decisionfactor = LsdDecisionfactor.find_by_lsd_decisions_id(@decisionId) # for put form
     @lsd_decisionfactorData = LsdDecisionfactor.list_all(@decisionId)
 
-    @simonBubbleSays = "factors_importance"
+    @simonBubbleSays = "Think about what is really important to you and make that factor your number one priority."
     @total_factors = @lsd_decisionfactorData.size
     @jQuery = "edit_lsd_decisionfactor_#{@lsd_decisionfactor[:id]}"
     @importance_selected = 1

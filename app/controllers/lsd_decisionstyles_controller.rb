@@ -25,6 +25,8 @@ class LsdDecisionstylesController < ApplicationController
 
   # GET /lsd_decisionstyles/new
   def new
+    @simonBubbleSays = "Do you step on the gas or the brakes when it comes to researching cars?."
+
     if LsdDecisionstyle.count_records(session[:user_id]) >0
       redirect_to edit_lsd_decisionstyle_path(session[:user_id])
     else
@@ -43,6 +45,7 @@ class LsdDecisionstylesController < ApplicationController
 
   # GET /lsd_decisionstyles/1/edit
   def edit
+    @simonBubbleSays = "Do you step on the gas or the brakes when it comes to researching cars?."
     @lsd_decisionstyle = LsdDecisionstyle.find_by_lsd_users_id(session[:user_id])
     @user_login = session[:user_login]
     @locale = session[:locale]
