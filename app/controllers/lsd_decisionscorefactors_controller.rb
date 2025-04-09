@@ -204,8 +204,8 @@ class LsdDecisionscorefactorsController < ApplicationController
       dsf_factorscores: factor_scores.join(";"),
       dsf_total: total_score
     )
-    @lsd_decisionscorefactor = LsdDecisionscorefactor.new(decision_scorefactor_params)
 
+    @lsd_decisionscorefactor = LsdDecisionscorefactor.find_or_create_by(decision_scorefactor_params) 
     # Handle iphone-specific logic
     if params[:disp].present? && params[:disp] == "iphone"
       handle_iphone_create(dsf_factorscores, dsf_total)

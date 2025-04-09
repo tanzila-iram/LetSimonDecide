@@ -89,7 +89,7 @@ class LsdDecisionmatchactivitiesController < ApplicationController
         value = value - 1
       end #end for activity for calculate total
       params[:lsd_decisionmatchactivity][:dma_activities] = params[:"#{alternative}"].nil? ? "" : params[:"#{alternative}"].join(":")
-      @lsd_decisionmatchactivity = LsdDecisionmatchactivity.new(decisionmatchactivity_params)
+      @lsd_decisionmatchactivity = LsdDecisionmatchactivity.find_or_create_by(decisionmatchactivity_params)
       if(@lsd_decisionmatchactivity.save)
         LsdDecisionlifematch.updateAlternativeActivityTotal(alternative, total)
 
