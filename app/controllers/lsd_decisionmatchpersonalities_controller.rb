@@ -103,7 +103,7 @@ class LsdDecisionmatchpersonalitiesController < ApplicationController
         LsdDecision.updateSectionCreated(session[:user_decisionNavigation], session[:user_decision])
 
         if(params[:comeback].to_s == "1")
-           LsdDecision.updateComeback("'lsd_decisionmatchpersonalities'", session[:user_decision])
+           LsdDecision.update_comeback("'lsd_decisionmatchpersonalities'", session[:user_decision])
            format.html { redirect_to lsd_decisions_path }
         else
           format.html { redirect_to lsd_decisionmatchactivities_path+"/new" }
@@ -125,7 +125,7 @@ class LsdDecisionmatchpersonalitiesController < ApplicationController
       if LsdDecisionmatchpersonality.updatePersonalityMatch(params[:lsd_decisionmatchpersonality][:dmp_bestfit], params[:lsd_decisionmatchpersonality][:dmp_goodfit], params[:lsd_decisionmatchpersonality][:dmp_poorfit], session[:user_decision])
         LsdDecisionlifematch.updateAlternativePersonalityTotal_set(params[:lsd_decisionmatchpersonality][:dmp_bestfit], params[:lsd_decisionmatchpersonality][:dmp_goodfit], session[:user_decision])
          if(params[:comeback].to_s == "1")
-            LsdDecision.updateComeback("'lsd_decisionmatchpersonalities'", session[:user_decision])
+            LsdDecision.update_comeback("'lsd_decisionmatchpersonalities'", session[:user_decision])
             format.html { redirect_to lsd_decisions_path }
          else
            if(LsdDecisionmatchactivity.count_records(session[:user_decision])>0)

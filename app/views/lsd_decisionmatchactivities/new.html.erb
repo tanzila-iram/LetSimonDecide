@@ -1,4 +1,4 @@
-<%= form_with(model: @lsd_decisionmatchactivity, local: true) do |f| %>
+<%= form_with model: (@lsd_decisionmatchactivity || LsdDecisionmatchpersonality.new), id: 'new_lsd_decisionmatchactivity', data: { turbo: false } do |f| %>
   <%= f.hidden_field :dma_activities %>
   <%= hidden_field_tag :comeback, "0" %>
   <div id="content_2cols">

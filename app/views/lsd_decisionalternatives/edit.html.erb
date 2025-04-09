@@ -4,7 +4,7 @@
 <div id="content_2cols" data-controller="alternatives" style="background-color:#ecc013; width:750px;border-radius:10px;">
 
   <div id="content_yellow" style="border-radius:10px;">
-    <%= form_with url: lsd_decisionalternatives_path(@decisionId), method: :put, id: "edit_lsd_decisionalternative_#{@decisionId}", class: "edit_lsd_decisionalternative", local: true do |f| %>
+    <%= form_with url: lsd_decisionalternatives_path(@decisionId), method: :put, id: "edit_lsd_decisionalternative_#{@decisionId}", data: { turbo: false }, class: "edit_lsd_decisionalternative", local: true do |f| %>
       <%= hidden_field_tag :comeback, "0" %>
       <%= f.hidden_field :count_alternatives, value: @count_alternatives %>
       <div id="upcontent_orange" style="background-image: url('<%= asset_path("top-orange.jpg") %>')">

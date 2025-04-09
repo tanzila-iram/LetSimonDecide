@@ -368,7 +368,7 @@ class LsdDecisionsController < ApplicationController
       @lsd_personality = LsdPersonalitytype.getresume_record(session[:user_id]) if web == 1
       @lsd_decisionstyle = LsdDecisionstyle.getdecisionstyle(session[:user_id]) if web == 1
 
-      temp = @lsd_decision.d_creationdate.strftime("%Y-%m-%d %H:%M:%S").split(" ")
+      temp = @lsd_decision.d_creationdate.strftime("%Y-%m-%d").split("-")
       temp2 = temp[0].split("-")
       monthtemp = I18n.t('date.month_names')
 
@@ -425,7 +425,9 @@ class LsdDecisionsController < ApplicationController
       LsdDecision.retrieveTotals(@total, @factorsSort, actualfactors, @importance_factor, @factorsScore, @lifematch, @pointsofView, @name, @decisionId, @tools)
 
       #sort all scores
-      @min_to_max = @total.sort_by {|k,v| v} #sort the hash min to max
+      # @min_to_max = @total.sort_by {|k,v| v} #sort the hash min to max
+      @min_to_max = @total.transform_values { |v| v.nan? ? 0.0 : v }.sort_by { |_k, v| v }
+
 
       #best option higher than the next best option
       @percentaje= @min_to_max[@min_to_max.size-1][1]==0 ? 0 : @min_to_max[@min_to_max.size-2][1]==0 ? 100 : (((@min_to_max[@min_to_max.size-1][1].to_f/@min_to_max[@min_to_max.size-2][1].to_f)-1.to_f)*100.to_f)
@@ -510,41 +512,41 @@ class LsdDecisionsController < ApplicationController
       #ubicar aqui los mensajes relacionados a la decision actual
       @comments = false
       @total_comments = 0
-
       @lsd_decisioncomments = LsdDecisioncomment.where(lsd_decisions_id: @decisionId).order(dc_creationdate: :desc)
-
-      unless @lsd_decisioncomments.empty?
+      # @lsd_decisioncomments = LsdDecisioncomment.find(:all, :conditions => ["lsd_decisions_id = ?", @decisionId], :order => "dc_creationdate DESC")
+      if !@lsd_decisioncomments.empty?
         @comments = true
         @total_comments = @lsd_decisioncomments.size
       end
-
       #fin ubicar
 
       @likes_decision = LsdDecisionlike
-        .select("dl_like, COUNT(dl_like) AS total")
-        .where(lsd_decisions_id: @decisionId)
-        .group(:dl_like)
-        .order(:dl_like)
+      .select("dl_like, COUNT(dl_like) AS total")
+      .where(lsd_decisions_id: @decisionId)
+      .group("dl_like")
+      .order("dl_like ASC")
 
-      # Use a hash instead of an array for flexibility
-      @likes_decision_2 = {}
-
+      # @likes_decision = LsdDecisionlike.find(:all, :select => "dl_like, count(dl_like) as total", :conditions => ["lsd_decisions_id = ?", @decisionId], :group => "dl_like", :order => "dl_like ASC")
+      # @likes_decision_2 = Array.new(@likes_decision.size)
+      # @likes_decision_2 = Array.new(@likes_decision.size.to_i)
+      @likes_decision_2 = Array.new
       @likes_decision.each do |like_decision|
-        like_index = like_decision.dl_like.to_i - 1  # Ensure it's an integer
-        next if like_index.negative?  # Skip invalid indexes
-
-        @likes_decision_2[like_index] = like_decision.total
+        index = like_decision.dl_like.to_i - 1
+        @likes_decision_2[index] = like_decision.total
       end
 
-      @like_this_decision = 0
+      # for like_decision in @likes_decision do
+      #   @likes_decision_2[like_decision.dl_like-1] = like_decision.total
+      # end
 
+      @like_this_decision = 0
       if session[:user_id].present?
         var_tmp = LsdDecisionlike
-                    .where(lsd_decisions_id: @decisionId, lsd_users_id: session[:user_id])
-                    .select(:dl_like)
-                    .first
+          .where(lsd_decisions_id: @decisionId, lsd_users_id: session[:user_id])
+          .select(:dl_like)
+          .first
 
-        @like_this_decision = var_tmp.present? ? var_tmp.dl_like.to_i : 0
+        @like_this_decision = var_tmp&.dl_like.to_i
       end
 
       #end comments section

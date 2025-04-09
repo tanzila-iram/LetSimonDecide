@@ -346,8 +346,7 @@ class LsdDecision < ApplicationRecord
             subtotal_goals = (alternative.dlm_goals_total.to_f/@toolsweights["goals_ponderate"])*@toolsweights["goals"]
             subtotal_situation = (alternative.dlm_situation_total.to_f/@toolsweights["situation_ponderate"])*@toolsweights["situation"]
             subtotal_personality = (alternative.dlm_personality_total.to_f/@toolsweights["personality_ponderate"])*@toolsweights["personality"]
-            subtotal_activities = (alternative.dlm_activities_total.to_f/@toolsweights["activities_ponderate"])*@toolsweights["activities"]
-
+            subtotal_activities = (alternative.dlm_activities_total.to_f / @toolsweights["activities_ponderate"].to_f) * @toolsweights["activities"].to_f
             total["#{alternative.lsd_decisionalternative_id}"] = total["#{alternative.lsd_decisionalternative_id}"] + (subtotal_goals+subtotal_situation+subtotal_personality+subtotal_activities)
             total_m["#{alternative.lsd_decisionalternative_id}"] = subtotal_goals+subtotal_situation+subtotal_personality+subtotal_activities #alternative.dlm_goals_total.to_i+alternative.dlm_situation_total.to_i+alternative.dlm_personality_total.to_i+alternative.dlm_activities_total.to_i
 
@@ -362,7 +361,12 @@ class LsdDecision < ApplicationRecord
             total_m["#{alternative.lsd_decisionalternative_id}_personality_txt"] = "#{subtotal_personality}  #{@toolsweights["personality"]}" #alternative.dlm_personality_total.to_i
             total_m["#{alternative.lsd_decisionalternative_id}_activity_txt"] = "#{subtotal_activities}  #{@toolsweights["activities"]}" #alternative.dlm_activities_total.to_i
         end
-        total_m["percentage"] = @toolsweights["goals"]+@toolsweights["situation"]+@toolsweights["activities"]+@toolsweights["personality"]
+        total_m["percentage"] =
+        @toolsweights["goals"].to_f +
+        @toolsweights["situation"].to_f +
+        @toolsweights["activities"].to_f +
+        @toolsweights["personality"].to_f
+
         total_m["lifematch"] = @toolsweights["lifematch_txt"]
       end  #end life match
     end #if tool is selected
@@ -490,111 +494,127 @@ class LsdDecision < ApplicationRecord
   end
 
   # calculate each tool weight
-  def self.calculateWeights(decision_id, total_factors, tools_weights, tools)
+  def self.calculateWeights(decision_id,totalFactors,toolsweights,tools)
     if tools.include?("chk_selectedtools_mylifematch")
-      history = LsdLifeprofilehistory.getdecisionHistory(decision_id)
-      g, cs, fa = history.total_goals, history.total_currentsituations, history.total_activities
+      lifeprofile_history=LsdLifeprofilehistory.getdecisionHistory(decision_id)
+      g = lifeprofile_history.total_goals
+      cs = lifeprofile_history.total_currentsituations
+      fa = lifeprofile_history.total_activities
 
-      personality_match = LsdDecisionmatchpersonality.list_all(decision_id)
-      pt = personality_match.dmp_bestfit.zero? ? (personality_match.dmp_goodfit.zero? ? 0 : 1) : 1
+      temp = LsdDecisionmatchpersonality.list_all(decision_id)
+      pt = temp.dmp_bestfit == 0 ? (temp.dmp_goodfit == 0 ? 0:1):1 #if any one !=0 then pt=>1
 
-      tools_weights["goals_ponderate"]     = g * (g + 1) / 2.0
-      tools_weights["situation_ponderate"] = cs * (cs + 1) / 2.0
-      tools_weights["activities_ponderate"]= fa * (fa + 1) / 2.0
-      tools_weights["personality_ponderate"] = 3.0
+      toolsweights["goals_ponderate"]=g*(g+1)/2
+      toolsweights["situation_ponderate"]=cs*(cs+1)/2
+      toolsweights["activities_ponderate"]=fa*(fa+1)/2
+      toolsweights["personality_ponderate"]=3.0
     else
-      %w[goals situation activities personality].each { |k| tools_weights[k] = 0.0 }
-      %w[goals_ponderate situation_ponderate activities_ponderate personality_ponderate].each { |k| tools_weights[k] = 1.0 }
+      toolsweights["goals"]=0.0
+      toolsweights["situation"]=0.0
+      toolsweights["activities"]=0.0
+      toolsweights["personality"]=0.0
+      toolsweights["goals_ponderate"]=1.0
+      toolsweights["situation_ponderate"]=1.0
+      toolsweights["activities_ponderate"]=1.0
+      toolsweights["personality_ponderate"]=1.0
     end
 
-    weights = {}
-    LsdDecision.weightsTable_lifematch(weights)
-
+    @weights = Hash.new
+    LsdDecision.weightsTable_lifematch(@weights)
+    #my scores tool : consider the use of my life profile tool
     if tools.include?("chk_selectedtools_myscores")
       if tools.include?("chk_selectedtools_mylifematch") || tools.include?("chk_selectedtools_mypointsofview")
-        case total_factors
-        when 0..3
-          tools_weights["scores"] = 33.3333
-          if tools.include?("chk_selectedtools_mylifematch")
-            tools_weights["goals"]      = weights["ga_3_#{g}"]
-            tools_weights["situation"]  = weights["s_3_#{cs}"]
-            tools_weights["activities"] = weights["ga_3_#{fa}"]
-            tools_weights["personality"]= weights["p_3_#{pt}"]
+          if totalFactors>0 && totalFactors<=3
+            toolsweights["scores"]=33.3333333333333
+            if tools.include?("chk_selectedtools_mylifematch")
+              toolsweights["goals"]=@weights["ga_3_#{g}"]
+              toolsweights["situation"]=@weights["s_3_#{cs}"]
+              toolsweights["activities"]=@weights["ga_3_#{fa}"]
+              toolsweights["personality"]=@weights["p_3_#{pt}"]
+            else
+              toolsweights["scores"]=44.3333333333333
+            end
           else
-            tools_weights["scores"] = 44.3333
-          end
-        when 4..7
-          tools_weights["scores"] = 38.8889
-          if tools.include?("chk_selectedtools_mylifematch")
-            tools_weights["goals"]      = weights["ga_7_#{g}"]
-            tools_weights["situation"]  = weights["s_7_#{cs}"]
-            tools_weights["activities"] = weights["ga_7_#{fa}"]
-            tools_weights["personality"]= weights["p_7_#{pt}"]
-          else
-            tools_weights["scores"] = 50.7704
-          end
-        when 8..11
-          tools_weights["scores"] = 44.4444
-          if tools.include?("chk_selectedtools_mylifematch")
-            tools_weights["goals"]      = weights["ga_11_#{g}"]
-            tools_weights["situation"]  = weights["s_11_#{cs}"]
-            tools_weights["activities"] = weights["ga_11_#{fa}"]
-            tools_weights["personality"]= weights["p_11_#{pt}"]
-          else
-            tools_weights["scores"] = 56.7889
-          end
-        else
-          tools_weights["scores"] = 50.0
-          if tools.include?("chk_selectedtools_mylifematch")
-            tools_weights["goals"]      = weights["ga_15_#{g}"]
-            tools_weights["situation"]  = weights["s_15_#{cs}"]
-            tools_weights["activities"] = weights["ga_15_#{fa}"]
-            tools_weights["personality"]= weights["p_15_#{pt}"]
-          else
-            tools_weights["scores"] = 62.49875
-          end
-        end
-      else
-        tools_weights["scores"] = 100.0
+            if totalFactors <=7
+              toolsweights["scores"]=38.8888888888889
+              if tools.include?("chk_selectedtools_mylifematch")
+                toolsweights["goals"]=@weights["ga_7_#{g}"]
+                toolsweights["situation"]=@weights["s_7_#{cs}"]
+                toolsweights["activities"]=@weights["ga_7_#{fa}"]
+                toolsweights["personality"]=@weights["p_7_#{pt}"]
+              else
+                toolsweights["scores"]=50.7704166666667
+              end
+            else
+              if totalFactors <=11
+                toolsweights["scores"]=44.4444444444444
+                if tools.include?("chk_selectedtools_mylifematch")
+                  toolsweights["goals"]=@weights["ga_11_#{g}"]
+                  toolsweights["situation"]=@weights["s_11_#{cs}"]
+                  toolsweights["activities"]=@weights["ga_11_#{fa}"]
+                  toolsweights["personality"]=@weights["p_11_#{pt}"]
+                else
+                  toolsweights["scores"]=56.7888888888889
+                end
+              else #12 to 15 factors
+                toolsweights["scores"]=50.0
+                if tools.include?("chk_selectedtools_mylifematch")
+                  toolsweights["goals"]=@weights["ga_15_#{g}"]
+                  toolsweights["situation"]=@weights["s_15_#{cs}"]
+                  toolsweights["activities"]=@weights["ga_15_#{fa}"]
+                  toolsweights["personality"]=@weights["p_15_#{pt}"]
+                else
+                  toolsweights["scores"]=62.49875
+                end
+              end #end 12 to 15 factors
+            end #end <=7
+          end #end <=3
+      else #only my scores are selected
+        toolsweights["scores"]=100.0
       end
-    else
-      tools_weights["scores"] = 0.0
+    else #no my scores tool
+      toolsweights["scores"]=0.0
       if tools.include?("chk_selectedtools_mylifematch")
-        tools_weights["goals"]      = weights["ga_3_#{g}"]
-        tools_weights["situation"]  = weights["s_3_#{cs}"]
-        tools_weights["activities"] = weights["ga_3_#{fa}"]
-        tools_weights["personality"]= weights["p_3_#{pt}"]
+          toolsweights["goals"]=@weights["ga_3_#{g}"]
+          toolsweights["situation"]=@weights["s_3_#{cs}"]
+          toolsweights["activities"]=@weights["ga_3_#{fa}"]
+          toolsweights["personality"]=@weights["p_3_#{pt}"]
       end
     end
+    toolsweights["lifematch"] =
+    toolsweights["goals"].to_f +
+    toolsweights["situation"].to_f +
+    toolsweights["personality"].to_f +
+    toolsweights["activities"].to_f
 
-    tools_weights["lifematch"] = %w[goals situation personality activities].sum { |k| tools_weights[k] }
-
+    #always my points of view has the rest of the percentage
     if tools.include?("chk_selectedtools_mypointsofview")
-      tools_weights["mypoints"] = 100.0 - (tools_weights["lifematch"] + tools_weights["scores"])
+      toolsweights["mypoints"]=100.0-(toolsweights["lifematch"]+toolsweights["scores"])
     else
-      tools_weights["mypoints"] = 0.0
+      toolsweights["mypoints"]=0.0
       if tools.include?("chk_selectedtools_mylifematch") && tools.include?("chk_selectedtools_myscores")
-        total = tools_weights["scores"] + tools_weights["lifematch"]
-        score_boost = (tools_weights["scores"] / total) * (100.0 - total)
-        tools_weights["scores"] += score_boost
+         toolsweights["scores"]=toolsweights["scores"]+(toolsweights["scores"]/(toolsweights["scores"]+toolsweights["lifematch"]))*(100.0-(toolsweights["scores"]+toolsweights["lifematch"]))
 
-        %w[goals situation activities personality].each do |k|
-          tools_weights[k] = tools_weights[k] / tools_weights["lifematch"] * (100.0 - tools_weights["scores"])
-        end
+         toolsweights["goals"]=toolsweights["goals"]/toolsweights["lifematch"]*(100.0-toolsweights["scores"])
+         toolsweights["situation"]=toolsweights["situation"]/toolsweights["lifematch"]*(100.0-toolsweights["scores"])
+         toolsweights["activities"]=toolsweights["activities"]/toolsweights["lifematch"]*(100.0-toolsweights["scores"])
+         toolsweights["personality"]=toolsweights["personality"]/toolsweights["lifematch"]*(100.0-toolsweights["scores"])
 
-        tools_weights["lifematch"] = %w[goals situation personality activities].sum { |k| tools_weights[k] }
+         toolsweights["lifematch"] = toolsweights["goals"]+toolsweights["situation"]+toolsweights["personality"]+toolsweights["activities"]
       end
     end
 
-    if tools_weights["mypoints"] == 0.0 && tools_weights["scores"] == 0.0
-      tools_weights["goals"]      = weights["ga_3_#{g}"] / tools_weights["lifematch"] * 100.0
-      tools_weights["situation"]  = weights["s_3_#{cs}"] / tools_weights["lifematch"] * 100.0
-      tools_weights["activities"] = weights["ga_3_#{fa}"] / tools_weights["lifematch"] * 100.0
-      tools_weights["personality"]= weights["p_3_#{pt}"] / tools_weights["lifematch"] * 100.0
-
-      tools_weights["lifematch"] = %w[goals situation personality activities].sum { |k| tools_weights[k] }
+    #only my life profile tool
+    if(toolsweights["mypoints"]==0.0 && toolsweights["scores"]==0.0)
+      toolsweights["goals"]=@weights["ga_3_#{g}"]/toolsweights["lifematch"]*100.0
+      toolsweights["situation"]=@weights["s_3_#{cs}"]/toolsweights["lifematch"]*100.0
+      toolsweights["activities"]=@weights["ga_3_#{fa}"]/toolsweights["lifematch"]*100.0
+      toolsweights["personality"]=@weights["p_3_#{pt}"]/toolsweights["lifematch"]*100.0
+      toolsweights["lifematch"] = toolsweights["goals"]+toolsweights["situation"]+toolsweights["personality"]+toolsweights["activities"]
     end
+
   end
+
 
   # Contains the weights in a table
   def self.weightsTable_lifematch(weights)
