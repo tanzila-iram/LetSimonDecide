@@ -394,28 +394,23 @@ class LsdDecision < ApplicationRecord
   end #end def
 
   # calculate score totals for summary
-  def self.calculateSummaryScores(total_scores, star_scores, min_to_max, factors_score, factors_sort, url_images)
-    red_star = "<img src=\"#{url_images}images/small_red_star.gif\" width=\"15\" height=\"15\" border=\"0\" />"
-
-    total_scores[0] += factors_score[min_to_max[-1][0].to_s] || 0
-    total_scores[1] += factors_score[min_to_max[-2][0].to_s] || 0
-    total_scores[2] += (min_to_max.size - 3 >= 0 ? factors_score[min_to_max[-3][0].to_s] || 0 : 0)
-
+  def self.calculateSummaryScores(total_scores,star_scores,min_to_max,factorsScore,factorsSort,url_images)
+    total_scores[0] += factorsScore["#{min_to_max[min_to_max.size-1][0]}"]
+    total_scores[1] += factorsScore["#{min_to_max[min_to_max.size-2][0]}"]
+    total_scores[2] += (min_to_max.size-3 >= 0 ? factorsScore["#{min_to_max[min_to_max.size-3][0]}"] : 0)
     max = total_scores[0]
-    star_scores[0] = red_star
     star_scores[1] = star_scores[2] = ""
-
-    if total_scores[1] >= max
+    star_scores[0] = "<img src=\"#{url_images}images/small_red_star.gif\" width=\"15\" height=\"15\" border=\"0\" />"
+    if total_scores[1]>=max
       max = total_scores[1]
-      star_scores[0] = total_scores[1] == total_scores[0] ? red_star : ""
-      star_scores[1] = red_star
+      star_scores[0] = (total_scores[1]==total_scores[0])?"<img src=\"#{url_images}images/small_red_star.gif\" width=\"15\" height=\"15\" border=\"0\" />":""
+      star_scores[1] = "<img src=\"#{url_images}images/small_red_star.gif\" width=\"15\" height=\"15\" border=\"0\" />"
     end
-
-    if total_scores[2] >= max
+    if total_scores[2]>=max
       max = total_scores[2]
-      star_scores[0] = total_scores[2] == total_scores[0] ? red_star : ""
-      star_scores[1] = total_scores[2] == total_scores[1] ? red_star : ""
-      star_scores[2] = red_star
+      star_scores[0] = (total_scores[2]==total_scores[0])?"<img src=\"#{url_images}images/small_red_star.gif\" width=\"15\" height=\"15\" border=\"0\" />":""
+      star_scores[1] = (total_scores[2]==total_scores[1])?"<img src=\"#{url_images}images/small_red_star.gif\" width=\"15\" height=\"15\" border=\"0\" />":""
+      star_scores[2] = "<img src=\"#{url_images}images/small_red_star.gif\" width=\"15\" height=\"15\" border=\"0\" />"
     end
   end
 
@@ -722,9 +717,9 @@ class LsdDecision < ApplicationRecord
   def self.getForActionPlan(decision)
     temp = find_by_sql([ "SELECT D.d_name, D.d_objective, D.d_creationdate, D.d_bestoption
                           FROM lsd_decisions D WHERE D.id = ? LIMIT 1", decision ])
-    
+
     return nil if temp.blank?  # Ensure it doesn't return an empty result
-  
+
     if temp[0].d_bestoption == -1 # There is a tie
       temp[0]
     else
@@ -733,8 +728,8 @@ class LsdDecision < ApplicationRecord
       temp[0]
     end
   end
-  
-  
+
+
 
   # Decision has action plan
   def self.updateActionPlan(decision)
