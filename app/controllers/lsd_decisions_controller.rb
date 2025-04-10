@@ -685,7 +685,7 @@ class LsdDecisionsController < ApplicationController
       LsdDecision.simonBubble(session[:user_id], @lsd_decision.d_importance.to_s, @recommended_tool)
     end
 
-    @simonBubbleSays="I recommend that you use MY SCORES or MY POINTS OF VIEW."
+    @simonBubbleSays="Since you indicated that this is an IMPORTANT decision for you, and your decision style is INTUITIVE, I recommend that you use MY SCORES or MY LIFE MATCH."
 
     @breadcrumb = view_context.safe_join([
       view_context.link_to(t("Breadcrumbs.my_decisions"), lsd_decisions_path),

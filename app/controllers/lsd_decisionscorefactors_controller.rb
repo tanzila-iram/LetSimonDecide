@@ -13,7 +13,7 @@ class LsdDecisionscorefactorsController < ApplicationController
       redirect_to lsd_decisionscorefactors_path+"/"+@lsd_decisionscorefactor[0][:lsd_decisionalternatives_id].to_s+"/edit"
     else
       @user_login = session[:user_login]        
-      @decisionName = session[:user_decisionName]
+      @decision_name = session[:user_decisionName]
       @decisionId = session[:user_decision]
       
       @lsd_decisionscorefactor = LsdDecisionscorefactor.new
@@ -92,7 +92,7 @@ class LsdDecisionscorefactorsController < ApplicationController
   # GET /lsd_decisionscorefactors/1/edit
   def edit
     @user_login = session[:user_login]        
-    @decisionName = session[:user_decisionName]  
+    @decision_name = session[:user_decisionName]  
     @decisionId = session[:user_decision]
     
     @lsd_alternatives = LsdDecisionalternative.list_all(@decisionId)
@@ -133,7 +133,7 @@ class LsdDecisionscorefactorsController < ApplicationController
       when "5" then @scoretxt = "best"  
     end    
 
-    @simonBubbleSays = "scorefactors"    
+    @simonBubbleSays = "I will combine these scores and your rankings to identify which alternative matches best with the factors that are most important to you."
     @jQuery = "edit_lsd_decisionscorefactor_"+@actualAlternative.to_s
     
     #get selected tools
