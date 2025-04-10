@@ -21,8 +21,10 @@
 
   // Initialize checklist descriptions object
   const chk_descriptions = {};
+  <% if @lsd_checklist.present? %>
   <% @lsd_checklist.each do |checklist| %>
     chk_descriptions[<%= checklist.id %>] = '<%= j(checklist.description) %>';
+  <% end %>
   <% end %>
 
   function decisionType_description() {
@@ -68,6 +70,24 @@
     }
   });
 </script>
+<script>
+  function toggleNameField(selectedValue) {
+    var parts = selectedValue.split('||');
+    var checklistId = parts[0];
+    var shouldShow = (checklistId === '0' || checklistId === '-1');
+    
+    document.getElementById('othertype_label_row').style.display = shouldShow ? '' : 'none';
+    document.getElementById('othertype_field_row').style.display = shouldShow ? '' : 'none';
+    
+    if (!shouldShow) {
+      document.getElementById('othertype').value = '';
+    }
+  }
+  
+  document.addEventListener('DOMContentLoaded', function() {
+    toggleNameField(document.getElementById('decisiontype').value);
+  });
+</script>
 <% 
 	case @lsd_decision.d_importance.to_s
     when "opt_importance_very_important" then example="opt_importance_very_important_example"
@@ -110,28 +130,33 @@
 	  <div class="space"></div>
       <div class="note_yellow" style="background-image: url('<%= asset_path("top-yellow.jpg") %>')">
         <table width="700" border="0" cellpadding="2" cellspacing="0">
- 	      	<tr>
+          <tr>
             <td width="355" style="padding-right:50px">
-              <strong><%=t 'section.Decision_Profile.title_inbox_type' %>:</strong><br />					
+              <strong><%= t 'section.Decision_Profile.title_inbox_type' %>:</strong><br />          
             </td>
           </tr>
           <tr>
             <td width="355">
               <% category_label = "FOO" %>
-              <% optgroup_text_tag = "" %>
-              <select name="lsd_decision[lsd_checklist_id]" class="input5" id="decisiontype" onchange="decisionType_description();">
-                <option value="0|| " <%=(0==@lsd_decision.lsd_checklist_id)? "selected": ""%>><%=t 'section.Decision_Profile.opt_inbox_type'%></option>
-                <option value="-1|| "><%=t 'section.Decision_Profile.opt_inbox_other'%></option>
-                  <% for checklist in @lsd_checklist do %>
+              <select name="lsd_decision[lsd_checklist_id]" class="input5" id="decisiontype" onchange="decisionType_description(); toggleNameField(this.value);">
+                <option value="0|| " <%= (0 == @lsd_decision.lsd_checklist_id || @lsd_decision.d_name.present?) ? "selected" : "" %>>
+                  <%= t 'section.Decision_Profile.opt_inbox_type' %>
+                </option>
+                <option value="-1|| " <%= @lsd_decision.d_name.present? ? "selected class=\"actualselected\"" : "" %>>
+                  <%= t 'section.Decision_Profile.opt_inbox_other' %>
+                </option>
+                <% @lsd_checklist.each do |checklist| %>
                   <% if category_label != checklist.category_key %>
-                  <%=optgroup_text_tag%><OPTGROUP LABEL='<%=t "pages.Checklists.txt_category_#{checklist.category_key}"%>'>
-                        <% optgroup_text_tag="</OPTGROUP>"
-                  end %>
-                  <option value="<%=checklist.id%>||<%=checklist.locale%>||<%=checklist.grydz_script%>" <%=(checklist.id==@lsd_decision.lsd_checklist_id)? "selected class=\"actualselected\"": ""%>>
-                    <%=checklist.locale%>
-                    </option>
-                <% category_label = checklist.category_key %>
-                <% end %>				  
+                    <% if category_label != "FOO" %></optgroup><% end %>
+                    <optgroup label='<%= t "pages.Checklists.txt_category_#{checklist.category_key}" %>'>
+                    <% category_label = checklist.category_key %>
+                  <% end %>
+                  <option value="<%= checklist.id %>||<%= checklist.locale %>||<%= checklist.grydz_script %>" 
+                          <%= (checklist.id == @lsd_decision.lsd_checklist_id) ? "selected class=\"actualselected\"" : "" %>>
+                    <%= checklist.locale %>
+                  </option>
+                <% end %>
+                <% if category_label != "FOO" %></optgroup><% end %>
               </select>
             </td>
           </tr>
@@ -140,12 +165,19 @@
               <div id="descriptiontxt"></div>
             </td>
           </tr>
-		      <tr style="<%= @lsd_decision.lsd_checklist_id.zero? ? '' : 'display:none' %>" class="othertype_option">
+          <tr id="othertype_label_row" style="<%= [0, -1].include?(@lsd_decision.lsd_checklist_id) || @lsd_decision.d_name.present? ? '' : 'display:none' %>">
             <td align="left" width="250"><strong><%= t 'section.Decision_Profile.lbl_inbox_other_type' %>:</strong></td>
           </tr>
-          <tr style="<%= @lsd_decision.lsd_checklist_id.zero? ? '' : 'display:none' %>" class="othertype_option">
+          <tr id="othertype_field_row" style="<%= [0, -1].include?(@lsd_decision.lsd_checklist_id) || @lsd_decision.d_name.present? ? '' : 'display:none' %>">
             <td align="left" width="250">
-              <%= f.text_field :d_name, value: (@lsd_decision.lsd_checklist_id > 0 ? "" : @lsd_decision.d_name), class: "textfield_3 with_tooltip", id: 'othertype', maxlength: 60, title: "|#{t 'section.Decision_Profile.hlp_inbox_other_type'}", onkeyup: "lookup(this.value);", autocomplete: "off" %>
+              <%= f.text_field :d_name, 
+                    value: (@lsd_decision.lsd_checklist_id > 0 ? "" : @lsd_decision.d_name), 
+                    class: "textfield_3 with_tooltip", 
+                    id: 'othertype', 
+                    maxlength: 60, 
+                    title: "|#{t 'section.Decision_Profile.hlp_inbox_other_type'}", 
+                    onkeyup: "lookup(this.value);", 
+                    autocomplete: "off" %>
             </td>
           </tr>
         </table>
