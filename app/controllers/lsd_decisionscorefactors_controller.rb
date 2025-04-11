@@ -204,8 +204,19 @@ class LsdDecisionscorefactorsController < ApplicationController
       dsf_factorscores: factor_scores.join(";"),
       dsf_total: total_score
     )
+    # Define lookup keys
+    lookup_keys = {
+      lsd_decisions_id: decision_scorefactor_params[:lsd_decisions_id],
+      lsd_decisionalternatives_id: decision_scorefactor_params[:lsd_decisionalternatives_id]
+    }
 
-    @lsd_decisionscorefactor = LsdDecisionscorefactor.find_or_create_by(decision_scorefactor_params) 
+    # Find existing record or initialize a new one
+    @lsd_decisionscorefactor = LsdDecisionscorefactor.find_or_initialize_by(lookup_keys)
+
+    # Update attributes (whether it's a new record or existing)
+    @lsd_decisionscorefactor.assign_attributes(decision_scorefactor_params)
+
+    # @lsd_decisionscorefactor = LsdDecisionscorefactor.find_or_create_by(decision_scorefactor_params) 
     # Handle iphone-specific logic
     if params[:disp].present? && params[:disp] == "iphone"
       handle_iphone_create(dsf_factorscores, dsf_total)

@@ -89,7 +89,19 @@ class LsdDecisionmatchactivitiesController < ApplicationController
         value = value - 1
       end #end for activity for calculate total
       params[:lsd_decisionmatchactivity][:dma_activities] = params[:"#{alternative}"].nil? ? "" : params[:"#{alternative}"].join(":")
-      @lsd_decisionmatchactivity = LsdDecisionmatchactivity.find_or_create_by(decisionmatchactivity_params)
+      # @lsd_decisionmatchactivity = LsdDecisionmatchactivity.find_or_create_by(decisionmatchactivity_params)
+      # Define lookup keys
+      lookup_keys = {
+        lsd_decisions_id: decisionmatchactivity_params[:lsd_decisions_id],
+        lsd_decisionalternatives_id: decisionmatchactivity_params[:lsd_decisionalternatives_id]
+      }
+
+      # Find existing record or initialize a new one
+      @lsd_decisionmatchactivity = LsdDecisionmatchactivity.find_or_initialize_by(lookup_keys)
+
+      # Update attributes (whether it's a new record or existing)
+      @lsd_decisionmatchactivity.assign_attributes(decisionmatchactivity_params)
+
       if(@lsd_decisionmatchactivity.save)
         LsdDecisionlifematch.updateAlternativeActivityTotal(alternative, total)
 

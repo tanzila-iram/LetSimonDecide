@@ -64,7 +64,19 @@ class LsdDecisionpointofviewsController < ApplicationController
       params[:lsd_decisionpointofview][:lsd_decisionalternatives_id] = alternative
       params[:lsd_decisionpointofview][:dpv_total] = (params[:lsd_decisionpointofview][alternative].nil?) ? 0 : (params[:lsd_decisionpointofview][alternative].size) * 5
       params[:lsd_decisionpointofview][:dpv_match] = (params[:lsd_decisionpointofview][alternative].nil?) ? "" : params[:lsd_decisionpointofview][alternative].join(":")
-      @lsd_decisionpointofview = LsdDecisionpointofview.find_or_create_by(lsd_decisionpointofview_params)
+      # @lsd_decisionpointofview = LsdDecisionpointofview.find_or_create_by(lsd_decisionpointofview_params)
+       # Define lookup keys
+      lookup_keys = {
+        lsd_decisions_id: lsd_decisionpointofview_params[:lsd_decisions_id],
+        lsd_decisionalternatives_id: lsd_decisionpointofview_params[:lsd_decisionalternatives_id]
+      }
+
+      # Find existing record or initialize a new one
+      @lsd_decisionpointofview  = LsdDecisionpointofview.find_or_initialize_by(lookup_keys)
+
+        # Update attributes (whether it's a new record or existing)
+      @lsd_decisionpointofview .assign_attributes(lsd_decisionpointofview_params)
+
       if( !@lsd_decisionpointofview.save )
         i = 0
       end
