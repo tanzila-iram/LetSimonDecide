@@ -72,7 +72,7 @@
           <%= link_to(image_tag(asset_path("#{session[:locale]}/button_nav_back.gif"), alt: t('navigation.back'), title: t('navigation.back_title')), @back, class: 'btn_rlback') %>
           <%= f.submit t('navigation.come_back_later'),
             class: 'button-nav-save',
-            formaction: (edit_lsd_decisionpointofview_path(@decisionId) + (edit_lsd_decisionpointofview_path(@decisionId).include?('?') ? '&' : '?') + 'comeback=1'),
+            formaction: lsd_decisionpointofviews_path + '?comeback=1',
             title: t('navigation.back_later_title'),
             style: "background: url(#{asset_path("#{session[:locale]}/button_nav_save.gif")}) no-repeat center;
                     border: none;
@@ -134,7 +134,7 @@
           <%= link_to(image_tag(asset_path("#{session[:locale]}/button_nav_back.gif"), alt: t('navigation.back'), title: t('navigation.back_title')), @back, class: 'btn_rlback') %>
           <%= f.submit t('navigation.come_back_later'),
             class: 'button-nav-save',
-            formaction: (edit_lsd_decisionpointofview_path(@decisionId) + (edit_lsd_decisionpointofview_path(@decisionId).include?('?') ? '&' : '?') + 'comeback=1'),
+            formaction: lsd_decisionpointofviews_path + '?comeback=1',
             title: t('navigation.back_later_title'),
             style: "background: url(#{asset_path("#{session[:locale]}/button_nav_save.gif")}) no-repeat center;
                     border: none;
@@ -196,7 +196,7 @@
           <%= link_to(image_tag(asset_path("#{session[:locale]}/button_nav_back.gif"), alt: t('navigation.back'), title: t('navigation.back_title')), @back, class: 'btn_rlback') %>
           <%= f.submit t('navigation.come_back_later'),
             class: 'button-nav-save',
-            formaction: (edit_lsd_decisionpointofview_path(@decisionId) + (edit_lsd_decisionpointofview_path(@decisionId).include?('?') ? '&' : '?') + 'comeback=1'),
+            formaction: lsd_decisionpointofviews_path + '?comeback=1',
             title: t('navigation.back_later_title'),
             style: "background: url(#{asset_path("#{session[:locale]}/button_nav_save.gif")}) no-repeat center;
                     border: none;
