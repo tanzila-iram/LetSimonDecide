@@ -7,7 +7,7 @@ class LsdDecision < ApplicationRecord
 
 
   has_many :lsd_decisionalternatives, class_name: "LsdDecisionalternative", foreign_key: "lsd_decisions_id", dependent: :destroy
-  has_many :lsd_decisioncomments, foreign_key: "lsd_decisions_id", dependent: :destroy
+  has_many :lsd_decisioncomments, class_name:"LsdDecisioncomment", foreign_key: "lsd_decisions_id", dependent: :destroy
   has_many :lsd_decisionfactors, class_name: "LsdDecisionfactor", foreign_key: "lsd_decisions_id", dependent: :destroy
   has_many :lsd_decisionlikes, foreign_key: "lsd_decisions_id", dependent: :destroy
   has_many :lsd_decisionlifematches, class_name: "LsdDecisionlifematch", foreign_key: "lsd_decisions_id", dependent: :destroy
@@ -400,24 +400,23 @@ class LsdDecision < ApplicationRecord
     total_scores[2] += (min_to_max.size-3 >= 0 ? factorsScore["#{min_to_max[min_to_max.size-3][0]}"] : 0)
     max = total_scores[0]
     star_scores[1] = star_scores[2] = ""
-    star_scores[0] = "<img src=\"#{url_images}images/small_red_star.gif\" width=\"15\" height=\"15\" border=\"0\" />"
+    star_scores[0] = ActionController::Base.helpers.image_tag('small_red_star.gif', width: 15, height: 15, border: 0)
     if total_scores[1]>=max
       max = total_scores[1]
-      star_scores[0] = (total_scores[1]==total_scores[0])?"<img src=\"#{url_images}images/small_red_star.gif\" width=\"15\" height=\"15\" border=\"0\" />":""
-      star_scores[1] = "<img src=\"#{url_images}images/small_red_star.gif\" width=\"15\" height=\"15\" border=\"0\" />"
+      star_scores[0] = (total_scores[1]==total_scores[0])? ActionController::Base.helpers.image_tag('small_red_star.gif', width: 15, height: 15, border: 0):""
+      star_scores[1] = ActionController::Base.helpers.image_tag('small_red_star.gif', width: 15, height: 15, border: 0)
     end
     if total_scores[2]>=max
       max = total_scores[2]
       star_scores[0] = (total_scores[2]==total_scores[0])?"<img src=\"#{url_images}images/small_red_star.gif\" width=\"15\" height=\"15\" border=\"0\" />":""
       star_scores[1] = (total_scores[2]==total_scores[1])?"<img src=\"#{url_images}images/small_red_star.gif\" width=\"15\" height=\"15\" border=\"0\" />":""
-      star_scores[2] = "<img src=\"#{url_images}images/small_red_star.gif\" width=\"15\" height=\"15\" border=\"0\" />"
+      star_scores[2] = ActionController::Base.helpers.image_tag('small_red_star.gif', width: 15, height: 15, border: 0)
     end
   end
 
   # calculate life match totals for summary
   def self.calculateSummaryLifeMatch(total_life, star_life, min_to_max, lifematch, url_images)
-    red_star = "<img src=\"#{url_images}images/small_red_star.gif\" width=\"15\" height=\"15\" border=\"0\" />"
-
+    red_star = ActionController::Base.helpers.image_tag('small_red_star.gif', width: 15, height: 15, border: 0)
     total_life[0] += lifematch[min_to_max[-1][0].to_s] || 0
     total_life[1] += lifematch[min_to_max[-2][0].to_s] || 0
     total_life[2] += (min_to_max.size - 3 >= 0 ? lifematch[min_to_max[-3][0].to_s] || 0 : 0)
@@ -443,8 +442,7 @@ class LsdDecision < ApplicationRecord
 
   # calculate Points of View totals for summary
   def self.calculateSummaryPointsofView(total_points, star_points, min_to_max, pointsof_view, url_images)
-    red_star = "<img src=\"#{url_images}images/small_red_star.gif\" width=\"15\" height=\"15\" border=\"0\" />"
-
+    red_star = ActionController::Base.helpers.image_tag('small_red_star.gif', width: 15, height: 15, border: 0)
     total_points[0] += pointsof_view[min_to_max[-1][0].to_s] || 0
     total_points[1] += pointsof_view[min_to_max[-2][0].to_s] || 0
     total_points[2] += (min_to_max.size - 3 >= 0 ? pointsof_view[min_to_max[-3][0].to_s] || 0 : 0)

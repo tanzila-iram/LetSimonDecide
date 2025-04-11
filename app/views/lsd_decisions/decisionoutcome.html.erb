@@ -2,95 +2,112 @@
   // STAR FUNCTION
   // Function to swap backgrounds
   function bgpos2(val, which) {
-    if ($(which).attr("src") == "/images/big_white_star.gif") {
-      $(which).attr("src", "/images/big_red_star.gif");
-      $(which).prevAll().attr("src", "/images/big_red_star.gif");
+    const starElement = which;
+    const outcomeField = document.getElementById('lsd_decision_d_outcome');
+    
+    if (starElement.getAttribute("src") === "<%= image_path('big_white_star.gif') %>") {
+      starElement.setAttribute("src", "<%= image_path('big_red_star.gif') %>");
+      const prevStars = Array.from(starElement.parentElement.children)
+                            .slice(0, Array.from(starElement.parentElement.children).indexOf(starElement));
+      prevStars.forEach(star => star.setAttribute("src", "<%= image_path('big_red_star.gif') %>"));
 
-      $('#lsd_decision_d_outcome').val(val);
+      outcomeField.value = val;
     } else {
       if (val > 1) { // At least one star is selected
-        $(which).attr("src", "/images/big_white_star.gif");
-        $(which).nextAll().attr("src", "/images/big_white_star.gif");
+        starElement.setAttribute("src", "<%= image_path('big_white_star.gif') %>");
+        const nextStars = Array.from(starElement.parentElement.children)
+                              .slice(Array.from(starElement.parentElement.children).indexOf(starElement) + 1);
+        nextStars.forEach(star => star.setAttribute("src", "<%= image_path('big_white_star.gif') %>"));
 
-        $('#lsd_decision_d_outcome').val(val - 1);
+        outcomeField.value = val - 1;
       }
-      if (val == 2)
-        $('#lsd_decision_d_outcome').val(1);
+      if (val == 2) {
+        outcomeField.value = 1;
+      }
     }
   }
 </script>
+    <%= javascript_importmap_tags %>
 
 <%= form_with model: @lsd_decision, method: :put, html: { class: 'content_left2' } do |f| %>
   <%= f.hidden_field :outcome, value: "1" %>
-  <div id="upcontent_orange">
+  <div id="upcontent_green" style="background-image: url('<%= asset_path("top-orange.jpg") %>')">
     <div class="nav_title"><%= t 'section.Outcome.title_outcome' %></div>
     <div class="nav_buttons">
-      <%= link_to '#', onclick: "$('##{dom_id(@lsd_decision)}').submit(); return false;" do %>
-        <%= image_tag "/images/#{session[:locale]}/button_nav_save_r.gif", alt: t('navigation.come_back_later'), title: t('navigation.back_later_title') %>
+      <%= button_tag(type: 'submit', name: "save_only", title: t('navigation.back_later_title'), style: "background: none; border: none; padding: 0;") do %>
+        <%= image_tag("#{session[:locale]}/button_nav_save_r.gif", alt: t('navigation.come_back_later')) %>
       <% end %>
     </div>
   </div>
 
   <div class="note_orangesup_back">
     <div class="space"></div>
-    <div class="note_orangesup">
+    <div class="note_orangesup" style="border-radius:10px;">
       <%= t 'section.Outcome.txt_instructions' %><br />
       <br /><%= t 'section.Outcome.txt_instructions_2' %><br />
-      <div class="helplink">
-        <%= image_tag "/images/arrow.gif", alt: "..", width: 5, height: 9 %>
-        <%= link_to t('Breadcrumbs.help'), '#', id: 'lnk_help', class: 'lnk_helpbox' %>
-      </div>
+        <div id="helpdialog" class="jqmNotice jqmID3" style="display:none; background-image: url('<%= asset_path("bg_help1.jpg") %>'); margin-top:33px; margin-left:450px;" >
+          <div class="jqmnTitle" style="display: flex; justify-content: space-between; align-items: center;">
+            <div style="display: flex; align-items: center;">
+              <h3 style="margin-right: 10px;">Help</h3>
+            </div>
+            <%= image_tag asset_path('close_icon.png'), alt: 'close', id: 'helpCloseBtn', style: 'cursor: pointer;' %>
+          </div>
+          <div class="jqmnContent">
+           <p style="text-align: left;"><%= t('Helpdialog.decision_outcome').html_safe %></p>
+          </div>
+        </div>
+        <div class="helplink" style="padding-bottom: 6px;">
+          <%= image_tag "arrow.gif", alt: "..", width: 5, height: 9 %>
+          <a href="#" class="lnk_helpbox" id="lnk_help"><%= t 'Breadcrumbs.help' %></a>
+        </div>
     </div>
-    <div id="endcontent_orange"><%= image_tag "/images/down-orange.jpg", alt: ".." %></div>
   </div>
 
   <div id="content_yellow">
     <div class="space"></div>
-    <div class="note_yellow">
+    <div class="note_yellow" style="border-radius:10px;">
       <div align="center">
         <% (1..@lsd_decision.d_outcome).each do |i| %>
-          <%= image_tag "/images/big_red_star.gif", id: "star_#{i}", alt: i, width: 56, height: 53, onclick: "bgpos2(#{i}, this);", class: 'rateitem stars_pointer' %>
+          <%= image_tag "big_red_star.gif", id: "star_#{i}", alt: i, width: 56, height: 53, onclick: "bgpos2(#{i}, this);", class: 'rateitem stars_pointer' %>
         <% end %>
         <% (@lsd_decision.d_outcome+1..5).each do |i| %>
-          <%= image_tag "/images/big_white_star.gif", id: "star_#{i}", alt: i, width: 56, height: 53, onclick: "bgpos2(#{i}, this);", class: 'rateitem stars_pointer' %>
+          <%= image_tag "big_white_star.gif", id: "star_#{i}", alt: i, width: 56, height: 53, onclick: "bgpos2(#{i}, this);", class: 'rateitem stars_pointer' %>
         <% end %>
         <%= f.hidden_field :d_outcome, value: @lsd_decision.d_outcome %>
       </div>
     </div>
-    <div class="note_inf_green"><%= image_tag "/images/down-yellow.jpg", alt: "..", width: 720, height: 10 %></div>
     <div class="space"></div>
     <div class="note_yellow_title"><strong><%= t 'section.Outcome.title_inbox_comments' %></strong></div>
     <div class="space"></div>
-    <div class="note_yellow">
+    <div class="note_yellow" style="border-radius:10px;">
       <%= f.text_area :d_comments, class: 'form_recommend_textarea2', rows: 4, cols: 50 %>
     </div>
-    <div class="note_inf_green"><%= image_tag "/images/down-yellow.jpg", alt: "..", width: 720, height: 10 %></div>
 
     <table width="750" border="0" cellpadding="0" cellspacing="15">
       <tr>
         <td align="right">
-          <%= button_to t('navigation.btn_cancel'), lsd_decisions_path, class: 'button_print', method: :get %>
+        	<input type="button" name="button2" class="button_print" value="<%=t 'navigation.btn_cancel'%>" onclick="window.location='<%=lsd_decisions_path%>'" style="background-image: url('<%= asset_path("button-print.gif") %>')" />
         </td>
       </tr>
     </table>
   </div>
 
-  <div id="endcontent_yellow">
+  <div id="endcontent_yellow" style="border-bottom-left-radius: 9px; border-bottom-right-radius: 9px;">
     <div class="nav_buttons_bottom">
-      <%= link_to '#', onclick: "$('##{dom_id(@lsd_decision)}').submit(); return false;" do %>
-        <%= image_tag "/images/#{session[:locale]}/button_nav_save_r.gif", alt: t('navigation.come_back_later'), title: t('navigation.back_later_title') %>
+      <%= button_tag(type: 'submit', name: "save_only", title: t('navigation.back_later_title'), style: "background: none; border: none; padding: 0;") do %>
+        <%= image_tag("#{session[:locale]}/button_nav_save_r.gif", alt: t('navigation.come_back_later')) %>
       <% end %>
     </div>
   </div>
 <% end %>
 
 <script type="text/javascript">
-  $(document).ready(function() {
-    $('#simon_tooltip').show();
-    $("#endcontent_yellow").corners("bottom 9px");
-    $('#helpdialog').find('p').html("<%= t 'Helpdialog.decision_outcome' %>");
+  document.addEventListener('DOMContentLoaded', function() {
+    document.getElementById('simon_tooltip').style.display = 'block';
+    // Note: The corners plugin functionality would need to be replaced with CSS border-radius
+    // or a similar vanilla JS solution if still needed
 
     // Hide the left menu contained in the decision layout
-    $('#menu_left').hide();
+    document.getElementById('menu_left').style.display = 'none';
   });
 </script>

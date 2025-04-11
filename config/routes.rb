@@ -54,7 +54,7 @@ Rails.application.routes.draw do
       delete :destroy   # ✅ Add this line to enable DELETE requests
     end
   end
-
+  post 'lsd_decisions/commentdecision', to: 'lsd_decisions#commentdecision'
   resources :lsd_decisionalternatives
   resources :lsd_decisionfactors do
     collection do

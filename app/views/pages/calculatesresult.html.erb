@@ -1,5 +1,5 @@
 <div id="content_gray">
-  <div id="upcontent_orange">
+  <div id="upcontent_orange" style="background-image: url('<%= asset_path('top-orange.jpg') %>');">
     <div class="nav_title"><%= t 'section.Summary_Analytics.lnk_how_simon_calculates_result' %></div>
     <div class="nav_buttons">
       <a href="<%= lsd_decisions_path + '/show/decisionsummary' %>">
@@ -9,27 +9,26 @@
   </div>
   <div class="note_orangesup_back">
     <div class="space"></div>
-    <div class="note_orangesup simon_resources">
-      <%= t 'section.Summary_Analytics.txt_disclaimer' %>
+    <div class="note_orangesup simon_resources" style="background-image: url('<%= asset_path('top-orange4.jpg') %>');">
+      <%= (t('section.Summary_Analytics.txt_disclaimer')).html_safe %>
     </div>
     <div id="endcontent_orange">
-      <%= image_tag(asset_path('down-orange.jpg'), alt: '..', style: 'width: 720px; height: 10px;') %>
+      <%= image_tag(asset_path('down-orange.jpg'), alt: '..', style: 'width: 720px; height: 11px;') %>
     </div>
   </div>
 
   <div class="note_orangesup_back">
     <div class="subtitle_green">
       <a href="#" onclick="$('#technical_tip').show(); return false;">+
-        <%= t 'section.Summary_Analytics.txt_title_technical_explanation' %>
+        <%= (t('section.Summary_Analytics.txt_title_technical_explanation').html_safe) %>
       </a>
     </div>
     <div class="space"></div>
     <div id="technical_tip" style="display:none" onclick="$('#technical_tip').hide();return false;">
-      <div class="note_orangesup simon_resources">
-        <%= t 'section.Summary_Analytics.txt_how_simon_calculates_result' %>
+      <div class="note_orangesup simon_resources" style="border-radius: 10px;">
+        <%= (t ('section.Summary_Analytics.txt_how_simon_calculates_result')).html_safe %>
       </div>
       <div id="endcontent_orange">
-        <%= image_tag(asset_path('down-orange.jpg'), alt: '..', style: 'width: 720px; height: 10px;') %>
       </div>
     </div>
   </div>
@@ -37,21 +36,20 @@
   <div class="note_orangesup_back">
     <div class="subtitle_green">
       <a href="#" onclick="$('#pointsystem_tip').show(); return false;">+
-        <%= t 'section.Summary_Analytics.txt_title_simon_point_system' %>
+        <%= (t('section.Summary_Analytics.txt_title_simon_point_system')).html_safe %>
       </a>
     </div>
     <div class="space"></div>
     <div id="pointsystem_tip" style="display:none" onclick="$('#pointsystem_tip').hide();return false;">
-      <div class="note_orangesup simon_resources">
-        <%= t 'section.Summary_Analytics.txt_simon_point_system' %>
+      <div class="note_orangesup simon_resources" style="border-radius: 10px;">
+        <%= (t('section.Summary_Analytics.txt_simon_point_system')).html_safe %>
       </div>
       <div id="endcontent_orange">
-        <%= image_tag(asset_path('down-orange.jpg'), alt: '..', style: 'width: 720px; height: 10px;') %>
       </div>
     </div>
   </div>
 
   <div class="endcontent_2">
-    <%= image_tag(asset_path('foot-orange3.gif'), alt: '..', style: 'width: 750px; height: 8px;') %>
+    <%= image_tag(asset_path('foot-orange3.gif'), alt: '..', style: 'width: 750px; height: 11px;') %>
   </div>
 </div>

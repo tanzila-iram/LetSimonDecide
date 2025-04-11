@@ -55,3 +55,4 @@ import "custom_javascript/decision-style-slider";
 import "custom_javascript/home-page-tabs";
 import "custom_javascript/goals-helplist";
 import "custom_javascript/index-page";
+import "custom_javascript/summary-page";

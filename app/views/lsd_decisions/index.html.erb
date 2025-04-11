@@ -51,8 +51,7 @@
         <% end %>
 
         <% @lsd_decisions.each do |lsd_decision| %>
-          <% completedate = lsd_decision.d_completedate.strftime('%Y-%m-%d %H:%M:%S').split(" ") %>
-          <tr>
+          <% completedate = lsd_decision.d_completedate.present? ? lsd_decision.d_completedate.strftime('%Y-%m-%d %H:%M:%S').split(" ") : ["N/A"] %>          <tr>
           <td class="lines_table" style="padding: 10px;"><%= completedate[0] %></td>
             <td class="lines_table">
               <% if lsd_decision.d_blocked && lsd_decision.d_bestoption != 0 %>

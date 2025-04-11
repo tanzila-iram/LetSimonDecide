@@ -139,16 +139,222 @@ class LsdDecisionsController < ApplicationController
 
   # GET /lsd_decisions/1
   def show
-    @hide_template_header = params[:preview] == "1"
-    @show_my_decisions_tab = session[:user_login].present?
+    # si la decision no existe redireccionar a HelpOthers, jucachap
+    if !LsdDecision.exists?(params[:decision_id].to_i)
+      redirect_to "/pages/helpothers"
+    else
+      @lsd_decision = LsdDecision.decisionresume(params[:decision_id])
+      if (@lsd_decision.nil? || @lsd_decision.d_public!=1) && params[:preview].nil?
+        redirect_to "/pages/helpothers"
+      else
+        @hide_templateHeader = 0
+        if !params[:preview].nil? && params[:preview]=="1"
+          @hide_templateHeader = 1
+        end
 
-    setup_decision_details
-    setup_personality_details
-    setup_comments
+        @showmydecisionstab = session[:user_login].nil? ? 0 : 1
+        @decisionId = params[:decision_id]
+        @alternatives = LsdDecisionalternative.list_all(@decisionId)
+        @factors = LsdDecisionfactor.list_all(@decisionId)
+        @lsd_personality = LsdPersonalitytype.getresume_record(@lsd_decision.lsd_users_id)
+        @lsd_decisionstyle = LsdDecisionstyle.getdecisionstyle(@lsd_decision.lsd_users_id)
+        @max_bar_size = 80
 
-    @breadcrumb = generate_breadcrumb
-    @page_title = "Let Simon Decide - #{@lsd_decision.d_name}"
-    @decision_create_date = formatted_decision_date
+        @user_login = session[:user_login].nil? ? "" : session[:user_login]
+        @simonBubbleSays = "summary_analytics"
+        @breadcrumb = helpers.safe_join([
+          view_context.link_to(t("Breadcrumbs.page_helpothers"), "/pages/helpothers"),
+          view_context.image_tag("arrow.gif", alt: "..", width: 5, height: 9),
+          view_context.link_to(t("Breadcrumbs.decision_summary"), "#")
+        ], " ")
+        
+        @page_title = "Let Simon Decide - #{@lsd_decision.d_name}"
+
+        temp = @lsd_decision.d_creationdate.strftime("%Y-%m-%d").split(" ")
+        temp2 = temp[0].split("-")
+        monthtemp = I18n.t("date.month_names").compact
+        month_name = monthtemp[temp2[1].to_i]
+
+
+        if session[:locale].to_s=="en-US"
+           case temp2[2].to_s
+           when "01" then  dateday="st"
+           when "02" then  dateday="nd"
+           when "03" then  dateday="rd"
+           else
+                dateday="th"
+           end
+          @decisionCreateDate = monthtemp[temp2[1].to_i].to_s+" "+temp2[2].to_s+"#{dateday} - "+temp2[0].to_s
+        else
+          @decisionCreateDate = monthtemp[temp2[1].to_i].to_s+" "+temp2[2].to_s+" - "+temp2[0].to_s
+        end
+
+        @decision_user = LsdUserprofile.getuserpublicname(@lsd_decision.lsd_users_id)
+
+        @total = Hash.new
+        @name = Hash.new
+        @factorsSort = Hash.new
+        @name_factor = Hash.new
+        @importance_factor = Hash.new
+        @factorsScore = Hash.new
+        @lifematch = Hash.new
+        @pointsofView = Hash.new
+        # do alternatives hash table
+        for alternative in @alternatives do
+          @total["#{alternative.id}"] = 0
+          @name["#{alternative.id}"] = alternative.da_name
+        end
+
+          # do factors hash table / for score factors graph
+          actualfactors = Array.new # contains the factor id list
+          i=0
+          for factor in @factors do
+            @factorsSort["#{factor.id}"] = 0
+            @name_factor["#{factor.id}"] = factor.df_name
+            @importance_factor["#{factor.id}"] = factor.df_importance
+            actualfactors[i] = factor.id
+            i = i+1
+          end
+
+        # available tools
+        @tools = @lsd_decision.d_selectedtools_text.split ","
+
+
+        # best option higher than the next best option
+        @bestalternative = @lsd_decision.d_bestoption > 0 ? @name["#{@lsd_decision.d_bestoption}"] : "<span class=\"bold\">"+(t "section.My_Decisions.txt_upps_tie")+"</span>"
+
+        LsdDecision.retrieveTotals(@total, @factorsSort, actualfactors, @importance_factor, @factorsScore, @lifematch, @pointsofView, @name, @decisionId, @tools)
+
+        # sort all scores
+        @min_to_max = @total.sort_by { |k, v| v } # sort the hash min to max
+        @percentaje= @min_to_max[@min_to_max.size-1][1]==0 ? 0:@min_to_max[@min_to_max.size-2][1]==0 ? 100:(((@min_to_max[@min_to_max.size-1][1].to_f/@min_to_max[@min_to_max.size-2][1].to_f)-1.to_f)*100.to_f).round
+        # for relative percentage bar graph
+        @dividedby = @min_to_max[@min_to_max.size-1][1]==0 ? 1:@min_to_max[@min_to_max.size-1][1]
+        @max_bar_size_new = @min_to_max[@min_to_max.size-1][1]>80 ? @max_bar_size : @min_to_max[@min_to_max.size-1][1]
+
+        # calculate score totals for summary
+        @total_scores=Array.new(3, 0)
+        @star_scores=Array.new
+        if @tools.include?("chk_selectedtools_myscores") && (@factorsSort.size>0 && @factorsScore.size>0)
+          LsdDecision.calculateSummaryScores(@total_scores, @star_scores, @min_to_max, @factorsScore, @factorsSort, "/")
+        end
+        # calculate life match totals for summary
+        @total_life=Array.new(3, 0)
+        @star_life=Array.new
+        if @tools.include?("chk_selectedtools_mylifematch")
+          LsdDecision.calculateSummaryLifeMatch(@total_life, @star_life, @min_to_max, @lifematch, "/")
+        end
+        # calculate points of view totals for summary
+        @total_points=Array.new(3, 0)
+        @star_points=Array.new
+        if @tools.include?("chk_selectedtools_mypointsofview")
+          LsdDecision.calculateSummaryPointsofView(@total_points, @star_points, @min_to_max, @pointsofView, "/")
+        end
+
+        if session[:locale].nil?
+          session[:locale]=I18n.locale
+        end
+
+        # -----------  LEFT MENU IS NOT VISIBLE BUT DO NOT DELETE ---------------
+        # verify if life profile has data for using the life match tool
+        @hidden_tools = Hash.new
+        LsdDecision.hide_tools(params[:decision_id], @hidden_tools)
+        @selected_summary_analytics = 1
+
+        if session[:user_decisionNavigation].nil?
+            session[:user_decisionNavigation]=Array.new
+        end
+        if session[:user_decisionNewTools]
+            session[:user_decisionNewTools] = Array.new(3)
+        end
+
+        if !@lsd_personality.nil?
+          typedetails = {}
+          typedetails["chk_monkey"] = [ "hlp_monkey_imaginative", "hlp_monkey_creative", "hlp_monkey_crafter", "hlp_monkey_performer", "hlp_monkey_composer", "hlp_monkey_independent", "hlp_monkey_inventive", "hlp_monkey_intuitive", "hlp_monkey_inspired", "hlp_monkey_productive" ]
+          typedetails["chk_squirrel"] = [ "hlp_squirrel_careful", "hlp_squirrel_controlled", "hlp_squirrel_conscientious", "hlp_squirrel_disciplined", "hlp_squirrel_pragmatic", "hlp_squirrel_orderly", "hlp_squirrel_cautious", "hlp_squirrel_structured", "hlp_squirrel_reliable", "hlp_squirrel_perfectionist" ]
+          typedetails["chk_elephant"] = [ "hlp_elephant_analytical", "hlp_elephant_methodical", "hlp_elephant_practical", "hlp_elephant_scientific", "hlp_elephant_inventor", "hlp_elephant_critical_thinker", "hlp_elephant_rational", "hlp_elephant_logical", "hlp_elephant_calculating", "hlp_elephant_consistent" ]
+          typedetails["chk_lion"] = [ "hlp_lion_gregarious", "hlp_lion_impulsive", "hlp_lion_competitive", "hlp_lion_assertive", "hlp_lion_shrewd", "hlp_lion_outgoing", "hlp_lion_ambitious", "hlp_lion_sociable", "hlp_lion_communicative", "hlp_lion_dominant" ]
+          typedetails["chk_bear"] = [ "hlp_bear_respectful", "hlp_bear_selfdirected", "hlp_bear_private", "hlp_bear_stoic", "hlp_bear_solitary", "hlp_bear_thoughtful", "hlp_bear_dependable", "hlp_bear_cooperative", "hlp_bear_solicitous", "hlp_bear_conventional" ]
+          typedetails["chk_giraffe"] = [ "hlp_giraffe_pleasure_seeking", "hlp_giraffe_flexible", "hlp_giraffe_adventurous", "hlp_giraffe_nonconforming", "hlp_giraffe_friendly", "hlp_giraffe_impetuous", "hlp_giraffe_impulsive", "hlp_giraffe_casual", "hlp_giraffe_unconcerned", "hlp_giraffe_relaxed" ]
+
+          @title_domiant = ""
+          @title_alternative = ""
+          typedetails.each do |key, value|
+            if key == @lsd_personality.pt_dominanttype.to_s
+              value.each do |typedetail|
+               @title_domiant += (t "section.Personality.#{typedetail}")+"<br />"
+              end # end value.each
+            end # end if
+            if key == @lsd_personality.pt_alternativetype.to_s
+              value.each do |typedetail|
+                @title_alternative += (t "section.Personality.#{typedetail}")+"<br />"
+              end # end value.each
+            end # end if
+          end # end typedetails.each
+        end # end if personality not nil
+
+        # SECTION OF COMMENTS
+
+        # ubicar aqui los mensajes relacionados a la decision actual
+        @comments = false
+        @total_comments = 0
+
+        # Use `where` instead of `find` to avoid raising an exception
+        @lsd_decisioncomments = LsdDecisioncomment.where(
+          "lsd_decisions_id = ? and state = 'active'", params[:decision_id]
+        ).order("dc_creationdate DESC")
+
+        if @lsd_decisioncomments.any?
+          @comments = true
+          @total_comments = @lsd_decisioncomments.size
+        end
+
+        # Fetch likes for the decision, grouped by dl_like
+        @likes_decision = LsdDecisionlike
+        .where(lsd_decisions_id: params[:decision_id])
+        .group(:dl_like)
+        .order(:dl_like)
+        .count # Use `.count` to get a hash of { dl_like => total }
+
+        # Initialize an array to store the totals
+        # Determine the maximum dl_like value to size the array
+        max_dl_like = @likes_decision.keys.max || 0
+        @likes_decision_2 = Array.new(max_dl_like, 0)
+
+        # Populate the array with the totals
+        @likes_decision.each do |dl_like, total|
+        @likes_decision_2[dl_like - 1] = total
+        end
+
+        # Check if the current user has liked the decision
+        @like_this_decision = 0
+        if session[:user_id].present?
+        var_tmp = LsdDecisionlike
+          .find_by(lsd_decisions_id: params[:decision_id], lsd_users_id: session[:user_id])
+        @like_this_decision = var_tmp&.dl_like.to_i
+        end
+
+        @hidden_buttons = false
+        if !cookies[:local_like].nil?
+          @pares_likes = cookies[:local_like].to_s.split("$")
+          @pares_likes2 = Array.new(@pares_likes.size)
+          i = 0
+          for par_like in @pares_likes do
+            @pares_likes2[i] = par_like.to_s.split("&")
+            if @pares_likes2[i][0].to_s == @decisionId.to_s
+              @hidden_buttons = true
+              @like_selected = @pares_likes2[i][1].to_i
+            end
+            i += 1
+          end
+        end
+
+        # para saber si el user is propietario de la decision
+        @owner_this_decision = LsdDecision.where(lsd_users_id: session[:user_id], id: @decisionId).exists?        # si se da click desde un email de notificacion de comentario realizado a una decision
+        # se crea una cookie para que cuando el usuario se logee quede en la misma decision listo para responder (si lo desea).
+        cookies[:tocommentsback] = "/show/#{params[:decision_id]}#subtitle" if !params[:from].nil? && params[:from].to_s == "emailcomment" && session[:user_id].nil?
+      end # end check if decision is public
+    end # review if decision exist
   end
 
   # GET /lsd_decisions/show/recommendsimon
@@ -167,19 +373,80 @@ class LsdDecisionsController < ApplicationController
 
   # GET /lsd_decisions/show/decisiongoto
   def decisiongoto
-    if params[:d].present? && params[:n].present? && params[:cb].present?
-      # Store decision-related session data
-      store_decision_params
-
-      # Process new tools and sections
-      process_decision_tools_and_sections
-
-      # External resources
-      handle_external_resources
-
-      # Redirect logic
-      handle_redirect_logic
-    else
+    if(params[:d] && params[:n] && params[:cb])      
+      session[:user_decision] =  params[:d]
+      session[:user_decisionName] =  params[:n]
+      session[:user_decisionLanguage] =  params[:dlang]
+      
+      sectioncreated_and_newtools = LsdDecision.decisionSectionCreated_and_newtools(session[:user_decision])
+      session[:user_decisionNewTools] = sectioncreated_and_newtools['d_newselectedtool'].split(";") #retrieve new tools
+      temp=sectioncreated_and_newtools['d_seccioncreated'].split(";") # retrieve seccion created
+      #for is necesary for changing the secction number type
+      for x in 0..(temp.size-1) do
+        session[:user_decisionNavigation][x] = temp[x].to_i
+      end               
+      session[:user_decisionNewTools][0]=session[:user_decisionNewTools][0].to_i
+      session[:user_decisionNewTools][1]=session[:user_decisionNewTools][1].to_i
+      session[:user_decisionNewTools][2]=session[:user_decisionNewTools][2].to_i
+      
+      exterResources=LsdDecision.decision_checklist_extern_resources(session[:user_decision])
+      if !exterResources.nil?
+        session[:user_decisionGrydz] = exterResources.grydz_script
+      end
+                         
+        if(!params[:ap].nil?)      
+          if(params[:ap] == "true" ) #action plan
+            redirect_to params[:cb]
+          else
+            redirect_to params[:cb]+"/new"
+          end        
+        else                    
+          if(params[:bd]=="true") #blocked decision
+            if(params[:bo].to_i > 0) #(best_option) decision finished Navigate only by viewing information
+                if(!params[:c].nil? && params[:c]=="1") #copy a blocked and finished decision
+                  redirect_to duplicatedecision_complete(session[:user_decision], session[:user_decisionNavigation][3])
+                else
+                  redirect_to lsd_decisions_path+"/show/decisionsummary"
+                end
+            #reactivate the decision                    
+            else
+                if LsdDecision.verifyLifeMatch_data(session[:user_decision])==0
+                  redirect_to lsd_decisions_path+"/show/activatedecision?foo=1"  #reactivate the decision              
+                else 
+                  redirect_to lsd_decisions_path+"/show/decisionprocess"
+                end
+            end #if a decision was taken
+          else                 
+              #review if the user need to fill the score factors and if the simonsays and summary is blocked
+              if(params[:fflag]=="1")
+                session[:factorflag]=1
+                @lsd_decisionscorefactor = LsdDecisionscorefactor.list_all(session[:user_decision])                                                   
+                redirect_to lsd_decisionscorefactors_path+"/"+@lsd_decisionscorefactor[0][:lsd_decisionalternatives_id].to_s+"/edit"
+              else  
+                if(!params[:c].nil? && params[:c]=="1")#copy the decision
+                  redirect_to duplicatedecision_complete(session[:user_decision], session[:user_decisionNavigation][3])
+                else
+                  case params[:cb]
+                    when "lsd_decisions" then redirect_to lsd_decisions_path+"/"+session[:user_decision]+"/edit"
+                    when "lsd_decisionalternatives" then redirect_to lsd_decisionalternatives_path+"/"+session[:user_decision]+"/edit"
+                    when "lsd_decisionfactors" then redirect_to lsd_decisionfactors_path+"/"+session[:user_decision]+"/edit"
+                    when "lsd_decisionscorefactors" then @lsd_decisionscorefactor = LsdDecisionscorefactor.list_all(session[:user_decision])                                                   
+                                                         redirect_to lsd_decisionscorefactors_path+"/"+@lsd_decisionscorefactor[0][:lsd_decisionalternatives_id].to_s+"/edit"
+                    when "lsd_decisionmatchgoals" then @lsd_decisionmatchgoal = LsdDecisionmatchgoal.list_all(session[:user_decision])                                                 
+                                                       redirect_to lsd_decisionmatchgoals_path+"/"+@lsd_decisionmatchgoal[0][:lsd_goals_id].to_s+"/edit"
+                    when "lsd_decisionmatchsituations" then @lsd_decisionmatchsituation = LsdDecisionmatchsituation.list_all(session[:user_decision])                                                      
+                                                            redirect_to lsd_decisionmatchsituations_path+"/"+@lsd_decisionmatchsituation[0][:lsd_currentsituations_id].to_s+"/edit"
+                    when "lsd_decisionmatchpersonalities" then redirect_to lsd_decisionmatchpersonalities_path+"/"+session[:user_decision].to_s+"/edit"
+                    when "lsd_decisionmatchactivities" then redirect_to lsd_decisionmatchactivities_path+"/"+session[:user_decision].to_s+"/edit"
+                    when "lsd_decisionpointofviews" then redirect_to lsd_decisionpointofviews_path+"/"+session[:user_decision].to_s+"/edit"
+                    else
+                      redirect_to "/"+params[:cb]
+                  end #end case
+                end #end if copy the decision                
+              end
+          end #end if blocked
+        end      
+    else#no params
       redirect_to lsd_decisions_path
     end
   end
@@ -419,8 +686,9 @@ class LsdDecisionsController < ApplicationController
 
       #available tools
       @tools = @lsd_decision.d_selectedtools_text.split ","
+      puts "@tools//////////#{@tools}"
 
-#      @bestalternative = @lsd_decision.d_bestoption > 0 ? @name["#{@lsd_decision.d_bestoption}"] : "<span class=\"bold\">"+(t 'section.My_Decisions.txt_upps_tie')+"</span>"
+    #      @bestalternative = @lsd_decision.d_bestoption > 0 ? @name["#{@lsd_decision.d_bestoption}"] : "<span class=\"bold\">"+(t 'section.My_Decisions.txt_upps_tie')+"</span>"
 
       LsdDecision.retrieveTotals(@total, @factorsSort, actualfactors, @importance_factor, @factorsScore, @lifematch, @pointsofView, @name, @decisionId, @tools)
 
@@ -648,9 +916,27 @@ class LsdDecisionsController < ApplicationController
   # end
 
   def decisionoutcome
-    # verify if life profile has data for using the life match tool
-    @hidden_tools = {}
-    LsdDecision.hide_tools(@decision_id, @hidden_tools)
+    @user_login = session[:user_login]
+    @decisionName = session[:user_decisionName]
+    @decisionId = session[:user_decision]
+    @simonBubbleSays = "outcome"
+    @jQuery = "edit_lsd_decision_#{@decisionId}"
+    
+    @lsd_decision = LsdDecision.find(@decisionId)
+    
+    #verify if life profile has data for using the life match tool
+    @hidden_tools = Hash.new
+    LsdDecision.hide_tools(@decisionId, @hidden_tools)            
+    
+    @breadcrumb = helpers.safe_join([
+      view_context.link_to(t("Breadcrumbs.my_decisions"), lsd_decisions_path),
+      view_context.image_tag("arrow.gif", alt: "..", width: 5, height: 9),
+      view_context.link_to(@lsd_decision.d_name, "#"),
+      view_context.image_tag("arrow.gif", alt: "..", width: 5, height: 9),
+      view_context.link_to(t("Breadcrumbs.decision_outcome"), "#")
+    ], " ")
+    
+                  
   end
 
   def breadcrumb_for_decision(decisions_text, profile_text)
@@ -838,78 +1124,112 @@ class LsdDecisionsController < ApplicationController
   
   # PUT /lsd_decisions/1
   def update
-    if !params[:disp].nil? && params[:disp].strip != "" && params[:disp] == "iphone"
-      # iPhone handling (unchanged)
+    # new jucachap
+    Rails.logger.debug "Params received: #{params.inspect}"
+    
+    if !params[:disp].nil? && params[:disp].strip != "" && params[:disp] == "iphone" # validacion correcta para parametros pasados por GET
+
       @lsd_decision = LsdDecision.find(params[:dec_id])
-      
-      if !params[:lsd_decision][:d_public].nil? && !params[:lsd_decision][:d_useragree].nil?
+  
+      # jucachap, january 29 / 2010. update field d_publisheddate for share and agree
+      if !params[:lsd_decision][:d_public].nil? and !params[:lsd_decision][:d_useragree].nil?
         params[:lsd_decision][:d_publisheddate] = Time.now
       end
+  
       if @lsd_decision.update(lsd_decision_params)
-        @json_resp = "{ \"result\" : [{ \"dec_id\" : \"#{params[:dec_id]}\", \"sid\" : \"#{@cod_verify_iphone}-#{params[:sid]}\" }], \"status\" : \"200\" }"
+          @json_resp = "{ \"result\" : [{ \"dec_id\" : \"#{params[:dec_id]}\", \"sid\" : \"#{@cod_verify_iphone}-#{params[:sid]}\" }], \"status\" : \"200\" }"
       else
-        @json_resp = render text: "{\"result\" : [ { \"status\" : \"500\", \"code\" : \"3\" } ] }"
+          @json_resp = render text: "{\"result\" : [ { \"status\" : \"500\", \"code\" : \"3\" } ] }"
       end
+  
       respond_to do |format|
         format.json { render text: @json_resp }
       end
+  
     else
-      # Web handling - fixed version
       verify_authenticity_token if params[:submit_decisiontools].nil?
       handle_tools_update if params[:submit_decisiontools]
       
-      # Handle checklist/custom decision parameters (similar to create)
-      if params[:lsd_decision][:lsd_checklist_id]
-        checklist_data = params[:lsd_decision][:lsd_checklist_id].split("||")
-        
-        if checklist_data[0] == "-1" || checklist_data[0] == "0" # Custom decision
-          # Add validation for blank custom decision name
-          if params[:lsd_decision][:d_name].blank?
-            flash[:alert] = "Please, specify the type of the decision."
-            return redirect_to edit_lsd_decision_path(params[:id])
-          end
-          
-          params[:lsd_decision][:d_name] = params[:lsd_decision][:d_name].presence || @lsd_decision.d_name
-          params[:lsd_decision][:lsd_checklist_id] = "0"
-          session[:user_decisionName] = params[:lsd_decision][:d_name]
-        else # From checklist
-          params[:lsd_decision][:d_name] = checklist_data[1]
-          session[:user_decisionName] = checklist_data[1]
-          session[:user_decisionGrydz] = checklist_data[2] || "foo"
-          params[:lsd_decision][:lsd_checklist_id] = checklist_data[0]
+      # Special case for just updating outcome and comments
+      if params[:outcome] == "1" || params[:lsd_decision][:outcome] == "1"
+        begin
+          # Directly execute SQL to update only these fields
+          LsdDecision.connection.execute(
+            "UPDATE lsd_decisions SET 
+            d_outcome = #{ActiveRecord::Base.connection.quote(params[:lsd_decision][:d_outcome])}, 
+            d_comments = #{ActiveRecord::Base.connection.quote(params[:lsd_decision][:d_comments])} 
+            WHERE id = #{params[:id].to_i}"
+          )
+          redirect_to lsd_decisions_path
+          return
+        rescue => e
+          Rails.logger.error "Error updating decision: #{e.message}"
+          @lsd_decision = LsdDecision.find(params[:id])
+          render action: "edit"
+          return
         end
       end
-      @lsd_decision = LsdDecision.find(params[:id])
       
-      # Handle save and share
-      if !params[:save_decision].nil? && params[:save_decision].to_s == "1"
-        params[:lsd_decision][:d_publisheddate] = params[:lsd_decision][:d_public].to_s == "1" ? DateTime.now.to_s : ""
-      end
-      respond_to do |format|
-        # Clean up selected tools parameter
-        if lsd_decision_params[:d_selectedtools]
-          lsd_decision_params[:d_selectedtools] = lsd_decision_params[:d_selectedtools].to_s.gsub(/^'|'$/, "").strip
+      if !params[:lsd_decision][:lsd_checklist_id].nil?
+        @temp = params[:lsd_decision][:lsd_checklist_id].split "||"
+        if @temp[0].to_s != "0" # decision come from checklist
+          params[:lsd_decision][:d_name] = @temp[1]
+          session[:user_decisionGrydz] = @temp[2]
         end
-        if @lsd_decision.update(lsd_decision_params)
-          if params[:outcome].to_s == "1"
-            format.html { redirect_to lsd_decisions_path }
-          elsif params[:comeback].to_s == "1"
-            LsdDecision.update_comeback("'lsd_decisions'", session[:user_decision])
-            format.html { redirect_to lsd_decisions_path }
-          elsif params[:save_decision].to_s == "1"
-            if params[:chk].to_i > 0
-              format.html { redirect_to lsd_decisions_path+"/show/decisionresources?chk="+params[:chk] }
-            elsif params[:render].to_i == 1
-              format.html { render text: "success from ajax" }
+        params[:lsd_decision][:lsd_checklist_id] = @temp[0]
+      end
+      
+      @lsd_decision = LsdDecision.find(params[:id])
+      respond_to do |format|
+        # comes from savce and share
+        if !params[:save_decision].nil? && params[:save_decision].to_s=="1"
+            if params[:lsd_decision][:d_public].to_s=="1"
+              params[:lsd_decision][:d_publisheddate]="'#{DateTime.now}'"
             else
-              format.html { redirect_to lsd_decisions_path }
+              params[:lsd_decision][:d_publisheddate]="''"
             end
-          else
-            # Default redirect after successful update
-            format.html { redirect_to new_tools_lsd_decisions_path }
+        end
+
+        if (!params[:save_decision].nil? && params[:save_decision].to_s=="1") || (!params[:outcome].nil? && params[:outcome]=="1") || session[:user_decisionNavigation][11] == 0
+        # the decision table could be updated
+        lsd_decision_params[:d_selectedtools] = lsd_decision_params[:d_selectedtools].to_s.gsub(/^'|'$/, "").strip
+            if @lsd_decision.update(lsd_decision_params)
+                if !params[:outcome].nil? && params[:outcome]=="1"
+                  format.html { redirect_to lsd_decisions_path }
+                else
+                  if params[:comeback].to_s == "1"
+                      LsdDecision.update_comeback("'lsd_decisions'", session[:user_decision])
+                      format.html { redirect_to lsd_decisions_path }
+                  else
+                    if !params[:save_decision].nil? && params[:save_decision].to_s=="1"
+                      if params[:chk].to_i>0
+                          format.html { redirect_to lsd_decisions_path+"/show/decisionresources?chk="+params[:chk] }
+                      else
+                          if !params[:render].nil? && params[:render].to_i == 1
+                            format.html { render text: "success from ajax" }
+                          else
+                            format.html { redirect_to lsd_decisions_path }
+                          end
+                      end
+                    else
+                      session[:user_decisionName] = params[:lsd_decision][:d_name]
+                      format.html { redirect_to lsd_decisions_path+"/new/tools" } # the edition is from selecting tools
+                    end
+                  end # end save & come back
+                end # end update come from outcome and comments
+            else
+                format.html { render action: "edit" }
+            end # end if update
+        else # the decision does not come from share or outcome pages and has already an answer
+          referer_path = URI(request.referer || "").path
+          if referer_path.match?(/^\/lsd_decisions\/\d+\/edit$/)
+            format.html { redirect_to lsd_decisions_path }
           end
-        else
-          format.html { render action: "edit" }
+          if (params[:lsd_decision][:lsd_checklist_id]==@lsd_decision.lsd_checklist_id.to_s || (params[:lsd_decision][:lsd_checklist_id]=="0" && params[:lsd_decision][:d_name]==@lsd_decision.d_name)) && params[:lsd_decision][:d_importance]==@lsd_decision.d_importance.to_s && params[:lsd_decision][:d_objective]==@lsd_decision.d_objective.to_s
+            format.html { redirect_to lsd_decisions_path+"/new/tools?#{params[:lsd_decision][:lsd_checklist_id]}==#{@lsd_decision.lsd_checklist_id}&&#{params[:lsd_decision][:d_name]}==#{@lsd_decision.d_name}&&#{params[:lsd_decision][:d_importance]}==#{@lsd_decision.d_importance}&&#{params[:lsd_decision][:d_objective]}==#{@lsd_decision.d_objective}&&Says==#{session[:user_decisionNavigation][11]}" } # the edition is from selecting tools
+          else
+            format.html { redirect_to duplicatedecision_profile(session[:user_decision], params[:lsd_decision][:lsd_checklist_id], @lsd_decision.lsd_checklist_id, params[:lsd_decision][:d_importance], "#{params[:lsd_decision][:d_name]}", "#{@lsd_decision.d_name}", "#{params[:lsd_decision][:d_objective]}") }
+          end
         end
       end
     end
@@ -954,62 +1274,51 @@ class LsdDecisionsController < ApplicationController
   # COMMENTS DECISIONS
   def commentdecision
     @lsd_decisioncomment = LsdDecisioncomment.new(lsd_decisioncomment_params)
-
+   
+    Rails.logger.info "Errors: #{@lsd_decisioncomment.errors.full_messages}" unless @lsd_decisioncomment.valid?
+    
     if @lsd_decisioncomment.save
       @lsd_decision = LsdDecision.find_by(id: params[:lsd_decisioncomments][:lsd_decisions_id])
       @owner_decision = LsdUser.find_by(id: @lsd_decision.lsd_users_id)
-
+      
       if @owner_decision
         @login = @owner_decision.login
         @email_send = params[:lsd_decisioncomments][:dc_email]
         @name = params[:lsd_decisioncomments][:dc_name]
         @message = params[:lsd_decisioncomments][:dc_message]
-
         @id_decision = params[:lsd_decisioncomments][:lsd_decisions_id]
         @name_decision = @lsd_decision.d_name
-
+        string_add = ""
+        
         # Notify owner if the comment is not from the owner themselves
         if session[:user_id].to_s != @owner_decision.id.to_s
-          LsdEmailer.send_comment_about_your_decision(@login, @login, t("Emailer.commentaboutyourdecision.txt_commenttitle"), session[:locale], @name, @email_send, @message, @name_decision, @id_decision).deliver_later
+          # LsdEmailer.send_comment_about_your_decision(@login, @login, t("Emailer.commentaboutyourdecision.txt_commenttitle"), session[:locale], @name, @email_send, @message, @name_decision, @id_decision).deliver_later
         else
           # Mark the comment as owned by the current user
           @lsd_decisioncomment.dc_owner = true
           if @lsd_decisioncomment.save
             string_add = "&nbsp;(#{t('section.Summary_Analytics.txt_comment_owner')})"
-
             # Send notification to all commenters if reply-all is enabled
             if params[:replyall].to_s == "on"
               emails_comments = LsdDecisioncomment.where(lsd_decisions_id: @id_decision)
-                                                  .where.not(dc_email: @login)
-                                                  .pluck(:dc_email)
+                .where.not(dc_email: @login)
+                .pluck(:dc_email)
               list_of_emails = emails_comments.join(",")
               LsdEmailer.reply_owner_comment(list_of_emails, t("Emailer.replydecision.txt_commenttitlereply"), @name_decision, @id_decision, session[:locale]).deliver_later
             end
           end
         end
       end
-
-      # Fetch total number of comments (active or not, depending on the summary)
-      total_size = LsdDecisioncomment.where(lsd_decisions_id: @id_decision)
-                                     .where(state: params[:summary].nil? ? "active" : nil)
-                                     .count
-
-      # Prepare response
-      @table_resp = render_to_string(partial: "comments/comment_table", locals: {
-        name: @name,
-        string_add: string_add,
-        message: @message,
-        comment_id: @lsd_decisioncomment.id,
-        total_size: total_size
-      })
-
-      respond_to do |format|
-        format.html { render plain: @table_resp }
-      end
+      
+      # Flash a success message
+      flash[:notice] = "Your comment has been successfully saved."
+      
+      # Redirect back to the same page where the form was submitted from
+      redirect_to request.referer || lsd_decision_path(@id_decision)
     else
-      # Handle errors, perhaps by returning an error message
-      flash[:error] = "Failed to save your comment"
-      redirect_to lsd_decisions_url
+      # Handle errors
+      flash[:error] = "Failed to save your comment: #{@lsd_decisioncomment.errors.full_messages.join(', ')}"
+      redirect_back(fallback_location: lsd_decisions_path)
     end
   end
 
@@ -1024,7 +1333,7 @@ class LsdDecisionsController < ApplicationController
     end
 
     respond_to do |format|
-      format.html { redirect_to lsd_decisions_url(anchor: "decisionsummary#summarycomments") }
+      format.html { redirect_to request.referer || lsd_decision_path(@id_decision)}
     end
   end
 

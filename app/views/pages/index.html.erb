@@ -104,37 +104,49 @@
           </tr>
 
           <% @publicdecisions_random&.each_with_index do |decision, i| %>
-            <td style="vertical-align: middle;" class="line-table-home simon_resources">
-              <% days_difference = (Time.now.to_date - decision.d_publisheddate.to_date).to_i %>
-              <span style="white-space: nowrap;">
-                <% if days_difference >= 365 %>
-                  <%= (days_difference / 365).to_i %> years ago
-                <% else %>
-                  <%= days_difference %> days ago
-                <% end %>
-              </span>
-            </td>
+            <% if decision.present? %>
+              <td style="vertical-align: middle;" class="line-table-home simon_resources">
+                <% days_difference = (Time.now.to_date - decision.d_publisheddate.to_date).to_i %>
+                <span style="white-space: nowrap;">
+                  <% if days_difference >= 365 %>
+                    <%= (days_difference / 365).to_i %> years ago
+                  <% else %>
+                    <%= days_difference %> days ago
+                  <% end %>
+                </span>
+              </td>
 
               <td style="vertical-align: middle;" class="line-table-home simon_resources">
-                <%= link_to decision.d_name, "/decision-making/{decision_type_url_name(decision, @check_names)}/{decision.id}" %>
+                <%= link_to decision.d_name, lsd_decision_path(decision.id, decision_name: decision_type_url_name(decision, @check_names), decision_id: decision.id) %>
               </td>
-              <td style="vertical-align: middle;" class="line-table-home"><%= decision.da_name %></td>
-              <td style="vertical-align: middle;" class="line-table-home"><%= decision.up_publicname %></td>
+              <td style="vertical-align: middle;" class="line-table-home">
+                <%= decision.da_name %>
+              </td>
+              <td style="vertical-align: middle;" class="line-table-home">
+                <%= decision.up_publicname %>
+              </td>
               <td style="text-align: center; vertical-align: middle;" class="line-table-home-comments">
                 <table style="width: 22px; border: 0; cellspacing: 0; cellpadding: 0;">
                   <tr>
-                    <td style="text-align: center; vertical-align: top;" class="icon-table-home"><%= @totalcommentsbypublicdecision[i] %></td>
+                    <td style="text-align: center; vertical-align: top;" class="icon-table-home">
+                      <%= @totalcommentsbypublicdecision[i] if @totalcommentsbypublicdecision.present? %>
+                    </td>
                   </tr>
                 </table>
               </td>
               <td style="text-align: center; vertical-align: middle;" class="line-table-home-comments">
                 <table style="width: 22px; border: 0; cellspacing: 0; cellpadding: 0;">
                   <tr>
-                    <td style="text-align: center; vertical-align: top;" class="icon-table-home"><%= @totallikesbypublicdecision[i] %></td>
+                    <td style="text-align: center; vertical-align: top;" class="icon-table-home">
+                      <%= @totallikesbypublicdecision[i] if @totallikesbypublicdecision.present? %>
+                    </td>
                   </tr>
                 </table>
               </td>
-            </tr>
+            <% else %>
+              <td colspan="6" style="text-align: center;">Decision is missing!</td>
+            <% end %>
+          </tr>
           <% end %>
         </table>
       </div>
