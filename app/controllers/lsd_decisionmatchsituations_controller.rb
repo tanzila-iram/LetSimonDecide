@@ -92,7 +92,7 @@ class LsdDecisionmatchsituationsController < ApplicationController
     params[:lsd_decisionmatchsituation][:dms_alternativesmatch] = @temp.join(":") unless @temp.empty?
 
     @lsd_decisionmatchsituation = LsdDecisionmatchsituation.new(lsd_decisionmatchsituation_params)
-
+    @lsd_decisionmatchsituation.dms_alternativesmatch = "0" if @lsd_decisionmatchsituation.dms_alternativesmatch.blank?
     respond_to do |format|
       if @lsd_decisionmatchsituation.save
         process_alternatives_match(@temp, @situationtotal)

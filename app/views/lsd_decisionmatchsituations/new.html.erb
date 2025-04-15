@@ -9,7 +9,7 @@
         <div class="nav_buttons">
           <%= link_to image_tag(asset_path("#{session[:locale]}/button_nav_back.gif"), alt: t('navigation.back'), title: t('navigation.back_title')), @back_url %>
           <%= link_to image_tag(asset_path("#{session[:locale]}/button_nav_save.gif"), alt: t('navigation.come_back_later'), title: t('navigation.back_later_title')), '#', onclick: "$('#comeback').val(1);$('#new_lsd_decisionmatchsituation').trigger('submit');return false;" %>
-          <%= link_to image_tag(asset_path("#{session[:locale]}/button_nav_next.gif"), alt: t('navigation.next'), title: t('navigation.next_title')), '#', onclick: "$('#new_lsd_decisionmatchsituation').trigger('submit');return false;" %>
+          <%= link_to image_tag(asset_path("#{session[:locale]}/button_nav_next.gif"), alt: t('navigation.next'), title: t('navigation.next_title')), '#', id: "next_button_new_situation" %>
         </div>
       </div>
 
@@ -71,7 +71,7 @@
       <div class="nav_buttons_bottom">
         <%= link_to image_tag(asset_path("#{session[:locale]}/button_nav_back.gif"), alt: t('navigation.back'), title: t('navigation.back_title')), @back_url %>
         <%= link_to image_tag(asset_path("#{session[:locale]}/button_nav_save.gif"), alt: t('navigation.come_back_later'), title: t('navigation.back_later_title')), '#', onclick: "$('#comeback').val(1);$('#new_lsd_decisionmatchsituation').trigger('submit');return false;" %>
-        <%= link_to image_tag(asset_path("#{session[:locale]}/button_nav_next.gif"), alt: t('navigation.next'), title: t('navigation.next_title')), '#', onclick: "$('#new_lsd_decisionmatchsituation').trigger('submit');return false;" %>
+        <%= link_to image_tag(asset_path("#{session[:locale]}/button_nav_next.gif"), alt: t('navigation.next'), title: t('navigation.next_title')), '#', id: "next_button_new_situation" %>
       </div>
     </div>
   </div>
@@ -119,4 +119,30 @@
     neitherCheckbox.checked = !anyChecked;
     logCheckboxStates();
   });
+
+  document.addEventListener("DOMContentLoaded", () => {
+  const nextButton = document.querySelector("#next_button_new_situation");
+  const form = document.querySelector("#new_lsd_decisionmatchsituation");
+  const checkalternatives = document.querySelectorAll(".checkalternative");
+  const neitherCheckbox = document.querySelector("#neither");
+
+  function isAnyCheckboxChecked() {
+    const altChecked = Array.from(checkalternatives).some(cb => cb.checked);
+    return altChecked || (neitherCheckbox && neitherCheckbox.checked);
+  }
+
+  if (nextButton && form) {
+    nextButton.addEventListener("click", (e) => {
+      e.preventDefault();
+
+      if (!isAnyCheckboxChecked()) {
+        alert("<%= j t('Alerts.txt_select_min_1_option') %>");
+        return;
+      }
+
+      form.submit();
+    });
+  }
+});
+
 </script>

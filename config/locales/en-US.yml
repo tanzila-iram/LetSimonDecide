@@ -1760,6 +1760,8 @@ en-US:
     txt_birthdate_required: "Your birthdate is required"
     txt_country_required: "Your must select a country from the list"
     txt_select_min_1_alternative: "Please, select at least 1 alternative"
+    txt_select_min_1_option: "Please select at least one option before proceeding"
+    txt_select_min_1_activity: "Please select at least one activity before proceeding"
     txt_decision_share: "Please make a selection if you want to share your decision."
     txt_decision_agree: "Please make a selection if you agree with Simon's recommendation"
     txt_scorefactors_stars: "Are you sure all your factors are \"Worst\"?"

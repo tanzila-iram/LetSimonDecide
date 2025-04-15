@@ -16,7 +16,7 @@
           <a href="#" onclick="$('#comeback').val(1);$('#edit_lsd_decisionmatchsituation_<%= @actualSituation %>').trigger('submit');return false;">
             <img src="<%= asset_path("#{session[:locale]}/button_nav_save.gif") %>" alt="<%= t 'navigation.come_back_later' %>" title="<%= t 'navigation.back_later_title' %>" />
           </a>
-          <a href="#" onclick="$('#edit_lsd_decisionmatchsituation_<%= @actualSituation %>').trigger('submit');return false;">
+          <a href="#" id="next_button_situation_<%= @actualSituation %>">
             <img src="<%= asset_path("#{session[:locale]}/button_nav_next.gif") %>" alt="<%= t 'navigation.next' %>" title="<%= t 'navigation.next_title' %>" />
           </a>
         </div>
@@ -40,7 +40,7 @@
         <table class="table_text" border="0" align="center" cellspacing="6">
           <tr>
             <td height="32">
-              <% icon_index = (@count || 0) + 1 %>
+              <% icon_index = (@count || 0) %>
               <%= image_tag asset_path("icon#{icon_index}.gif"), alt: '..', width: 32, height: 32 %>
                           </td>
             <td width="446" align="center" style="background-image: url('<%= asset_path('background-alternatives.jpg') %>');">
@@ -99,7 +99,7 @@
           <a href="#" onclick="$('#comeback').val(1);$('#edit_lsd_decisionmatchsituation_<%= @actualSituation %>').trigger('submit');return false;">
             <img src="<%= asset_path("#{session[:locale]}/button_nav_save.gif") %>" alt="<%= t 'navigation.come_back_later' %>" title="<%= t 'navigation.back_later_title' %>" />
           </a>
-          <a href="#" onclick="$('#edit_lsd_decisionmatchsituation_<%= @actualSituation %>').trigger('submit');return false;">
+          <a href="#" id="next_button_situation_<%= @actualSituation %>">
             <img src="<%= asset_path("#{session[:locale]}/button_nav_next.gif") %>" alt="<%= t 'navigation.next' %>" title="<%= t 'navigation.next_title' %>" />
           </a>
       </div>
@@ -111,41 +111,56 @@
   document.addEventListener("DOMContentLoaded", () => {
     const neitherCheckbox = document.querySelector("#neither");
     const checkalternatives = document.querySelectorAll(".checkalternative");
+    const form = document.querySelector("#edit_lsd_decisionmatchsituation_<%= @actualSituation %>");
+    const nextButton = document.querySelector("#next_button_situation_<%= @actualSituation %>");
+
+    function isAnyChecked() {
+      const altChecked = Array.from(checkalternatives).some(cb => cb.checked);
+      return altChecked || (neitherCheckbox && neitherCheckbox.checked);
+    }
 
     function logCheckboxStates() {
-      checkalternatives.forEach((cb, idx) => {
-      });
+      console.log("Check alternatives: ", Array.from(checkalternatives).map(cb => cb.checked));
+      console.log("Neither: ", neitherCheckbox.checked);
       console.log("--------------------------");
     }
 
-    // When "Neither" is clicked
-    neitherCheckbox.addEventListener("change", () => {
-      if (neitherCheckbox.checked) {
-        checkalternatives.forEach(cb => cb.checked = false);
-      }
-      logCheckboxStates();
-    });
+    if (neitherCheckbox) {
+      neitherCheckbox.addEventListener("change", () => {
+        if (neitherCheckbox.checked) {
+          checkalternatives.forEach(cb => cb.checked = false);
+        }
+        logCheckboxStates();
+      });
+    }
 
-    // When any alternative is clicked
-    checkalternatives.forEach((cb, index) => {
-      cb.addEventListener("change", (e) => {
+    checkalternatives.forEach(cb => {
+      cb.addEventListener("change", () => {
         if (cb.checked && neitherCheckbox.checked) {
           neitherCheckbox.checked = false;
         }
 
-        // If all are unchecked again, check "Neither"
         const anyChecked = Array.from(checkalternatives).some(c => c.checked);
-        if (!anyChecked) {
-          neitherCheckbox.checked = true;
-        }
-
+        neitherCheckbox.checked = !anyChecked;
         logCheckboxStates();
       });
     });
 
-    // Initialize on load
-    const anyChecked = Array.from(checkalternatives).some(c => c.checked);
-    neitherCheckbox.checked = !anyChecked;
+    if (nextButton && form) {
+      nextButton.addEventListener("click", (e) => {
+        e.preventDefault();
+
+        if (!isAnyChecked()) {
+          alert("<%= j t('Alerts.txt_select_min_1_option') %>");
+          return;
+        }
+
+        form.submit();
+      });
+    }
+
+    // Initialize state on page load
+    neitherCheckbox.checked = !Array.from(checkalternatives).some(cb => cb.checked);
     logCheckboxStates();
   });
 </script>

@@ -119,7 +119,7 @@ class LsdDecisionmatchactivitiesController < ApplicationController
            LsdDecision.updateDecisionNewTools(session[:user_decisionNewTools], session[:user_decision])
         end
         if(params[:comeback].to_s == "1")
-            LsdDecision.updateComeback("'lsd_decisionmatchactivities'", session[:user_decision])
+            LsdDecision.update_comeback("'lsd_decisionmatchactivities'", session[:user_decision])
             format.html { redirect_to lsd_decisions_path }
         else
             #verify if life profile has data for using the life match tool
@@ -174,7 +174,7 @@ class LsdDecisionmatchactivitiesController < ApplicationController
      end #end for alternative
 
      if(params[:comeback].to_s == "1")
-       LsdDecision.updateComeback("'lsd_decisionmatchactivities'", session[:user_decision])
+       LsdDecision.update_comeback("'lsd_decisionmatchactivities'", session[:user_decision])
        redirect_to lsd_decisions_path
      else
        #verify if life profile has data for using the life match tool

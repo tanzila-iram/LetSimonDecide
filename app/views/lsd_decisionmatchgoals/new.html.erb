@@ -13,8 +13,8 @@
           <a href="#" onclick="$('#comeback').val(1); $('#new_lsd_decisionmatchgoal').trigger('submit'); return false;">
             <img src="<%= asset_path("#{session[:locale]}/button_nav_save.gif") %>" alt="<%= t 'navigation.come_back_later' %>" title="<%= t 'navigation.back_later_title' %>" />
           </a>
-          <a href="#" onclick="$('#new_lsd_decisionmatchgoal').trigger('submit'); return false;">
-            <img src="<%= asset_path("#{session[:locale]}/button_nav_next.gif") %>" alt="<%= t 'navigation.next' %>" title="<%= t 'navigation.next_title' %>" />
+          <a href="#" id="next_button_decisionmatchgoal">
+            <img src="<%= asset_path("#{session[:locale]}/button_nav_next.gif") %>" alt="<%= t('navigation.next') %>" title="<%= t('navigation.next_title') %>" />
           </a>
         </div>
       </div>
@@ -82,8 +82,8 @@
         <a href="#" onclick="$('#comeback').val(1); $('#new_lsd_decisionmatchgoal').trigger('submit'); return false;">
           <img src="<%= asset_path("#{session[:locale]}/button_nav_save.gif") %>" alt="<%= t 'navigation.come_back_later' %>" title="<%= t 'navigation.back_later_title' %>" />
         </a>
-        <a href="#" onclick="$('#new_lsd_decisionmatchgoal').trigger('submit'); return false;">
-          <img src="<%= asset_path("#{session[:locale]}/button_nav_next.gif") %>" alt="<%= t 'navigation.next' %>" title="<%= t 'navigation.next_title' %>" />
+        <a href="#" id="next_button_decisionmatchgoal">
+          <img src="<%= asset_path("#{session[:locale]}/button_nav_next.gif") %>" alt="<%= t('navigation.next') %>" title="<%= t('navigation.next_title') %>" />
         </a>
       </div>
     </div>
@@ -92,43 +92,56 @@
 
 <script>
   document.addEventListener("DOMContentLoaded", () => {
-    const neitherCheckbox = document.querySelector("#neither");
+    const form = document.querySelector("#new_lsd_decisionmatchgoal");
+    const nextButtons = document.querySelectorAll(".next-button-goal, #next_button_decisionmatchgoal");
     const checkalternatives = document.querySelectorAll(".checkalternative");
+    const neitherCheckbox = document.querySelector("#neither");
 
-    function logCheckboxStates() {
-      checkalternatives.forEach((cb, idx) => {
-      });
-      console.log("--------------------------");
+    function isAnyChecked() {
+      return Array.from(checkalternatives).some(cb => cb.checked) || (neitherCheckbox && neitherCheckbox.checked);
     }
 
-    // When "Neither" is clicked
-    neitherCheckbox.addEventListener("change", () => {
-      if (neitherCheckbox.checked) {
-        checkalternatives.forEach(cb => cb.checked = false);
-      }
-      logCheckboxStates();
-    });
+    function logCheckboxStates() {
+      console.log("Alternative boxes: ", Array.from(checkalternatives).map(cb => cb.checked));
+      console.log("Neither: ", neitherCheckbox.checked);
+    }
 
-    // When any alternative is clicked
-    checkalternatives.forEach((cb, index) => {
-      cb.addEventListener("change", (e) => {
+    if (neitherCheckbox) {
+      neitherCheckbox.addEventListener("change", () => {
+        if (neitherCheckbox.checked) {
+          checkalternatives.forEach(cb => cb.checked = false);
+        }
+        logCheckboxStates();
+      });
+    }
+
+    checkalternatives.forEach(cb => {
+      cb.addEventListener("change", () => {
         if (cb.checked && neitherCheckbox.checked) {
           neitherCheckbox.checked = false;
         }
 
-        // If all are unchecked again, check "Neither"
         const anyChecked = Array.from(checkalternatives).some(c => c.checked);
-        if (!anyChecked) {
-          neitherCheckbox.checked = true;
-        }
-
+        neitherCheckbox.checked = !anyChecked;
         logCheckboxStates();
       });
     });
 
-    // Initialize on load
-    const anyChecked = Array.from(checkalternatives).some(c => c.checked);
-    neitherCheckbox.checked = !anyChecked;
+    nextButtons.forEach(button => {
+      button.addEventListener("click", (e) => {
+        e.preventDefault();
+
+        if (!isAnyChecked()) {
+          alert("<%= j t('Alerts.txt_select_min_1_option') %>");
+          return;
+        }
+
+        form.submit();
+      });
+    });
+
+    // Initialize "Neither" if none are checked
+    neitherCheckbox.checked = !Array.from(checkalternatives).some(cb => cb.checked);
     logCheckboxStates();
   });
 </script>

@@ -13,7 +13,7 @@
           <a href="#" onclick="$('#comeback').val(1);$('#edit_lsd_decisionmatchactivity_<%= @decisionId %>').trigger('submit');return false;">
             <%= image_tag "#{session[:locale]}/button_nav_save.gif", alt: t('navigation.come_back_later'), title: t('navigation.back_later_title') %>
           </a>
-          <a href="#" onclick="$('#edit_lsd_decisionmatchactivity_<%= @decisionId %>').trigger('submit');return false;">
+          <a href="#" class="next-button-activity">
             <%= image_tag "#{session[:locale]}/button_nav_next.gif", alt: t('navigation.next'), title: t('navigation.next_title') %>
           </a>
         </div>
@@ -77,7 +77,7 @@
         <a href="#" onclick="$('#comeback').val(1);$('#edit_lsd_decisionmatchactivity_<%= @decisionId %>').trigger('submit');return false;">
           <%= image_tag "#{session[:locale]}/button_nav_save.gif", alt: t('navigation.come_back_later'), title: t('navigation.back_later_title') %>
         </a>
-        <a href="#" onclick="$('#edit_lsd_decisionmatchactivity_<%= @decisionId %>').trigger('submit');return false;">
+        <a href="#" class="next-button-activity">
           <%= image_tag "#{session[:locale]}/button_nav_next.gif", alt: t('navigation.next'), title: t('navigation.next_title') %>
         </a>
       </div>
@@ -86,11 +86,36 @@
 <% end %>
 
 <script type="text/javascript">
- function toggleCheckbox(alternativeId, activityId) {
-  var checkbox = document.getElementById(`checkbox_${alternativeId}_${activityId}`);
-  var img = document.getElementById(`checkbox_img_${alternativeId}_${activityId}`);
+  function toggleCheckbox(alternativeId, activityId) {
+    const checkbox = document.getElementById(`checkbox_${alternativeId}_${activityId}`);
+    const img = document.getElementById(`checkbox_img_${alternativeId}_${activityId}`);
 
-  checkbox.checked = !checkbox.checked;
-  img.src = checkbox.checked ? '<%= asset_path("checkbox_y.gif") %>' : '<%= asset_path("checkbox_0.gif") %>';
-}
+    checkbox.checked = !checkbox.checked;
+    img.src = checkbox.checked ? '<%= asset_path("checkbox_y.gif") %>' : '<%= asset_path("checkbox_0.gif") %>';
+  }
+
+  document.addEventListener("DOMContentLoaded", () => {
+    const form = document.querySelector("#edit_lsd_decisionmatchactivity_<%= @decisionId %>");
+    const nextButtons = document.querySelectorAll(".next-button-activity");
+
+    // All checkboxes used in the activity grid
+    const activityCheckboxes = form.querySelectorAll(".chbcheckimg");
+
+    function isAnyChecked() {
+      return Array.from(activityCheckboxes).some(cb => cb.checked);
+    }
+
+    nextButtons.forEach(button => {
+      button.addEventListener("click", (e) => {
+        e.preventDefault();
+
+        if (!isAnyChecked()) {
+          alert("Please select at least one activity for at least one alternative before continuing.");
+          return;
+        }
+
+        form.submit();
+      });
+    });
+  });
 </script>
