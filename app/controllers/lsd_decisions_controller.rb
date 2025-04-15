@@ -9,6 +9,7 @@ class LsdDecisionsController < ApplicationController
   # GET /lsd_decisions
   # presents the decision list: MY DECISIONS
   def index
+    @images_lang = I18n.locale
     if params[:sid].nil?
       # Default order by 'completedate' if not valid or provided
       order_by = %w[name outcome].include?(params[:orderby]) ? params[:orderby] : "completedate"

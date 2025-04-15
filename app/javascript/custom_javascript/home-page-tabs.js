@@ -110,18 +110,4 @@ document.addEventListener("DOMContentLoaded", function () {
       }
     });
   });
-
-  function updateDecisionButton(event, state) {
-    var decisionBtn = document.getElementById("decision_btn_h");
-    if (decisionBtn) {
-      decisionBtn.src = `/images/<%= @images_lang %>/decision_btn_${state}.jpg`;
-    }
-  }
-
-  var decisionTriggers = document.querySelectorAll("#decision_btn_h, #img_decison_trigger");
-  decisionTriggers.forEach(trigger => {
-    trigger.addEventListener("mousedown", () => updateDecisionButton(event, "pressed"));
-    trigger.addEventListener("mouseup", () => updateDecisionButton(event, "normal"));
-    trigger.addEventListener("mouseout", () => updateDecisionButton(event, "normal"));
-  });
 });

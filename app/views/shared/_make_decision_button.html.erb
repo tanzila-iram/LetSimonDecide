@@ -1,0 +1,63 @@
+<div id="sidebar_home" >
+  <a href="<%=(session[:user_id].nil?) ? new_lsd_user_path : new_lsd_decision_path %>" 
+    id="decision_link" 
+    class="decision-button">
+    <%= image_tag "#{@images_lang}/decision_btn_normal.jpg", alt: "decision button", class: "normal-state" %>
+    <%= image_tag "#{@images_lang}/decision_btn_pressed.jpg", alt: "decision button pressed", class: "pressed-state" %>
+  </a>
+</div>
+<style>
+  .decision-button {
+    position: relative;
+    display: inline-block;
+  }
+  .decision-button .pressed-state {
+    display: none;
+  }
+  .decision-button:active .normal-state,
+  .decision-button.active .normal-state {
+    display: none;
+  }
+  .decision-button:active .pressed-state,
+  .decision-button.active .pressed-state {
+    display: inline;
+  }
+</style>
+
+<script>
+  document.addEventListener('DOMContentLoaded', function() {
+    const decisionLink = document.getElementById('decision_link');
+    
+    if (decisionLink) {
+      // Mouse events
+      decisionLink.addEventListener('mousedown', function() {
+        this.classList.add('active');
+      });
+      
+      decisionLink.addEventListener('mouseup', function() {
+        this.classList.remove('active');
+      });
+      
+      decisionLink.addEventListener('mouseleave', function() {
+        this.classList.remove('active');
+      });
+      
+      // Touch events for mobile
+      decisionLink.addEventListener('touchstart', function() {
+        this.classList.add('active');
+      });
+      
+      decisionLink.addEventListener('touchend', function() {
+        this.classList.remove('active');
+      });
+      
+      // Ensure normal state returns after click
+      decisionLink.addEventListener('click', function() {
+        var self = this;
+        setTimeout(function() {
+          self.classList.remove('active');
+        }, 150);
+      });
+    }
+  });
+</script>

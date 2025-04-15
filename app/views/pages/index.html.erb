@@ -151,13 +151,8 @@
         </table>
       </div>
     </td>
-    <td style="vertical-align: top;">
-      <div id="sidebar_home">
-        <a href="<%=(session[:user_id].nil?) ? new_lsd_user_path : new_lsd_decision_path %>">
-          <%= image_tag "#{@images_lang}/decision_btn_normal.jpg", alt: "decision button", id: "decision_btn_h", border: 0 %>
-          <%= image_tag "#{@images_lang}/decision_btn_pressed.jpg", alt: "decision button-pressed", style: 'display:none;', border: 0 %>
-        </a>
-      </div>
+    <td style="display: block; margin-bottom: 17px; margin-right: 30px; vertical-align: top;">
+      <%= render 'shared/make_decision_button' %>
     </td>
   </tr>
 
@@ -166,7 +161,7 @@
       <div style="padding-right: 24px;">
         <fb:fan profile_id="109104300866" stream="0" width="200" height="79" css="http://www.letsimondecide.com/stylesheets/facebook_style.css?1"></fb:fan>
         <a href="http://twitter.com/LetSimonDecide" target="_blank">
-          <%= image_tag 'twitter_button.gif', alt: 'simon on twitter', style: 'padding-top: 12px; padding-right: 32px;' %>
+          <%= image_tag 'twitter_button.gif', alt: 'simon on twitter', style: 'padding-top: 60px; padding-right: 32px;' %>
         </a>
       </div>
     </td>

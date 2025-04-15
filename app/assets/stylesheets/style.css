@@ -495,8 +495,6 @@ a img {
 }
 /** by lufeceba - 2705091300 **/
 #sidebar_home {
-	float: left;
-	width: 199px;
 	height: 135px;
 	text-align: center;
 	color: #5d5d5d;
