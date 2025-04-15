@@ -173,13 +173,13 @@ class LsdDecision < ApplicationRecord
     when "opt_importance_very_important"
       case style
       when "opt_decisionstyle_analytical"
-        recommendedtool["bubble"] = "decisiontool_analytical_veryimportant"
+        recommendedtool["bubble"] = I18n.t("section.SimonBubble.decisiontool_analytical_veryimportant")
         recommendedtool["tool"] = "lifematch"
       when "opt_decisionstyle_balanced"
-        recommendedtool["bubble"] = "decisiontool_balanced_veryimportant"
+        recommendedtool["bubble"] = I18n.t("section.SimonBubble.decisiontool_balanced_veryimportant")
         recommendedtool["tool"] = "lifematch"
       when "opt_decisionstyle_intuitive"
-        recommendedtool["bubble"] = "decisiontool_intuitive_veryimportant"
+        recommendedtool["bubble"] = I18n.t("section.SimonBubble.decisiontool_intuitive_veryimportant")
       else
         recommendedtool["bubble"] = "decisiontool_veryimportant"
       end
@@ -187,13 +187,13 @@ class LsdDecision < ApplicationRecord
     when "opt_importance_important"
       case style
       when "opt_decisionstyle_analytical"
-        recommendedtool["bubble"] = "decisiontool_analytical_important"
+        recommendedtool["bubble"] = I18n.t("section.SimonBubble.decisiontool_analytical_important")
         recommendedtool["tool"] = "lifematch"
       when "opt_decisionstyle_balanced"
-        recommendedtool["bubble"] = "decisiontool_balanced_important"
+        recommendedtool["bubble"] = I18n.t("section.SimonBubble.decisiontool_balanced_important")
         recommendedtool["tool"] = "lifematch"
       when "opt_decisionstyle_intuitive"
-        recommendedtool["bubble"] = "decisiontool_intuitive_important"
+        recommendedtool["bubble"] = I18n.t("section.SimonBubble.decisiontool_intuitive_important")
       else
         recommendedtool["bubble"] = "decisiontool_important"
       end
@@ -201,13 +201,13 @@ class LsdDecision < ApplicationRecord
     when "opt_importance_somewhat_important"
       case style
       when "opt_decisionstyle_analytical"
-        recommendedtool["bubble"] = "decisiontool_analytical_somewhatimportant"
+        recommendedtool["bubble"] = I18n.t("section.SimonBubble.decisiontool_analytical_somewhatimportant")
         recommendedtool["tool"] = "pointsofview"
       when "opt_decisionstyle_balanced"
-        recommendedtool["bubble"] = "decisiontool_balanced_somewhatimportant"
+        recommendedtool["bubble"] = I18n.t("section.SimonBubble.decisiontool_balanced_somewhatimportant")
         recommendedtool["tool"] = "pointsofview"
       when "opt_decisionstyle_intuitive"
-        recommendedtool["bubble"] = "decisiontool_intuitive_somewhatimportant"
+        recommendedtool["bubble"] = I18n.t("section.SimonBubble.decisiontool_intuitive_somewhatimportant")
         recommendedtool["tool"] = "pointsofview"
       else
         recommendedtool["bubble"] = "decisiontool_somewhatimportant"

@@ -964,7 +964,7 @@ class LsdDecisionsController < ApplicationController
       # Life profile does not have information
       @lifematch_user_message = t("section.Select_Tool.hlp_inbox_lifematch_message")
       @disable_lifematch = "disabled"
-      @recommended_tool["bubble"] = "decisiontool"
+      @recommended_tool["bubble"] = I18n.t("section.SimonBubble.decisiontool")
       if @lsd_decision.d_importance.to_s == "opt_importance_somewhat_important"
         @recommended_tool["tool"] = [ "pointsofview" ]
       end
@@ -972,7 +972,7 @@ class LsdDecisionsController < ApplicationController
       LsdDecision.simonBubble(session[:user_id], @lsd_decision.d_importance.to_s, @recommended_tool)
     end
 
-    @simonBubbleSays="Since you indicated that this is an IMPORTANT decision for you, and your decision style is INTUITIVE, I recommend that you use MY SCORES or MY LIFE MATCH."
+    @simonBubbleSays = @recommended_tool["bubble"]
 
     @breadcrumb = view_context.safe_join([
       view_context.link_to(t("Breadcrumbs.my_decisions"), lsd_decisions_path),
