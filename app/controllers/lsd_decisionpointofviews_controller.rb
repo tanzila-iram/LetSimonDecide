@@ -14,8 +14,8 @@ class LsdDecisionpointofviewsController < ApplicationController
 
   # GET /lsd_decisionpointofviews/new
   def new
-    @simonBubbleSays = "Here, consider all the information you’ve gathered so far and rely solely on logic and reason for your answer."
-    @decisionId = session[:user_decision]
+    @current_step = params[:current_step] || 1 # Default to step 1 if not specified
+   @decisionId = session[:user_decision]
     if LsdDecisionpointofview.count_records(session[:user_decision]) > 0
       redirect_to edit_lsd_decisionpointofview_path(session[:user_decision])
     else
@@ -38,7 +38,6 @@ class LsdDecisionpointofviewsController < ApplicationController
       @matchPoints[match.lsd_decisionalternatives_id]  = match.dpv_match
     end
 
-    @simonBubbleSays = "Here, consider all the information you’ve gathered so far and rely solely on logic and reason for your answer."
     @jQuery = "edit_lsd_decisionpointofview_"+@decisionId.to_s
 
     #verify if life profile has data for using the life match tool

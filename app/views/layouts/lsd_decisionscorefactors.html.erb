@@ -123,7 +123,7 @@
         <div id="note_menu">
         <ul>
           <li class="lisubtitle"><%=t 'section.Score_Factors.lnk_score_factors_menuMain'%></li>
-          <li class="liselected2"><a href="#"><%=t 'section.Score_Factors.title_score_factors' %></a></li>
+          <li class="liselected2" style="background-image: url('<%= asset_path("bullet.gif") %>')"><a href="#"><%=t 'section.Score_Factors.title_score_factors' %></a></li>
         </ul>
         </div>
       <% if(@hidden_tools["hide_lifematch"]==0 && session[:user_decisionNavigation][6]==1 && session[:user_decisionNewTools][0]==0) %>	

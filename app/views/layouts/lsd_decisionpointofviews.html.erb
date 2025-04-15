@@ -16,6 +16,38 @@ $(document).ready(function() {
 <body>
 
  <%= render 'shared/header' %>
+  <!-- simon tooltip for point of views -->
+  <div id="simon-modal" style="display: none; position: fixed; top: 107px; margin-left: 193px; z-index: 1000;">
+    <div style="display: block; align-items: flex-start;">
+      <div id="animated-tooltip" style="position: relative; 
+            background-image: url('<%= asset_path("tooltip.gif") %>'); 
+            background-position: top center;
+            background-repeat: no-repeat;
+            width: 261px;
+            height: 103px;
+            padding-left: 15px;
+            opacity: 0;">
+        <div style="text-align:left;">
+          <h4 id="modal-title" style="font-family: Arial, Helvetica, sans-serif; 
+                font-size: 12px; 
+                color: #454b5a; 
+                text-align: left; 
+                margin: 0; 
+                padding: 10px;">
+            <!-- Title will be inserted by JavaScript -->
+          </h4>
+          <p id="modal-content" style="font-family: Arial, Helvetica, sans-serif; 
+                font-size: 12px; 
+                color: #454b5a; 
+                text-align: left; 
+                margin: 0; 
+                padding: 5px 0 10px 0;">
+            <!-- Content will be inserted by JavaScript -->
+          </p>
+        </div>
+      </div>
+    </div>
+  </div>
 
   <div id="submenucontent" style="background-image: url('<%= asset_path("back-menu.jpg") %>')">
     <a href="/"><%=t 'Breadcrumbs.home'%></a>
@@ -87,22 +119,30 @@ $(document).ready(function() {
           <div class="main_menu">
             <ul>
               <li class="lititle"><%=t 'section.Select_Tool.lnk_life_match_menu'%></li>
-          <li class="limenutitle"><a href="<%=new_lsd_decisionmatchgoal_path%>"><%=t 'section.Match_Goals.lnk_match_goals_menu' %></a></li>		
+              <li class="limenutitle"><a href="<%=new_lsd_decisionmatchgoal_path%>"><%=t 'section.Match_Goals.lnk_match_goals_menu' %></a></li>		
               <li class="limenutitle"><a href="<%=new_lsd_decisionmatchsituation_path%>"><%=t 'section.Match_Situations.lnk_match_situations_menu' %></a></li>
               <li class="limenutitle"><a href="<%=new_lsd_decisionmatchpersonality_path%>"><%=t 'section.Match_Personality.lnk_match_personality_menu' %></a></li>
               <li class="limenutitle"><a href="<%=new_lsd_decisionmatchactivity_path%>"><%=t 'section.Match_Activities.lnk_match_activities_menu' %></a></li>	
             </ul>
           </div>
       <% end %>
-          <div id="note_menu">
-            <ul>
-              <li class="lisubtitle"><%=t 'section.Match_Points_of_View.lnk_pointsofview_menu'%></li>
-          <li class="liselected2" id="matchfactsmenu"><a href="#"><%=t 'section.Match_Points_of_View.lnk_match_facts_menu' %></a></li>
-          <li class="limenutitle" id="matchfeelingmenu"><a href="#"><%=t 'section.Match_Points_of_View.lnk_match_feeling_menu' %></a></li>
-          <li class="limenutitle" id="matchpessimisticmenu"><a href="#"><%=t 'section.Match_Points_of_View.lnk_match_pessimistic_menu' %></a></li>
-          <li class="limenutitle" id="matchoptimisticmenu"><a href="#"><%=t 'section.Match_Points_of_View.lnk_match_optimistic_menu' %></a></li>
-            </ul>
-          </div>
+        <div id="note_menu">
+          <ul>
+            <li class="lisubtitle"><%= t 'section.Match_Points_of_View.lnk_pointsofview_menu' %></li>
+            <li class="<%= 'liselected2' if @current_step == 1 %>" id="matchfactsmenu">
+              <a href="#" onclick="changeTab(1); return false;"><%= t 'section.Match_Points_of_View.lnk_match_facts_menu' %></a>
+            </li>
+            <li class="<%= 'liselected2' if @current_step == 2 %>" id="matchfeelingmenu">
+              <a href="#" onclick="changeTab(2); return false;"><%= t 'section.Match_Points_of_View.lnk_match_feeling_menu' %></a>
+            </li>
+            <li class="<%= 'liselected2' if @current_step == 3 %>" id="matchpessimisticmenu">
+              <a href="#" onclick="changeTab(3); return false;"><%= t 'section.Match_Points_of_View.lnk_match_pessimistic_menu' %></a>
+            </li>
+            <li class="<%= 'liselected2' if @current_step == 4 %>" id="matchoptimisticmenu">
+              <a href="#" onclick="changeTab(4); return false;"><%= t 'section.Match_Points_of_View.lnk_match_optimistic_menu' %></a>
+            </li>
+          </ul>
+        </div>
       <% if session[:user_decisionNavigation][11]==1 && session[:user_decisionNewTools][0]==0 && session[:user_decisionNewTools][1]==0  && session[:user_decisionNewTools][2]==0 %>  
           <div class="main_menu">
             <ul>
@@ -134,118 +174,6 @@ $(document).ready(function() {
 </script>
 
 <%= yield  %>
-
-<script type="text/javascript">
-	$(document).ready(function() {
-		$('#endcontent_yellow').corners("bottom 9px");				
-	});
-	function validate_submit() {
-							
-		if ($('.optimistic:checked').length == 0) {
-			alert("<%=t 'Alerts.txt_select_min_1_alternative'%>");
-		}else{
-			$('#<%=@jQuery%>').trigger('submit');
-		}		
-		return false;	
-	}
-	function gotonext(){		
-		switch(point){
-			case 1:
-				if ($('.facts:checked').length == 0) alert("<%=t 'Alerts.txt_select_min_1_alternative'%>");
-				else nextaction();
-			break
-			case 2:
-				if ($('.feelings:checked').length == 0) alert("<%=t 'Alerts.txt_select_min_1_alternative'%>");
-				else nextaction();
-			break					
-			case 3:
-				if ($('.pessimistic:checked').length == 0) alert("<%=t 'Alerts.txt_select_min_1_alternative'%>");
-				else nextaction();
-			break
-		}				
-	}
-	function nextaction(){	/*no se esta usando*/
-		$('.point_'+point).hide(); 
-		$('.point_'+(point+1)).show(); 
-		$('#simon_tooltip').html('<div>'+ eval('title_'+(point+1)) +'</div>').slideDown('slow'); 
-		point++; 
-		change_whereyouare();
-		if(point == 4){
-			$('.btn_fknext').hide();
-			$('.btn_rlnext').show()
-		}
-		if(point == 2){
-			$('.btn_rlback').hide();
-			$('.btn_fkback').show()
-		}
-	}
-	function backaction(){
-		$('.point_'+(point)).hide(); 
-		$('.point_'+(point-1)).show(); 
-		$('#simon_tooltip').html('<div>'+ eval('title_'+(point-1)) +'</div>').slideDown('slow'); 
-		point--; 
-		change_whereyouare();
-		if(point == 1){
-			$('.btn_fkback').hide();
-			$('.btn_rlback').show()
-		}
-		if(point == 3){
-			$('.btn_fknext').show();
-			$('.btn_rlnext').hide()
-		}
-	}
-	
-	function change_whereyouare(){
-		switch(point){
-			case 1:
-				$('#matchfactsmenu').removeClass('limenutitle');
-				$('#matchfactsmenu').addClass('liselected2');
-				
-				$('#matchfeelingmenu').removeClass('liselected2');
-				$('#matchfeelingmenu').addClass('limenutitle');
-				$('#matchpessimisticmenu').removeClass('liselected2');
-				$('#matchpessimisticmenu').addClass('limenutitle');
-				$('#matchoptimisticmenu').removeClass('liselected2');
-				$('#matchoptimisticmenu').addClass('limenutitle');
-			break
-			case 2:
-				$('#matchfeelingmenu').removeClass('limenutitle');
-				$('#matchfeelingmenu').addClass('liselected2');
-				
-				$('#matchfactsmenu').removeClass('liselected2');
-				$('#matchfactsmenu').addClass('limenutitle');
-				$('#matchpessimisticmenu').removeClass('liselected2');
-				$('#matchpessimisticmenu').addClass('limenutitle');
-				$('#matchoptimisticmenu').removeClass('liselected2');
-				$('#matchoptimisticmenu').addClass('limenutitle');
-			break					
-			case 3:
-				$('#matchpessimisticmenu').removeClass('limenutitle');
-				$('#matchpessimisticmenu').addClass('liselected2');
-				
-				$('#matchfactsmenu').removeClass('liselected2');
-				$('#matchfactsmenu').addClass('limenutitle');
-				$('#matchfeelingmenu').removeClass('liselected2');
-				$('#matchfeelingmenu').addClass('limenutitle');
-				$('#matchoptimisticmenu').removeClass('liselected2');
-				$('#matchoptimisticmenu').addClass('limenutitle');
-			break
-			case 4:
-				$('#matchoptimisticmenu').removeClass('limenutitle');
-				$('#matchoptimisticmenu').addClass('liselected2');
-				
-				$('#matchfactsmenu').removeClass('liselected2');
-				$('#matchfactsmenu').addClass('limenutitle');
-				$('#matchfeelingmenu').removeClass('liselected2');
-				$('#matchfeelingmenu').addClass('limenutitle');
-				$('#matchpessimisticmenu').removeClass('liselected2');
-				$('#matchpessimisticmenu').addClass('limenutitle');
-			break
-		}
-	}
-	
-	
-</script>
 
 </div>
 
@@ -291,3 +219,157 @@ $(document).ready(function() {
 
 </body>
 </html>
+
+<style>
+  @keyframes fadeIn {
+    from { opacity: 0; }
+    to { opacity: 1; }
+  }
+  
+  .modal-visible {
+    display: block !important;
+  }
+  
+  .tooltip-animated {
+    animation: fadeIn 2s ease-in-out forwards !important;
+  }
+</style>
+
+<script>
+  var currentStep = <%= @current_step || 1 %>;
+  
+  function changeTab(step) {
+    currentStep = step;
+    updateUI();
+  }
+  
+  function updateUI() {
+    // Update menu highlighting
+    for (let i = 1; i <= 4; i++) {
+      const menuItem = document.getElementById(`match${getStepName(i)}menu`);
+      if (menuItem) {
+        if (i === currentStep) {
+          menuItem.classList.add('liselected2');
+          menuItem.classList.remove('limenutitle');
+          menuItem.style.backgroundImage = "url('<%= asset_path('bullet.gif') %>')";
+        } else {
+          menuItem.classList.remove('liselected2');
+          menuItem.classList.add('limenutitle');
+          menuItem.style.backgroundImage = 'none';
+        }
+      }
+    }
+    
+    // Update form sections
+    for (let i = 1; i <= 4; i++) {
+      const section = document.querySelector(`.point_${i}`);
+      if (section) {
+        section.style.display = i === currentStep ? 'block' : 'none';
+      }
+    }
+    
+    // Update hidden field
+    const stepField = document.getElementById('current_step');
+    if (stepField) {
+      stepField.value = currentStep;
+    }
+      showModalForStep(currentStep);
+  }
+  
+  function getStepName(step) {
+    switch(step) {
+      case 1: return 'facts';
+      case 2: return 'feeling';
+      case 3: return 'pessimistic';
+      case 4: return 'optimistic';
+      default: return '';
+    }
+  }
+  
+  // Initialize on page load
+  document.addEventListener('DOMContentLoaded', function() {
+    updateUI();
+    
+    // Next button handlers
+    document.querySelectorAll('.btn_fknext').forEach(button => {
+      button.addEventListener('click', function(e) {
+        e.preventDefault();
+        if (validateCurrentStep()) {
+          if (currentStep < 4) {
+            currentStep++;
+            updateUI();
+          }
+        }
+      });
+    });
+    
+    // Back button handlers
+    document.querySelectorAll('.btn_fkback').forEach(button => {
+      button.addEventListener('click', function(e) {
+        e.preventDefault();
+        if (currentStep > 1) {
+          currentStep--;
+          updateUI();
+        }
+      });
+    });
+  });
+  
+  function validateCurrentStep() {
+    const currentSection = document.querySelector(`.point_${currentStep}`);
+    if (currentSection) {
+      const checkedInputs = currentSection.querySelectorAll('input[type="radio"]:checked, input[type="checkbox"]:checked');
+      if (checkedInputs.length === 0) {
+        return false;
+      }
+    }
+    return true;
+  }
+</script>
+
+<script type="text/javascript">
+  // Modal content configuration
+  const modalContent = {
+    1: {
+      title: "<%= t 'section.SimonBubble.matchpointofview_1' %>",
+      text: "<%= @simonBubbleSays %>"
+    },
+    2: {
+      title: "<%= t 'section.SimonBubble.matchpointofview_2' %>",
+      text: "<%= @simonBubbleSays %>"
+    },
+    3: {
+      title: "<%= t 'section.SimonBubble.matchpointofview_3' %>",
+      text: "<%= @simonBubbleSays %>"
+    },
+    4: {
+      title: "<%= t 'section.SimonBubble.matchpointofview_4' %>",
+      text: "<%= @simonBubbleSays %>"
+    }
+  };
+
+  // Function to show modal with step-specific content
+  function showModalForStep(step) {
+    const modal = document.getElementById('simon-modal');
+    const tooltip = document.getElementById('animated-tooltip');
+    const titleElement = document.getElementById('modal-title');
+    const contentElement = document.getElementById('modal-content');
+    
+    // Reset animation
+    tooltip.classList.remove('tooltip-animated');
+    void tooltip.offsetWidth; // Trigger reflow
+    
+    // Update content
+    titleElement.textContent = modalContent[step].title;
+    contentElement.textContent = modalContent[step].text;
+    
+    // Show and animate
+    modal.classList.add('modal-visible');
+    tooltip.classList.add('tooltip-animated');
+  }
+
+  // Function to hide modal
+  function hideModal() {
+    document.getElementById('simon-modal').classList.remove('modal-visible');
+  }
+</script>

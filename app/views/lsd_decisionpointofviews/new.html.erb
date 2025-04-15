@@ -1,8 +1,9 @@
 <%= form_with(model: @lsd_decisionpointofview, url: lsd_decisionpointofviews_path, method: :post, data: { turbo: false }, local: true) do |f| %>
   <%= f.hidden_field :dpv_total %>
   <%= hidden_field_tag :comeback, "0" %>
-  <div id="content_2cols">
-    <div id="content_yellow" class="point_1">
+  <%= hidden_field_tag :current_step, @current_step || 1, id: 'current_step' %>
+    <div id="content_2cols">
+    <div id="content_yellow" class="point_1"  style="display: <%= @current_step.to_i == 1 ? 'block' : 'none' %>">
       <div id="upcontent_orange" style="background-image: url('<%= asset_path("top-orange.jpg") %>')">
         <div class="nav_title"><%=t 'section.Match_Points_of_View.title_match_factspoints' %></div>
         <div class="nav_buttons">
@@ -64,7 +65,8 @@
       <div class="space"></div>
     </div>
 
-    <div id="content_yellow" class="point_2" style="display: none">
+    <div id="content_yellow" class="point_2"  style="display: <%= @current_step.to_i == 2 ? 'block' : 'none' %>">
+
       <div id="upcontent_orange" style="background-image: url('<%= asset_path("top-orange.jpg") %>')">
         <div class="nav_title"><%=t 'section.Match_Points_of_View.title_match_feelingspoints' %></div>
         <div class="nav_buttons">
@@ -126,7 +128,8 @@
       <div class="space"></div>
     </div>
 
-    <div id="content_yellow" class="point_3" style="display: none">
+    <div id="content_yellow" class="point_3"  style="display: <%= @current_step.to_i == 3? 'block' : 'none' %>">
+
       <div id="upcontent_orange" style="background-image: url('<%= asset_path("top-orange.jpg") %>')">
         <div class="nav_title"><%=t 'section.Match_Points_of_View.title_match_pessimisticpoints' %></div>
         <div class="nav_buttons">
@@ -188,7 +191,8 @@
       <div class="space"></div>
     </div>
 
-    <div id="content_yellow" class="point_4" style="display: none">
+    <div id="content_yellow" class="point_4" style="display: <%= @current_step.to_i == 4 ? 'block' : 'none' %>">
+
       <div id="upcontent_orange" style="background-image: url('<%= asset_path("top-orange.jpg") %>')">
         <div class="nav_title"><%=t 'section.Match_Points_of_View.title_match_optimisticpoints' %></div>
         <div class="nav_buttons">
