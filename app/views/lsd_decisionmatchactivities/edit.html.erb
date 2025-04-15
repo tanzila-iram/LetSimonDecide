@@ -10,10 +10,10 @@
           <a href="<%= (session[:user_decisionNavigation][8] == 1) ? edit_lsd_decisionmatchpersonality_path(@decisionId) : new_lsd_decisionmatchpersonality_path %>">
             <%= image_tag "#{session[:locale]}/button_nav_back.gif", alt: t('navigation.back'), title: t('navigation.back_title') %>
           </a>
-          <a href="#" onclick="$('#comeback').val(1);$('#edit_lsd_decisionmatchactivity_<%= @decisionId %>').trigger('submit');return false;">
+          <a href="#" class="save-button-activity">
             <%= image_tag "#{session[:locale]}/button_nav_save.gif", alt: t('navigation.come_back_later'), title: t('navigation.back_later_title') %>
           </a>
-          <a href="#" class="next-button-activity">
+          <a href="#" onclick="$('#edit_lsd_decisionmatchactivity_<%= @decisionId %>').trigger('submit');return false;">
             <%= image_tag "#{session[:locale]}/button_nav_next.gif", alt: t('navigation.next'), title: t('navigation.next_title') %>
           </a>
         </div>
@@ -85,10 +85,10 @@
         <a href="<%= (session[:user_decisionNavigation][8] == 1) ? edit_lsd_decisionmatchpersonality_path(@decisionId) : new_lsd_decisionmatchpersonality_path %>">
           <%= image_tag "#{session[:locale]}/button_nav_back.gif", alt: t('navigation.back'), title: t('navigation.back_title') %>
         </a>
-        <a href="#" onclick="$('#comeback').val(1);$('#edit_lsd_decisionmatchactivity_<%= @decisionId %>').trigger('submit');return false;">
+        <a href="#" class="save-button-activity">
           <%= image_tag "#{session[:locale]}/button_nav_save.gif", alt: t('navigation.come_back_later'), title: t('navigation.back_later_title') %>
         </a>
-        <a href="#" class="next-button-activity">
+        <a href="#" onclick="$('#edit_lsd_decisionmatchactivity_<%= @decisionId %>').trigger('submit');return false;">
           <%= image_tag "#{session[:locale]}/button_nav_next.gif", alt: t('navigation.next'), title: t('navigation.next_title') %>
         </a>
       </div>
@@ -108,24 +108,39 @@
   document.addEventListener("DOMContentLoaded", () => {
     const form = document.querySelector("#edit_lsd_decisionmatchactivity_<%= @decisionId %>");
     const nextButtons = document.querySelectorAll(".next-button-activity");
+    const saveButtons = document.querySelectorAll(".save-button-activity");
+    const comebackField = document.querySelector("#comeback");
 
-    // All checkboxes used in the activity grid
     const activityCheckboxes = form.querySelectorAll(".chbcheckimg");
 
     function isAnyChecked() {
       return Array.from(activityCheckboxes).some(cb => cb.checked);
     }
 
+    function validateAndSubmit(isSave = false) {
+      if (!isAnyChecked()) {
+        alert("Please select at least one activity for each alternative before continuing.");
+        return;
+      }
+
+      if (isSave && comebackField) {
+        comebackField.value = 1;
+      }
+
+      form.submit();
+    }
+
     nextButtons.forEach(button => {
       button.addEventListener("click", (e) => {
         e.preventDefault();
+        validateAndSubmit(false);
+      });
+    });
 
-        if (!isAnyChecked()) {
-          alert("Please select at least one activity for at least one alternative before continuing.");
-          return;
-        }
-
-        form.submit();
+    saveButtons.forEach(button => {
+      button.addEventListener("click", (e) => {
+        e.preventDefault();
+        validateAndSubmit(true);
       });
     });
   });

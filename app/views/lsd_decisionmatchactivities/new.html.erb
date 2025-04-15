@@ -9,7 +9,7 @@
           <a href="<%=(session[:user_decisionNavigation][8] == 1) ? edit_lsd_decisionmatchpersonality_path(@decisionId) : new_lsd_decisionmatchpersonality_path %>">
             <%= image_tag "#{session[:locale]}/button_nav_back.gif", alt: t('navigation.back'), title: t('navigation.back_title') %>
           </a>
-          <a href="#" onclick="$('#comeback').val(1);$('#new_lsd_decisionmatchactivity').trigger('submit');return false;">
+          <a href="#" class="save_button_match_activities">
             <%= image_tag "#{session[:locale]}/button_nav_save.gif", alt: t('navigation.come_back_later'), title: t('navigation.back_later_title') %>
           </a>
           <a href="#" id="next_button_match_activities">
@@ -79,7 +79,7 @@
         <a href="<%=(session[:user_decisionNavigation][8] == 1) ? edit_lsd_decisionmatchpersonality_path(@decisionId) : new_lsd_decisionmatchpersonality_path %>" style="display: block; float: left;">
           <%= image_tag "#{session[:locale]}/button_nav_back.gif", alt: t('navigation.back'), title: t('navigation.back_title') %>
         </a>
-        <a href="#" onclick="$('#comeback').val(1);$('#new_lsd_decisionmatchactivity').trigger('submit');return false;" style="display: block; float: left;">
+        <a href="#" class="save_button_match_activities">
           <%= image_tag "#{session[:locale]}/button_nav_save.gif", alt: t('navigation.come_back_later'), title: t('navigation.back_later_title') %>
         </a>
         <a href="#" id="next_button_match_activities">
@@ -99,22 +99,42 @@
   }
 
   document.addEventListener("DOMContentLoaded", () => {
-    const nextButton = document.getElementById("next_button_match_activities");
     const form = document.getElementById("new_lsd_decisionmatchactivity");
+    const nextButton = document.getElementById("next_button_match_activities");
+    const saveButtons = document.querySelectorAll(".save_button_match_activities");
+    const comebackField = document.getElementById("comeback");
 
-    nextButton.addEventListener("click", (e) => {
-      e.preventDefault();
+    const activityCheckboxes = form.querySelectorAll("input[type='checkbox'][id^='checkbox_']");
 
-      // Select all checkboxes inside the matrix
-      const checkboxes = form.querySelectorAll("input[type='checkbox'][id^='checkbox_']");
+    function isAnyChecked() {
+      return Array.from(activityCheckboxes).some(cb => cb.checked);
+    }
 
-      const anyChecked = Array.from(checkboxes).some(cb => cb.checked);
-      if (!anyChecked) {
+    function validateAndSubmit(isComeback = false) {
+      if (!isAnyChecked()) {
         alert("<%= j t('Alerts.txt_select_min_1_activity') %>");
         return;
       }
 
+      if (isComeback && comebackField) {
+        comebackField.value = 1;
+      }
+
       form.submit();
+    }
+
+    if (nextButton) {
+      nextButton.addEventListener("click", (e) => {
+        e.preventDefault();
+        validateAndSubmit(false);
+      });
+    }
+
+    saveButtons.forEach(button => {
+      button.addEventListener("click", (e) => {
+        e.preventDefault();
+        validateAndSubmit(true);
+      });
     });
   });
 </script>
