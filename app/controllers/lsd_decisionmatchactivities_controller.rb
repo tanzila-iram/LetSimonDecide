@@ -49,7 +49,7 @@ class LsdDecisionmatchactivitiesController < ApplicationController
   # GET /lsd_decisionmatchactivities/1/edit
   def edit
     @user_login = session[:user_login]
-    @decisionName = session[:user_decisionName]
+    @decision_name = session[:user_decisionName]
     @decisionId = session[:user_decision]
 
     @lsd_decisionmatchactivity = LsdDecisionmatchactivity.list_all(params[:id])

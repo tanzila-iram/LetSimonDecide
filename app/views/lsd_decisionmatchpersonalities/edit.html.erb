@@ -5,7 +5,7 @@
 
   <div id="content_2cols">
     <div id="content_yellow">
-      <div id="upcontent_orange">
+      <div id="upcontent_orange" style="background-image: url('<%= asset_path("top-orange.jpg") %>')">
         <div class="nav_title"><%= t 'section.Match_Personality.title_match_personality' %></div>
         <div class="nav_buttons">
           <a href="<%= new_lsd_decisionmatchsituation_path %>">
@@ -22,7 +22,8 @@
 
       <div class="note_orangesup_back">
         <div class="space"></div>
-        <div class="note_orangesup"><%= t 'section.Match_Personality.txt_instructions_match_personality' %><br /></div>
+        <div class="note_orangesup" style="background-image: url('<%= asset_path("top-orange4.jpg") %>'); ">
+        <%= t 'section.Match_Personality.txt_instructions_match_personality' %><br /></div>
         <div id="endcontent_orange">
           <%= image_tag asset_path('down-orange.jpg'), alt: '..' %>
         </div>
@@ -30,7 +31,7 @@
 
       <div class="space_12"></div>
 
-      <div class="note_yellow">
+      <div class="note_yellow" style="border-radius:10px;">
         <table class="table_text" width="660" border="0" align="center" cellpadding="0" cellspacing="4">
           <tr>
             <td colspan="2">
@@ -125,15 +126,15 @@
       <div class="space_12"></div>
     </div>
 
-    <div id="endcontent_yellow">
-      <div class="nav_buttons_bottom">
-        <a href="<%= new_lsd_decisionmatchsituation_path %>">
+    <div id="endcontent_yellow" style="border-bottom-left-radius: 9px;border-bottom-right-radius: 9px;">
+      <div class="nav_buttons_bottom" style="float: right;">
+        <a href="<%= new_lsd_decisionmatchsituation_path %>" style="display: block; float: left;">
           <%= image_tag asset_path("#{session[:locale]}/button_nav_back.gif"), alt: t('navigation.back'), title: t('navigation.back_title') %>
         </a>
-        <a href="#" onclick="$('#comeback').val(1);validate_submit();return false;">
+        <a href="#" onclick="$('#comeback').val(1);validate_submit();return false;" style="display: block; float: left;">
           <%= image_tag asset_path("#{session[:locale]}/button_nav_save.gif"), alt: t('navigation.come_back_later'), title: t('navigation.back_later_title') %>
         </a>
-        <a href="#" onclick="$('#comeback').val(0);validate_submit();return false;">
+        <a href="#" onclick="$('#comeback').val(0);validate_submit();return false;" style="display: block; float: left;">
           <%= image_tag asset_path("#{session[:locale]}/button_nav_next.gif"), alt: t('navigation.next'), title: t('navigation.next_title') %>
         </a>
       </div>

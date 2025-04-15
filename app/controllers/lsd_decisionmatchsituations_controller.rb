@@ -20,7 +20,7 @@ class LsdDecisionmatchsituationsController < ApplicationController
       redirect_to lsd_decisionmatchsituations_path+"/"+@lsd_decisionmatchsituation[0][:lsd_currentsituations_id].to_s+"/edit"
     else
       @user_login = session[:user_login]
-      @decisionName = session[:user_decisionName]
+      @decision_name = session[:user_decisionName]
       @decisionId = session[:user_decision]
 
       #create new instance
@@ -48,7 +48,7 @@ class LsdDecisionmatchsituationsController < ApplicationController
   # GET /lsd_decisionmatchsituations/1/edit
   def edit
     @user_login = session[:user_login]
-    @decisionName = session[:user_decisionName]
+    @decision_name = session[:user_decisionName]
     @decisionId = session[:user_decision]
 
     @lsd_situations = LsdCurrentsituation.list_all(session[:user_id])
@@ -74,7 +74,7 @@ class LsdDecisionmatchsituationsController < ApplicationController
     @matchAlternatives_list = LsdDecisionmatchsituation.getMatch(@actualSituation, @decisionId)
     @matchAlternatives = (@matchAlternatives_list=="")? []:@matchAlternatives_list.split(":")
 
-    @simonBubbleSays = "matchsituations"
+    @simonBubbleSays = "I will give more points to the alternatives that fit best with what is going on in your life today."
     @jQuery = "edit_lsd_decisionmatchsituation_"+@actualSituation.to_s
 
     #verify if life profile has data for using the life match tool

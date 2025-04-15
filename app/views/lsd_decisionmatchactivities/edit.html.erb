@@ -29,7 +29,7 @@
 
       <div class="space_12"></div>
 
-      <div class="note_yellow">
+      <div class="note_yellow" style="border-radius:10px;"><br />
         <table class="table_text" width="675" align="center" cellpadding="2" cellspacing="11">
           <tr>
             <td></td>
@@ -51,8 +51,19 @@
               <td style="height:26px" align="center" class="whitetextbg2"><%= alternative.da_name %></td>
               <% @lsd_activities.each do |activity| %>
                 <% @temp = @matchActivities[alternative.id] %>
+                <% is_checked = @temp&.include?(activity.id.to_s) %>
                 <td align="center" class="tdact">
-                  <%= check_box_tag "#{alternative.id}[]", activity.id, @temp&.include?(activity.id.to_s), class: 'chbcheckimg' %>
+                  <input type="checkbox"
+                        id="checkbox_<%= alternative.id %>_<%= activity.id %>"
+                        name="<%= alternative.id %>[]"
+                        value="<%= activity.id %>"
+                        <%= 'checked' if is_checked %>
+                        style="display: none;">
+                  
+                  <img src="<%= asset_path(is_checked ? 'checkbox_y.gif' : 'checkbox_0.gif') %>"
+                      id="checkbox_img_<%= alternative.id %>_<%= activity.id %>"
+                      style="width: 20px; height: 20px; cursor: pointer;"
+                      onclick="toggleCheckbox('<%= alternative.id %>', '<%= activity.id %>')">
                 </td>
               <% end %>
             </tr>

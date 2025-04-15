@@ -23,7 +23,7 @@ class LsdDecisionmatchgoalsController < ApplicationController
       redirect_to lsd_decisionmatchgoals_path+"/"+@lsd_decisionmatchgoal[0][:lsd_goals_id].to_s+"/edit"
     else
       @user_login = session[:user_login]
-      @decisionName = session[:user_decisionName]
+      @decision_name = session[:user_decisionName]
       @decisionId = session[:user_decision]
 
       #new instance creation
@@ -54,7 +54,7 @@ class LsdDecisionmatchgoalsController < ApplicationController
   # GET /lsd_decisionmatchgoals/1/edit
   def edit
     @user_login = session[:user_login]
-    @decisionName = session[:user_decisionName]
+    @decision_name = session[:user_decisionName]
     @decisionId = session[:user_decision]
 
     @lsd_goals = LsdGoal.list_all(session[:user_id])

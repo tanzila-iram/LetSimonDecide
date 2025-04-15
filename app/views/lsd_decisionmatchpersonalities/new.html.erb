@@ -138,13 +138,15 @@
 
     <div id="endcontent_yellow" style="border-bottom-left-radius: 9px;border-bottom-right-radius: 9px;">
       <div class="nav_buttons_bottom">
-        <%= link_to image_tag("/images/#{session[:locale]}/button_nav_back.gif", alt: t('navigation.back'), title: t('navigation.back_title')), new_lsd_decisionmatchsituation_path %>
-        <%= link_to '#', onclick: "$('#comeback').val(1);validate_submit();return false;" do %>
-          <%= image_tag("/images/#{session[:locale]}/button_nav_save.gif", alt: t('navigation.come_back_later'), title: t('navigation.back_later_title')) %>
-        <% end %>
-        <%= link_to '#', onclick: "$('#comeback').val(0);validate_submit();return false;" do %>
-          <%= image_tag("/images/#{session[:locale]}/button_nav_next.gif", alt: t('navigation.next'), title: t('navigation.next_title')) %>
-        <% end %>
+        <a href="<%= @back_url %>">
+            <img src="<%= asset_path("#{session[:locale]}/button_nav_back.gif") %>" alt="<%= t 'navigation.back' %>" title="<%= t 'navigation.back_title' %>" />
+          </a>
+          <a href="#" onclick="$('#comeback').val(1); $('#new_lsd_decisionmatchpersonality').trigger('submit'); return false;">
+            <img src="<%= asset_path("#{session[:locale]}/button_nav_save.gif") %>" alt="<%= t 'navigation.come_back_later' %>" title="<%= t 'navigation.back_later_title' %>" />
+          </a>
+          <a href="#" onclick="$('#new_lsd_decisionmatchpersonality').trigger('submit'); return false;">
+            <img src="<%= asset_path("#{session[:locale]}/button_nav_next.gif") %>" alt="<%= t 'navigation.next' %>" title="<%= t 'navigation.next_title' %>" />
+          </a>
       </div>
     </div>
   </div>

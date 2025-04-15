@@ -4,7 +4,7 @@
 
   <div id="content_2cols">
     <div id="content_yellow">
-      <div id="upcontent_orange">
+      <div id="upcontent_orange" style="background-image: url('<%= asset_path("top-orange.jpg") %>')">
         <div class="nav_title"><%= t 'section.Match_Situations.title_match_situation' %></div>
         <div class="nav_buttons">
           <%= link_to image_tag(asset_path("#{session[:locale]}/button_nav_back.gif"), alt: t('navigation.back'), title: t('navigation.back_title')), @back_url %>
@@ -15,17 +15,16 @@
 
       <div class="note_orangesup_back">
         <div class="space"></div>
-        <div class="note_orangesup">
+        <div class="note_orangesup" style="background-image: url('<%= asset_path("top-orange4.jpg") %>'); border-radius:10px;">
           <%= t 'section.Match_Situations.txt_instructions_match_situations' %><br />
         </div>
         <div id="endcontent_orange">
-          <%= image_tag asset_path('down-orange.jpg'), alt: '..' %>
         </div>
       </div>
 
       <div class="space_12"></div>
 
-      <div class="note_yellow"><br />
+      <div class="note_yellow" style="border-radius:10px;"><br />
         <table class="table_text" border="0" align="center" cellspacing="6">
           <tr>
             <td height="32">
@@ -67,8 +66,8 @@
       <%= hidden_field_tag :cs_importance, @actualSituation_importance %>
     </div>
 
-    <div id="endcontent_yellow">
-      <div class="nav_buttons_bottom">
+    <div id="endcontent_yellow" style="border-bottom-left-radius: 9px;border-bottom-right-radius: 9px;">
+      <div class="nav_buttons_bottom" style=" font-size: 0;">
         <%= link_to image_tag(asset_path("#{session[:locale]}/button_nav_back.gif"), alt: t('navigation.back'), title: t('navigation.back_title')), @back_url %>
         <%= link_to image_tag(asset_path("#{session[:locale]}/button_nav_save.gif"), alt: t('navigation.come_back_later'), title: t('navigation.back_later_title')), '#', onclick: "$('#comeback').val(1);$('#new_lsd_decisionmatchsituation').trigger('submit');return false;" %>
         <%= link_to image_tag(asset_path("#{session[:locale]}/button_nav_next.gif"), alt: t('navigation.next'), title: t('navigation.next_title')), '#', id: "next_button_new_situation" %>

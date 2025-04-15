@@ -75,11 +75,11 @@
       <div class="space_12"></div>
     </div>
     <div id="endcontent_yellow" style="border-bottom-left-radius: 9px;border-bottom-right-radius: 9px;">
-      <div class="nav_buttons_bottom">
-        <a href="<%=(session[:user_decisionNavigation][8] == 1) ? edit_lsd_decisionmatchpersonality_path(@decisionId) : new_lsd_decisionmatchpersonality_path %>">
+      <div class="nav_buttons_bottom" style="float: right;">
+        <a href="<%=(session[:user_decisionNavigation][8] == 1) ? edit_lsd_decisionmatchpersonality_path(@decisionId) : new_lsd_decisionmatchpersonality_path %>" style="display: block; float: left;">
           <%= image_tag "#{session[:locale]}/button_nav_back.gif", alt: t('navigation.back'), title: t('navigation.back_title') %>
         </a>
-        <a href="#" onclick="$('#comeback').val(1);$('#new_lsd_decisionmatchactivity').trigger('submit');return false;">
+        <a href="#" onclick="$('#comeback').val(1);$('#new_lsd_decisionmatchactivity').trigger('submit');return false;" style="display: block; float: left;">
           <%= image_tag "#{session[:locale]}/button_nav_save.gif", alt: t('navigation.come_back_later'), title: t('navigation.back_later_title') %>
         </a>
         <a href="#" id="next_button_match_activities">

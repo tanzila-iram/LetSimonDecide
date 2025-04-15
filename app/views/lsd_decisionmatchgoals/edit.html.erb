@@ -10,7 +10,7 @@
 
   <div id="content_2cols">
     <div id="content_yellow">
-      <div id="upcontent_orange">
+      <div id="upcontent_orange" style="background-image: url('<%= asset_path("top-orange.jpg") %>')">
         <div class="nav_title"><%= t 'section.Match_Goals.title_match_goals' %></div>
         <div class="nav_buttons">
           <a href="<%= @previousGoal > 0 ? edit_lsd_decisionmatchgoal_path(@previousGoal) :
@@ -28,22 +28,21 @@
 
       <div class="note_orangesup_back">
         <div class="space"></div>
-        <div class="note_orangesup">
+        <div class="note_orangesup" style="background-image: url('<%= asset_path("top-orange4.jpg") %>'); border-radius:10px;">
           <%= t 'section.Match_Goals.txt_instructions_match_goals' %><br />
         </div>
         <div id="endcontent_orange">
-          <img src="<%= asset_path('down-orange.jpg') %>" alt=".." />
         </div>
       </div>
 
       <div class="space_12"></div>
-      <div class="note_yellow"><br />
+      <div class="note_yellow" style="border-radius:10px;"><br />
         <table class="table_text" border="0" align="center" cellspacing="6">
           <tr>
             <td height="32">
               <img src="<%= asset_path("icon#{@count}.gif") %>" alt=".." width="32" height="32" />
             </td>
-            <td width="446" height="32" align="center" background="<%= asset_path('background-alternatives.jpg') %>">
+             <td width="446" align="center" background="<%= asset_path('background-alternatives.jpg') %>" style="background-repeat: no-repeat;">
               <h4><%= @actualGoal_name %></h4>
             </td>
           </tr>
@@ -81,16 +80,16 @@
       <%= hidden_field_tag :g_importance, @actualGoal_importance %>
     </div>
 
-    <div id="endcontent_yellow">
-      <div class="nav_buttons_bottom">
-        <a href="<%= @previousGoal > 0 ? edit_lsd_decisionmatchgoal_path(@previousGoal) :
-                      (@hidden_tools["hide_scores"] == 0 ? new_lsd_decisionscorefactor_path : new_lsd_decisionalternative_path) %>">
+    <div id="endcontent_yellow" style="border-bottom-left-radius: 9px;border-bottom-right-radius: 9px;">
+     <div class="nav_buttons_bottom" style="float: right;">
+        <a href="<%= @previousGoal > 0 ? edit_lsd_decisionmatchgoal_path(@previousGoal) : 
+                      (@hidden_tools["hide_scores"] == 0 ? new_lsd_decisionscorefactor_path : new_lsd_decisionalternative_path) %>" style="display: block; float: left;">
           <img src="<%= asset_path("#{session[:locale]}/button_nav_back.gif") %>" alt="<%= t 'navigation.back' %>" title="<%= t 'navigation.back_title' %>" />
         </a>
-        <a href="#" onclick="$('#comeback').val(1);$('#edit_lsd_decisionmatchgoal_<%= @actualGoal %>').trigger('submit');return false;">
+        <a href="#" onclick="$('#comeback').val(1);$('#edit_lsd_decisionmatchgoal_<%= @actualGoal %>').trigger('submit');return false;" style="display: block; float: left;">
           <img src="<%= asset_path("#{session[:locale]}/button_nav_save.gif") %>" alt="<%= t 'navigation.come_back_later' %>" title="<%= t 'navigation.back_later_title' %>" />
         </a>
-        <a href="#" onclick="$('#edit_lsd_decisionmatchgoal_<%= @actualGoal %>').trigger('submit');return false;">
+        <a href="#" onclick="$('#edit_lsd_decisionmatchgoal_<%= @actualGoal %>').trigger('submit');return false;" style="display: block; float: left;">
           <img src="<%= asset_path("#{session[:locale]}/button_nav_next.gif") %>" alt="<%= t 'navigation.next' %>" title="<%= t 'navigation.next_title' %>" />
         </a>
       </div>
