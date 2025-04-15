@@ -415,53 +415,47 @@ class LsdDecision < ApplicationRecord
   end
 
   # calculate life match totals for summary
-  def self.calculateSummaryLifeMatch(total_life, star_life, min_to_max, lifematch, url_images)
+  def self.calculateSummaryLifeMatch(total_life,star_life,min_to_max,lifematch,url_images)
     red_star = ActionController::Base.helpers.image_tag('small_red_star.gif', width: 15, height: 15, border: 0)
-    total_life[0] += lifematch[min_to_max[-1][0].to_s] || 0
-    total_life[1] += lifematch[min_to_max[-2][0].to_s] || 0
-    total_life[2] += (min_to_max.size - 3 >= 0 ? lifematch[min_to_max[-3][0].to_s] || 0 : 0)
-
-    max = total_life[0]
-    star_life[0] = red_star
+    total_life[0] += lifematch["#{min_to_max[min_to_max.size-1][0]}"]
+    total_life[1] += lifematch["#{min_to_max[min_to_max.size-2][0]}"]
+    total_life[2] += (min_to_max.size-3 >= 0 ? lifematch["#{min_to_max[min_to_max.size-3][0]}"] : 0)
+    max = total_life[0] 
     star_life[1] = star_life[2] = ""
-
-    if total_life[1] >= max
+    star_life[0] = "<img src=\"#{url_images}images/small_red_star.gif\" width=\"15\" height=\"15\" border=\"0\" />"
+    if total_life[1]>=max
       max = total_life[1]
-      star_life[0] = total_life[1] == total_life[0] ? red_star : ""
-      star_life[1] = red_star
+      star_life[0] = (total_life[1]==total_life[0])?"<img src=\"#{url_images}images/small_red_star.gif\" width=\"15\" height=\"15\" border=\"0\" />":""
+      star_life[1] = "<img src=\"#{url_images}images/small_red_star.gif\" width=\"15\" height=\"15\" border=\"0\" />"
     end
-
-    if total_life[2] >= max
+    if total_life[2]>=max
       max = total_life[2]
-      star_life[0] = total_life[2] == total_life[0] ? red_star : ""
-      star_life[1] = total_life[2] == total_life[1] ? red_star : ""
-      star_life[2] = red_star
-    end
+      star_life[0] = (total_life[2]==total_life[0])?"<img src=\"#{url_images}images/small_red_star.gif\" width=\"15\" height=\"15\" border=\"0\" />":""
+      star_life[1] = (total_life[2]==total_life[1])?"<img src=\"#{url_images}images/small_red_star.gif\" width=\"15\" height=\"15\" border=\"0\" />":""
+      star_life[2] = "<img src=\"#{url_images}images/small_red_star.gif\" width=\"15\" height=\"15\" border=\"0\" />"
+    end   
   end
 
 
   # calculate Points of View totals for summary
-  def self.calculateSummaryPointsofView(total_points, star_points, min_to_max, pointsof_view, url_images)
+  def self.calculateSummaryPointsofView(total_points,star_points,min_to_max,pointsofView,url_images)
     red_star = ActionController::Base.helpers.image_tag('small_red_star.gif', width: 15, height: 15, border: 0)
-    total_points[0] += pointsof_view[min_to_max[-1][0].to_s] || 0
-    total_points[1] += pointsof_view[min_to_max[-2][0].to_s] || 0
-    total_points[2] += (min_to_max.size - 3 >= 0 ? pointsof_view[min_to_max[-3][0].to_s] || 0 : 0)
-
+    total_points[0] += pointsofView["#{min_to_max[min_to_max.size-1][0]}"]
+    total_points[1] += pointsofView["#{min_to_max[min_to_max.size-2][0]}"]
+    total_points[2] +=(min_to_max.size-3 >= 0 ? pointsofView["#{min_to_max[min_to_max.size-3][0]}"] : 0)
     max = total_points[0]
-    star_points[0] = red_star
+    star_points[0] = "<img src=\"#{url_images}images/small_red_star.gif\" width=\"15\" height=\"15\" border=\"0\" />"
     star_points[1] = star_points[2] = ""
-
-    if total_points[1] >= max
+    if total_points[1]>=max
       max = total_points[1]
-      star_points[0] = total_points[1] == total_points[0] ? red_star : ""
-      star_points[1] = red_star
+      star_points[0] = (total_points[1]==total_points[0])?"<img src=\"#{url_images}images/small_red_star.gif\" width=\"15\" height=\"15\" border=\"0\" />":""
+      star_points[1] = "<img src=\"#{url_images}images/small_red_star.gif\" width=\"15\" height=\"15\" border=\"0\" />"
     end
-
-    if total_points[2] >= max
+    if total_points[2]>=max
       max = total_points[2]
-      star_points[0] = total_points[2] == total_points[0] ? red_star : ""
-      star_points[1] = total_points[2] == total_points[1] ? red_star : ""
-      star_points[2] = red_star
+      star_points[0] = (total_points[2]==total_points[0])?"<img src=\"#{url_images}images/small_red_star.gif\" width=\"15\" height=\"15\" border=\"0\" />":""
+      star_points[1] = (total_points[2]==total_points[1])?"<img src=\"#{url_images}images/small_red_star.gif\" width=\"15\" height=\"15\" border=\"0\" />":""
+      star_points[2] = "<img src=\"#{url_images}images/small_red_star.gif\" width=\"15\" height=\"15\" border=\"0\" />"
     end
   end
 
