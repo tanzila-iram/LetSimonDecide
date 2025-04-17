@@ -2,7 +2,7 @@ class LsdDecisionmatchpersonalitiesController < ApplicationController
   before_action :verify_user
   before_action :set_decision_details, only: [ :new, :edit ]
   before_action :set_personality_data, only: [ :new, :edit ]
-  before_action :find_decisionmatchpersonality, only: [ :edit, :update ]
+  # before_action :find_decisionmatchpersonality, only: [ :edit, :update ]
 
   # GET /lsd_decisionmatchpersonalities
   def index
