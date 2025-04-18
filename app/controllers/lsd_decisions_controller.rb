@@ -141,6 +141,7 @@ class LsdDecisionsController < ApplicationController
   # GET /lsd_decisions/1
   def show
     # si la decision no existe redireccionar a HelpOthers, jucachap
+    @decision_id = session[:user_decision]
     if !LsdDecision.exists?(params[:decision_id].to_i)
       redirect_to "/pages/helpothers"
     else
@@ -610,7 +611,8 @@ class LsdDecisionsController < ApplicationController
 
   # GET /lsd_decisions/show/decisionsummary
   def decisionsummary
-
+   
+    @decision_id = session[:user_decision]
     if !params[:disp].nil? && params[:disp].strip != "" && params[:disp] == "iphone" #validacion correcta para parametros pasados por GET
       web = 0
       params[:web] = 0
@@ -920,6 +922,7 @@ class LsdDecisionsController < ApplicationController
   # end
 
   def decisionoutcome
+    @decision_id = session[:user_decision]
     @user_login = session[:user_login]
     @decisionName = session[:user_decisionName]
     @decisionId = session[:user_decision]
