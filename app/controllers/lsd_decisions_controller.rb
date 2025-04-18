@@ -382,10 +382,13 @@ class LsdDecisionsController < ApplicationController
       sectioncreated_and_newtools = LsdDecision.decisionSectionCreated_and_newtools(session[:user_decision])
       session[:user_decisionNewTools] = sectioncreated_and_newtools['d_newselectedtool'].split(";") #retrieve new tools
       temp=sectioncreated_and_newtools['d_seccioncreated'].split(";") # retrieve seccion created
-      #for is necesary for changing the secction number type
-      for x in 0..(temp.size-1) do
-        session[:user_decisionNavigation][x] = temp[x].to_i
-      end               
+       # Ensure session key is initialized
+       session[:user_decisionNavigation] ||= []
+
+       # For changing the section number type
+       for x in 0..(temp.size - 1) do
+         session[:user_decisionNavigation][x] = temp[x].to_i
+       end  
       session[:user_decisionNewTools][0]=session[:user_decisionNewTools][0].to_i
       session[:user_decisionNewTools][1]=session[:user_decisionNewTools][1].to_i
       session[:user_decisionNewTools][2]=session[:user_decisionNewTools][2].to_i
