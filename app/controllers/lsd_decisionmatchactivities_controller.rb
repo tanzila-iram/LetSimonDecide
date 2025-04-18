@@ -166,7 +166,7 @@ class LsdDecisionmatchactivitiesController < ApplicationController
          params[:lsd_decisionmatchactivity][:lsd_decisions_id] = session[:user_decision]
          params[:lsd_decisionmatchactivity][:lsd_decisionalternatives_id] = alternative
          params[:lsd_decisionmatchactivity][:dma_activities] = @temp
-         @lsd_decisionmatchactivity = LsdDecisionmatchactivity.new(params[:lsd_decisionmatchactivity])
+         @lsd_decisionmatchactivity = LsdDecisionmatchactivity.new(decisionmatchactivity_params)
          @lsd_decisionmatchactivity.save
        end
 

@@ -22,8 +22,18 @@ export default class extends Controller {
     this.textfieldTargets[0]?.focus();
     this.pair = this.findLastVisiblePair();
 
+    document.querySelectorAll('.button-nav-save, .button-nav-next').forEach(button => {
+      button.addEventListener('click', this.handleSubmit.bind(this))
+    })
     // Check checkboxes based on input field values
     this.checkCheckboxesBasedOnInputFields();
+  }
+
+  disconnect() {
+    // Clean up event listeners
+    document.querySelectorAll('.button-nav-save, .button-nav-next').forEach(button => {
+      button.removeEventListener('click', this.handleSubmit)
+    })
   }
 
   focus(event) {
@@ -46,65 +56,79 @@ export default class extends Controller {
     }
   }
 
-  textFieldChanged(event) {
-    let input = event.target;
-    let linkedCheckboxId = input.dataset.checkboxValue;
-    let linkedCheckbox = this.checkboxTargets.find((cb) => cb.value.split("_")[0] === linkedCheckboxId);
-    let newValue = input.value.trim().toLowerCase();
-  
-    // Check if the new value is already in another field to prevent duplicates
-    let isDuplicate = this.textfieldTargets.some(
-      (t) => t !== input && t.value.trim().toLowerCase() === newValue && newValue !== ""
-    );
-  
-    if (isDuplicate) {
-      alert("This item is already in the list.");
-      input.value = ""; // Reset input field to prevent duplicates
-      if (linkedCheckbox) {
-        linkedCheckbox.checked = false;
-      }
-      return;
+  // Handle Save/Next button clicks
+  handleSubmit(event) {
+    if (this.hasDuplicates()) {
+      event.preventDefault()
+      event.stopPropagation()
+      return false
     }
-  
-    if (!linkedCheckbox) return;
-  
-    if (newValue === "" || newValue !== linkedCheckbox.value.split("_").slice(1).join("_").toLowerCase()) {
-      linkedCheckbox.checked = false;
-      input.dataset.checkboxValue = ""; // Clear stored checkbox reference
+    return true
+  }
+
+  // Store original value when field is focused
+  textFieldFocus(event) {
+    const input = event.target
+    this.originalValues.set(input, input.value.trim())
+  }
+
+  // Handle text field changes
+  textFieldChanged(event) {
+    const input = event.target
+    const newValue = input.value.trim().toLowerCase()
+    const linkedCheckbox = this.findLinkedCheckbox(input)
+
+    if (!linkedCheckbox) return
+
+    if (newValue === "" || newValue !== this.getCheckboxValue(linkedCheckbox)) {
+      linkedCheckbox.checked = false
+      input.dataset.checkboxValue = ""
     } else {
-      linkedCheckbox.checked = true;
+      linkedCheckbox.checked = true
     }
   }
-  
-  checkDuplicateEntries(input) {
-    const newValue = input.value.trim().toLowerCase();
-    if (newValue === "") return false;
-  
-    // Check against other text fields
-    for (let textfield of this.textfieldTargets) {
-      if (textfield !== input && textfield.value.trim().toLowerCase() === newValue) {
-        alert("This item is already in the list.");
-        input.value = this.curvalue;
-        return true;
+
+  // Main duplicate checking logic
+  hasDuplicates() {
+    // Check text fields against each other
+    const fieldValues = new Set()
+    let duplicateFound = false
+
+    this.textfieldTargets.forEach(textfield => {
+      const value = textfield.value.trim().toLowerCase()
+      if (!value) return
+
+      if (fieldValues.has(value)) {
+        this.showAlert("Please remove duplicate alternatives before proceeding.")
+        duplicateFound = true
+        return
       }
-    }
-  
-    // Check against checkbox values
-    for (let checkbox of this.checkboxTargets) {
-      const checkboxValue = checkbox.value.split("_").slice(1).join("_").toLowerCase();
-      if (newValue === checkboxValue) {
-        alert("This item is already available in the options list.");
-        input.value = this.curvalue;
-        return true;
-      }
-    }
-  
-    return false;
+      fieldValues.add(value)
+    })
+
+    if (duplicateFound) return true
+
+  }
+
+  // Helper methods
+  findLinkedCheckbox(input) {
+    const linkedCheckboxId = input.dataset.checkboxValue
+    return this.checkboxTargets.find(cb => 
+      cb.value.split("_")[0] === linkedCheckboxId
+    )
+  }
+
+  getCheckboxValue(checkbox) {
+    return checkbox.value.split("_").slice(1).join("_").toLowerCase()
+  }
+
+  showAlert(message) {
+    alert(message)
   }
 
   confirmDelete(event) {
     console.log("delete action is called");
-    if (!confirm("Are you sure?")) {
+    if (!confirm("Are you sure you want to delete this alternative?")) {
       event.preventDefault();
     } else {
       Rails.ajax({
@@ -173,24 +197,36 @@ export default class extends Controller {
     } else {
       option = checkbox.value.split("_");
     }
-
+  
     let optionId = option[0];
     let optionValue = option.slice(1).join("_").trim();
-
+  
     if (checkbox.checked) {
       if (this.filledFieldsCount() >= 10) {
         alert("You can select a maximum of 10 options.");
         checkbox.checked = false;
       } else {
         this.nchecks.push(optionValue);
-
-        this.addAlternative();
-
-        let emptyField = this.textfieldTargets.find((t) => t.value.trim() === "");
+  
+        // First check if there's an empty field available
+        let emptyField = this.textfieldTargets.find((t) => t.value.trim() === "" && t.closest('tr').style.display !== 'none');
+        
         if (emptyField) {
+          // Use existing empty field
           emptyField.value = optionValue.trim();
           this.getAlternativeList(emptyField).value = optionId;
           emptyField.dataset.checkboxValue = optionId;
+        } else {
+          // Only add a new field if no empty ones are available
+          this.addAlternative();
+          
+          // Now find the newly added empty field
+          emptyField = this.textfieldTargets.find((t) => t.value.trim() === "" && t.closest('tr').style.display !== 'none');
+          if (emptyField) {
+            emptyField.value = optionValue.trim();
+            this.getAlternativeList(emptyField).value = optionId;
+            emptyField.dataset.checkboxValue = optionId;
+          }
         }
       }
     } else {
@@ -245,15 +281,15 @@ export default class extends Controller {
   }
 
   findLastVisiblePair() {
-    let pairs = document.querySelectorAll("[class^='pair_']");
     let lastVisible = 1; // Default to the first row being visible
-
-    pairs.forEach((pair, index) => {
-      if (pair.style.display !== "none") {
-        lastVisible = index + 1;
+    
+    for (let i = 1; i <= 10; i++) {
+      const pairElement = document.querySelector(`.pair_${i}`);
+      if (pairElement && pairElement.style.display !== 'none') {
+        lastVisible = i;
       }
-    });
-
+    }
+    
     return lastVisible;
   }
 

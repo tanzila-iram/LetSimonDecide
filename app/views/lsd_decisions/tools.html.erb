@@ -1,3 +1,4 @@
+  <%= javascript_importmap_tags %>
 <%= form_with(model: @lsd_decision, url: tool_update_lsd_decision_path(@lsd_decision), method: :patch, local: true ) do |f| %>
   <%= hidden_field_tag :submit_decisiontools, value: 1 %>
   <%= hidden_field_tag :comeback, "0" %>
