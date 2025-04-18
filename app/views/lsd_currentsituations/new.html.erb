@@ -50,7 +50,7 @@
           </div>
           <div class="helplink" style="padding-bottom: 6px;">
             <%= image_tag "arrow.gif", alt: "..", width: 5, height: 9 %>
-          <a href="#" class="lnk_helpbox" id="lnk_help"><%= t 'Breadcrumbs.help' %></a>
+          <a href="#" class="lnk_helpbox" id="lnk_help"><%= t('Breadcrumbs.help').html_safe %></a>
         </div>
       </div>
     </div>
@@ -126,13 +126,3 @@
   </div>
 <% end %>
 
-<script>
-  document.addEventListener("DOMContentLoaded", function () {
-    document.querySelectorAll(".save-btn, .next-btn").forEach(button => {
-      button.addEventListener("click", function () {
-        document.getElementById("comeback").value = this.dataset.comeback;
-        document.getElementById("current_situation_form").requestSubmit();
-      });
-    });
-  });
-</script>
