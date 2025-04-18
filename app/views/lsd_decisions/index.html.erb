@@ -52,23 +52,18 @@
 
         <% @lsd_decisions.each do |lsd_decision| %>
           <% completedate = lsd_decision.d_completedate.present? ? lsd_decision.d_completedate.strftime('%Y-%m-%d %H:%M:%S').split(" ") : ["N/A"] %>          <tr>
-          <td class="lines_table" style="padding: 10px;"><%= completedate[0] %></td>
+          <td class="lines_table"><%= completedate[0] %></td>
             <td class="lines_table">
               <% if lsd_decision.d_blocked && lsd_decision.d_bestoption != 0 %>
                 <%= image_tag 'closeddecision.gif', border: 0, title: "|#{t('section.My_Decisions.txt_blocked_decision')} #{t('section.My_Decisions.txt_blocked_decision_2')}", class: 'with_tooltip' %>
-                <%= link_to truncate(lsd_decision.d_name, length: 26, omission: '...'), 
-              "#{lsd_decisions_path}/show/decisiongoto?cb=#{lsd_decision.d_seccioncomeback}&d=#{lsd_decision.id}&n=#{lsd_decision.d_name}&bd=#{lsd_decision.d_blocked}&bo=#{lsd_decision.d_bestoption}&fflag=#{lsd_decision.d_factorflag}&dlang=#{lsd_decision.d_language}",
-              title: lsd_decision.d_name,
-              class: 'with_tooltip' %>
-                <%= link_to truncate(lsd_decision.d_name, length: 26, omission: '...'), 
-            "#{lsd_decisions_path}/show/decisiongoto?cb=#{lsd_decision.d_seccioncomeback}&d=#{lsd_decision.id}&n=#{lsd_decision.d_name}&bd=#{lsd_decision.d_blocked}&bo=#{lsd_decision.d_bestoption}&fflag=#{lsd_decision.d_factorflag}&dlang=#{lsd_decision.d_language}",
-            title: lsd_decision.d_name,
-            class: 'with_tooltip' %>
-
+                <%= link_to lsd_decision.d_name, 
+                "#{lsd_decisions_path}/show/decisiongoto?cb=#{lsd_decision.d_seccioncomeback}&d=#{lsd_decision.id}&n=#{lsd_decision.d_name}&bd=#{lsd_decision.d_blocked}&bo=#{lsd_decision.d_bestoption}&fflag=#{lsd_decision.d_factorflag}&dlang=#{lsd_decision.d_language}",
+                 title: lsd_decision.d_name,
+                 class: 'with_tooltip' %>
               <% else %>
-                <%= link_to truncate(lsd_decision.d_name, length: 26, omission: '...'),
-            "#{lsd_decisions_path}/show/decisiongoto?cb=#{lsd_decision.d_seccioncomeback}&d=#{lsd_decision.id}&n=#{lsd_decision.d_name}&bd=#{lsd_decision.d_blocked}&bo=#{lsd_decision.d_bestoption}&fflag=#{lsd_decision.d_factorflag}&dlang=#{lsd_decision.d_language}",
-            title: lsd_decision.d_name %>
+                <%= link_to lsd_decision.d_name,
+                "#{lsd_decisions_path}/show/decisiongoto?cb=#{lsd_decision.d_seccioncomeback}&d=#{lsd_decision.id}&n=#{lsd_decision.d_name}&bd=#{lsd_decision.d_blocked}&bo=#{lsd_decision.d_bestoption}&fflag=#{lsd_decision.d_factorflag}&dlang=#{lsd_decision.d_language}",
+                title: lsd_decision.d_name %>
 
               <% end %>
               <div class="mini_icons_cl" align="right">
@@ -118,19 +113,36 @@
                   <%= t 'section.My_Decisions.opt_options_share' %>
                 </a>
                 /
-                <%= link_to t('section.My_Decisions.opt_options_copy'), "#{lsd_decisions_path}/show/decisiongoto?cb=#{lsd_decision.d_seccioncomeback}&d=#{lsd_decision.id}&n=#{lsd_decision.d_name}&bd=#{lsd_decision.d_blocked}&bo=#{lsd_decision.d_bestoption}&fflag=#{lsd_decision.d_factorflag}&c=1" %>
+                <%= link_to t('section.My_Decisions.opt_options_copy'), "#{lsd_decisions_path}/show/decisiongoto?cb=#{lsd_decision.d_seccioncomeback}&d=#{lsd_decision.id}&n=#{lsd_decision.d_name}&bd=#{lsd_decision.d_blocked}&bo=#{lsd_decision.d_bestoption}&fflag=#{lsd_decision.d_factorflag}&c=1" %>                
                 <br />
                 <% if lsd_decision.d_actionplan %>
-                  <%= link_to t('section.My_Decisions.opt_options_actionplan'), "#{lsd_decisions_path}/show/decisiongoto?cb=#{lsd_decisionactionplans_path}/#{lsd_decision.id}/edit&d=#{lsd_decision.id}&n=#{lsd_decision.d_name}&ap=#{lsd_decision.d_actionplan}&dlang=#{lsd_decision.d_language}", data: { turbo: false } %> /
+                  <%= link_to t('section.My_Decisions.opt_options_actionplan'), "#{lsd_decisions_path}/show/decisiongoto?cb=#{lsd_decisionactionplans_path}/#{lsd_decision.id}/edit&d=#{lsd_decision.id}&n=#{lsd_decision.d_name}&ap=#{lsd_decision.d_actionplan}&dlang=#{lsd_decision.d_language}", data: { turbo: false } %>
                 <% else %>
-                  <%= link_to t('section.My_Decisions.opt_options_actionplan'), "#{lsd_decisions_path}/show/decisiongoto?cb=#{new_lsd_decisionactionplan_path}&d=#{lsd_decision.id}&n=#{lsd_decision.d_name}&ap=#{lsd_decision.d_actionplan}&dlang=#{lsd_decision.d_language}" , data: { turbo: false }%> /
+                  <%= link_to t('section.My_Decisions.opt_options_actionplan'), "#{lsd_decisions_path}/show/decisiongoto?cb=#{new_lsd_decisionactionplan_path}&d=#{lsd_decision.id}&n=#{lsd_decision.d_name}&ap=#{lsd_decision.d_actionplan}&dlang=#{lsd_decision.d_language}", data: { turbo: false } %>
                 <% end %>
+                / 
+                <span style="display: inline-block;">
+                  <%= button_to "Delete", lsd_decision_path(lsd_decision), method: :delete, 
+                    onclick: "return confirm('Are you sure you want to delete?');",
+                    onmouseover: "this.style.color='#ce7b01'; this.style.textDecoration='underline';",
+                    onmouseout: "this.style.color='#027399'; this.style.textDecoration='none';",
+                    style: "background: none; border: none; color:#027399; cursor: pointer; padding: 0; font-size: inherit;",
+                    form: { style: "display: inline;" } %>
+                </span>
               <% else %>
                 <%= t 'section.My_Decisions.opt_options_share' %> /
-                <%= t 'section.My_Decisions.opt_options_actionplan' %> /
+                <%= t 'section.My_Decisions.opt_options_copy' %>
+                <br />
+                <%= t 'section.My_Decisions.opt_options_actionplan' %> / 
+                <span style="display: inline-block;">
+                  <%= button_to "Delete", lsd_decision_path(lsd_decision), method: :delete, 
+                    onclick: "return confirm('Are you sure you want to delete this decision?');",
+                    onmouseover: "this.style.color='#ce7b01'; this.style.textDecoration='underline';",
+                    onmouseout: "this.style.color='#027399'; this.style.textDecoration='none';",
+                    style: "background: none; border: none; color: #027399; cursor: pointer; padding: 0; font-size: inherit;",
+                    form: { style: "display: inline;" } %>
+                </span>
               <% end %>
-              <%= button_to "Delete", lsd_decision_path(lsd_decision), method: :delete, onclick: "return confirm('Are you sure you want to delete?');", 
-               style: "background: none; border: none; color: red; text-decoration: underline; cursor: pointer; padding: 0; font-size: inherit;" %>
             </td>
           </tr>
         <% end %>
