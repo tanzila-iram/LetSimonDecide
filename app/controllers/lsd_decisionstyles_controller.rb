@@ -10,14 +10,30 @@ class LsdDecisionstylesController < ApplicationController
   def show
     @lsd_decisionstyle = LsdDecisionstyle.find_by_lsd_users_id(session[:user_id])
     @user_login = session[:user_login]
-
+          
     # urls for back and next navegation
     @next_url = lsd_lifeprofiles_path + "/show"
     @back_url = lsd_decisionstyles_path + "/#{session[:user_id]}/edit"
-
+  
     @hide_sidebar_right = 1
-    @show=1
-
+    @show = 1
+    
+    # Set Simon Bubble message based on decision style
+    if @lsd_decisionstyle
+      case @lsd_decisionstyle.ds_style
+      when "opt_decisionstyle_intuitive"
+        @simonBubbleSays = I18n.t('section.SimonBubble.decisionstyle_result_opt_decisionstyle_intuitive')
+      when "opt_decisionstyle_balanced"
+        @simonBubbleSays = I18n.t('section.SimonBubble.decisionstyle_result_opt_decisionstyle_balanced')
+      when "opt_decisionstyle_analytical"
+        @simonBubbleSays = I18n.t('section.SimonBubble.decisionstyle_result_opt_decisionstyle_analytical')
+      else
+        @simonBubbleSays = "Do you step on the gas or the brakes when it comes to researching cars?"
+      end
+    else
+      @simonBubbleSays = "Do you step on the gas or the brakes when it comes to researching cars?"
+    end
+  
     respond_to do |format|
       format.html # show.html.erb
     end

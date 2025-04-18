@@ -8,6 +8,10 @@
 <body>
 <%= render 'shared/header' %>
 
+<div id="simon_tooltip">
+  <div><%= @bubble_text %></div>
+</div>
+
 <div id="submenucontent" style="background-image: url('<%= asset_path("back-menu.jpg") %>')">
   <a href="/"><%= t 'Breadcrumbs.home' %></a> 
   <%= image_tag "arrow.gif", alt: "..", width: 5, height: 9 %>
@@ -102,4 +106,81 @@
 </script>
 
 </body>
+
+<% unless request.path == "/lsd_decisionstyles/show" %>
+  <div id="tooltip-container" style="position: relative;
+              z-index: 1000; 
+              left: 70%;
+              transform: translateX(-50%);
+              top: 107px; 
+              pointer-events: none;">
+
+    <div id="animated-meesage" style="position: relative;
+            background-image: url('<%= asset_path("tooltip.gif") %>');
+            background-position: top center;
+            background-repeat: no-repeat;
+            width: 261px;
+            height: 103px;
+            padding-left: 15px;
+            opacity: 0;
+            animation: fadeIn 2s ease-in-out forwards;">
+
+           <div style="position: absolute;
+              top: 9px;
+              left: 30px;
+              
+              text-align: left;">       
+            <p style="font-family: Arial, Helvetica, sans-serif;
+              font-size: 12px;
+              color: #454b5a;
+              text-align: left;
+              margin: 0;
+              pointer-events: auto;">
+          <%= "#{@simonBubbleSays}" %>
+        </p>
+      </div>
+    </div>
+  </div>
+<% end %>
+<style>
+  @keyframes fadeIn {
+    from { opacity: 0; }
+    to { opacity: 1; }
+  }
+</style>
 </html>
+<script>
+  document.addEventListener('DOMContentLoaded', function() {
+    const simonbubble = [
+      "<%=t 'section.SimonBubble.decisionstyle'%>", 
+      "<%=t 'section.SimonBubble.decisionstyle2'%>", 
+      "<%=t 'section.SimonBubble.decisionstyle3'%>", 
+      "<%=t 'section.SimonBubble.decisionstyle4'%>", 
+      "<%=t 'section.SimonBubble.decisionstyle5'%>"
+    ];
+    
+    const tooltip = document.getElementById('animated-meesage');
+    const tooltipText = tooltip.querySelector('p');
+    let currentIndex = 0;
+
+    function cycleMessages() {
+      if (currentIndex < simonbubble.length) {
+        // Update text without resetting animation
+        tooltipText.textContent = simonbubble[currentIndex];
+        currentIndex++;
+        
+        // Schedule next message
+        setTimeout(cycleMessages, 5000); 
+      } else {
+        // Hide tooltip after the last message
+        tooltip.style.opacity = '0';
+        setTimeout(() => {
+          tooltip.style.display = 'none'; // Ensure it's removed from layout
+        }, 1000); // Optional: Fade-out duration (match CSS transition)
+      }
+    }
+
+    // Start the sequence
+    cycleMessages();
+  });
+</script>

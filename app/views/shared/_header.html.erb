@@ -65,7 +65,7 @@
   <div id="logo">
     <%= link_to image_tag("logo-let-simon-decide_#{I18n.locale}.gif", alt: 'let simon decide decision making', width: '361', height: '62', border: '0'), '/' %>
   </div>
-    <% unless %w[lsd_decisions lsd_decisionalternatives lsd_decisionfactors lsd_goals lsd_currentsituations
+    <% unless %w[lsd_decisions lsd_decisionstyles lsd_decisionalternatives lsd_decisionfactors lsd_goals lsd_currentsituations
       lsd_personalitytypes lsd_favoriteactivities lsd_decisionpointofviews lsd_userprofiles
       ].include?(controller_name) && %w[new edit show].include?(action_name) || 
       [
@@ -87,7 +87,8 @@
     </div>
     <%= render 'shared/simon_tooltip' %>
   <% end %>
-  <% if controller_name == 'lsd_decisionalternatives' && ['new', 'edit'].include?(action_name) %>
+  <% if (controller_name == 'lsd_decisionalternatives' && ['new', 'edit'].include?(action_name)) ||
+        (controller_name == 'lsd_decisionstyles' && ['show'].include?(action_name)) %>
     <%= image_tag 'exclamation_mark.gif', 
       id: 'exclamation-tooltip-trigger',
       class: 'tooltip-trigger',
