@@ -231,9 +231,8 @@
   </div>
 </div>
 
- <% if !session[:user_id].nil? %>
-      <%= render 'shared/generic_email' %>
-  <% end %>
+  <% if !session[:user_id].nil? %>
+    <%= render 'shared/generic_email' %>
 
 <script type="text/javascript">
 	//hide the left menu contained in the decision layout
