@@ -148,6 +148,12 @@ class PagesController < ApplicationController
     set_page_title("Decision making advice to help you decide")
     @meta_description = "Why you should use Let Simon Decide for advice to make the right decision."
   end
+  
+  def blog
+    @simonBubbleSays = "To decide on your best option, my advice is to use my favorite ingredients: simplicity, facts, feelings, and sharing."
+    @breadcrumb = "<a href=\"#\"> #{t 'Breadcrumbs.blog'}</a>".html_safe
+    @meta_description = "Why you should use Let Simon Decide for advice to make the right decision."
+  end
 
   # GET request: Simon Rules
   def simonrules
