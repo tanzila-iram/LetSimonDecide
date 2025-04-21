@@ -7,9 +7,7 @@
     <div id="upcontent_orange2" style="background-image: url('<%= asset_path("top-orange3.jpg") %>')">
       <div class="nav_title"><%= t 'section.Personality.title_personality_type_tie' %></div>
       <div class="nav_buttons">
-        <%= link_to lsd_personalitytypes_path("/new/helplist") do %>
-          <%= image_tag("button_nav_back.gif", alt: t('navigation.back'), title: t('navigation.back_title')) %>
-        <% end %>
+        <%= link_to image_tag("#{session[:locale]}/button_nav_back.gif", alt: t('navigation.back'), title: t('navigation.back_title')), lsd_personalitytypes_path+"/new/helplist", style: "display: inline-block; margin: 0; padding: 0; border: none;" %>
         <%= f.submit 'Next',
           name: 'next',
           class: 'button-nav-next',
@@ -81,10 +79,7 @@
     
     <div id="endcontent_orange2" style="border-bottom-left-radius: 9px; border-bottom-right-radius: 9px;">
       <div class="nav_buttons" style="display: flex; gap: 0; align-items: center;">
-        <%= link_to lsd_personalitytypes_path("/new/helplist") do %>
-          <%= image_tag("button_nav_back.gif", alt: t('navigation.back'), title: t('navigation.back_title')) %>
-        <% end %>
-
+        <%= link_to image_tag("#{session[:locale]}/button_nav_back.gif", alt: t('navigation.back'), title: t('navigation.back_title')), lsd_personalitytypes_path+"/new/helplist", style: "display: inline-block; margin: 0; padding: 0; border: none;" %>
         <%= f.submit 'Next',
           name: 'next',
           class: 'button-nav-next',

@@ -12,7 +12,7 @@
             style: "display: inline-block; margin: 0; padding: 0; border: none;" %>
         <!-- Next Button -->
         <%= link_to 'Next', 
-            lsd_lifeprofiles_path + "/show" ,
+            @next_url ,
             params: { next: 'Next', comeback: "0" }, 
             form: { style: "display: inline;" }, 
             style: "background: url(#{asset_path("#{session[:locale]}/button_nav_next.gif")}) no-repeat center;
@@ -119,7 +119,7 @@
             style: "display: inline-block; margin: 0; padding: 0; border: none;" %>
         <!-- Next Button -->
         <%= link_to 'Next', 
-            lsd_lifeprofiles_path + "/show" ,
+            @next_url,
             params: { next: 'Next', comeback: "0" }, 
             form: { style: "display: inline;" }, 
             style: "background: url(#{asset_path("#{session[:locale]}/button_nav_next.gif")}) no-repeat center;

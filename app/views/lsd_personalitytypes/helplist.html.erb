@@ -9,18 +9,6 @@
       </div>
       <div class="nav_buttons" style="display: flex; gap: 0; align-items: center;">
         <%= link_to image_tag("#{session[:locale]}/button_nav_back.gif", alt: t('navigation.back'), title: t('navigation.back_title')), new_lsd_personalitytype_path, style: "display: inline-block; margin: 0; padding: 0; border: none;" %>
-        <%= f.submit 'Save',
-          name: 'commit',
-          class: 'button-nav-save',
-          style: "background: url(#{asset_path("#{session[:locale]}/button_nav_save.gif")}) no-repeat center;
-            border: none;
-            margin: 0;
-            padding: 0;
-            width: 70px;
-            height: 27px;
-            text-indent: -9999px;
-            display: inline-block;" 
-        %>
         <%= f.submit 'Next',
           name: 'next',
           class: 'button-nav-next',
@@ -41,31 +29,31 @@
       <div class="note_orangesup2" style="border-radius:10px; padding: 10px;">
         <%= t 'section.Personality.txt_instructions_personality_type_help' %>
         <br>
-          <a href="#" class="lnk_carylbloombox" id="lnk_carylbloom" 
-            data-content="<%= t 'section.Personality.hlp_instructions_personality_test_carylbloom' %>" 
-            style="margin-left:295px;">
-            <%= t 'section.Personality.lnk_instructions_personality_test_carylbloom' %>
-          </a>
+          <!-- HTML -->
+            <a href="#" class="lnk_carylbloombox" id="lnk_carylbloom" 
+                data-content="<%= t 'section.Personality.hlp_instructions_personality_test_carylbloom' %>" 
+                style="margin-left:295px;">
+                <%= t 'section.Personality.lnk_instructions_personality_test_carylbloom' %>
+            </a>
 
-          <div id="helpdialog" class="jqmNotice jqmID3" 
-              style="display:none; background-image: url('<%= asset_path("bg_help1.jpg") %>'); margin-left:270px;">
-            <div class="jqmnTitle jqDrag" style="display: flex; justify-content: space-between; align-items: center;">
-              <div style="display: flex; align-items: center;">
-                <h3 id="helpTitle" style="margin-right: 10px;">Help</h3>
-              </div>
-              <%= image_tag asset_path('close_icon.png'), alt: 'close', id: 'helpCloseBtn', style: 'cursor: pointer;' %>
+            <a href="#" id="lnk_help" 
+                data-content="<%= t 'Helpdialog.personality_type_test' %>" 
+                style="float: right;">
+                Help
+            </a>
+
+            <div id="helpdialog" class="jqmNotice jqmID3" 
+                style="display:none; background-image: url('<%= asset_path("bg_help1.jpg") %>'); margin-left:270px;">
+                <div class="jqmnTitle jqDrag" style="display: flex; justify-content: space-between; align-items: center;">
+                    <div style="display: flex; align-items: center;">
+                        <h3 id="helpTitle" style="margin-right: 10px;"></h3>
+                    </div>
+                    <img src="<%= asset_path('close_icon.png') %>" alt="close" id="helpCloseBtn" style="cursor: pointer;">
+                </div>
+                <div class="jqmnContent">
+                    <p id="helpText"></p>
+                </div>
             </div>
-            <div class="jqmnContent">
-              <p id="helpText"><%= t 'Helpdialog.personality_type_test' %></p>
-            </div>
-          </div>
-          <a href="#" id="lnk_help" 
-            data-content="<%= t 'Helpdialog.personality_type_test' %>" 
-            style="float: right;">
-            Help
-          </a>
-
-
       </div>
       
     </div>
@@ -142,8 +130,46 @@
   </div>
 <% end %>
 
+<script>
+// JavaScript
+document.addEventListener('DOMContentLoaded', function() {
+    // Get elements
+    const helpDialog = document.getElementById('helpdialog');
+    const helpTitle = document.getElementById('helpTitle');
+    const helpText = document.getElementById('helpText');
+    const closeBtn = document.getElementById('helpCloseBtn');
+    
+    // Handle Caryl Bloom link click
+    document.getElementById('lnk_carylbloom').addEventListener('click', function(e) {
+        e.preventDefault();
+        helpTitle.textContent = "Personality Type Test";
+        helpText.innerHTML = this.getAttribute('data-content');
+        helpDialog.style.display = 'block';
+    });
+    
+    // Handle Help link click
+    document.getElementById('lnk_help').addEventListener('click', function(e) {
+        e.preventDefault();
+        helpTitle.textContent = "Help";
+        helpText.innerHTML = this.getAttribute('data-content');
+        helpDialog.style.display = 'block';
+    });
+    
+    // Handle close button click
+    closeBtn.addEventListener('click', function() {
+        helpDialog.style.display = 'none';
+    });
+    
+    // Close dialog when clicking outside of it (optional)
+    window.addEventListener('click', function(e) {
+        if (e.target === helpDialog) {
+            helpDialog.style.display = 'none';
+        }
+    });
+});
+</script>
 <script type="text/javascript">
-	document.addEventListener('DOMContentLoaded', function() {
+document.addEventListener('DOMContentLoaded', function() {
   // Checkbox click event
   document.querySelectorAll('#checklist :checkbox').forEach(function(checkbox) {
     checkbox.addEventListener('click', function() {
@@ -161,14 +187,28 @@
   document.querySelector('#carylbloom p').innerHTML = "<%= t 'section.Personality.hlp_instructions_personality_test_carylbloom' %>";
 });
 
-function verifysubmit() {
-  if (document.querySelectorAll('#checklist :checked').length < 7) {
+// Form validation function
+function validateCheckboxes() {
+  const checkedCount = document.querySelectorAll('#checklist :checked').length;
+  
+  if (checkedCount < 7) {
     alert('<%= t 'Alerts.txt_min_7_statements' %>');
     return false;
-  } else {
-    document.querySelector('#new_lsd_personalitytype').dispatchEvent(new Event('submit'));
   }
+  
+  if (checkedCount > 11) {
+    alert('<%= t 'Alerts.txt_max_11_statements' %>');
+    return false;
+  }
+  
+  return true;
 }
+// Attach the validation to both submit buttons
+document.querySelectorAll('input[type="submit"]').forEach(button => {
+  button.addEventListener('click', function(e) {
+    if (!validateCheckboxes()) {
+      e.preventDefault();
+    }
+  });
+});
 </script>
-
-

@@ -33,7 +33,7 @@
               </div>
               <%= image_tag asset_path('close_icon.png'), alt: 'close', id: 'helpCloseBtn', style: 'cursor: pointer;' %>
             </div>
-            <div class="jqmnContent">
+            <div class="jqmnContent" style="text-align: left;">
               <p><%= t('Helpdialog.personality_type') %></p>
             </div>
           </div>
@@ -156,10 +156,10 @@
       </table>
 
         <br />
-        <table style={width: "420px", border: "0", align: "center", cellspacing: "0"}>
+        <table width="420" border="0" align="center" cellspacing="0" style="padding-bottom: 10px;">
           <tr>
-            <td style={height: "29px"} align="center" valign="middle" class="button-long">
-              <%= link_to "#{t 'section.Personality.btn_need_help_defining_your_personality'}", lsd_personalitytypes_path + "/new/helplist" %>
+            <td height="29" align="center" valign="middle" class="button-long" style="background-image: url('<%= asset_path("button-long.jpg") %>');">
+              <%= link_to "#{t 'section.Personality.btn_need_help_defining_your_personality'}", "#{lsd_personalitytypes_path}/new/helplist" %>
             </td>
           </tr>
         </table>
