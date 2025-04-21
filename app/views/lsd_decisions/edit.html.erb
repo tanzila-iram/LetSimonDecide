@@ -169,15 +169,20 @@
             <td align="left" width="250"><strong><%= t 'section.Decision_Profile.lbl_inbox_other_type' %>:</strong></td>
           </tr>
           <tr id="othertype_field_row" style="<%= [0, -1].include?(@lsd_decision.lsd_checklist_id) || @lsd_decision.d_name.present? ? '' : 'display:none' %>">
-            <td align="left" width="250">
+            <td align="left" width="250"><div class="tooltip-container">
               <%= f.text_field :d_name, 
-                    value: (@lsd_decision.lsd_checklist_id > 0 ? "" : @lsd_decision.d_name), 
-                    class: "textfield_3 with_tooltip", 
-                    id: 'othertype', 
-                    maxlength: 60, 
-                    title: "|#{t 'section.Decision_Profile.hlp_inbox_other_type'}", 
-                    onkeyup: "lookup(this.value);", 
-                    autocomplete: "off" %>
+                value: (@lsd_decision.lsd_checklist_id > 0 ? "" : @lsd_decision.d_name), 
+                class: "textfield_3 with_tooltip", 
+                id: 'othertype', 
+                maxlength: 60, 
+                data: { tooltip: "#{t('section.Decision_Profile.hlp_inbox_other_type')}" },
+                onkeyup: "lookup(this.value);", 
+                autocomplete: "off",
+                pattern: '.*[^0-9].*',
+                title: 'Field must contain at least one character'
+                  %>
+              <span class="custom-tooltip"><%= t('section.Decision_Profile.hlp_inbox_other_type') %></span>
+            </div>
             </td>
           </tr>
         </table>
@@ -199,7 +204,16 @@
             	<strong><%=t 'section.Decision_Profile.title_inbox_objective' %>:</strong><br />
 				      <span class="red"><%=t 'section.Decision_Profile.hlp_inbox_objective_note'%></span>
               <br />
-              <%= f.text_field :d_objective, 'value' => @lsd_decision.d_objective, 'class'=>"textfield_3 with_tooltip", 'id'=>"objective", 'maxlength'=>"100", "title"=>"|"+(t 'section.Decision_Profile.hlp_inbox_objective') %>
+              <div class="tooltip-container">
+                <%= f.text_field :d_objective, 'value' => @lsd_decision.d_objective, 
+                 class: 'textfield_3 with_tooltip', 
+                id: 'othertype',
+                data: { tooltip: "#{t('section.Decision_Profile.hlp_inbox_objective')}" },
+                maxlength: 100,
+                onkeyup: 'lookup(this.value);', 
+                autocomplete: 'off'
+                  %>
+               <span class="custom-tooltip"><%= t('section.Decision_Profile.hlp_inbox_objective') %></span>
             </td>
           </tr>
         </table>
@@ -330,3 +344,34 @@
 
   }
 </script>
+
+<style>
+.tooltip-container {
+  position: relative;
+  display: inline-block;
+}
+
+.custom-tooltip {
+  visibility: hidden;
+  width: 180px;
+  font-size: 13px;
+  background-color: #fffbb2;
+  color: #454b5a;
+  text-align: left;
+  border-radius: 2px;
+  border:1px solid rgb(217, 161, 123);
+  padding: 5px;
+  position: absolute;
+  z-index: 1;
+  bottom: 125%;
+  left: 50%;
+  margin-left: -100px;
+  opacity: 0;
+  transition: opacity 0.3s;
+}
+
+.tooltip-container:hover .custom-tooltip {
+  visibility: visible;
+  opacity: 1;
+}
+</style>

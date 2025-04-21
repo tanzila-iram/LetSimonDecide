@@ -926,7 +926,7 @@ class LsdDecisionsController < ApplicationController
     @user_login = session[:user_login]
     @decisionName = session[:user_decisionName]
     @decisionId = session[:user_decision]
-    @simonBubbleSays = "outcome"
+    @simonBubbleSays = "Simonites in similar situations can learn from your experience if you score your decision. It doesn’t help to share what choice you made if you don’t share how you felt about the result."
     @jQuery = "edit_lsd_decision_#{@decisionId}"
     
     @lsd_decision = LsdDecision.find(@decisionId)
@@ -1131,102 +1131,111 @@ class LsdDecisionsController < ApplicationController
   
   # PUT /lsd_decisions/1
   def update
-    # new jucachap
-    Rails.logger.debug "Params received: #{params.inspect}"
-    
-    if !params[:disp].nil? && params[:disp].strip != "" && params[:disp] == "iphone" # validacion correcta para parametros pasados por GET
-
+    if !params[:disp].nil? && params[:disp].strip != "" && params[:disp] == "iphone"
+      # iPhone handling (unchanged)
       @lsd_decision = LsdDecision.find(params[:dec_id])
-  
-      # jucachap, january 29 / 2010. update field d_publisheddate for share and agree
-      if !params[:lsd_decision][:d_public].nil? and !params[:lsd_decision][:d_useragree].nil?
+      
+      if !params[:lsd_decision][:d_public].nil? && !params[:lsd_decision][:d_useragree].nil?
         params[:lsd_decision][:d_publisheddate] = Time.now
       end
-  
       if @lsd_decision.update(lsd_decision_params)
-          @json_resp = "{ \"result\" : [{ \"dec_id\" : \"#{params[:dec_id]}\", \"sid\" : \"#{@cod_verify_iphone}-#{params[:sid]}\" }], \"status\" : \"200\" }"
+        @json_resp = "{ \"result\" : [{ \"dec_id\" : \"#{params[:dec_id]}\", \"sid\" : \"#{@cod_verify_iphone}-#{params[:sid]}\" }], \"status\" : \"200\" }"
       else
-          @json_resp = render text: "{\"result\" : [ { \"status\" : \"500\", \"code\" : \"3\" } ] }"
+        @json_resp = render text: "{\"result\" : [ { \"status\" : \"500\", \"code\" : \"3\" } ] }"
       end
-  
       respond_to do |format|
         format.json { render text: @json_resp }
       end
-  
     else
+      # Web handling - fixed version
       verify_authenticity_token if params[:submit_decisiontools].nil?
       handle_tools_update if params[:submit_decisiontools]
       
-      # Special case for just updating outcome and comments
-      if params[:outcome] == "1" || params[:lsd_decision][:outcome] == "1"
-        begin
-          # Directly execute SQL to update only these fields
-          LsdDecision.connection.execute(
-            "UPDATE lsd_decisions SET 
-            d_outcome = #{ActiveRecord::Base.connection.quote(params[:lsd_decision][:d_outcome])}, 
-            d_comments = #{ActiveRecord::Base.connection.quote(params[:lsd_decision][:d_comments])} 
-            WHERE id = #{params[:id].to_i}"
-          )
+      @lsd_decision = LsdDecision.find(params[:id])
+      
+      # Special case for outcome updates
+      if params[:lsd_decision][:outcome] == "1" && params[:lsd_decision][:d_outcome].present?
+        # Use raw SQL update or direct attribute assignment to update only specific fields
+        @lsd_decision.d_outcome = params[:lsd_decision][:d_outcome]
+        @lsd_decision.d_comments = params[:lsd_decision][:d_comments] if params[:lsd_decision][:d_comments].present?
+        
+        if @lsd_decision.save(validate: false)  # Skip validation to avoid null check
           redirect_to lsd_decisions_path
           return
-        rescue => e
-          Rails.logger.error "Error updating decision: #{e.message}"
-          @lsd_decision = LsdDecision.find(params[:id])
+        else
           render action: "edit"
           return
         end
       end
       
-      if !params[:lsd_decision][:lsd_checklist_id].nil?
-        @temp = params[:lsd_decision][:lsd_checklist_id].split "||"
-        if @temp[0].to_s != "0" # decision come from checklist
-          params[:lsd_decision][:d_name] = @temp[1]
-          session[:user_decisionGrydz] = @temp[2]
+      # Rest of the method remains the same
+      # Handle checklist/custom decision parameters (similar to create)
+      if params[:lsd_decision][:lsd_checklist_id]
+        checklist_data = params[:lsd_decision][:lsd_checklist_id].split("||")
+        
+        if checklist_data[0] == "-1" || checklist_data[0] == "0" # Custom decision
+          # Add validation for blank custom decision name
+          if params[:lsd_decision][:d_name].blank?
+            flash[:alert] = "Please, specify the type of the decision."
+            return redirect_to edit_lsd_decision_path(params[:id])
+          end
+          
+          params[:lsd_decision][:d_name] = params[:lsd_decision][:d_name].presence || @lsd_decision.d_name
+          params[:lsd_decision][:lsd_checklist_id] = "0"
+          session[:user_decisionName] = params[:lsd_decision][:d_name]
+        else # From checklist
+          params[:lsd_decision][:d_name] = checklist_data[1]
+          session[:user_decisionName] = checklist_data[1]
+          session[:user_decisionGrydz] = checklist_data[2] || "foo"
+          params[:lsd_decision][:lsd_checklist_id] = checklist_data[0]
         end
-        params[:lsd_decision][:lsd_checklist_id] = @temp[0]
       end
       
-      @lsd_decision = LsdDecision.find(params[:id])
+      # Handle save and share
+      if !params[:save_decision].nil? && params[:save_decision].to_s == "1"
+        params[:lsd_decision][:d_publisheddate] = params[:lsd_decision][:d_public].to_s == "1" ? DateTime.now.to_s : ""
+      end
+      
       respond_to do |format|
-        # comes from savce and share
+        # comes from save and share
         if !params[:save_decision].nil? && params[:save_decision].to_s=="1"
-            if params[:lsd_decision][:d_public].to_s=="1"
-              params[:lsd_decision][:d_publisheddate]="'#{DateTime.now}'"
-            else
-              params[:lsd_decision][:d_publisheddate]="''"
-            end
+          if params[:lsd_decision][:d_public].to_s=="1"
+            params[:lsd_decision][:d_publisheddate]="'#{DateTime.now}'"
+          else
+            params[:lsd_decision][:d_publisheddate]="''"
+          end
         end
-
+  
         if (!params[:save_decision].nil? && params[:save_decision].to_s=="1") || (!params[:outcome].nil? && params[:outcome]=="1") || session[:user_decisionNavigation][11] == 0
-        # the decision table could be updated
-        lsd_decision_params[:d_selectedtools] = lsd_decision_params[:d_selectedtools].to_s.gsub(/^'|'$/, "").strip
-            if @lsd_decision.update(lsd_decision_params)
-                if !params[:outcome].nil? && params[:outcome]=="1"
-                  format.html { redirect_to lsd_decisions_path }
-                else
-                  if params[:comeback].to_s == "1"
-                      LsdDecision.update_comeback("'lsd_decisions'", session[:user_decision])
-                      format.html { redirect_to lsd_decisions_path }
-                  else
-                    if !params[:save_decision].nil? && params[:save_decision].to_s=="1"
-                      if params[:chk].to_i>0
-                          format.html { redirect_to lsd_decisions_path+"/show/decisionresources?chk="+params[:chk] }
-                      else
-                          if !params[:render].nil? && params[:render].to_i == 1
-                            format.html { render text: "success from ajax" }
-                          else
-                            format.html { redirect_to lsd_decisions_path }
-                          end
-                      end
-                    else
-                      session[:user_decisionName] = params[:lsd_decision][:d_name]
-                      format.html { redirect_to lsd_decisions_path+"/new/tools" } # the edition is from selecting tools
-                    end
-                  end # end save & come back
-                end # end update come from outcome and comments
+          # the decision table could be updated
+          lsd_decision_params[:d_selectedtools] = lsd_decision_params[:d_selectedtools].to_s.gsub(/^'|'$/, "").strip
+          if @lsd_decision.update(lsd_decision_params)
+            if !params[:outcome].nil? && params[:outcome]=="1"
+              format.html { redirect_to lsd_decisions_path }
             else
-                format.html { render action: "edit" }
-            end # end if update
+              if params[:comeback].to_s == "1"
+                LsdDecision.update_comeback("'lsd_decisions'", session[:user_decision])
+                format.html { redirect_to lsd_decisions_path }
+              else
+                if !params[:save_decision].nil? && params[:save_decision].to_s=="1"
+                  if params[:chk].to_i>0
+                    format.html { redirect_to lsd_decisions_path+"/show/decisionresources?chk="+params[:chk] }
+                  else
+                    if !params[:render].nil? && params[:render].to_i == 1
+                      format.html { render text: "success from ajax" }
+                    else
+                      format.html { redirect_to lsd_decisions_path }
+                    end
+                  end
+                else
+                  session[:user_decisionName] = params[:lsd_decision][:d_name]
+                  format.html { redirect_to lsd_decisions_path+"/new/tools" } # the edition is from selecting tools
+                end
+              end # end save & come back
+            end # end update come from outcome and comments
+          else
+            format.html { render action: "edit" }
+          end # end if update
         else # the decision does not come from share or outcome pages and has already an answer
           referer_path = URI(request.referer || "").path
           if referer_path.match?(/^\/lsd_decisions\/\d+\/edit$/)

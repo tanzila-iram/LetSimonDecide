@@ -39,7 +39,7 @@ class LsdDecisionactionplansController < ApplicationController
     @user_login = session[:user_login]
     @user_public_name = session[:user_publicname]
     @decisionName = session[:user_decisionName]
-    @simonBubbleSays = "actionplan"
+    @simonBubbleSays = "You can talk the talk, but can you walk the walk? Creating an action plan helps you turn from a thinker into a go-getter-you’ve done enough thinking, so go get ‘em!"
     @locale = session[:locale]
     @jQuery = "new_lsd_decisionactionplan"
   
@@ -68,7 +68,8 @@ class LsdDecisionactionplansController < ApplicationController
   
     # Fix: Fetch action plan by actual `id`, not `lsd_decisions_id`
     @lsd_decisionactionplans = LsdDecisionactionplan.find_by(id: params[:id])
-  
+    @simonBubbleSays = "You can talk the talk, but can you walk the walk? Creating an action plan helps you turn from a thinker into a go-getter-you’ve done enough thinking, so go get ‘em!"
+
     if @lsd_decisionactionplans.nil?
       flash[:error] = "No action plan found with ID: #{params[:id]}"
     end
