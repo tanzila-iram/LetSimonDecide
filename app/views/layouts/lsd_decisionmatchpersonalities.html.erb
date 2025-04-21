@@ -113,49 +113,87 @@
 
 <%= yield  %>
 
-<script type="text/javascript">
-	$(document).ready(function() {
-		$('#simon_tooltip').show();
-		$('.whitetextbg2').corners();
-		$('.personalitymatch_neither').corners();
-		$('#endcontent_yellow').corners("bottom 9px");
-		$('.chbclickimg').CheckImg('radio_button_0.gif', 'radio_button_1.gif', '/images/', "<%=t 'section.Match_Personality.txt_dominant_checkphrase'%>", "<%=t 'section.Match_Personality.txt_alternative_checkphrase'%>").next().css('cursor','pointer');		
-		$('.dominanttype, .alternativetype').hover(function() {
-			toggle_tip(this, 'show');
-		},
-		function() {
-			toggle_tip(this, 'hide');
-		});
-	});
-	function validate_submit() {
-//		if($('#dominant').val() && $('#alternative').val())
-			$('#<%=@jQuery%>').trigger('submit');
-//		else {
-//			alert("<%=t 'Alerts.txt_you_must_complete_match' %>");
-//			return false;
-//		}	
-	}
-	function toggle_tip(cont, action) {
-		//alert($(cont).attr('id') +' - '+ action);
-		if($(cont).is('.dominanttype')) 
-			thetip = $('#dom_tt');
-		else
-			thetip = $('#alt_tt');
-		if(action == 'show') {
-			offset = $(cont).offset(); 
-			thetop = offset['top'];
-			if(thetip.is('.tt_right')) {
-				left = offset.left + 130;				
-			} else {
-				left = offset.left - 100;
-			}
-			thetip.css({top: thetop, left: left}).fadeIn('slow');
-		} else
-			thetip.fadeOut();
-	}
+<script type="module">
+  document.addEventListener("DOMContentLoaded", () => {
+    // Show the tooltip element
+    const tooltip = document.getElementById("simon_tooltip");
+   
+    // Apply border-radius directly via CSS or JS (if not already done via stylesheet)
+    ["whitetextbg2", "personalitymatch_neither"].forEach(cls => {
+      document.querySelectorAll(`.${cls}`).forEach(el => {
+        el.style.borderRadius = "9px";
+      });
+    });
+
+    const endContent = document.getElementById("endcontent_yellow");
+    if (endContent) {
+      endContent.style.borderBottomLeftRadius = "9px";
+      endContent.style.borderBottomRightRadius = "9px";
+    }
+
+    // Replace CheckImg logic
+    document.querySelectorAll(".chbclickimg").forEach(el => {
+      setupCheckImg(el);
+      const next = el.nextElementSibling;
+      if (next) next.style.cursor = "pointer";
+    });
+
+    // Tooltip hover logic
+    document.querySelectorAll(".dominanttype, .alternativetype").forEach(el => {
+      el.addEventListener("mouseenter", () => toggleTip(el, "show"));
+      el.addEventListener("mouseleave", () => toggleTip(el, "hide"));
+    });
+  });
+
+  function setupCheckImg(el) {
+    el.addEventListener("click", () => {
+      const currentSrc = el.getAttribute("src");
+      const isChecked = currentSrc.includes("radio_button_1.gif");
+      const newSrc = isChecked ? "radio_button_0.gif" : "radio_button_1.gif";
+      el.setAttribute("src", `/images/${newSrc}`);
+    });
+  }
+
+  function validateSubmit() {
+    const form = document.getElementById("<%= @jQuery %>");
+    if (form) {
+      form.requestSubmit();
+    }
+  }
+
+  function toggleTip(cont, action) {
+    const thetip = cont.classList.contains("dominanttype")
+      ? document.getElementById("dom_tt")
+      : document.getElementById("alt_tt");
+
+    if (!thetip) return;
+
+    if (action === "show") {
+      const rect = cont.getBoundingClientRect();
+      const top = window.scrollY + rect.top;
+      const left = thetip.classList.contains("tt_right")
+        ? window.scrollX + rect.left + 130
+        : window.scrollX + rect.left - 100;
+
+      Object.assign(thetip.style, {
+        top: `${top}px`,
+        left: `${left}px`,
+        display: "block",
+        opacity: 0,
+        transition: "opacity 0.3s ease-in-out"
+      });
+
+      requestAnimationFrame(() => {
+        thetip.style.opacity = "1";
+      });
+    } else {
+      thetip.style.opacity = "0";
+      setTimeout(() => {
+        thetip.style.display = "none";
+      }, 300);
+    }
+  }
 </script>
-
-
 </div>
 
   <%= render 'shared/footer' %>

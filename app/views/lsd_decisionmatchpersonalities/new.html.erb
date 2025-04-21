@@ -153,66 +153,101 @@
 <% end %>
 
 <script>
-function CheckImg(selector, domTxt = '', altTxt = '') {
-  const elements = document.querySelectorAll(selector);
+document.addEventListener("DOMContentLoaded", function () {
+  const domTxt = `<%= t('section.Match_Personality.txt_dominant_checkphrase').html_safe %>`;
+  const altTxt = `<%= t('section.Match_Personality.txt_alternative_checkphrase').html_safe %>`;
+  const noneLabel = "<%= t('navigation.opt_neither') %>";
 
-  elements.forEach(function (checkbox) {
-    checkbox.style.display = 'none';  // Hide the original checkbox
-    checkbox.style.visibility = 'hidden';
+  const checkboxes = Array.from(document.querySelectorAll(".chbclickimg"));
 
-    // Get image paths from data attributes
-    const uncheckedImg = checkbox.dataset.uncheckedImg;
-    const checkedImg = checkbox.dataset.checkedImg;
+  checkboxes.forEach(input => {
+    input.style.display = 'none';
+    input.style.visibility = 'hidden';
 
+    const uncheckedImg = input.dataset.uncheckedImg;
+    const checkedImg = input.dataset.checkedImg;
     const imgArray = [uncheckedImg, checkedImg];
 
-    // Create and insert an image element for the checkbox
-    const img = document.createElement('img');
-    img.src = checkbox.checked ? imgArray[1] : imgArray[0];
-    checkbox.parentNode.insertBefore(img, checkbox.nextSibling);
+    const img = document.createElement("img");
+    img.src = input.checked ? imgArray[1] : imgArray[0];
+    img.style.cursor = "pointer";
+    img.alt = input.alt || "";
+    img.title = input.title || "";
 
-    img.addEventListener('click', function () {
-      const isChecked = !checkbox.checked;
-      const value = checkbox.value;
+    input.parentNode.insertBefore(img, input.nextSibling);
+
+    img.addEventListener("click", () => {
+      const value = input.value;
+      const isDominant = input.classList.contains("chdominant");
+      const isAlternative = input.classList.contains("chalternative");
+      const isChecked = !input.checked;
 
       if (isChecked) {
-        if (checkbox.classList.contains('chdominant')) {
-          document.querySelectorAll('.chdominant').forEach(domCheckbox => {
-            domCheckbox.checked = false;
-            domCheckbox.nextElementSibling.src = imgArray[0];
+        if (isDominant) {
+          document.querySelectorAll(".chdominant").forEach(chk => {
+            chk.checked = false;
+            const sibling = chk.nextElementSibling;
+            if (sibling?.tagName === "IMG") sibling.src = imgArray[0];
           });
-          document.getElementById('dominant').value = value;
-          document.getElementById('check_dominant').innerHTML = value !== '0'
-            ? document.getElementById(`alternativename_${value}`).innerText + ' ' + domTxt
-            : '';
-        } else if (checkbox.classList.contains('chalternative')) {
-          document.querySelectorAll('.chalternative').forEach(altCheckbox => {
-            altCheckbox.checked = false;
-            altCheckbox.nextElementSibling.src = imgArray[0];
+
+          document.getElementById("dominant").value = value;
+          const label = document.getElementById(`alternativename_${value}`);
+          document.getElementById("check_dominant").innerHTML =
+            value !== '0' && label ? `${label.textContent} ${domTxt}` : `${noneLabel} ${domTxt}`;
+
+          if (document.getElementById("alternative").value === value && value !== "0") {
+            const alt = document.getElementById(`alt_${value}`);
+            if (alt) {
+              alt.checked = false;
+              const img = alt.nextElementSibling;
+              if (img?.tagName === "IMG") img.src = imgArray[0];
+            }
+            document.getElementById("alternative").value = "0";
+            const img = document.querySelector("#alt_0 + img");
+            if (img) img.src = imgArray[1];
+            document.getElementById("check_alternative").innerHTML = `${noneLabel} ${altTxt}`;
+          }
+
+        } else if (isAlternative) {
+          document.querySelectorAll(".chalternative").forEach(chk => {
+            chk.checked = false;
+            const sibling = chk.nextElementSibling;
+            if (sibling?.tagName === "IMG") sibling.src = imgArray[0];
           });
-          document.getElementById('alternative').value = value;
-          document.getElementById('check_alternative').innerHTML = value !== '0'
-            ? document.getElementById(`alternativename_${value}`).innerText + ' ' + altTxt
-            : '';
+
+          document.getElementById("alternative").value = value;
+          const label = document.getElementById(`alternativename_${value}`);
+          document.getElementById("check_alternative").innerHTML =
+            value !== '0' && label ? `${label.textContent} ${altTxt}` : `${noneLabel} ${altTxt}`;
+
+          if (document.getElementById("dominant").value === value && value !== "0") {
+            const dom = document.getElementById(`dom_${value}`);
+            if (dom) {
+              dom.checked = false;
+              const img = dom.nextElementSibling;
+              if (img?.tagName === "IMG") img.src = imgArray[0];
+            }
+            document.getElementById("dominant").value = "0";
+            const img = document.querySelector("#dom_0 + img");
+            if (img) img.src = imgArray[1];
+            document.getElementById("check_dominant").innerHTML = `${noneLabel} ${domTxt}`;
+          }
         }
+
       } else {
-        if (checkbox.classList.contains('chdominant')) {
-          document.getElementById('dominant').value = '0';
-          document.getElementById('check_dominant').innerHTML = '';
-        } else {
-          document.getElementById('alternative').value = '0';
-          document.getElementById('check_alternative').innerHTML = '';
+        if (isDominant) {
+          document.getElementById("dominant").value = "0";
+          document.getElementById("check_dominant").innerHTML = `${noneLabel} ${domTxt}`;
+        } else if (isAlternative) {
+          document.getElementById("alternative").value = "0";
+          document.getElementById("check_alternative").innerHTML = `${noneLabel} ${altTxt}`;
         }
       }
 
-      img.src = isChecked ? imgArray[1] : imgArray[0];
-      checkbox.checked = isChecked;
+      input.checked = isChecked;
+      img.src = imgArray[isChecked ? 1 : 0];
     });
   });
-}
-
-document.addEventListener('DOMContentLoaded', function () {
-  CheckImg('.chbclickimg', 'selected as dominant', 'selected as alternative');
 });
-
 </script>
+
