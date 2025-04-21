@@ -7,7 +7,11 @@
       <h2><%= t 'pages.How_It_Works.title_0' %></h2>
       <h3><%= t 'pages.How_It_Works.txt_0' %></h3>
       <div>
-        <input type="button" class="button-create-a-free-account" value="<%= t 'pages.Home.btn_free_account' %>" onclick="window.location='<%= new_lsd_user_path %>'" />
+        <input type="button" class="button-create-a-free-account" 
+        value="<%= t 'pages.Home.btn_free_account' %>" 
+        onclick="window.location='<%= new_lsd_user_path %>'"
+        style="background-image: url('<%= asset_path("bg-button-create-a-free-account.jpg") %>')"
+         />
       </div>
     </div>
     <div id="iphone-image">

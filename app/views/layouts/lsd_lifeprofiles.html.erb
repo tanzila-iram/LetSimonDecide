@@ -82,11 +82,12 @@
   <% end %>
 
   <div class="errorExplanation" id="alert_gemail"><h2><%=t 'bottombar.title_generic_email'%></h2><p></p></div>
-  <div id="emaildialog" class="jqmNotice" style="display:none">
+  <div id="emaildialog" class="jqmNotice" style="  background-image: url('<%= asset_path("bg_help1.jpg") %>'); " >
     <div class="jqmnTitle jqDrag"><h3><%=t 'section.Life_Profile.txt_title_send_email' %></h3></div>
     <div class="jqmnContent">
       <p>
-        <%  form_tag "/lsd_emailer/lifeprofile/new", :id=>"new_lsd_emailer", :class=>"new_lsd_emailer", :action=>"lifeprofile", :method=> :post do %>
+        <%= form_with url: '/lsd_emailer/lifeprofile/new', id: 'new_lsd_emailer', class: 'new_lsd_emailer',action:"lifeprofile", method: :post do %>
+
         <input type="hidden" id="fk_fld" />   	
         <table width="200" border="0" align="center" cellpadding="2" cellspacing="0">
               <tr>
@@ -109,14 +110,16 @@
               </tr>
           <tr>
                 <td>
-                  <input id="btn_sendsummary" type="submit" name="button2" class="button_send_green" value="<%=t 'navigation.btn_send'%>" />
+                  <input id="btn_sendsummary" type="submit" name="button2" class="button_send_green" value="<%=t 'navigation.btn_send'%>"
+                  style="background-image: url('<%= asset_path("button-replay.gif") %>')"
+                   />
             </td>
               </tr>				
         </table>
             <% end %>				
       </p>	
     </div>
-    <img src="/images/close_icon.png" alt="close" class="jqmClose" />
+    <img src="<%= image_path('close_icon.png') %>" alt="close" class="jqmClose" />
   </div>
 
   <div id="generic_email" class="jqmNotice" style="display:none">
