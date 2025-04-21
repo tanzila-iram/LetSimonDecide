@@ -111,7 +111,8 @@
     const saveButtons = document.querySelectorAll(".save-button-activity");
     const comebackField = document.querySelector("#comeback");
 
-    const activityCheckboxes = form.querySelectorAll(".chbcheckimg");
+    // FIXED: Select actual checkboxes via ID pattern instead of class
+    const activityCheckboxes = form.querySelectorAll("input[type='checkbox'][id^='checkbox_']");
 
     function isAnyChecked() {
       return Array.from(activityCheckboxes).some(cb => cb.checked);
@@ -119,7 +120,7 @@
 
     function validateAndSubmit(isSave = false) {
       if (!isAnyChecked()) {
-        alert("Please select at least one activity for each alternative before continuing.");
+        alert("Please select at least one activity before continuing.");
         return;
       }
 
