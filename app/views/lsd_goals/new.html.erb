@@ -11,11 +11,12 @@
   <%= hidden_field_tag :count_goals, @count_goals %>
   <%= hidden_field_tag :comeback, "0" %>
   
-  <div id="content_none" >
+  <div id="content_none" data-controller="help-list">
     <div id="upcontent_orange2" style="background-image: url('<%= asset_path("top-orange3.jpg") %>')">
       <div class="nav_title"><%= t 'section.Goals.title_your_goals' %></div>
-        <div class="nav_buttons" style="display: flex; gap: 0; align-items: center;">
-        <%= link_to image_tag("#{session[:locale]}/button_nav_back.gif", alt: t('navigation.back'), title: t('navigation.back_title')), new_lsd_goal_path, style: "display: inline-block; margin: 0; padding: 0; border: none;" %>
+        <div class="nav_buttons" id="nav_top_buttons" style=" gap: 0; align-items: center;"
+            data-help-list-target="navButtons">
+        <%= link_to image_tag("#{session[:locale]}/button_nav_back.gif", alt: t('navigation.back'), title: t('navigation.back_title')), lsd_lifeprofiles_path, style: "display: inline-block; margin: 0; padding: 0; border: none;" %>
         <%= f.submit 'Save',
           name: 'commit',
           class: 'button-nav-save',
@@ -61,14 +62,13 @@
       <div class="content_yellow2_no_pading">
         <div class="space_small"></div>
         <div class="note_yellow2" style="background-image: url('<%= asset_path("top-yellow2.jpg") %>')">
-        <table border="0" align="center" cellspacing="6" cellpadding="1">
+        <table border="0" align="center" cellspacing="6" cellpadding="1" style="width: 97%; table-layout: fixed;">
           <tr>
           <td>
             <%= image_tag 'icon1.gif', alt: '..', width: '32', height: '32' %>
           </td>
-          <td width="446" align="center" class="whitetextbg2" style="height:30px; border-radius: 5px;">
-            <%= f.text_field :g_goals, class:"textfield_1 required", id:'user_goal1', maxlength:"45" %>
-          </td>
+          <td width="446" align="center" class="whitetextbg2" style="height:30px; border-radius: 5px; width: 91%; max-width: 400px; overflow: hidden;">
+           <%= f.text_field :g_goals, class: "textfield_1 required", id: 'user_goal1', maxlength: "45", style: "width: 95%;", oninput: "this.value.trim() ? $('#addMoreBtn').show() : $('#addMoreBtn').hide()" %>          </td>
           </tr>
           <tr>
           <td>&nbsp;</td>
@@ -76,8 +76,8 @@
             <table width="254" border="0" cellspacing="0" cellpadding="0">
             <tr>
               <td colspan="5" align="center">
-                <div class="ui-slider-container" style="background-image: url('<%= asset_path("slider.jpg") %>'); position: relative; width: 90%;">
-                  <div id="theslider-1" class="ui-slider-1 ui-slider" style="position: relative; width: 100%;">
+                <div class="ui-slider-container" style="background-image: url('<%= asset_path("slider.jpg") %>'); position: relative; width: 90%; max-width: 400px; margin: 0 auto;"> 
+                      <div id="theslider-1" class="ui-slider-1 ui-slider" style="position: relative; width: 100%;">
                     </div>
                   </div>
                 </div>
@@ -189,7 +189,7 @@
           </tr>
           <tr class="obj_4" style="display: none">
           <td height="32">&nbsp;</td>
-          <td align="center"><table width="254" border="0" cellspacing="0" cellpadding="0">
+          <td align="center"><table width="254" border="0" cellspacing="0" cellpadding="0" style="margin-left: 116px;">
             <tr>
               <td colspan="5" align="center">
                 <div class="ui-slider-container" style="background-image: url('<%= asset_path("slider.jpg") %>'); position: relative; width: 90%;">
@@ -228,7 +228,7 @@
           </tr>
           <tr class="obj_5" style="display: none">
           <td height="32">&nbsp;</td>
-          <td align="center"><table width="254" border="0" cellspacing="0" cellpadding="0">
+          <td align="center"><table width="254" border="0" cellspacing="0" cellpadding="0" style="margin-left: 116px;">
             <tr>
               <td colspan="5" align="center">
                 <div class="ui-slider-container" style="background-image: url('<%= asset_path("slider.jpg") %>'); position: relative; width: 90%;">
@@ -267,7 +267,7 @@
           </tr>
           <tr class="obj_6" style="display: none">
           <td height="32">&nbsp;</td>
-          <td align="center"><table width="254" border="0" cellspacing="0" cellpadding="0">
+          <td align="center"><table width="254" border="0" cellspacing="0" cellpadding="0" style="margin-left: 116px;">
             <tr>
               <td colspan="5" align="center">
                 <div class="ui-slider-container" style="background-image: url('<%= asset_path("slider.jpg") %>'); position: relative; width: 90%;">
@@ -308,11 +308,13 @@
             </td>
             <td align="right">
               <button 
-                onclick="$('.obj_'+(more)).show(); more++; if(more==7)$(this).hide();"
+                type="button"
+                onclick="$('.obj_'+(more)).show(); more++; if(more==7)$(this).hide();$('table').css('margin-left', '0');"
                 class="button_yellow3" 
                 style="background-image: url('<%= asset_path('button-yellow3.jpg') %>'); ">
                 <%= t('section.Goals.btn_add_more_goals') %>
               </button>
+
             </td>
           </tr>
         </table>
@@ -325,7 +327,7 @@
     </div>
     <div id="endcontent_orange2" style="border-bottom-left-radius: 9px; border-bottom-right-radius: 9px;">		
       <div class="nav_buttons" style="display: flex; gap: 0; align-items: center;">
-        <%= link_to image_tag("#{session[:locale]}/button_nav_back.gif", alt: t('navigation.back'), title: t('navigation.back_title')), new_lsd_goal_path, style: "display: inline-block; margin: 0; padding: 0; border: none;" %>
+        <%= link_to image_tag("#{session[:locale]}/button_nav_back.gif", alt: t('navigation.back'), title: t('navigation.back_title')), lsd_lifeprofiles_path, style: "display: inline-block; margin: 0; padding: 0; border: none;" %>
         <%= f.submit 'Save',
           name: 'commit',
           class: 'button-nav-save',
@@ -370,7 +372,7 @@
             <tr>
               <td width="50%" align="left" valign="top">
                 <label><input type="checkbox" value="<%=t 'section.Goals.chk_moregoals_be_happy'%>" name="goallist[]" id="goallist_1" /><%=t 'section.Goals.chk_moregoals_be_happy'%></label>
-                <label><input type="checkbox" value="<%=t 'section.Goals.chk_moregoals_be_financially_independent'%>" name="goallist_2" id="goallist[]" /><%=t 'section.Goals.chk_moregoals_be_financially_independent'%></label>
+                <label><input type="checkbox" value="<%=t 'section.Goals.chk_moregoals_be_financially_independent'%>" name="goallist[]" id="goallist_2" /><%=t 'section.Goals.chk_moregoals_be_financially_independent'%></label>
                 <label><input type="checkbox" value="<%=t 'section.Goals.chk_moregoals_be_successful'%>" name="goallist[]" id="goallist_3" /><%=t 'section.Goals.chk_moregoals_be_successful'%></label>
                 <label><input type="checkbox" value="<%=t 'section.Goals.chk_moregoals_be_loved'%>" name="goallist[]" id="goallist_4" /><%=t 'section.Goals.chk_moregoals_be_loved'%></label>
                 <label><input type="checkbox" value="<%=t 'section.Goals.chk_moregoals_be_1_at'%>" name="goallist[]" id="goallist_5" /><%=t 'section.Goals.chk_moregoals_be_1_at'%></label>
@@ -419,27 +421,45 @@
       </div>
         <div class="space_small"></div>
       </div>	
-      <div id="endcontent_orange2b" style="margin-left:180px; border-bottom-left-radius: 9px; border-bottom-right-radius: 9px;">		
-        <div class="nav_buttons" style="display: flex; gap: 0; align-items: center;">
-          <%= f.submit 'Next',
-            name: 'next',
-            class: 'button-nav-next',
-            params: { comeback: "0" },
-            style: "background: url(#{asset_path("#{session[:locale]}/button_nav_next_r.gif")}) no-repeat center;
-              border: none;
-              margin: 0;
-              padding: 0;
-              width: 70px;
-              height: 27px;
-              text-indent: -9999px;
-              display: inline-block;" 
-          %>
+      <div id="endcontent_orange2" style="border-bottom-left-radius: 9px; border-bottom-right-radius: 9px; margin-left:180px;">		
+        <div class="nav_buttons_bottom">			
+          <a href="#" id="fknext"  
+              onclick="$('#simon_tooltip').hide().html('<div>'+title_1+'</div>'); 
+              $('#helplist').hide(); 
+              $('#headcontent').css('visibility', 'hidden'); 
+              $('#goalsform').show();
+              $('.nav_buttons').show();
+              // Count visible inputs with ID starting with 'user_goal'
+              if ($('input[id^=user_goal]:visible').length >= 6) {
+                  $('.button_yellow3').hide();
+              }
+              return false;">
+              <%= image_tag "#{session[:locale]}/button_nav_next_r.gif", alt: t('navigation.next'), title: t('navigation.next_title') %>
+          </a>
         </div>
-        </div>	
-      </div>    
+      </div>
   </div>
   
 <% end %>
+
+<script>
+  document.getElementById('fknext').addEventListener('click', function(e) {
+    e.preventDefault(); // Prevent the default link behavior
+    
+    // Get the content element
+    var content = document.getElementById('endcontent_orange2');
+    
+    // Toggle the display of the content
+    if (content.style.display === 'none') {
+      content.style.display = 'block';
+    } else {
+      content.style.display = 'none';
+    }
+    
+    // Alternatively, if you always want to show it (not toggle):
+    // content.style.display = 'block';
+  });
+</script>
 
 <script>
   document.addEventListener("DOMContentLoaded", function () {
