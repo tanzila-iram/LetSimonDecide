@@ -176,14 +176,15 @@
                 </button>
               </td>
               <td align="right">
-                <button 
-                  id=addGoalBtn
-                  type="button"
-                  onclick="event.preventDefault(); $('.obj_'+more).show(); more++; if(more==7)$(this).hide();"
-                  class="button_yellow3" 
-                  style="background-image: url('<%= asset_path('button-yellow3.jpg') %>');">
-                  <%= t('section.Goals.btn_add_more_goals') %>
-                </button>
+                <% if @lsd_goal.size < 6 %>
+                  <button 
+                    id="addGoalBtn"
+                    type="button"
+                    class="button_yellow3" 
+                    style="background-image: url('<%= asset_path('button-yellow3.jpg') %>');">
+                    <%= t('section.Goals.btn_add_more_goals') %>
+                  </button>
+                <% end %>
               </td>
             </tr>
           </table>
