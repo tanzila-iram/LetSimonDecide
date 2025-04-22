@@ -5,6 +5,7 @@ class LsdLifeprofilesController < ApplicationController
   def index
     @user_login = session[:user_login]
     @locale = session[:locale]
+    @simonBubbleSays = "I will compare all your future decisions with this information, so, like a good investment, your answers will pay off down the road."
 
     @next_url = lsd_goals_path("/new")
     @back_url = new_lsd_userprofile_path
