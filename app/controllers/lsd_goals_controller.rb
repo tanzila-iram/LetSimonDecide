@@ -1,5 +1,6 @@
 class LsdGoalsController < ApplicationController
   before_action :verify_user
+  protect_from_forgery except: [ :create, :update, :destroy ]
 
   # GET /lsd_goals
   def index
@@ -170,6 +171,7 @@ class LsdGoalsController < ApplicationController
 
   # DELETE /lsd_goals/1
   def destroy
+    Rails.logger.info "Attempting to delete goal with ID: #{params[:id]}"
     @lsd_goal = LsdGoal.find(params[:id])
     LsdDecisionmatchgoal.where(lsd_goals_id: @lsd_goal.id).destroy_all # Manually delete associated records
     if @lsd_goal.destroy
