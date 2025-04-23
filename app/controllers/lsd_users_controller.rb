@@ -52,65 +52,85 @@ class LsdUsersController < ApplicationController
 
   # POST /lsd_users
   def create
-    # Handle token verification if `params[:disp]` is nil
-    verify_authenticity_token if params[:disp].nil?
+    #----new jucachap [parametros GET enviados desde conexion movil]
+    if params[:disp].nil? #&& params[:key].nil?
+      verify_authenticity_token
+    end
+    #----end jucachap
 
-    # Clear authentication cookies
     cookies.delete :auth_token
+    #forget password option
+    if(!params[:emailpassword].nil? && params[:emailpassword]=="1")
+      @lsd_user = LsdUser.find_by_login(params[:login])
+      if(!@lsd_user.nil?)
+            @user_hash = Hash.new
+            @user_hash["pswd"] = LsdUser.rand_password
+            @user_hash["login"] = @lsd_user.login
+            @user_hash["salt"] = ""
+            session[:locale] = session[:locale] || I18n.default_locale
+            # LsdEmailer.deliver_forgotpassword(@lsd_user.login, @user_hash["login"], @user_hash["pswd"], "#{t 'Emailer.forgotpassword.txt_subject'}", session[:locale], "#{t 'section.app_name'}")
+            I18n.locale = session[:locale] || I18n.default_locale
+            LsdEmailer.with(
+              recipient: @lsd_user.login,
+              recipient_login: @user_hash["login"],
+              recipient_pswd: @user_hash["pswd"],
+              subject_txt: I18n.t("Emailer.forgotpassword.txt_subject"),
+              locale: session[:locale],
+              from: I18n.t("section.app_name")
+            ).forgotpassword.deliver_now
 
-    # Handle "forgot password" flow
-    if params[:emailpassword] == "1"
-      if params[:lsd_user].present? && params[:lsd_user][:login].present?
-        @lsd_user = LsdUser.find_by_login(params[:lsd_user][:login])
-
-        if @lsd_user.present?
-          # Generate a random password and update user information
-          user_hash = { "pswd" => LsdUser.rand_password, "login" => @lsd_user.login, "salt" => "" }
-          session[:locale] ||= I18n.default_locale
-
-          # Send the forgot password email
-          LsdEmailer.deliver_forgotpassword(
-            @lsd_user.login,
-            user_hash["login"],
-            user_hash["pswd"],
-            t("Emailer.forgotpassword.txt_subject"),
-            session[:locale],
-            t("section.app_name")
-          )
-
-          # Update user password
-          @lsd_user.update(user_password: LsdUser.encrypt_updatepswd(user_hash), salt: user_hash["salt"])
-
-          flash[:forgotPswdEmail] = t("Emailer.forgotpassword.txt_notitication")
-          redirect_to new_lsd_session_path
-        else
-          # User not found
-          flash[:notice] = t("Emailer.forgotpassword.txt_information_not_found")
-          @crumb = t("Breadcrumbs.forgot_password")
-          render :forgotpassword
+            @lsd_user.user_password = LsdUser.encrypt_updatepswd(@user_hash)
+            @lsd_user.salt = @user_hash["salt"]
+            @lsd_user.save(validate: false) #does not do validations
+            flash[:forgotPswdEmail] = (t 'Emailer.forgotpassword.txt_notitication')
+            redirect_to new_lsd_session_path
+      else #life profile does not exist
+        flash[:notice] = (@lsd_user.nil?) ? (t 'Emailer.forgotpassword.txt_information_not_found') : "username does not have account profile"
+        @crumb = (t 'Breadcrumbs.forgot_password')
+        respond_to do |format|
+          format.html { render :action => "forgotpassword" }
         end
-      else
-        flash[:notice] = t("Emailer.forgotpassword.txt_information_not_found")
-        render :forgotpassword
       end
     else
+      #create new
+      # protects against session fixation attacks, wreaks havoc with request forgery protection.
+      params[:lsd_user][:activationcode] = LsdUser.make_activation_code
       @lsd_user = LsdUser.new(lsd_user_params)
       @lsd_user.user_email = lsd_user_params[:login]
       @lsd_user.login = lsd_user_params[:login]
       @lsd_user.activationcode = LsdUser.make_activation_code
-      if @lsd_user.save
-        create_user_profile
-        send_welcome_email
-        set_session_and_cookies
+      respond_to do |format|
+        if @lsd_user.save
+          self.current_lsd_user = @lsd_user
+            create_user_profile
+            send_welcome_email
+            set_session_and_cookies
+            #LsdEmailer.deliver_newusernotification(params[:lsd_user][:login])
+           @ch = ""
+           if !cookies[:ch_selected].nil?
+             @ch = cookies[:ch_selected].to_s
+             cookies.delete :ch_selected
+           end
 
-        redirect_to lsd_decisions_path(ch: cookies[:ch_selected].presence)
-      else
-        handle_create_error
-      end
-    end
-  end
+           format.html { redirect_to lsd_decisions_path(ch: cookies[:ch_selected].presence) }
+        else
+          #new IPHONE(jucachap)
+          if params[:disp] == "iphone" #&& !params[:key].nil? #El key pasado por GET podria ser el User Agent de Iphone
+            result_code = LsdUser.find_by_login(params[:lsd_user][:login]).nil? ? "" : ", \"code\" : \"1\""
+            format.json { render :text => "{ \"result\" : [ { \"status\" :  \"500\" #{result_code} } ] }", :status => "500" }
+          else# end IPHONE(jucachap)
+            @yearArray = Array.new
+            LsdUserprofile.birthday_year(@yearArray)
 
+            @crumb = (t 'Breadcrumbs.user_registration')
+            format.html { render :action => "new" }
+          end
 
+        end #end if
+      end #end respond_to
+   end #end else if :emailpassword
+  end #end def create
+  
   # PUT /lsd_users/update
   def update
     @lsd_user = LsdUser.find(params[:id])
