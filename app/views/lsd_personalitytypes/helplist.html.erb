@@ -35,7 +35,7 @@
                 style="margin-left:295px;">
                 <%= t 'section.Personality.lnk_instructions_personality_test_carylbloom' %>
             </a>
-
+              <%= image_tag asset_path('arrow.gif'), alt: 'arrow', width: 5, height: 9, style: 'margin-left: 15px;' %>
             <a href="#" id="lnk_help" 
                 data-content="<%= t 'Helpdialog.personality_type_test' %>" 
                 style="float: right;">
@@ -142,7 +142,7 @@ document.addEventListener('DOMContentLoaded', function() {
     // Handle Caryl Bloom link click
     document.getElementById('lnk_carylbloom').addEventListener('click', function(e) {
         e.preventDefault();
-        helpTitle.textContent = "Personality Type Test";
+        helpTitle.textContent = "Personality Test";
         helpText.innerHTML = this.getAttribute('data-content');
         helpDialog.style.display = 'block';
     });

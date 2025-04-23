@@ -13,6 +13,7 @@ class LsdFavoriteactivitiesController < ApplicationController
 
   # GET /lsd_favoriteactivities/new
   def new
+    @images_lang = I18n.locale
     if LsdFavoriteactivity.count_records(session[:user_id]) >0
       redirect_to lsd_favoriteactivities_path + "/#{session[:user_id]}/edit"
     else
@@ -30,6 +31,7 @@ class LsdFavoriteactivitiesController < ApplicationController
 
   # GET /lsd_favoriteactivities/1/edit
   def edit
+    @images_lang = I18n.locale
     @lsd_favoriteactivity = LsdFavoriteactivity.where(lsd_users_id: params[:id]).order(fa_importance: :desc).limit(6).to_a
     @selected_activities = @lsd_favoriteactivity.map(&:fa_name) # Extract fa_name values
     @user_login = session[:user_login]
@@ -39,6 +41,7 @@ class LsdFavoriteactivitiesController < ApplicationController
 
   # GET /lsd_favoriteactivities/new/importance
   def importance
+    @images_lang = I18n.locale
     @lsd_favoriteactivityData = LsdFavoriteactivity.where(lsd_users_id: session[:user_id])
     @lsd_favoriteactivityData = LsdFavoriteactivity.list_all(session[:user_id])
 
