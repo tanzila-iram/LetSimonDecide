@@ -49,14 +49,26 @@ class LsdSessionsController < ApplicationController
 
   # POST /lsd_sessions
   def create
+    
+    if params[:login].blank? || params[:password].blank?
+      errors = []
+      errors << "The e-mail address is required" if params[:login].blank?
+      errors << "The password is required" if params[:password].blank?
+      flash[:alert] = errors.join('<br>').html_safe
+      flash[:loginunsucess] = 1
+      flash[:actuallogin] = params[:login]
+      redirect_to new_lsd_session_path
+      return
+    end
+  
     # Check if the request is coming from Facebook
     conex_faceb = request.env["HTTP_REFERER"].to_s
     params[:disp] = "facebook" if conex_faceb.include?("http://apps.facebook.com/letsimondecide/") && params[:disp].nil?
-
+  
     verify_authenticity_token unless params[:disp] == "facebook"
-
+  
     self.current_lsd_user = LsdUser.authenticate(params[:login], params[:password])
-
+  
     if logged_in?
       if self.current_lsd_user.state == "active"
         # Remember me option
@@ -64,22 +76,22 @@ class LsdSessionsController < ApplicationController
           self.current_lsd_user.remember_me
           cookies[:auth_token] = { value: self.current_lsd_user.remember_token, expires: self.current_lsd_user.remember_token_expires_at }
         end
-
+  
         # Store session information
         session[:user_login] = params[:login]
         @lsd_user_id = LsdUser.find_by_login(params[:login])
         session[:user_id] = @lsd_user_id.id
-
+  
         @profile = LsdUserprofile.getresume_record(session[:user_id])
         if @profile.present?
           session[:locale] = params[:locale] || @profile.up_language
           session[:user_publicname] = @profile.up_publicname
           session[:user_codepromo] = @profile.up_promo_code
-
+  
           cookies[:lang_token] = { value: session[:locale], expires: self.current_lsd_user.remember_token_expires_at }
           cookies[:blog_token] = { value: "#{session[:user_publicname]}&&#{session[:user_id]}", expires: 1.week.from_now.utc }
           cookies[:user_token] = { value: params[:login], expires: 3.week.from_now.utc }
-
+  
           if params[:disp] == "iphone"
             if @lsd_user_id.state == "active"
               i_code = "i" + LsdUser.make_code_iphone[0, 18] + "-#{session[:user_id]}"
