@@ -39,5 +39,11 @@ export default class extends Controller {
     if (endContent) {
       endContent.style.display = 'none';
     }
+
+    // Inside your showHelpList method:
+    const navButtons = document.getElementById('nav_top_buttons');
+    if (navButtons) {
+      navButtons.style.display = 'none';
+    }
   }
 }
