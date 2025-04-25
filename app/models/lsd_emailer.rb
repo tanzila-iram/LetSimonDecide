@@ -1,4 +1,5 @@
 class LsdEmailer < ApplicationMailer
+    layout 'lsd_emailer'
   # Recommendation email to others
   def recommendOthers(recipient, subject, message, email_title, locale, username, from)
     @message = message
@@ -39,16 +40,18 @@ class LsdEmailer < ApplicationMailer
     )
   end
 
-  # Send a forgotten password email
-  def forgotpassword(recipient, recipient_login, recipient_pswd, subject_txt, locale, from)
-    @recipient_login = recipient_login
-    @recipient_pswd = recipient_pswd
-    @locale = locale
-
+  def forgotpassword
+    @recipient_login = params[:recipient_login]
+    @recipient_pswd = params[:recipient_pswd]
+    @subject = params[:subject_txt]
+    @email_title = @subject
+    @locale = params[:locale]
+  
     mail(
-      to: recipient,
-      from: "#{from} <support@letsimondecide.com>",
-      subject: subject_txt
+      to: params[:recipient],
+      from: "#{params[:from]} <support@letsimondecide.com>",
+      subject: @subject,
+      date: Time.zone.now
     )
   end
 

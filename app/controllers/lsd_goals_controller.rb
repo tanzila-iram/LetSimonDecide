@@ -1,5 +1,6 @@
 class LsdGoalsController < ApplicationController
   before_action :verify_user
+  protect_from_forgery except: [ :create, :update, :destroy ]
 
   # GET /lsd_goals
   def index
@@ -169,17 +170,43 @@ class LsdGoalsController < ApplicationController
   end
 
   # DELETE /lsd_goals/1
-  def destroy
-    @lsd_goal = LsdGoal.find(params[:id])
-    LsdDecisionmatchgoal.where(lsd_goals_id: @lsd_goal.id).destroy_all # Manually delete associated records
-    if @lsd_goal.destroy
-      LsdDecision.closeDecision(session[:user_id])
-      redirect_to edit_lsd_goal_path(session[:user_id]), notice: "Goal deleted successfully."
+  def destroy    
+    goal_id = if params[:id].present? && LsdGoal.exists?(params[:id])
+                params[:id]
+              elsif params[:actual_goals].present?
+                params[:actual_goals].split('|').reject(&:blank?).last
+              end
+  
+    if goal_id.present?
+      @lsd_goal = LsdGoal.find_by(id: goal_id, lsd_users_id: session[:user_id])
+  
+      if @lsd_goal
+        @lsd_goal.destroy
+        Rails.logger.info "Goal #{goal_id} deleted for user #{session[:user_id]}"
+      else
+        Rails.logger.error "Failed to find goal: ID #{goal_id} for user #{session[:user_id]}"
+      end
     else
-      redirect_to edit_lsd_goal_path(session[:user_id]), alert: "Failed to delete goal."
+      Rails.logger.error "No valid goal ID found in params: #{params.inspect}"
     end
-  rescue ActiveRecord::RecordNotFound
-    redirect_to edit_lsd_goal_path(session[:user_id]), alert: "Goal not found."
+  
+    LsdDecision.closeDecision(session[:user_id])
+  
+    respond_to do |format|
+      format.html do
+        flash[:notice] = "Goal deleted." if @lsd_goal
+        flash[:alert] = "Goal not found or you don't have permission." unless @lsd_goal
+        redirect_to edit_lsd_goal_path(session[:user_id])
+      end
+  
+      format.json do
+        if @lsd_goal
+          head :no_content
+        else
+          render json: { error: "Goal not found or not permitted." }, status: :not_found
+        end
+      end
+    end
   end
 
   private

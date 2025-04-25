@@ -78,16 +78,42 @@
   </div>
 <% end %>
 
-<% if !flash[:forgotPswdEmail].nil? %>
-  <div class="errorExplanation" id="alertError"><h2><%=t 'section.Login.lnk_forgot_password'%></h2><p><%=flash[:forgotPswdEmail]%></p></div>
+<% if flash[:forgotPswdEmail].present? %>
+  <div class="errorExplanation" id="alertError" style="background-image: url(<%= asset_path('bg_usser_error.jpg') %>)">
+    <h2><%= t 'section.Login.lnk_forgot_password' %></h2>
+    <p><%= flash[:forgotPswdEmail] %></p>
+  </div>
+
   <script type="text/javascript">
-	$(document).ready(function() {
-		$('#alertError').append($("<div style='text-align: center'><input type='button' value='OK' class='jqmClose' /></div>"));
-		$('#alertError').jqmShow();
-	});
+    document.addEventListener('DOMContentLoaded', function () {
+      const alertError = document.getElementById('alertError');
+      if (alertError) {
+        // Create wrapper div
+        const buttonWrapper = document.createElement('div');
+        buttonWrapper.style.textAlign = 'center';
+
+        // Create OK button
+        const okButton = document.createElement('input');
+        okButton.type = 'button';
+        okButton.value = 'OK';
+        okButton.className = 'jqmClose'; // keep same class if used elsewhere
+
+        // Append button to wrapper, then to alertError
+        buttonWrapper.appendChild(okButton);
+        alertError.appendChild(buttonWrapper);
+
+        // Show alertError div (mimicking jqmShow)
+        alertError.style.display = 'block';
+
+        // Close logic (mimicking jqmClose behavior)
+        okButton.addEventListener('click', function () {
+          alertError.style.display = 'none';
+        });
+      }
+    });
   </script>
-  <% flash[:forgotPswdEmail] = nil
-	end %>
+  <% flash[:forgotPswdEmail] = nil %>
+	<% end %>
 <% if flash[:alert] %>
   <div class="errorExplanation" id="alertError" style="background-image: url('<%= asset_path('bg_usser_error.jpg') %>'); z-index: 1000;">
     <h2><%= t 'section.Login.alert_error_title' %></h2>
