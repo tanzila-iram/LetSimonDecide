@@ -1,26 +1,12 @@
 <%= form_with url: lsd_session_path, id: "new_lsd_session1", local: true do %>
-<div id="content_internal" style="padding: 0px 0px 0px 0px;">
+  <div id="content_internal" style="padding: 0px 0px 0px 0px;">
     <div class="upcontent_yellow2" style="background-image: url('<%= asset_path('top-yellow4.jpg') %>');">
       <%= t 'section.Login.title_new_users' %>
     </div>
-
-    <% if flash[:alert] %>
-      <div class="errorExplanation" id="alertError">
-        <h2><%= t 'section.Login.alert_error_title' %></h2>
-        <p><%= flash[:alert] %></p>
-      </div>
-      <script type="text/javascript">
-        $(document).ready(function() {
-          $('#alertError').append($("<div style='text-align: center'><input type='button' value='OK' class='jqmClose' /></div>"));
-          $('#alertError').jqmShow();
-        });
-      </script>
-    <% end %>
-
     <div id="content_green2" >
       <div id="upcontent_green2" style="background-image: url('<%= asset_path('top-green3.jpg') %>');"><%= @pagetitle %></div>
       <div class="note_green2" style="background-image: url('<%= asset_path('top-green4.jpg') %>');">
-        <table style="width: 515px; border: 0; text-align: center; cellpadding: 0; cellspacing: 0;">
+        <table style="width: 515px; border: 0; text-align: center; cellpadding: 0; cellspacing: 0;margin-left: 30px; ">
           <tr>
            <td valign="top" colspan="3" height="26" style="text-align: left;"><%= @text %></td>
           </tr>
@@ -34,16 +20,16 @@
             <td>&nbsp;</td>
           </tr>
           <tr>
-            <td style="vertical-align: top; height: 22px; text-align: right; padding-right: 10px;"><%= t 'section.Login.lbl_login_password' %>:</td>
+            <td style="vertical-align: top; height: 22px; text-align: right; padding-right: 37px;"><%= t 'section.Login.lbl_login_password' %>:</td>
             <td style="vertical-align: top; height: 22px; text-align: right;">
               <%= password_field_tag :password, nil, class: "input1 required", id: "password1", style: 'width: 200px;' %>
             </td>
             <td>
-               <%= link_to t('topbar.forgot_password'), "#{lsd_users_path}/show/forgotpassword", style: 'font-size: 12px; color: #0066cc;' %>
+               <%= link_to t('topbar.forgot_password'), "#{lsd_users_path}/show/forgotpassword", style: 'font-size: 12px; color: #0066cc; white-space: nowrap; margin-left: 20px;' %>
             </td>
           </tr>
           <tr>
-            <td style="vertical-align: top; height: 22px; text-align: right; padding-right: 10px;"><%= t 'section.Login.lbl_login_language' %>:</td>
+            <td style="vertical-align: top; height: 22px; text-align: right; padding-right: 37px;"><%= t 'section.Login.lbl_login_language' %>:</td>
             <td style="vertical-align: top; height: 22px; text-align: right;">
               <%= select_tag :locale, options_for_select(LOCALES_AVAILABLE.map { |locale| [t("topbar.#{locale}"), locale] }, I18n.locale), id: "locale", style: 'width: 207px;' %>
               </td>
@@ -53,8 +39,8 @@
             <td style="vertical-align: top; height: 22px; text-align: right; padding-right: 10px;">&nbsp;</td>
             <td style="vertical-align: top; height: 22px; text-align: right;">
             <%= submit_tag t('navigation.login'),
-               class: "button_sigin_search_login",
-               style: "background-image: url(#{asset_path('button-search-signin.gif')}); margin-left: 250px !important;" %><br /><br />
+               class: "submit button",
+               style: "background-image: url(#{asset_path('button-contactus-green.jpg')}); margin-left: 250px !important;" %><br /><br />
             </td>
             <td>&nbsp;</td>
           </tr>
@@ -126,7 +112,43 @@
       }
     });
   </script>
-
   <% flash[:forgotPswdEmail] = nil %>
+	<% end %>
+<% if flash[:alert] %>
+  <div class="errorExplanation" id="alertError" style="background-image: url('<%= asset_path('bg_usser_error.jpg') %>'); z-index: 1000;">
+    <h2><%= t 'section.Login.alert_error_title' %></h2>
+    <p><%= raw(flash[:alert]) %></p>
+    <div style='text-align: center'>
+      <input type='button' value='OK' class='jqmClose' onclick="closeErrorDialog()" />
+    </div>
+  </div>
 <% end %>
+<script type="text/javascript">
+  document.addEventListener('DOMContentLoaded', function() {
+    // Show the error dialog
+    var errorDiv = document.getElementById('alertError');
+    if (errorDiv) {
+      errorDiv.style.display = 'block';
+      
+      // Add backdrop overlay
+      var overlay = document.createElement('div');
+      overlay.style.position = 'fixed';
+      overlay.style.top = '0';
+      overlay.style.left = '0';
+      overlay.style.width = '100%';
+      overlay.style.height = '100%';
+      overlay.style.backgroundColor = 'rgba(0,0,0,0.5)';
+      overlay.style.zIndex = '999';
+      overlay.id = 'errorOverlay';
+      document.body.appendChild(overlay);
+    }
+  });
 
+  function closeErrorDialog() {
+    var errorDiv = document.getElementById('alertError');
+    var overlay = document.getElementById('errorOverlay');
+    
+    if (errorDiv) errorDiv.style.display = 'none';
+    if (overlay) overlay.remove();
+  }
+  </script>
