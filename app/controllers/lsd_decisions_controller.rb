@@ -52,7 +52,7 @@ class LsdDecisionsController < ApplicationController
         "hide_pointofview" => 0
       }
 
-      @simonBubbleSays = "It's important to identify which decisions deserve more or less of your time. That way, you can prioritize accordingly."
+      @simonBubbleSays = @tips.sample
       @breadcrumb = helpers.link_to t("Breadcrumbs.my_decisions"), "#"
 
       @recommend_ok = flash[:emailok].present?
@@ -628,7 +628,6 @@ class LsdDecisionsController < ApplicationController
       @user_login = session[:user_login]
       @decisionId = session[:user_decision]
       @user_public_name = session[:user_publicname]
-      @simonBubbleSays = "We have a tie! I recommend that you go to 'Select Your Tool' and choose another tool to get a definitive answer. Try going through the process with someone else to get a different perspective."
       locale = session[:locale]
     end
 
@@ -692,7 +691,6 @@ class LsdDecisionsController < ApplicationController
 
       #available tools
       @tools = @lsd_decision.d_selectedtools_text.split ","
-      puts "@tools//////////#{@tools}"
 
     #      @bestalternative = @lsd_decision.d_bestoption > 0 ? @name["#{@lsd_decision.d_bestoption}"] : "<span class=\"bold\">"+(t 'section.My_Decisions.txt_upps_tie')+"</span>"
 
@@ -709,6 +707,20 @@ class LsdDecisionsController < ApplicationController
       @dividedby = @min_to_max[@min_to_max.size-1][1]==0 ? 1 : @min_to_max[@min_to_max.size-1][1]
       @max_bar_size = 80
       @max_bar_size_new = @min_to_max[@min_to_max.size-1][1]>80 ? @max_bar_size : @min_to_max[@min_to_max.size-1][1]
+
+      if @percentaje >= 0 && @percentaje < 1
+        if @tools == "chk_selectedtools_myscores,chk_selectedtools_mylifematch,chk_selectedtools_mypointsofview"
+          @simonBubbleSays = I18n.t("section.SimonBubble.summary_analytics_tie_useall")
+        else
+          @simonBubbleSays = I18n.t("section.SimonBubble.summary_analytics_tie_email")
+        end
+      elsif @percentaje >= 1 && @percentaje <= 10
+       @simonBubbleSays = I18n.t("section.SimonBubble.summary_analytics_1_to_10")
+      elsif @percentaje > 10 && @percentaje <= 30
+        @simonBubbleSays = I18n.t("section.SimonBubble.summary_analytics_10_to_30")
+      else
+        @simonBubbleSays = I18n.t("section.SimonBubble.summary_analytics_30_more")
+      end
 
       #calculate score totals for summary
       @total_scores=Array.new(3,0)
