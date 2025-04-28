@@ -12,10 +12,10 @@
           <a href="<%= new_lsd_decisionmatchsituation_path %>">
             <%= image_tag asset_path("#{session[:locale]}/button_nav_back.gif"), alt: t('navigation.back'), title: t('navigation.back_title') %>
           </a>
-          <a href="#" onclick="$('#comeback').val(1); $('#new_lsd_decisionmatchpersonality').trigger('submit'); return false;">
+          <a href="#" class="save-button" onclick="submitForm('comeback'); return false;">
             <img src="<%= asset_path("#{session[:locale]}/button_nav_save.gif") %>" alt="<%= t 'navigation.come_back_later' %>" title="<%= t 'navigation.back_later_title' %>" />
           </a>
-          <a href="#" onclick="$('#new_lsd_decisionmatchpersonality').trigger('submit'); return false;">
+          <a href="#" class="next-button" onclick="submitForm(); return false;">
             <img src="<%= asset_path("#{session[:locale]}/button_nav_next.gif") %>" alt="<%= t 'navigation.next' %>" title="<%= t 'navigation.next_title' %>" />
           </a>
         </div>
@@ -141,17 +141,32 @@
         <a href="<%= @back_url %>">
             <img src="<%= asset_path("#{session[:locale]}/button_nav_back.gif") %>" alt="<%= t 'navigation.back' %>" title="<%= t 'navigation.back_title' %>" />
           </a>
-          <a href="#" onclick="$('#comeback').val(1); $('#new_lsd_decisionmatchpersonality').trigger('submit'); return false;">
+          <a href="#" class="save-button" onclick="submitForm('comeback'); return false;">
             <img src="<%= asset_path("#{session[:locale]}/button_nav_save.gif") %>" alt="<%= t 'navigation.come_back_later' %>" title="<%= t 'navigation.back_later_title' %>" />
           </a>
-          <a href="#" onclick="$('#new_lsd_decisionmatchpersonality').trigger('submit'); return false;">
+          <a href="#" class="next-button" onclick="submitForm(); return false;">
             <img src="<%= asset_path("#{session[:locale]}/button_nav_next.gif") %>" alt="<%= t 'navigation.next' %>" title="<%= t 'navigation.next_title' %>" />
           </a>
       </div>
     </div>
   </div>
 <% end %>
-
+<script>
+  var formSubmitted = false;
+  
+  function submitForm(type) {
+    if (formSubmitted) return false;
+    
+    formSubmitted = true;
+    $('.nav_buttons a').addClass('disabled');
+    
+    if (type === 'comeback') {
+      $('#comeback').val(1);
+    }
+    
+    $('#new_lsd_decisionmatchpersonality').trigger('submit');
+  }
+</script>
 <script>
 document.addEventListener("DOMContentLoaded", function () {
   const domTxt = `<%= t('section.Match_Personality.txt_dominant_checkphrase').html_safe %>`;

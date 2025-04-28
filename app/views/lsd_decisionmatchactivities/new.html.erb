@@ -103,6 +103,7 @@
     const nextButton = document.getElementById("next_button_match_activities");
     const saveButtons = document.querySelectorAll(".save_button_match_activities");
     const comebackField = document.getElementById("comeback");
+    let isSubmitting = false; // Flag to track if form is being submitted
 
     const activityCheckboxes = form.querySelectorAll("input[type='checkbox'][id^='checkbox_']");
 
@@ -111,6 +112,11 @@
     }
 
     function validateAndSubmit(isComeback = false) {
+      // Prevent duplicate submissions
+      if (isSubmitting) {
+        return;
+      }
+
       if (!isAnyChecked()) {
         alert("<%= j t('Alerts.txt_select_min_1_activity') %>");
         return;
@@ -120,6 +126,29 @@
         comebackField.value = 1;
       }
 
+      // Set the submitting flag
+      isSubmitting = true;
+      
+      // Disable all buttons
+      if (nextButton) nextButton.disabled = true;
+      saveButtons.forEach(button => button.disabled = true);
+
+      // Visual feedback
+      const clickedButton = event.target;
+      if (clickedButton) {
+        const originalText = clickedButton.innerHTML;
+        clickedButton.innerHTML = 'Submitting...';
+        
+        // Even if the form fails for some reason, re-enable after timeout
+        setTimeout(function() {
+          isSubmitting = false;
+          if (nextButton) nextButton.disabled = false;
+          saveButtons.forEach(button => button.disabled = false);
+          clickedButton.innerHTML = originalText;
+        }, 10000); // Re-enable after 10 seconds
+      }
+
+      // Submit the form
       form.submit();
     }
 
@@ -135,6 +164,14 @@
         e.preventDefault();
         validateAndSubmit(true);
       });
+    });
+
+    // Also catch form submission directly
+    form.addEventListener("submit", () => {
+      if (isSubmitting) {
+        return false; // Prevent duplicate submissions
+      }
+      isSubmitting = true;
     });
   });
 </script>

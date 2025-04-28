@@ -79,69 +79,83 @@
 
 <script>
   document.addEventListener("DOMContentLoaded", () => {
-    const neitherCheckbox = document.querySelector("#neither");
-    const checkalternatives = document.querySelectorAll(".checkalternative");
-
-    function logCheckboxStates() {
-      checkalternatives.forEach((cb, idx) => {
-      });
-      console.log("--------------------------");
-    }
-
-    // When "Neither" is clicked
-    neitherCheckbox.addEventListener("change", () => {
-      if (neitherCheckbox.checked) {
-        checkalternatives.forEach(cb => cb.checked = false);
-      }
-      logCheckboxStates();
-    });
-
-    // When any alternative is clicked
-    checkalternatives.forEach((cb, index) => {
-      cb.addEventListener("change", (e) => {
-        if (cb.checked && neitherCheckbox.checked) {
-          neitherCheckbox.checked = false;
-        }
-
-        // If all are unchecked again, check "Neither"
-        const anyChecked = Array.from(checkalternatives).some(c => c.checked);
-        if (!anyChecked) {
-          neitherCheckbox.checked = true;
-        }
-
-        logCheckboxStates();
-      });
-    });
-
-    // Initialize on load
-    const anyChecked = Array.from(checkalternatives).some(c => c.checked);
-    neitherCheckbox.checked = !anyChecked;
-    logCheckboxStates();
-  });
-
-  document.addEventListener("DOMContentLoaded", () => {
-  const nextButton = document.querySelector("#next_button_new_situation");
   const form = document.querySelector("#new_lsd_decisionmatchsituation");
+  const nextButtons = document.querySelectorAll("#next_button_new_situation");
+  const saveButtons = document.querySelectorAll("a[onclick*='comeback']");
   const checkalternatives = document.querySelectorAll(".checkalternative");
   const neitherCheckbox = document.querySelector("#neither");
+  
+  let isSubmitting = false;
 
   function isAnyCheckboxChecked() {
     const altChecked = Array.from(checkalternatives).some(cb => cb.checked);
     return altChecked || (neitherCheckbox && neitherCheckbox.checked);
   }
 
-  if (nextButton && form) {
-    nextButton.addEventListener("click", (e) => {
-      e.preventDefault();
-
-      if (!isAnyCheckboxChecked()) {
-        alert("<%= j t('Alerts.txt_select_min_1_option') %>");
-        return;
-      }
-
-      form.submit();
+  // Handle Next buttons
+  if (nextButtons.length > 0) {
+    nextButtons.forEach(button => {
+      // Capture the original click behavior
+      button.addEventListener("click", (e) => {
+        e.preventDefault();
+        
+        // Check if already submitting
+        if (isSubmitting) return;
+        
+        // Validation check
+        if (!isAnyCheckboxChecked()) {
+          alert("<%= j t('Alerts.txt_select_min_1_option') %>");
+          return;
+        }
+        
+        // Set flag and submit
+        isSubmitting = true;
+        form.submit();
+      });
     });
   }
-});
+  
+  // For Save buttons, we'll add a verification layer without modifying the original onclick
+  if (saveButtons.length > 0) {
+    saveButtons.forEach(button => {
+      button.addEventListener("click", function(e) {
+        // Check if already submitting
+        if (isSubmitting) {
+          e.preventDefault();
+          e.stopImmediatePropagation();
+          return false;
+        }
+        
+        // Validation check
+        if (!isAnyCheckboxChecked()) {
+          e.preventDefault();
+          e.stopImmediatePropagation();
+          alert("<%= j t('Alerts.txt_select_min_1_option') %>");
+          return false;
+        }
+        
+        // Set flag
+        isSubmitting = true;
+        // The original onclick will still execute
+      }, true); // Use capturing phase to intercept the event first
+    });
+  }
+  
+  // Checkbox handling logic
+  if (neitherCheckbox) {
+    neitherCheckbox.addEventListener("change", () => {
+      if (neitherCheckbox.checked) {
+        checkalternatives.forEach(cb => cb.checked = false);
+      }
+    });
+  }
 
+  checkalternatives.forEach(cb => {
+    cb.addEventListener("change", () => {
+      if (cb.checked && neitherCheckbox.checked) {
+        neitherCheckbox.checked = false;
+      }
+    });
+  });
+});
 </script>
