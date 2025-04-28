@@ -147,7 +147,7 @@ class LsdDecisionfactorsController < ApplicationController
     @js_alert = "validate_submit();"
 
     @user_login = session[:user_login]
-    @decisionName = session[:user_decisionName]
+    @decision_name = session[:user_decisionName]
     @decisionId = session[:user_decision]
 
     @simonBubbleSays = "factors_edit"
