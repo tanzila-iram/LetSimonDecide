@@ -14,13 +14,13 @@
         <div class="nav_title"><%= t 'section.Match_Goals.title_match_goals' %></div>
         <div class="nav_buttons">
           <a href="<%= @previousGoal > 0 ? edit_lsd_decisionmatchgoal_path(@previousGoal) :
-            (@hidden_tools["hide_scores"] == 0 ? new_lsd_decisionscorefactor_path : new_lsd_decisionalternative_path) %>">
+            (@hidden_tools["hide_scores"] == 0 ? new_lsd_decisionscorefactor_path : new_lsd_decisionalternative_path) %>" class="nav-button">
             <img src="<%= asset_path("#{session[:locale]}/button_nav_back.gif") %>" alt="<%= t 'navigation.back' %>" title="<%= t 'navigation.back_title' %>" />
           </a>
-          <a href="#" onclick="$('#comeback').val(1);$('#edit_lsd_decisionmatchgoal_<%= @actualGoal %>').trigger('submit');return false;">
+          <a href="#" onclick="submitWithComeBack(event);" class="nav-button">
             <img src="<%= asset_path("#{session[:locale]}/button_nav_save.gif") %>" alt="<%= t 'navigation.come_back_later' %>" title="<%= t 'navigation.back_later_title' %>" />
           </a>
-          <a href="#" id="next_button_goal_<%= @actualGoal %>">
+          <a href="#" id="next_button_goal_<%= @actualGoal %>" class="nav-button">
             <img src="<%= asset_path("#{session[:locale]}/button_nav_next.gif") %>" alt="<%= t 'navigation.next' %>" title="<%= t 'navigation.next_title' %>" />
           </a>
         </div>
@@ -83,13 +83,13 @@
     <div id="endcontent_yellow" style="border-bottom-left-radius: 9px;border-bottom-right-radius: 9px;">
      <div class="nav_buttons_bottom" style="float: right;">
         <a href="<%= @previousGoal > 0 ? edit_lsd_decisionmatchgoal_path(@previousGoal) : 
-                      (@hidden_tools["hide_scores"] == 0 ? new_lsd_decisionscorefactor_path : new_lsd_decisionalternative_path) %>" style="display: block; float: left;">
+                      (@hidden_tools["hide_scores"] == 0 ? new_lsd_decisionscorefactor_path : new_lsd_decisionalternative_path) %>" class="nav-button">
           <img src="<%= asset_path("#{session[:locale]}/button_nav_back.gif") %>" alt="<%= t 'navigation.back' %>" title="<%= t 'navigation.back_title' %>" />
         </a>
-        <a href="#" onclick="$('#comeback').val(1);$('#edit_lsd_decisionmatchgoal_<%= @actualGoal %>').trigger('submit');return false;" style="display: block; float: left;">
+        <a href="#" onclick="submitWithComeBack(event);" class="nav-button">
           <img src="<%= asset_path("#{session[:locale]}/button_nav_save.gif") %>" alt="<%= t 'navigation.come_back_later' %>" title="<%= t 'navigation.back_later_title' %>" />
         </a>
-        <a href="#" onclick="$('#edit_lsd_decisionmatchgoal_<%= @actualGoal %>').trigger('submit');return false;" style="display: block; float: left;">
+        <a href="#" onclick="submitForm(event);" class="nav-button">
           <img src="<%= asset_path("#{session[:locale]}/button_nav_next.gif") %>" alt="<%= t 'navigation.next' %>" title="<%= t 'navigation.next_title' %>" />
         </a>
       </div>
@@ -101,6 +101,11 @@
   document.addEventListener("DOMContentLoaded", () => {
     const neitherCheckbox = document.querySelector("#neither");
     const checkalternatives = document.querySelectorAll(".checkalternative");
+    const form = document.querySelector("#edit_lsd_decisionmatchgoal_<%= @actualGoal %>");
+    const nextButton = document.querySelector("#next_button_goal_<%= @actualGoal %>");
+    const allButtons = document.querySelectorAll(".nav-button");
+    
+    let isSubmitting = false;
 
     function logCheckboxStates() {
       checkalternatives.forEach((cb, idx) => {
@@ -137,29 +142,59 @@
     const anyChecked = Array.from(checkalternatives).some(c => c.checked);
     neitherCheckbox.checked = !anyChecked;
     logCheckboxStates();
-  });
-
-  document.addEventListener("DOMContentLoaded", () => {
-    const nextButton = document.querySelector("#next_button_goal_<%= @actualGoal %>");
-    const form = document.querySelector("#edit_lsd_decisionmatchgoal_<%= @actualGoal %>");
-    const checkalternatives = document.querySelectorAll(".checkalternative");
-    const neitherCheckbox = document.querySelector("#neither");
-
+    
+    // Function to disable button functionality without changing appearance
+    function disableButtons() {
+      // Create an invisible overlay to prevent additional clicks
+      const overlay = document.createElement('div');
+      overlay.style.position = 'fixed';
+      overlay.style.top = '0';
+      overlay.style.left = '0';
+      overlay.style.width = '100%';
+      overlay.style.height = '100%';
+      overlay.style.backgroundColor = 'transparent';
+      overlay.style.zIndex = '9999';
+      document.body.appendChild(overlay);
+    }
+    
+    // Function to check if any checkbox is checked
     function isAnyCheckboxChecked() {
       return Array.from(checkalternatives).some(cb => cb.checked) || (neitherCheckbox && neitherCheckbox.checked);
     }
-
-    if (nextButton && form) {
-      nextButton.addEventListener("click", (e) => {
-        e.preventDefault();
-
-        if (!isAnyCheckboxChecked()) {
-          alert("<%= j t('Alerts.txt_select_min_1_option') %>");
-          return;
-        }
-
-        form.submit();
-      });
+    
+    // Function to handle form submission
+    window.submitForm = function(e) {
+      e.preventDefault();
+      
+      if (isSubmitting) return false;
+      
+      if (!isAnyCheckboxChecked()) {
+        alert("<%= j t('Alerts.txt_select_min_1_option') %>");
+        return false;
+      }
+      
+      isSubmitting = true;
+      disableButtons();
+      form.submit();
+      return false;
+    };
+    
+    // Function to handle comeback and submit
+    window.submitWithComeBack = function(e) {
+      e.preventDefault();
+      
+      if (isSubmitting) return false;
+      
+      document.getElementById('comeback').value = '1';
+      isSubmitting = true;
+      disableButtons();
+      form.submit();
+      return false;
+    };
+    
+    // Add event listener to the next button
+    if (nextButton) {
+      nextButton.addEventListener("click", submitForm);
     }
   });
 </script>
