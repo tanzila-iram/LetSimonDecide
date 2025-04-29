@@ -75,7 +75,7 @@ class LsdDecisionalternativesController < ApplicationController
   def edit
     @lsd_decisionalternative = LsdDecisionalternative.list_all(session[:user_decision]) # for put form
     @user_login = session[:user_login]
-    @decisionName = session[:user_decisionName]
+    @decision_name = session[:user_decisionName]
     @decisionId = session[:user_decision]
     @simonBubbleSays = "Take a minute to think hard about your alternatives so you don’t leave anything out. Sometimes a walk in the park can help."
 

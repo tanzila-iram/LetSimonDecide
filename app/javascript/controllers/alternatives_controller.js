@@ -27,6 +27,7 @@ export default class extends Controller {
     })
     // Check checkboxes based on input field values
     this.checkCheckboxesBasedOnInputFields();
+    this.updateAddMoreButtonVisibility();
   }
 
   disconnect() {
@@ -66,6 +67,16 @@ export default class extends Controller {
     return true
   }
 
+  updateAddMoreButtonVisibility() {
+    const visibleFieldsCount = this.rowTargets.filter(row => 
+      row.style.display !== 'none' && row.style.display !== ''
+    ).length;
+    
+    const addMoreButton = document.getElementById("btn_addmore");
+    if (addMoreButton) {
+      addMoreButton.style.display = visibleFieldsCount >= 10 ? "none" : "block";
+    }
+  }
   // Store original value when field is focused
   textFieldFocus(event) {
     const input = event.target
