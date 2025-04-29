@@ -96,8 +96,11 @@ class LsdGoalsController < ApplicationController
     respond_to do |format|
       if @lsd_goal.save
         additional_goals.each(&:save)
-
-        if params[:comeback].to_s == "1"
+    
+        case params[:commit]&.downcase
+        when 'save'
+          format.html { redirect_to lsd_lifeprofile_path(id: session[:user_id]) }
+        when 'comeback'
           LsdUser.update_comeback("'lsd_goals'", session[:user_id])
           format.html { redirect_to lsd_decisions_path }
         else

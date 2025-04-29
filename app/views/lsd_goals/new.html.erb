@@ -308,7 +308,8 @@
             </td>
             <td align="right">
               <button 
-                type="button"
+                type="button",
+                id="addmore-button",
                 onclick="$('.obj_'+(more)).show(); more++; if(more==7)$(this).hide();$('table').css('margin-left', '0');"
                 class="button_yellow3" 
                 style="background-image: url('<%= asset_path('button-yellow3.jpg') %>'); ">
@@ -423,18 +424,13 @@
       </div>	
       <div id="endcontent_orange2" style="border-bottom-left-radius: 9px; border-bottom-right-radius: 9px; margin-left:180px;">		
         <div class="nav_buttons_bottom">			
-          <a href="#" id="fknext"  
-              onclick="$('#simon_tooltip').hide().html('<div>'+title_1+'</div>'); 
-              $('#helplist').hide(); 
-              $('#headcontent').css('visibility', 'hidden'); 
-              $('#goalsform').show();
-              $('.nav_buttons').show();
-              // Count visible inputs with ID starting with 'user_goal'
-              if ($('input[id^=user_goal]:visible').length >= 6) {
-                  $('.button_yellow3').hide();
-              }
-              return false;">
-              <%= image_tag "#{session[:locale]}/button_nav_next_r.gif", alt: t('navigation.next'), title: t('navigation.next_title') %>
+          <a href="#" id="fknext" onclick="$('#simon_tooltip').hide().html('<div>'+title_1+'</div>'); 
+            $('#helplist').hide(); 
+            $('#headcontent').css('visibility', 'hidden'); 
+            $('#goalsform').show();
+            $('.nav_buttons').show();
+            return false;">
+            <%= image_tag "#{session[:locale]}/button_nav_next_r.gif", alt: t('navigation.next'), title: t('navigation.next_title') %>
           </a>
         </div>
       </div>
@@ -462,44 +458,61 @@
 </script>
 
 <script>
-  document.addEventListener("DOMContentLoaded", function () {
-    const goalInputs = [
-      document.getElementById("user_goal1"),
-      document.getElementById("user_goal2"),
-      document.getElementById("user_goal3"),
-      document.getElementById("user_goal4"),
-      document.getElementById("user_goal5"),
-      document.getElementById("user_goal6")
-    ];
+ document.addEventListener("DOMContentLoaded", function () {
+  const goalInputs = [
+    document.getElementById("user_goal1"),
+    document.getElementById("user_goal2"),
+    document.getElementById("user_goal3"),
+    document.getElementById("user_goal4"),
+    document.getElementById("user_goal5"),
+    document.getElementById("user_goal6")
+  ];
 
-    const checkboxes = document.querySelectorAll("input[name='goallist[]']");
+  const checkboxes = document.querySelectorAll("input[name='goallist[]']");
+  const nextButton = document.getElementById("addmore-button"); // Get the button element
 
-    checkboxes.forEach((checkbox) => {
-      checkbox.addEventListener("change", function () {
-        updateGoalInputs();
-      });
+  checkboxes.forEach((checkbox) => {
+    checkbox.addEventListener("change", function () {
+      updateGoalInputs();
+      toggleNextButton(); // Add this line to check button visibility on change
+    });
+  });
+
+  function updateGoalInputs() {
+    const selectedGoals = Array.from(checkboxes)
+      .filter((checkbox) => checkbox.checked)
+      .map((checkbox) => checkbox.value);
+
+    console.log("Selected Goals:", selectedGoals);
+
+    // Clear all input fields first
+    goalInputs.forEach(input => {
+      if (input) input.value = "";
     });
 
-    function updateGoalInputs() {
-      const selectedGoals = Array.from(checkboxes)
-        .filter((checkbox) => checkbox.checked)
-        .map((checkbox) => checkbox.value);
+    // Distribute selected goals among input fields
+    selectedGoals.forEach((goal, index) => {
+      if (index < goalInputs.length && goalInputs[index]) {
+        goalInputs[index].value = goal;
+      }
+    });
+  }
 
-      console.log("Selected Goals:", selectedGoals); // Debugging: Check selected values
-
-      // Clear all input fields first
-      goalInputs.forEach(input => {
-        if (input) input.value = ""; // Ensure input exists before modifying
-      });
-
-      // Distribute selected goals among input fields
-      selectedGoals.forEach((goal, index) => {
-        if (index < goalInputs.length && goalInputs[index]) {
-          goalInputs[index].value = goal;
-        }
-      });
+  // New function to toggle button visibility
+  function toggleNextButton() {
+    const selectedCount = Array.from(checkboxes)
+      .filter(checkbox => checkbox.checked).length;
+    
+    if (selectedCount >= 6) {
+      nextButton.style.display = 'none';
+    } else {
+      nextButton.style.display = ''; // Reset to default
     }
-  });
+  }
+
+  // Initialize button state on page load
+  toggleNextButton();
+});
 </script>
 
 <script>
@@ -741,23 +754,30 @@
                     }.bind(this));
 
                     if (!found) {
-                        let sgoals = document.querySelectorAll(".textfield_1");
-                        sgoals.forEach(function(goal) {
-                            if (goal !== this && this.value.toLowerCase() === goal.value.toLowerCase()) {
-                                alert('<%=t 'Alerts.txt_item_already_in_list' %>');
-                                this.value = curvalue;
-                                found = true;
-                                return;
-                            }
-                        }.bind(this));
-
-                        if (!found) {
-                            let index = ngoals.indexOf(curvalue);
-                            if (index !== -1) {
-                                ngoals.splice(index, 1);
-                            }
-                            ngoals.push(this.value);
+                      let sgoals = document.querySelectorAll(".textfield_1");
+                      // Add a flag to track if an alert is already shown
+                      let alertShown = false;
+                      
+                      sgoals.forEach(function(goal) {
+                        if (goal !== this && this.value.toLowerCase() === goal.value.toLowerCase()) {
+                          // Only show alert if none has been shown yet
+                          if (!alertShown) {
+                            alert('This goal is already in the list.');
+                            alertShown = true;
+                          }
+                          this.value = curvalue;
+                          found = true;
+                          return;
                         }
+                      }.bind(this));
+                      
+                      if (!found) {
+                        let index = ngoals.indexOf(curvalue);
+                        if (index !== -1) {
+                          ngoals.splice(index, 1);
+                        }
+                        ngoals.push(this.value);
+                      }
                     }
                 }
 

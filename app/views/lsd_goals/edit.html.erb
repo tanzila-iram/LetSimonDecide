@@ -1,5 +1,4 @@
 <script type="text/javascript">
-	var more = <%= (@lsd_goal.size < 4)?4:@lsd_goal.size %>
 	var title_1 = "<%=t 'section.SimonBubble.usergoals'%>";
 	var title_2 = "<%=t 'section.SimonBubble.usergoals_help'%>";
 	var ngoals = new Array();
@@ -17,6 +16,7 @@
         <%= form.submit 'Save',
           name: 'commit',
           class: 'button-nav-save',
+          id: 'save-button',
           style: "background: url(#{asset_path("#{session[:locale]}/button_nav_save.gif")}) no-repeat center;
             border: none;
             margin: 0;
@@ -206,6 +206,7 @@
           <%= form.submit 'Save',
             name: 'commit',
             class: 'button-nav-save',
+            id: 'save-button',
             style: "background: url(#{asset_path("#{session[:locale]}/button_nav_save_r.gif")}) no-repeat center;
               border: none;
               margin: 0;
@@ -293,6 +294,72 @@
 </div>	
 <% end %>
 
+<script>
+  document.addEventListener("DOMContentLoaded", function() {
+    // Define more ONCE, get the value from server-side variable
+    let more = <%= (@lsd_goal.size < 4) ? 4 : @lsd_goal.size + 1 %>;
+    const title_1 = "<%=t 'section.SimonBubble.usergoals'%>";
+    const title_2 = "<%=t 'section.SimonBubble.usergoals_help'%>";
+    const ngoals = [];
+    const nchecks = [];
+    let curvalue = "";
+
+    // Fix the addGoalBtn event listener
+    const addGoalBtn = document.getElementById("addGoalBtn");
+    if (addGoalBtn) {
+      addGoalBtn.addEventListener("click", function(event) {
+        event.preventDefault();
+        
+        // Show the hidden fields by targeting the obj_{more} class directly
+        const nextFields = document.querySelectorAll(`.obj_${more}`);
+        nextFields.forEach(field => {
+          field.style.display = "table-row";
+        });
+        
+        console.log(`Showing fields with class obj_${more}`);
+        
+        // Increment more for next time
+        more++;
+        
+        // Hide button if we've reached 7 (max 6 goals + 1)
+        if (more >= 7) {
+          this.style.display = "none";
+        }
+      });
+    }
+
+    // The rest of your existing functionality...
+    // (Keep all your other event handlers and functions)
+  });
+</script>
+<script>
+  document.addEventListener('DOMContentLoaded', function() {
+    const saveButton = document.getElementById('save-button');
+    
+    if (saveButton) {
+      saveButton.addEventListener('click', function(e) {
+        // Get all input values (try different selectors if this doesn't work)
+        const inputs = document.querySelectorAll('input.textfield_1, .textfield_1, [class*="textfield_1"]');
+        const values = Array.from(inputs).map(input => input.value.trim().toLowerCase());
+        
+        // Filter out empty values
+        const nonEmptyValues = values.filter(v => v.length > 0);
+        
+        // Check for duplicates
+        const hasDuplicates = new Set(nonEmptyValues).size !== nonEmptyValues.length;
+        
+        if (hasDuplicates) {
+          e.preventDefault(); // Stop form submission
+          alert('duplicate goals found.');
+          console.log('Duplicate values detected:', nonEmptyValues); // For debugging
+        }
+        // If no duplicates, form will submit normally
+      });
+    } else {
+      console.error('Save button not found!');
+    }
+  });
+</script>
 <script>
   document.addEventListener("DOMContentLoaded", () => {
     document.querySelectorAll(".delete-goal-button").forEach(button => {
@@ -648,16 +715,6 @@
       document.getElementById("addGoalBtn").click()
     })
   
-    let more = 4 // Assuming .obj_4 is the first hidden one
-  
-    document.getElementById("addGoalBtn").addEventListener("click", function (event) {
-      event.preventDefault()
-      // Add this line to declare $ if jQuery is not already loaded globally
-      const $ = window.jQuery || window.$
-      $(".obj_" + more).show()
-      more++
-      if (more === 7) $(this).hide()
-    })
   
     // Checkbox selection should also add input fields
     $("#helplist input[type=checkbox]").on("click", () => {
