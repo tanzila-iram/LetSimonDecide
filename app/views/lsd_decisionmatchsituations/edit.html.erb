@@ -10,17 +10,16 @@
         <div class="nav_title"><%= t 'section.Match_Situations.title_match_situation' %></div>
 
         <div class="nav_buttons">
-          <a href="<%=@previousGoal>0 ? edit_lsd_decisionmatchsituation_path(@previousGoal) : new_lsd_decisionmatchgoal_path%>">
+          <a href="<%=@previousGoal>0 ? edit_lsd_decisionmatchsituation_path(@previousGoal) : new_lsd_decisionmatchgoal_path%>" class="nav-button">
             <img src="<%= asset_path("#{session[:locale]}/button_nav_back.gif") %>" alt="<%=t 'navigation.back' %>" title="<%=t 'navigation.back_title' %>" />
           </a>
-          <a href="#" onclick="$('#comeback').val(1);$('#edit_lsd_decisionmatchsituation_<%= @actualSituation %>').trigger('submit');return false;">
+          <a href="#" class="nav-button" id="save_button" onclick="saveForm(); return false;">
             <img src="<%= asset_path("#{session[:locale]}/button_nav_save.gif") %>" alt="<%= t 'navigation.come_back_later' %>" title="<%= t 'navigation.back_later_title' %>" />
           </a>
-          <a href="#" id="next_button_situation_<%= @actualSituation %>">
+          <a href="#" id="next_button_situation_<%= @actualSituation %>" class="nav-button">
             <img src="<%= asset_path("#{session[:locale]}/button_nav_next.gif") %>" alt="<%= t 'navigation.next' %>" title="<%= t 'navigation.next_title' %>" />
           </a>
         </div>
-
         
       </div>
 
@@ -92,13 +91,13 @@
 
     <div id="endcontent_yellow" style="border-bottom-left-radius: 9px;border-bottom-right-radius: 9px;">
       <div class="nav_buttons_bottom">
-        <a href="<%=@previousGoal>0 ? edit_lsd_decisionmatchsituation_path(@previousGoal) : new_lsd_decisionmatchgoal_path%>">
+        <a href="<%=@previousGoal>0 ? edit_lsd_decisionmatchsituation_path(@previousGoal) : new_lsd_decisionmatchgoal_path%>" class="nav-button">
             <img src="<%= asset_path("#{session[:locale]}/button_nav_back.gif") %>" alt="<%=t 'navigation.back' %>" title="<%=t 'navigation.back_title' %>" />
           </a>
-          <a href="#" onclick="$('#comeback').val(1);$('#edit_lsd_decisionmatchsituation_<%= @actualSituation %>').trigger('submit');return false;">
+          <a href="#" class="nav-button" id="save_button_bottom" onclick="saveForm(); return false;">
             <img src="<%= asset_path("#{session[:locale]}/button_nav_save.gif") %>" alt="<%= t 'navigation.come_back_later' %>" title="<%= t 'navigation.back_later_title' %>" />
           </a>
-          <a href="#" id="next_button_situation_<%= @actualSituation %>">
+          <a href="#" id="next_button_situation_bottom_<%= @actualSituation %>" class="nav-button">
             <img src="<%= asset_path("#{session[:locale]}/button_nav_next.gif") %>" alt="<%= t 'navigation.next' %>" title="<%= t 'navigation.next_title' %>" />
           </a>
       </div>
@@ -112,6 +111,10 @@
     const checkalternatives = document.querySelectorAll(".checkalternative");
     const form = document.querySelector("#edit_lsd_decisionmatchsituation_<%= @actualSituation %>");
     const nextButton = document.querySelector("#next_button_situation_<%= @actualSituation %>");
+    const nextButtonBottom = document.querySelector("#next_button_situation_bottom_<%= @actualSituation %>");
+    const saveButton = document.querySelector("#save_button");
+    const saveButtonBottom = document.querySelector("#save_button_bottom");
+    let isSubmitting = false;
 
     function isAnyChecked() {
       const altChecked = Array.from(checkalternatives).some(cb => cb.checked);
@@ -123,6 +126,31 @@
       console.log("Neither: ", neitherCheckbox.checked);
       console.log("--------------------------");
     }
+
+    function disableAllButtons() {
+      if (isSubmitting) return;
+      
+      isSubmitting = true;
+      
+      // Use a more direct method to prevent multiple clicks
+      // Simply track the state and check it, no CSS changes at all
+      
+      // Re-enable buttons after 10 seconds as a fallback in case of form submission failure
+      setTimeout(() => {
+        if (isSubmitting) {
+          isSubmitting = false;
+        }
+      }, 10000);
+    }
+
+    // Function to handle form submission with comeback=1
+    window.saveForm = function() {
+      if (isSubmitting) return;
+      isSubmitting = true;
+      
+      document.getElementById('comeback').value = '1';
+      form.submit();
+    };
 
     if (neitherCheckbox) {
       neitherCheckbox.addEventListener("change", () => {
@@ -145,21 +173,37 @@
       });
     });
 
-    if (nextButton && form) {
-      nextButton.addEventListener("click", (e) => {
-        e.preventDefault();
+    // Handle next button click
+    function handleNextButtonClick(e) {
+      e.preventDefault();
 
-        if (!isAnyChecked()) {
-          alert("<%= j t('Alerts.txt_select_min_1_option') %>");
-          return;
-        }
+      if (!isAnyChecked()) {
+        alert("<%= j t('Alerts.txt_select_min_1_option') %>");
+        return;
+      }
 
-        form.submit();
-      });
+      if (isSubmitting) return;
+      isSubmitting = true;
+      
+      form.submit();
+    }
+
+    // Add event listeners to both top and bottom next buttons
+    if (nextButton) {
+      nextButton.addEventListener("click", handleNextButtonClick);
+    }
+    
+    if (nextButtonBottom) {
+      nextButtonBottom.addEventListener("click", handleNextButtonClick);
     }
 
     // Initialize state on page load
     neitherCheckbox.checked = !Array.from(checkalternatives).some(cb => cb.checked);
     logCheckboxStates();
+
+    // Add form submit event listener as an additional protection
+    form.addEventListener('submit', function() {
+      isSubmitting = true;
+    });
   });
 </script>
