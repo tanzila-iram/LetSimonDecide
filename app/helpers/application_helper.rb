@@ -46,5 +46,17 @@ module ApplicationHelper
       "#{(minutes / 1440).round} #{t('pages.Public_Decisions.txt_timeago_days')}"
     end
   end
+
+  def smart_time_display(date)
+    return 'N/A' if date.blank?
+    
+    days_diff = (Time.current - date.to_time).to_i / (24 * 60 * 60)
+    
+    if days_diff < 100
+      "#{days_diff} days ago".html_safe
+    else
+      "on <br/>#{date.strftime('%Y-%m')}#{date.strftime('%d')}".html_safe
+    end
+  end
   
 end
