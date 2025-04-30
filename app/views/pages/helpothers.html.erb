@@ -72,8 +72,7 @@
                       decision_type_url_name = publicdecision.d_language.to_s == "en-US" ? "help-me-decide" : "ayudame-a-decidir"
                     end
                     %>
-                    <%= link_to publicdecision.d_name, lsd_decision_path(publicdecision, decision_name: decision_type_url_name) %>
-                  </td>
+                    <%= link_to publicdecision.d_name, lsd_decision_path(publicdecision.id, decision_name: decision_type_url_name(publicdecision, @check_names), decision_id: publicdecision.id) %>                  </td>
                   <td class="help_others_border"><%= publicdecision.da_name %></td>
                   <td class="help_others_border">
                     <% if publicdecision.attributes && publicdecision.attributes.has_key?('up_publicname') && !publicdecision.attributes['up_publicname'].nil? %>
@@ -164,10 +163,10 @@
 </div>
 
 
-<div id="emailabuse" class="jqmNotice" style="display:none">
+<div id="emailabuse" class="jqmNotice" style="top:461px; display:none;; background-image: url('<%= asset_path('bg_help1.jpg') %>');">
   <div class="jqmnTitle jqDrag"><h3><%= t 'pages.Public_Decisions.btn_report_abuse' %></h3></div>
   <div class="jqmnContent">
-    <% form_tag "/pages/reportabuse", :id=>"pages_form", :class=>"page", :action=>"reportabuse", :method=> :post do %>
+    <%= form_with url: "/pages/reportabuse", id: "pages_form", class: "page", method: :post do |form| %>
       <table width="200" border="0" align="center" cellpadding="2" cellspacing="0">
         <tr>
           <td colspan="2" align="center">
@@ -177,7 +176,9 @@
         </tr>
         <tr>
           <td>
-            <input type="button" name="button2" class="button_send_green" value="<%= t 'navigation.btn_send' %>" onclick="validate_submit();" />
+            <input type="button" name="button2" class="button_send_green" value="<%= t 'navigation.btn_send' %>" onclick="validate_submit();"
+            style="background-image: url('<%= asset_path('button-replay.gif') %>');"
+             />
           </td>
         </tr>
       </table>
@@ -241,7 +242,6 @@
         if (emailClosed) {
           var buttonPos = lnkAbuse.getBoundingClientRect();
           emailAbuseModal.style.left = (buttonPos.left - 150) + 'px';
-          emailAbuseModal.style.top = (buttonPos.top - emailAbuseModal.offsetHeight + 200) + 'px';
           emailAbuseModal.style.width = '250px';
           emailAbuseModal.style.display = 'block';
         } else {
