@@ -1,6 +1,7 @@
 class LsdDecision < ApplicationRecord
   require 'ostruct'
   attr_accessor :da_name
+  attr_accessor :up_publicname
   belongs_to :lsd_user, class_name: "LsdUser", foreign_key: "lsd_users_id"
   belongs_to :lsd_checklist, foreign_key: :lsd_checklist_id, optional: true
   validates :d_name, presence: true
@@ -698,12 +699,18 @@ class LsdDecision < ApplicationRecord
 
   # Get used checklists
   def self.decisionDecitionTypes(locale)
-    find_by_sql([ "SELECT DISTINCT d_name AS d_name, lsd_checklist_id
+    find_by_sql([ "
+      SELECT LOWER(d_name) AS d_name, MIN(lsd_checklist_id) AS lsd_checklist_id
       FROM lsd_decisions
-      WHERE d_public = 1 AND d_bestoption_tie = 'foo' AND d_language = ? AND lsd_checklist_id != 0
+      WHERE d_public = 1
+        AND d_bestoption_tie = 'foo'
+        AND d_language = ?
+        AND lsd_checklist_id != 0
       GROUP BY LOWER(d_name)
-      ORDER BY LOWER(d_name)", locale ])
+      ORDER BY LOWER(d_name)
+    ", locale ])
   end
+  
 
   # Get decision information for action plan template
   def self.getForActionPlan(decision)
