@@ -6,6 +6,7 @@ class PagesController < ApplicationController
     @homepage = 1
     @simon_message = LsdSimonmessage.get_home_message(I18n.locale)
     @public_decisions = LsdDecision.publicDecisions_homepage(@images_lang)
+
     set_decision_stats(@public_decisions)
 
     # # Retrieve random decisions for the homepage
@@ -28,30 +29,79 @@ class PagesController < ApplicationController
 
   # GET request
   def helpothers
-    page = (params[:page] ||= 1).to_i
-    items_per_page = 20
-    offset = (page - 1) * items_per_page
 
+    @decision_id = session[:user_decision]
+    Rails.logger.info " @decision_id////////////////// #{ @decision_id.inspect} "
+    decisionsLocale = (!params[:lang].nil? && params[:lang].strip!="" && (LOCALES_AVAILABLE.include?("#{params[:lang]}"))) ? params[:lang] : I18n.locale
+    @public_decisions = LsdDecision.publicDecisions_homepage(@images_lang)
+
+    # Get totals of decisions, alternatives, and factors taken to date
+    @total_decisions = LsdDecision.total_decisions_homepage.total.to_s
+    @total_decisions = format_number(@total_decisions)
+    @total_factors = LsdFactorlist.get_total_factors_used.to_s
+    @total_factors = format_number(@total_factors)
+
+    @total_alternatives = LsdDecisionalternative.get_total_alternatives_used.to_s
+    @total_alternatives = format_number(@total_alternatives)
+
+
+    @total_alternatives = LsdDecisionalternative.get_total_alternatives_used.to_s
+    @total_alternatives = format_number(@total_alternatives)
+    
+    @var_sdt = params[:sdt]
     @decisiontypesearch = params[:sdt].presence || ""
-    @tmp_id_decision = params[:pdid].presence
-    @lsd_publicdecisions = fetch_public_decisions_for_helpothers
-
-    # Set paginator
-    @item_pages = Paginator.new(self, @lsd_publicdecisions.length, items_per_page, page)
-    @lsd_publicdecisions = @lsd_publicdecisions.offset(offset).limit(items_per_page)
-
-    # Likes and comments count
-    set_decision_stats(@lsd_publicdecisions)
-
-    @other_locales = LOCALES_AVAILABLE - [ I18n.locale.to_s ]
-    @breadcrumb = "<a href=\"#\"> #{t 'Breadcrumbs.page_helpothers'}</a>".html_safe
+    @tmp_id_decision = params[:pdid].presence || ""
+    
+    # Initialize the base query
+    @lsd_publicdecisions = LsdDecision.joins("LEFT JOIN lsd_userprofiles ON lsd_decisions.lsd_users_id = lsd_userprofiles.id")
+                                   .where(d_public: true, d_bestoption_tie: 'foo')
+                                   .where.not(lsd_checklist_id: 0)
+                                   .select('lsd_decisions.*, lsd_userprofiles.up_publicname')
+                                   .order(d_publisheddate: :desc)
+  
+    # Apply filters if needed
+    if @tmp_id_decision.present?
+      @lsd_publicdecisions = @lsd_publicdecisions.where(id: @tmp_id_decision)
+    elsif @decisiontypesearch.present?
+      # FIXED: Now filtering by lsd_checklist_id instead of d_name
+      @lsd_publicdecisions = @lsd_publicdecisions.where(lsd_checklist_id: @decisiontypesearch)
+    end
+    
+    # Paginate the results
+    @lsd_publicdecisions = @lsd_publicdecisions.paginate(page: params[:page], per_page: 20)
+    
+    # Load decision types
+    @decisionTypes = LsdDecision.decisionDecitionTypes(decisionsLocale)
+    
+    # Initialize likes and comments arrays
+    @totallikesbypublicdecision = []
+    @totalcommentsbypublicdecision = []
+    
+    @lsd_publicdecisions.each_with_index do |publicdecision, i|
+      likes = LsdDecisionlike.where(lsd_decisions_id: publicdecision.id).count
+      comments = LsdDecisioncomment.where(lsd_decisions_id: publicdecision.id, state: 'active').count
+      @totallikesbypublicdecision[i] = likes
+      @totalcommentsbypublicdecision[i] = comments
+    end
+    
+    # Load checklist names
+    all_check_list = LsdChecklist.list_all(I18n.locale)
+    @check_names = Array.new()
+    all_check_list.each do |check_list|
+      @check_names[check_list.id] = check_list.locale.strip.gsub(/\s/, "-").gsub(/[^\w-]/, '').downcase
+    end
+    
+    # Rest of your view setup remains the same...
+    @simonBubbleSays = "There’s strength in numbers, Simonites! You can (and should) decide to work together as a community by publishing your decisions and sharing advice with each other."
+    @other_locales = LOCALES_AVAILABLE.clone().delete("#{decisionsLocale}")
+    @breadcrumb = helpers.safe_join([view_context.link_to(t("Breadcrumbs.page_helpothers"), "#")], " ")
     @images_lang = I18n.locale
-    @abuseemailOk = flash[:emailok].present? ? 1 : 0
+    @abuseemailOk = (!flash[:emailok].nil?)? 1 : 0
     flash[:emailok] = nil
-
-    @page_title = "Decisions from Simon's Online Community"
+    @page_title = "Get advice from seeing how Simon's users decide."
     @meta_description = "For advice and help deciding what you should choose, look at how other users have decided."
   end
+  
 
   # GET request
   def checklists
