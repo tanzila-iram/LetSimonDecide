@@ -1,5 +1,4 @@
 <script type="text/javascript">
-	var more = 4;	
 	var title_1 = "<%=t 'section.SimonBubble.usergoals'%>";
 	var title_2 = "<%=t 'section.SimonBubble.usergoals_help'%>";
 	var ngoals = new Array();
@@ -189,7 +188,7 @@
           </tr>
           <tr class="obj_4" style="display: none">
           <td height="32">&nbsp;</td>
-          <td align="center"><table width="254" border="0" cellspacing="0" cellpadding="0" style="margin-left: 116px;">
+          <td align="center"><table width="254" border="0" cellspacing="0" cellpadding="0" >
             <tr>
               <td colspan="5" align="center">
                 <div class="ui-slider-container" style="background-image: url('<%= asset_path("slider.jpg") %>'); position: relative; width: 90%;">
@@ -228,7 +227,7 @@
           </tr>
           <tr class="obj_5" style="display: none">
           <td height="32">&nbsp;</td>
-          <td align="center"><table width="254" border="0" cellspacing="0" cellpadding="0" style="margin-left: 116px;">
+          <td align="center"><table width="254" border="0" cellspacing="0" cellpadding="0" >
             <tr>
               <td colspan="5" align="center">
                 <div class="ui-slider-container" style="background-image: url('<%= asset_path("slider.jpg") %>'); position: relative; width: 90%;">
@@ -267,7 +266,7 @@
           </tr>
           <tr class="obj_6" style="display: none">
           <td height="32">&nbsp;</td>
-          <td align="center"><table width="254" border="0" cellspacing="0" cellpadding="0" style="margin-left: 116px;">
+          <td align="center"><table width="254" border="0" cellspacing="0" cellpadding="0">
             <tr>
               <td colspan="5" align="center">
                 <div class="ui-slider-container" style="background-image: url('<%= asset_path("slider.jpg") %>'); position: relative; width: 90%;">
@@ -308,9 +307,8 @@
             </td>
             <td align="right">
               <button 
-                type="button",
-                id="addmore-button",
-                onclick="$('.obj_'+(more)).show(); more++; if(more==7)$(this).hide();$('table').css('margin-left', '0');"
+                type="button"
+                id="addmore-button"
                 class="button_yellow3" 
                 style="background-image: url('<%= asset_path('button-yellow3.jpg') %>'); ">
                 <%= t('section.Goals.btn_add_more_goals') %>
@@ -437,6 +435,72 @@
   </div>
   
 <% end %>
+<script>
+document.addEventListener("DOMContentLoaded", function() {
+  const title_1 = "<%=t 'section.SimonBubble.usergoals'%>";
+  const title_2 = "<%=t 'section.SimonBubble.usergoals_help'%>";
+  const ngoals = [];
+  const nchecks = [];
+  let curvalue = "";
+  
+  // Function to count selected goals
+  function countSelectedGoals() {
+    const checkboxes = document.querySelectorAll("input[name='goallist[]']:checked");
+    return checkboxes.length;
+  }
+
+  // Function to find the next available object number
+  function findNextAvailableObj() {
+    // Start from current selected goals count + 1 (minimum 4)
+    const selectedGoals = countSelectedGoals();
+    const startFrom = Math.max(selectedGoals + 1, 4);
+    
+    // Look for the next hidden obj_X element
+    for (let i = startFrom; i <= 7; i++) {
+      const nextFields = document.querySelectorAll(`.obj_${i}`);
+      if (nextFields.length > 0 && nextFields[0].style.display === "none") {
+        return i;
+      }
+    }
+    return null; // No more available objects
+  }
+
+  // Fix the addGoalBtn event listener
+  const addGoalBtn = document.getElementById("addmore-button");
+  if (addGoalBtn) {
+    addGoalBtn.addEventListener("click", function(event) {
+      event.preventDefault();
+      
+      // Find the next available hidden object
+      const nextObj = findNextAvailableObj();
+      
+      if (nextObj) {
+        console.log(`Click! Revealing obj_${nextObj}`);
+        const nextFields = document.querySelectorAll(`.obj_${nextObj}`);
+        
+        // Show the current fields
+        nextFields.forEach(field => {
+          field.style.display = "table-row";
+        });
+        
+        // Hide button if we've reached the limit or no more fields
+        if (nextObj >= 6 || findNextAvailableObj() === null) {
+          this.style.display = "none";
+        }
+      } else {
+        console.log("No more fields to show");
+        this.style.display = "none"; // hide button
+      }
+    });
+
+    // Initialize button visibility
+    const nextAvailable = findNextAvailableObj();
+    if (!nextAvailable || nextAvailable > 6) {
+      addGoalBtn.style.display = "none";
+    }
+  }
+});
+</script>
 
 <script>
   document.getElementById('fknext').addEventListener('click', function(e) {
@@ -837,7 +901,7 @@
         if (totnchecks > 3) {
             for (let i = 4; i <= totnchecks; i++) {
                 document.querySelectorAll('.obj_' + i).forEach(function(el) {
-                    el.style.display = 'block';
+                    el.style.display = '';
                 });
             }
             let more = totnchecks + 1;

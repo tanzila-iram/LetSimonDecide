@@ -296,41 +296,69 @@
 
 <script>
   document.addEventListener("DOMContentLoaded", function() {
-    // Define more ONCE, get the value from server-side variable
-    let more = <%= (@lsd_goal.size < 4) ? 4 : @lsd_goal.size + 1 %>;
-    const title_1 = "<%=t 'section.SimonBubble.usergoals'%>";
-    const title_2 = "<%=t 'section.SimonBubble.usergoals_help'%>";
-    const ngoals = [];
-    const nchecks = [];
-    let curvalue = "";
+  const title_1 = "<%=t 'section.SimonBubble.usergoals'%>";
+  const title_2 = "<%=t 'section.SimonBubble.usergoals_help'%>";
+  const ngoals = [];
+  const nchecks = [];
+  let curvalue = "";
+  
+  // Function to count selected goals
+  function countSelectedGoals() {
+    const checkboxes = document.querySelectorAll("input[name='goallist[]']:checked");
+    return checkboxes.length;
+  }
 
-    // Fix the addGoalBtn event listener
-    const addGoalBtn = document.getElementById("addGoalBtn");
-    if (addGoalBtn) {
-      addGoalBtn.addEventListener("click", function(event) {
-        event.preventDefault();
+  // Function to find the next available object number
+  function findNextAvailableObj() {
+    // Start from current selected goals count + 1 (minimum 4)
+    const selectedGoals = countSelectedGoals();
+    const startFrom = Math.max(selectedGoals + 1, 4);
+    
+    // Look for the next hidden obj_X element
+    for (let i = startFrom; i <= 7; i++) {
+      const nextFields = document.querySelectorAll(`.obj_${i}`);
+      if (nextFields.length > 0 && nextFields[0].style.display === "none") {
+        return i;
+      }
+    }
+    return null; // No more available objects
+  }
+
+  // Fix the addGoalBtn event listener
+  const addGoalBtn = document.getElementById("addGoalBtn");
+  if (addGoalBtn) {
+    addGoalBtn.addEventListener("click", function(event) {
+      event.preventDefault();
+      
+      // Find the next available hidden object
+      const nextObj = findNextAvailableObj();
+      
+      if (nextObj) {
+        console.log(`Click! Revealing obj_${nextObj}`);
+        const nextFields = document.querySelectorAll(`.obj_${nextObj}`);
         
-        // Show the hidden fields by targeting the obj_{more} class directly
-        const nextFields = document.querySelectorAll(`.obj_${more}`);
+        // Show the current fields
         nextFields.forEach(field => {
           field.style.display = "table-row";
         });
         
-        console.log(`Showing fields with class obj_${more}`);
-        
-        // Increment more for next time
-        more++;
-        
-        // Hide button if we've reached 7 (max 6 goals + 1)
-        if (more >= 7) {
+        // Hide button if we've reached the limit or no more fields
+        if (nextObj >= 6 || findNextAvailableObj() === null) {
           this.style.display = "none";
         }
-      });
-    }
+      } else {
+        console.log("No more fields to show");
+        this.style.display = "none"; // hide button
+      }
+    });
 
-    // The rest of your existing functionality...
-    // (Keep all your other event handlers and functions)
-  });
+    // Initialize button visibility
+    const nextAvailable = findNextAvailableObj();
+    if (!nextAvailable || nextAvailable > 6) {
+      addGoalBtn.style.display = "none";
+    }
+  }
+});
 </script>
 <script>
   document.addEventListener('DOMContentLoaded', function() {
