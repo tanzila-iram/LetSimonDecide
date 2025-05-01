@@ -6,6 +6,7 @@ class PagesController < ApplicationController
     @homepage = 1
     @simon_message = LsdSimonmessage.get_home_message(I18n.locale)
     @public_decisions = LsdDecision.publicDecisions_homepage(@images_lang)
+
     set_decision_stats(@public_decisions)
 
     # # Retrieve random decisions for the homepage
@@ -28,30 +29,151 @@ class PagesController < ApplicationController
 
   # GET request
   def helpothers
-    page = (params[:page] ||= 1).to_i
-    items_per_page = 20
-    offset = (page - 1) * items_per_page
+    @decision_id = session[:user_decision]
+    @lsd_decision = LsdDecision.decisionresume(@decision_id) if @decision_id.present?
+    
+    # Load alternatives if decision exists
+    if @lsd_decision
+      @name = LsdDecisionalternative.where(lsd_decisions_id: @lsd_decision.id)
+                                  .pluck(:id, :da_name)
+                                  .to_h
+      Rails.logger.info "Alternatives loaded: #{@name.inspect}"
+    else
+      @name = {}
+    end
 
+    decisionsLocale = (!params[:lang].nil? && params[:lang].strip!="" && (LOCALES_AVAILABLE.include?("#{params[:lang]}"))) ? params[:lang] : I18n.locale
+    @public_decisions = LsdDecision.publicDecisions_homepage(@images_lang)
+
+    # Get totals of decisions, alternatives, and factors taken to date
+    @total_decisions = LsdDecision.total_decisions_homepage.total.to_s
+    @total_decisions = format_number(@total_decisions)
+    @total_factors = LsdFactorlist.get_total_factors_used.to_s
+    @total_factors = format_number(@total_factors)
+    @total_alternatives = LsdDecisionalternative.get_total_alternatives_used.to_s
+    @total_alternatives = format_number(@total_alternatives)
+    
+    @var_sdt = params[:sdt]
     @decisiontypesearch = params[:sdt].presence || ""
-    @tmp_id_decision = params[:pdid].presence
-    @lsd_publicdecisions = fetch_public_decisions_for_helpothers
-
-    # Set paginator
-    @item_pages = Paginator.new(self, @lsd_publicdecisions.length, items_per_page, page)
-    @lsd_publicdecisions = @lsd_publicdecisions.offset(offset).limit(items_per_page)
-
-    # Likes and comments count
-    set_decision_stats(@lsd_publicdecisions)
-
-    @other_locales = LOCALES_AVAILABLE - [ I18n.locale.to_s ]
-    @breadcrumb = "<a href=\"#\"> #{t 'Breadcrumbs.page_helpothers'}</a>".html_safe
+    @tmp_id_decision = params[:pdid].presence || ""
+    
+    # First, build base conditions without applying them yet
+    base_conditions = { d_public: true }
+    base_conditions[:lsd_checklist_id] = @decisiontypesearch if @decisiontypesearch.present?
+    
+    # First, check if we have a pdid and if it exists
+    if @tmp_id_decision.present?
+      # Check if the specific decision exists
+      decision = LsdDecision.find_by(id: @tmp_id_decision.to_i)
+      
+      if !decision
+        Rails.logger.info "Decision with ID #{@tmp_id_decision} not found"
+        # If not found, clear the pdid to avoid filtering by it
+        @tmp_id_decision = ""
+      else
+        Rails.logger.info "Decision with ID #{@tmp_id_decision} found"
+        Rails.logger.info "Decision has checklist_id: #{decision.lsd_checklist_id}"
+        
+        # Get all decisions with the same checklist_id as this specific decision
+        if decision.lsd_checklist_id && decision.lsd_checklist_id != 0
+          @decisiontypesearch = decision.lsd_checklist_id.to_s
+          base_conditions[:lsd_checklist_id] = decision.lsd_checklist_id
+          Rails.logger.info "Setting decisiontypesearch to: #{@decisiontypesearch} based on found decision"
+        else
+          Rails.logger.warn "Decision with ID #{@tmp_id_decision} has invalid checklist_id: #{decision.lsd_checklist_id}"
+          # Just show the specific decision if checklist_id is invalid
+          base_conditions = { id: @tmp_id_decision.to_i }
+        end
+      end
+    end
+    
+    # Now build the query with proper conditions
+    @lsd_publicdecisions = LsdDecision.joins("LEFT JOIN lsd_userprofiles ON lsd_decisions.lsd_users_id = lsd_userprofiles.id")
+                                .where(base_conditions)
+                                .where.not(lsd_checklist_id: 0) unless base_conditions[:id] # Skip this for single decision lookup
+                                
+    # Add the select clause and order after the conditions
+    @lsd_publicdecisions = @lsd_publicdecisions.select("lsd_decisions.*, lsd_userprofiles.up_publicname")
+                                               .order(d_publisheddate: :desc)
+                                          
+    # Add debug logging to check the actual SQL query
+    begin
+      Rails.logger.info "SQL Query: #{@lsd_publicdecisions.to_sql}"
+    rescue => e
+      Rails.logger.error "Could not generate SQL: #{e.message}"
+    end
+    
+    # Safely count results with a separate query
+    begin
+      # Clone the query but select only the ID for counting
+      count_query = @lsd_publicdecisions.except(:select).select("lsd_decisions.id")
+      total_count = count_query.count
+      Rails.logger.info "Total matching records: #{total_count}"
+    rescue => e
+      Rails.logger.error "Could not count records: #{e.message}"
+      total_count = 0
+    end
+    
+    # Use proper paginate with more defensive approach
+    if total_count > 0
+      @lsd_publicdecisions = @lsd_publicdecisions.paginate(page: params[:page], per_page: 20)
+    else
+      Rails.logger.info "No records found for the current filter"
+      # If we were looking for a specific decision or decision type but couldn't retrieve it,
+      # fall back to showing all public decisions
+      if @tmp_id_decision.present? || @decisiontypesearch.present?
+        if @tmp_id_decision.present?
+          Rails.logger.info "Falling back to unfiltered public results as pdid #{@tmp_id_decision} returned no results"
+        else
+          Rails.logger.info "Falling back to unfiltered public results as sdt #{@decisiontypesearch} returned no results"
+        end
+        
+        @tmp_id_decision = ""
+        @decisiontypesearch = ""
+        
+        # Build a fresh query for fallback
+        @lsd_publicdecisions = LsdDecision.joins("LEFT JOIN lsd_userprofiles ON lsd_decisions.lsd_users_id = lsd_userprofiles.id")
+                                      .where(d_public: true)
+                                      .where.not(lsd_checklist_id: 0)
+                                      .select("lsd_decisions.*, lsd_userprofiles.up_publicname")
+                                      .order(d_publisheddate: :desc)
+                                      .paginate(page: params[:page], per_page: 20)
+      else
+        @lsd_publicdecisions = @lsd_publicdecisions.paginate(page: params[:page], per_page: 20)
+      end
+    end
+    
+    # Load decision types
+    @decisionTypes = LsdDecision.decisionDecitionTypes(decisionsLocale)
+    
+    # Initialize likes and comments arrays
+    @totallikesbypublicdecision = []
+    @totalcommentsbypublicdecision = []
+    @lsd_publicdecisions.each_with_index do |publicdecision, i|
+      likes = LsdDecisionlike.where(lsd_decisions_id: publicdecision.id).count
+      comments = LsdDecisioncomment.where(lsd_decisions_id: publicdecision.id, state: 'active').count
+      @totallikesbypublicdecision[i] = likes
+      @totalcommentsbypublicdecision[i] = comments
+    end
+    
+    # Load checklist names
+    all_check_list = LsdChecklist.list_all(I18n.locale)
+    @check_names = Array.new()
+    all_check_list.each do |check_list|
+      @check_names[check_list.id] = check_list.locale.strip.gsub(/\s/, "-").gsub(/[^\w-]/, '').downcase
+    end
+    
+    # Rest of your view setup remains the same...
+    @simonBubbleSays = "There's strength in numbers, Simonites! You can (and should) decide to work together as a community by publishing your decisions and sharing advice with each other."
+    @other_locales = LOCALES_AVAILABLE.clone().delete("#{decisionsLocale}")
+    @breadcrumb = helpers.safe_join([view_context.link_to(t("Breadcrumbs.page_helpothers"), "#")], " ")
     @images_lang = I18n.locale
-    @abuseemailOk = flash[:emailok].present? ? 1 : 0
+    @abuseemailOk = (!flash[:emailok].nil?)? 1 : 0
     flash[:emailok] = nil
-
-    @page_title = "Decisions from Simon's Online Community"
+    @page_title = "Get advice from seeing how Simon's users decide."
     @meta_description = "For advice and help deciding what you should choose, look at how other users have decided."
   end
+  
 
   # GET request
   def checklists

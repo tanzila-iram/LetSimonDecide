@@ -1,6 +1,7 @@
 class LsdDecision < ApplicationRecord
   require 'ostruct'
   attr_accessor :da_name
+  attr_accessor :up_publicname
   belongs_to :lsd_user, class_name: "LsdUser", foreign_key: "lsd_users_id"
   belongs_to :lsd_checklist, foreign_key: :lsd_checklist_id, optional: true
   validates :d_name, presence: true
@@ -408,8 +409,8 @@ class LsdDecision < ApplicationRecord
     end
     if total_scores[2]>=max
       max = total_scores[2]
-      star_scores[0] = (total_scores[2]==total_scores[0])?"<img src=\"#{url_images}images/small_red_star.gif\" width=\"15\" height=\"15\" border=\"0\" />":""
-      star_scores[1] = (total_scores[2]==total_scores[1])?"<img src=\"#{url_images}images/small_red_star.gif\" width=\"15\" height=\"15\" border=\"0\" />":""
+      star_scores[0] = (total_scores[2]==total_scores[0])? ActionController::Base.helpers.image_tag('small_red_star.gif', width: 15, height: 15, border: 0):""
+      star_scores[1] = (total_scores[2]==total_scores[1])? ActionController::Base.helpers.image_tag('small_red_star.gif', width: 15, height: 15, border: 0):""
       star_scores[2] = ActionController::Base.helpers.image_tag('small_red_star.gif', width: 15, height: 15, border: 0)
     end
   end
@@ -422,17 +423,17 @@ class LsdDecision < ApplicationRecord
     total_life[2] += (min_to_max.size-3 >= 0 ? lifematch["#{min_to_max[min_to_max.size-3][0]}"] : 0)
     max = total_life[0] 
     star_life[1] = star_life[2] = ""
-    star_life[0] = "<img src=\"#{url_images}images/small_red_star.gif\" width=\"15\" height=\"15\" border=\"0\" />"
+    star_life[0] = ActionController::Base.helpers.image_tag('small_red_star.gif', width: 15, height: 15, border: 0)
     if total_life[1]>=max
       max = total_life[1]
-      star_life[0] = (total_life[1]==total_life[0])?"<img src=\"#{url_images}images/small_red_star.gif\" width=\"15\" height=\"15\" border=\"0\" />":""
-      star_life[1] = "<img src=\"#{url_images}images/small_red_star.gif\" width=\"15\" height=\"15\" border=\"0\" />"
+      star_life[0] = (total_life[1]==total_life[0])? ActionController::Base.helpers.image_tag('small_red_star.gif', width: 15, height: 15, border: 0):""
+      star_life[1] = ActionController::Base.helpers.image_tag('small_red_star.gif', width: 15, height: 15, border: 0)
     end
     if total_life[2]>=max
       max = total_life[2]
-      star_life[0] = (total_life[2]==total_life[0])?"<img src=\"#{url_images}images/small_red_star.gif\" width=\"15\" height=\"15\" border=\"0\" />":""
-      star_life[1] = (total_life[2]==total_life[1])?"<img src=\"#{url_images}images/small_red_star.gif\" width=\"15\" height=\"15\" border=\"0\" />":""
-      star_life[2] = "<img src=\"#{url_images}images/small_red_star.gif\" width=\"15\" height=\"15\" border=\"0\" />"
+      star_life[0] = (total_life[2]==total_life[0])? ActionController::Base.helpers.image_tag('small_red_star.gif', width: 15, height: 15, border: 0):""
+      star_life[1] = (total_life[2]==total_life[1])? ActionController::Base.helpers.image_tag('small_red_star.gif', width: 15, height: 15, border: 0):""
+      star_life[2] = ActionController::Base.helpers.image_tag('small_red_star.gif', width: 15, height: 15, border: 0)
     end   
   end
 
@@ -444,18 +445,18 @@ class LsdDecision < ApplicationRecord
     total_points[1] += pointsofView["#{min_to_max[min_to_max.size-2][0]}"]
     total_points[2] +=(min_to_max.size-3 >= 0 ? pointsofView["#{min_to_max[min_to_max.size-3][0]}"] : 0)
     max = total_points[0]
-    star_points[0] = "<img src=\"#{url_images}images/small_red_star.gif\" width=\"15\" height=\"15\" border=\"0\" />"
+    star_points[0] = ActionController::Base.helpers.image_tag('small_red_star.gif', width: 15, height: 15, border: 0)
     star_points[1] = star_points[2] = ""
     if total_points[1]>=max
       max = total_points[1]
-      star_points[0] = (total_points[1]==total_points[0])?"<img src=\"#{url_images}images/small_red_star.gif\" width=\"15\" height=\"15\" border=\"0\" />":""
-      star_points[1] = "<img src=\"#{url_images}images/small_red_star.gif\" width=\"15\" height=\"15\" border=\"0\" />"
+      star_points[0] = (total_points[1]==total_points[0])? ActionController::Base.helpers.image_tag('small_red_star.gif', width: 15, height: 15, border: 0):""
+      star_points[1] = ActionController::Base.helpers.image_tag('small_red_star.gif', width: 15, height: 15, border: 0)
     end
     if total_points[2]>=max
       max = total_points[2]
-      star_points[0] = (total_points[2]==total_points[0])?"<img src=\"#{url_images}images/small_red_star.gif\" width=\"15\" height=\"15\" border=\"0\" />":""
-      star_points[1] = (total_points[2]==total_points[1])?"<img src=\"#{url_images}images/small_red_star.gif\" width=\"15\" height=\"15\" border=\"0\" />":""
-      star_points[2] = "<img src=\"#{url_images}images/small_red_star.gif\" width=\"15\" height=\"15\" border=\"0\" />"
+      star_points[0] = (total_points[2]==total_points[0])? ActionController::Base.helpers.image_tag('small_red_star.gif', width: 15, height: 15, border: 0):""
+      star_points[1] = (total_points[2]==total_points[1])? ActionController::Base.helpers.image_tag('small_red_star.gif', width: 15, height: 15, border: 0):""
+      star_points[2] = ActionController::Base.helpers.image_tag('small_red_star.gif', width: 15, height: 15, border: 0)
     end
   end
 
@@ -698,12 +699,18 @@ class LsdDecision < ApplicationRecord
 
   # Get used checklists
   def self.decisionDecitionTypes(locale)
-    find_by_sql([ "SELECT DISTINCT d_name AS d_name, lsd_checklist_id
+    find_by_sql([ "
+      SELECT LOWER(d_name) AS d_name, MIN(lsd_checklist_id) AS lsd_checklist_id
       FROM lsd_decisions
-      WHERE d_public = 1 AND d_bestoption_tie = 'foo' AND d_language = ? AND lsd_checklist_id != 0
+      WHERE d_public = 1
+        AND d_bestoption_tie = 'foo'
+        AND d_language = ?
+        AND lsd_checklist_id != 0
       GROUP BY LOWER(d_name)
-      ORDER BY LOWER(d_name)", locale ])
+      ORDER BY LOWER(d_name)
+    ", locale ])
   end
+  
 
   # Get decision information for action plan template
   def self.getForActionPlan(decision)

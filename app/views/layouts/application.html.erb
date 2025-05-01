@@ -60,9 +60,7 @@
     <div id="content_internal" style="background-image: url('<%= asset_path("bg-content.jpg") %>')">
       <%= yield %>
 
-      <% if @homepage.nil? && ![new_lsd_user_path, new_lsd_session_path].include?(request.path) && !request.path.start_with?('/lsd_decisions','/lsd_userprofiles','/lsd_users') %>
-        <%= render 'shared/sidebar' %>
-      <% end %>
+     
     </div>
 
     <%= render 'shared/footer' %>

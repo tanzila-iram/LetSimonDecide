@@ -141,6 +141,7 @@ class LsdDecisionsController < ApplicationController
   # GET /lsd_decisions/1
   def show
     # si la decision no existe redireccionar a HelpOthers, jucachap
+    decision_id = params[:id] || params[:decision_id]
     @decision_id = session[:user_decision]
     if !LsdDecision.exists?(params[:decision_id].to_i)
       redirect_to "/pages/helpothers"

@@ -59,7 +59,7 @@ class ApplicationController < ActionController::Base
 
   def handle_user_session
     if session[:user_id].blank?
-      redirect_to t("Emailer.simonURL")
+      redirect_to new_lsd_user_path  # Redirect to the new decision path
     else
       check_session
     end
