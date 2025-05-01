@@ -1,9 +1,9 @@
-<div id="sidebar">
+<div id="sidebar" style="padding:0px;">
   <% if session[:user_id].nil? %>
     <div id="btsignup" style="height: 49px; background-image: url('<%= asset_path("btn_blue_normal.gif") %>'); margin-bottom: 6px;">
       <a href="<%= new_lsd_user_path %>"><%= t 'section.Register.btn_home_new_user' %></a>
     </div>
-    <%= t 'section.Register.txt_home_sign_up_free' %>
+    <span style="font-size: 11px;"><%= t 'section.Register.txt_home_sign_up_free' %></span>
     <div id="member" style="background-image: url('<%= asset_path("bt_right_sign.gif") %>')">
       <%= t 'topbar.already_member' %><br />
       <a href="#" class="text" onclick="void(toggle_loginbox(<%= cookies[:user_token] ? 1 : 0 %>));">
