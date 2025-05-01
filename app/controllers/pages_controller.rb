@@ -29,9 +29,19 @@ class PagesController < ApplicationController
 
   # GET request
   def helpothers
-
     @decision_id = session[:user_decision]
-    Rails.logger.info " @decision_id////////////////// #{ @decision_id.inspect} "
+    @lsd_decision = LsdDecision.decisionresume(@decision_id) if @decision_id.present?
+    
+    # Load alternatives if decision exists
+    if @lsd_decision
+      @name = LsdDecisionalternative.where(lsd_decisions_id: @lsd_decision.id)
+                                  .pluck(:id, :da_name)
+                                  .to_h
+      Rails.logger.info "Alternatives loaded: #{@name.inspect}"
+    else
+      @name = {}
+    end
+
     decisionsLocale = (!params[:lang].nil? && params[:lang].strip!="" && (LOCALES_AVAILABLE.include?("#{params[:lang]}"))) ? params[:lang] : I18n.locale
     @public_decisions = LsdDecision.publicDecisions_homepage(@images_lang)
 
@@ -40,11 +50,6 @@ class PagesController < ApplicationController
     @total_decisions = format_number(@total_decisions)
     @total_factors = LsdFactorlist.get_total_factors_used.to_s
     @total_factors = format_number(@total_factors)
-
-    @total_alternatives = LsdDecisionalternative.get_total_alternatives_used.to_s
-    @total_alternatives = format_number(@total_alternatives)
-
-
     @total_alternatives = LsdDecisionalternative.get_total_alternatives_used.to_s
     @total_alternatives = format_number(@total_alternatives)
     
@@ -52,23 +57,91 @@ class PagesController < ApplicationController
     @decisiontypesearch = params[:sdt].presence || ""
     @tmp_id_decision = params[:pdid].presence || ""
     
-    # Initialize the base query
-    @lsd_publicdecisions = LsdDecision.joins("LEFT JOIN lsd_userprofiles ON lsd_decisions.lsd_users_id = lsd_userprofiles.id")
-                                   .where(d_public: true, d_bestoption_tie: 'foo')
-                                   .where.not(lsd_checklist_id: 0)
-                                   .select('lsd_decisions.*, lsd_userprofiles.up_publicname')
-                                   .order(d_publisheddate: :desc)
-  
-    # Apply filters if needed
+    # First, build base conditions without applying them yet
+    base_conditions = { d_public: true }
+    base_conditions[:lsd_checklist_id] = @decisiontypesearch if @decisiontypesearch.present?
+    
+    # First, check if we have a pdid and if it exists
     if @tmp_id_decision.present?
-      @lsd_publicdecisions = @lsd_publicdecisions.where(id: @tmp_id_decision)
-    elsif @decisiontypesearch.present?
-      # FIXED: Now filtering by lsd_checklist_id instead of d_name
-      @lsd_publicdecisions = @lsd_publicdecisions.where(lsd_checklist_id: @decisiontypesearch)
+      # Check if the specific decision exists
+      decision = LsdDecision.find_by(id: @tmp_id_decision.to_i)
+      
+      if !decision
+        Rails.logger.info "Decision with ID #{@tmp_id_decision} not found"
+        # If not found, clear the pdid to avoid filtering by it
+        @tmp_id_decision = ""
+      else
+        Rails.logger.info "Decision with ID #{@tmp_id_decision} found"
+        Rails.logger.info "Decision has checklist_id: #{decision.lsd_checklist_id}"
+        
+        # Get all decisions with the same checklist_id as this specific decision
+        if decision.lsd_checklist_id && decision.lsd_checklist_id != 0
+          @decisiontypesearch = decision.lsd_checklist_id.to_s
+          base_conditions[:lsd_checklist_id] = decision.lsd_checklist_id
+          Rails.logger.info "Setting decisiontypesearch to: #{@decisiontypesearch} based on found decision"
+        else
+          Rails.logger.warn "Decision with ID #{@tmp_id_decision} has invalid checklist_id: #{decision.lsd_checklist_id}"
+          # Just show the specific decision if checklist_id is invalid
+          base_conditions = { id: @tmp_id_decision.to_i }
+        end
+      end
     end
     
-    # Paginate the results
-    @lsd_publicdecisions = @lsd_publicdecisions.paginate(page: params[:page], per_page: 20)
+    # Now build the query with proper conditions
+    @lsd_publicdecisions = LsdDecision.joins("LEFT JOIN lsd_userprofiles ON lsd_decisions.lsd_users_id = lsd_userprofiles.id")
+                                .where(base_conditions)
+                                .where.not(lsd_checklist_id: 0) unless base_conditions[:id] # Skip this for single decision lookup
+                                
+    # Add the select clause and order after the conditions
+    @lsd_publicdecisions = @lsd_publicdecisions.select("lsd_decisions.*, lsd_userprofiles.up_publicname")
+                                               .order(d_publisheddate: :desc)
+                                          
+    # Add debug logging to check the actual SQL query
+    begin
+      Rails.logger.info "SQL Query: #{@lsd_publicdecisions.to_sql}"
+    rescue => e
+      Rails.logger.error "Could not generate SQL: #{e.message}"
+    end
+    
+    # Safely count results with a separate query
+    begin
+      # Clone the query but select only the ID for counting
+      count_query = @lsd_publicdecisions.except(:select).select("lsd_decisions.id")
+      total_count = count_query.count
+      Rails.logger.info "Total matching records: #{total_count}"
+    rescue => e
+      Rails.logger.error "Could not count records: #{e.message}"
+      total_count = 0
+    end
+    
+    # Use proper paginate with more defensive approach
+    if total_count > 0
+      @lsd_publicdecisions = @lsd_publicdecisions.paginate(page: params[:page], per_page: 20)
+    else
+      Rails.logger.info "No records found for the current filter"
+      # If we were looking for a specific decision or decision type but couldn't retrieve it,
+      # fall back to showing all public decisions
+      if @tmp_id_decision.present? || @decisiontypesearch.present?
+        if @tmp_id_decision.present?
+          Rails.logger.info "Falling back to unfiltered public results as pdid #{@tmp_id_decision} returned no results"
+        else
+          Rails.logger.info "Falling back to unfiltered public results as sdt #{@decisiontypesearch} returned no results"
+        end
+        
+        @tmp_id_decision = ""
+        @decisiontypesearch = ""
+        
+        # Build a fresh query for fallback
+        @lsd_publicdecisions = LsdDecision.joins("LEFT JOIN lsd_userprofiles ON lsd_decisions.lsd_users_id = lsd_userprofiles.id")
+                                      .where(d_public: true)
+                                      .where.not(lsd_checklist_id: 0)
+                                      .select("lsd_decisions.*, lsd_userprofiles.up_publicname")
+                                      .order(d_publisheddate: :desc)
+                                      .paginate(page: params[:page], per_page: 20)
+      else
+        @lsd_publicdecisions = @lsd_publicdecisions.paginate(page: params[:page], per_page: 20)
+      end
+    end
     
     # Load decision types
     @decisionTypes = LsdDecision.decisionDecitionTypes(decisionsLocale)
@@ -76,7 +149,6 @@ class PagesController < ApplicationController
     # Initialize likes and comments arrays
     @totallikesbypublicdecision = []
     @totalcommentsbypublicdecision = []
-    
     @lsd_publicdecisions.each_with_index do |publicdecision, i|
       likes = LsdDecisionlike.where(lsd_decisions_id: publicdecision.id).count
       comments = LsdDecisioncomment.where(lsd_decisions_id: publicdecision.id, state: 'active').count
@@ -92,7 +164,7 @@ class PagesController < ApplicationController
     end
     
     # Rest of your view setup remains the same...
-    @simonBubbleSays = "There’s strength in numbers, Simonites! You can (and should) decide to work together as a community by publishing your decisions and sharing advice with each other."
+    @simonBubbleSays = "There's strength in numbers, Simonites! You can (and should) decide to work together as a community by publishing your decisions and sharing advice with each other."
     @other_locales = LOCALES_AVAILABLE.clone().delete("#{decisionsLocale}")
     @breadcrumb = helpers.safe_join([view_context.link_to(t("Breadcrumbs.page_helpothers"), "#")], " ")
     @images_lang = I18n.locale
