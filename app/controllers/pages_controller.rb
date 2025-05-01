@@ -6,6 +6,19 @@ class PagesController < ApplicationController
     @homepage = 1
     @simon_message = LsdSimonmessage.get_home_message(I18n.locale)
     @public_decisions = LsdDecision.publicDecisions_homepage(@images_lang)
+    @decision_id = session[:user_decision]
+
+    @lsd_decision = LsdDecision.decisionresume(@decision_id) if @decision_id.present?
+
+    # Load alternatives if decision exists
+    if @lsd_decision
+      @name = LsdDecisionalternative.where(lsd_decisions_id: @lsd_decision.id)
+                                  .pluck(:id, :da_name)
+                                  .to_h
+      Rails.logger.info "Alternatives loaded: #{@name.inspect}"
+    else
+      @name = {}
+    end
 
     set_decision_stats(@public_decisions)
 
