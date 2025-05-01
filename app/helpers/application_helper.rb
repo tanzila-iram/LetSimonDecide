@@ -55,7 +55,7 @@ module ApplicationHelper
     if days_diff < 100
       "#{days_diff} days ago".html_safe
     else
-      "on <br/>#{date.strftime('%Y-%m')}#{date.strftime('%d')}".html_safe
+      "on <br/>#{date.strftime('%Y-%m-%d')}".html_safe
     end
   end
   
