@@ -1,4 +1,8 @@
+ 
 <div id="sidebar_right" style="float:right;">
+  <% if @homepage.nil? && ![new_lsd_user_path, new_lsd_session_path].include?(request.path) && !request.path.start_with?('/lsd_decisions','/lsd_userprofiles','/lsd_users') %>
+    <%= render 'shared/sidebar' %>
+  <% end %>
   <a href="<%= lsd_decisions_path + '/new' %>">
     <%= image_tag "#{@images_lang}/decision_btn_normal.jpg", alt: "decision button", id: "decision_btn_h", border: 0 %>
     <%= image_tag "#{@images_lang}/decision_btn_pressed.jpg", alt: "decision button-pressed", style: 'display:none;', border: 0 %>
