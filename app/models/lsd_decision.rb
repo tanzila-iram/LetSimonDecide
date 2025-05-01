@@ -675,9 +675,11 @@ class LsdDecision < ApplicationRecord
   end
 
   def self.publicDecisions_homepage(locale)
-    find_by_sql([ "SELECT D.id, D.d_name, D.d_publisheddate, D.lsd_checklist_id, D.d_language, UP.up_publicname, A.da_name
-      FROM lsd_decisions D, lsd_userprofiles UP, lsd_decisionalternatives A
-      WHERE D.d_public = 1 AND D.lsd_users_id = UP.id AND D.d_bestoption = A.id
+    find_by_sql([ "SELECT D.*, UP.up_publicname, A.da_name
+      FROM lsd_decisions D
+      JOIN lsd_userprofiles UP ON D.lsd_users_id = UP.id
+      JOIN lsd_decisionalternatives A ON D.d_bestoption = A.id
+      WHERE D.d_public = 1
       ORDER BY D.d_publisheddate DESC LIMIT 15" ])
   end
 
