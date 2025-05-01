@@ -1,164 +1,160 @@
 <%= render 'shared/sidebar_right' %>
 <div id="content_home_left">
   <div id="content_gray">
-    <div id="content_yellow" >
+    <div id="content_yellow">
       <div id="upcontent_orange" style="background-image: url('<%= asset_path('top-orange.jpg') %>');">
         <div class="nav_title"><%= t 'pages.Public_Decisions.title_public_decisions' %></div>
-        </div>
-        <div class="note_orangesup_back">
-          <div class="space"></div>
-          <div class="note_orangesup" style="border-radius:10px;">
-            <%= t 'pages.Public_Decisions.txt_instructions' %><br />
-            <%# t 'pages.Public_Decisions.txt_change_decisions_language'%>&nbsp;
-            <%# for locale in @other_locales do %>
-              <!--<a href="?lang=<%#locale%>">&nbsp;<%#t "topbar.#{locale}"%></a>  &nbsp; -->
-            <%# end %>
-            <% if !session[:user_id].nil? %>
-              <div class="small_instructions"><%= t 'pages.Public_Decisions.txt_publicname' %><br /></div>
-            <% end %>
-          </div>
-          <div id="endcontent_orange"></div>
-        </div>
-        <div class="space"></div>
-        <table width="675" border="0" align="center" cellpadding="0" cellspacing="0" style="clear:both;">
-          <tr>
-            <td align="left"><%= t 'pages.Public_Decisions.txt_lbl_search_by_decisiontype'%>: </td>
-            <td align="left">
-              <%= form_with url: "/online-simon-community/decisions", method: :get, id: "search_by_decisiontype" do |form| %>
-                <select name='sdt' id="sdt" class="input7">
-                  <option value="0"></option>
-                  <option value=""><%= t 'pages.Public_Decisions.txt_opt_selectall' %></option>
-                  <% @decisionTypes.each do |decisionType| %>
-                    <option value="<%= decisionType.lsd_checklist_id %>" <%= @decisiontypesearch == decisionType.lsd_checklist_id.to_s ? "selected" : "" %>>
-                      <%= decisionType.d_name.capitalize.gsub(' i ',' I ') %>
-                    </option>
-                  <% end %>
-                </select>
-                <!-- Remove the hidden field - it's not needed anymore -->
-              <% end %>
-            </td>
-            <td align="right" valign="buttom">
-              <input type="button" name="button" id="lnk_abuse" 
-              class="button_report_abuse" value="<%= t 'pages.Public_Decisions.btn_report_abuse' %>"
-              style="background-image: url('<%= asset_path('bt_report_abuse.jpg') %>');"
-               />
-            </td>
-          </tr>
-        </table>
-        <div class="space"></div>
-        <div class="note_yellow">
-          <% if !@lsd_publicdecisions.empty? %>
-            <table width="690" border="0" align="center" cellpadding="4" cellspacing="0">
-              <tr>
-                <td width="70" class="home_title"><%= t 'pages.Public_Decisions.txt_table_time' %></td>
-                <td class="home_title"><%= t 'pages.Public_Decisions.txt_table_decision' %></td>
-                <td class="home_title"><%= t 'pages.Public_Decisions.txt_table_bestoption' %></td>
-                <td class="home_title"><%= t 'pages.Public_Decisions.txt_table_posted_by' %></td>
-                <td class="title-table-home-comments" width="45" align="center" valign="middle">
-                  &nbsp;<%= image_tag "icon_table-pubdec.gif", alt: t('pages.Home.alt_txt_comments') %>
-                </td>
-                <td class="title-table-home-comments" width="45" align="center" valign="middle">
-                  &nbsp;<%= image_tag "icon_like-pubdec.gif", alt: t('pages.Home.alt_txt_like') %>
-                </td>
-              </tr>
-              <% i = 0 %>
-              <% for publicdecision in @lsd_publicdecisions do %>
-                <tr>
-                  <td class="help_others_border simon_resources"><%= smart_time_display(publicdecision.d_publisheddate) %></td>
-                  <td class="help_others_border simon_resources">
-                    <% if publicdecision.lsd_checklist_id > 0
-                      decision_type_url_name = @check_names[publicdecision.lsd_checklist_id]
-                    else
-                      decision_type_url_name = publicdecision.d_language.to_s == "en-US" ? "help-me-decide" : "ayudame-a-decidir"
-                    end
-                    %>
-                    <%= link_to publicdecision.d_name, lsd_decision_path(publicdecision.id, decision_name: decision_type_url_name(publicdecision, @check_names), decision_id: publicdecision.id) %>                  </td>
-                  <td class="help_others_border"><%= publicdecision.da_name %></td>
-                  <td class="help_others_border">
-                    <% if publicdecision.attributes && publicdecision.attributes.has_key?('up_publicname') && !publicdecision.attributes['up_publicname'].nil? %>
-                      <%= publicdecision.attributes['up_publicname'] %>
-                    <% else %>
-                      Anonymous
-                    <% end %>
-                  </td>
-                  <td class="help_others_border simon_resources" align="center"><%= @totalcommentsbypublicdecision[i] %></td>
-                  <td class="help_others_border simon_resources" align="center"><%= @totallikesbypublicdecision[i] %></td>
-                </tr>
-                <% i += 1 %>
-              <% end %>
-            </table>
-          <% else %>
-            <center><%= t 'pages.Checklists.txt_all_decisions_private' %></center>
-          <% end %>
-        </div>
-        <div class="note_inf_yellow3" id="pagination_links" style="background-image: url('<%= asset_url('down-yellow3.jpg') %>'); clear: both;">
-          <% if @lsd_publicdecisions.total_pages > 1 %>
-            <% current_page = @lsd_publicdecisions.current_page %>
-            <% total_pages = @lsd_publicdecisions.total_pages %>
-            
-            <!-- Previous link -->
-            <% if @lsd_publicdecisions.previous_page %>
-              <%= link_to("#{t 'navigation.paginator_previous'}", 
-                {:lang => params[:lang], 
-                :page => @lsd_publicdecisions.previous_page, 
-                :pdid => params[:pdid], 
-                :sdt => @decisiontypesearch}, 
-                class: 'pagination-link') %> &nbsp;
-            <% end %>
-            
-            <!-- First few page numbers -->
-            <% visible_pages = [] %>
-            <% visible_pages += [1, 2, 3] %>
-            
-            <!-- Add current page and neighbors if not in first 3 pages -->
-            <% if current_page > 3 %>
-              <% visible_pages += [current_page - 1, current_page, current_page + 1] %>
-            <% end %>
-            
-            <!-- Add last page if needed -->
-            <% if total_pages > 3 %>
-              <% visible_pages += [total_pages] %>
-            <% end %>
-            
-            <!-- Remove any out-of-range pages -->
-            <% visible_pages = visible_pages.select { |p| p >= 1 && p <= total_pages }.uniq.sort %>
-            
-            <!-- Display pages with gap markers -->
-            <% prev_page = 0 %>
-            <% visible_pages.each do |page| %>
-              <% if page - prev_page > 1 %>
-                ... 
-              <% end %>
-              
-              <% if page == current_page %>
-                <span class="current"><%= page %></span>
-              <% else %>
-                <%= link_to page, 
-                  {:lang => params[:lang], 
-                  :page => page, 
-                  :pdid => params[:pdid], 
-                  :sdt => @decisiontypesearch}, 
-                  class: 'pagination-link' %>
-              <% end %>
-              
-              <% prev_page = page %>
-            <% end %>
-            
-            <!-- Next link -->
-            <% if @lsd_publicdecisions.next_page %>
-              <%= link_to("#{t 'navigation.paginator_next'}", 
-                {:lang => params[:lang], 
-                :page => @lsd_publicdecisions.next_page, 
-                :pdid => params[:pdid], 
-                :sdt => @decisiontypesearch}, 
-                class: 'pagination-link') %>
-            <% end %>
-          <% end %>
-        </div>
       </div>
-   
-    <div class="space_yellow"></div>
-    <div id="endcontent_yellow_page" style="background-color:none;"><%= image_tag "foot-yellow.gif", alt: ".." %></div>
+      <div class="note_orangesup_back">
+        <div class="space"></div>
+        <div class="note_orangesup" style="border-radius:10px;">
+          <%= t 'pages.Public_Decisions.txt_instructions' %><br />
+          <% if !session[:user_id].nil? %>
+            <div class="small_instructions"><%= t 'pages.Public_Decisions.txt_publicname' %><br /></div>
+          <% end %>
+        </div>
+        <div id="endcontent_orange"></div>
+      </div>
+      <div class="space"></div>
+      <table width="675" border="0" align="center" cellpadding="0" cellspacing="0" style="clear:both;">
+        <tr>
+          <td align="left"><%= t 'pages.Public_Decisions.txt_lbl_search_by_decisiontype'%>: </td>
+          <td align="left">
+            <%= form_with url: "/online-simon-community/decisions", method: :get, id: "search_by_decisiontype" do |form| %>
+              <select name='sdt' id="sdt" class="input7" onchange="this.form.submit();">
+                <option value="0"></option>
+                <option value=""><%= t 'pages.Public_Decisions.txt_opt_selectall' %></option>
+                <% @decisionTypes.each do |decisionType| %>
+                  <option value="<%= decisionType.lsd_checklist_id %>" <%= @decisiontypesearch == decisionType.lsd_checklist_id.to_s ? "selected" : "" %>>
+                    <%= decisionType.d_name.capitalize.gsub(' i ',' I ') %>
+                  </option>
+                <% end %>
+              </select>
+            <% end %>
+          </td>
+          <td align="right" valign="buttom">
+            <input type="button" name="button" id="lnk_abuse" 
+            class="button_report_abuse" value="<%= t 'pages.Public_Decisions.btn_report_abuse' %>"
+            style="background-image: url('<%= asset_path('bt_report_abuse.jpg') %>');" />
+          </td>
+        </tr>
+      </table>
+      <div class="space"></div>
+      <div class="note_yellow">
+        <% if !@lsd_publicdecisions.empty? %>
+          <table width="690" border="0" align="center" cellpadding="4" cellspacing="0">
+            <tr>
+              <td width="70" class="home_title"><%= t 'pages.Public_Decisions.txt_table_time' %></td>
+              <td class="home_title"><%= t 'pages.Public_Decisions.txt_table_decision' %></td>
+              <td class="home_title"><%= t 'pages.Public_Decisions.txt_table_bestoption' %></td>
+              <td class="home_title" style="width: 100px;"><%= t 'pages.Public_Decisions.txt_table_posted_by' %></td>
+              <td class="title-table-home-comments" width="45" align="center" valign="middle">
+                &nbsp;<%= image_tag "icon_table-pubdec.gif", alt: t('pages.Home.alt_txt_comments') %>
+              </td>
+              <td class="title-table-home-comments" width="45" align="center" valign="middle">
+                &nbsp;<%= image_tag "icon_like-pubdec.gif", alt: t('pages.Home.alt_txt_like') %>
+              </td>
+            </tr>
+            <% i = 0 %>
+            <% for publicdecision in @lsd_publicdecisions do %>
+              <tr>
+                <td class="help_others_border simon_resources"><%= smart_time_display(publicdecision.d_publisheddate) %></td>
+                <td class="help_others_border simon_resources">
+                  <% if publicdecision.lsd_checklist_id > 0
+                    decision_type_url_name = @check_names[publicdecision.lsd_checklist_id]
+                  else
+                    decision_type_url_name = publicdecision.d_language.to_s == "en-US" ? "help-me-decide" : "ayudame-a-decidir"
+                  end
+                  %>
+                  <%= link_to publicdecision.d_name, lsd_decision_path(publicdecision.id, decision_name: decision_type_url_name(publicdecision, @check_names), decision_id: publicdecision.id) %>
+                </td>
+                <td class="help_others_border" style="width:171px;"><%= best_alternative(publicdecision) %></td>
+                <td class="help_others_border" style="width:64px;">
+                  <% if publicdecision.attributes && publicdecision.attributes.has_key?('up_publicname') && !publicdecision.attributes['up_publicname'].nil? %>
+                    <%= publicdecision.attributes['up_publicname'] %>
+                  <% else %>
+                    Anonymous
+                  <% end %>
+                </td>
+                <td class="help_others_border simon_resources" align="center"><%= @totalcommentsbypublicdecision[i] %></td>
+                <td class="help_others_border simon_resources" align="center"><%= @totallikesbypublicdecision[i] %></td>
+              </tr>
+              <% i += 1 %>
+            <% end %>
+          </table>
+        <% else %>
+          <center><%= t 'pages.Checklists.txt_all_decisions_private' %></center>
+        <% end %>
+      </div>
+      <div class="note_inf_yellow3" id="pagination_links" style="background-image: url('<%= asset_url('down-yellow3.jpg') %>'); clear: both;">
+        <% if @lsd_publicdecisions.total_pages > 1 %>
+          <% current_page = @lsd_publicdecisions.current_page %>
+          <% total_pages = @lsd_publicdecisions.total_pages %>
+          
+          <!-- Previous link -->
+          <% if @lsd_publicdecisions.previous_page %>
+            <%= link_to("#{t 'navigation.paginator_previous'}", 
+              {:lang => params[:lang], 
+              :page => @lsd_publicdecisions.previous_page, 
+              :pdid => params[:pdid], 
+              :sdt => @decisiontypesearch}, 
+              class: 'pagination-link') %> &nbsp;
+          <% end %>
+          
+          <!-- First few page numbers -->
+          <% visible_pages = [] %>
+          <% visible_pages += [1, 2, 3] %>
+          
+          <!-- Add current page and neighbors if not in first 3 pages -->
+          <% if current_page > 3 %>
+            <% visible_pages += [current_page - 1, current_page, current_page + 1] %>
+          <% end %>
+          
+          <!-- Add last page if needed -->
+          <% if total_pages > 3 %>
+            <% visible_pages += [total_pages] %>
+          <% end %>
+          
+          <!-- Remove any out-of-range pages -->
+          <% visible_pages = visible_pages.select { |p| p >= 1 && p <= total_pages }.uniq.sort %>
+          
+          <!-- Display pages with gap markers -->
+          <% prev_page = 0 %>
+          <% visible_pages.each do |page| %>
+            <% if page - prev_page > 1 %>
+              ... 
+            <% end %>
+            
+            <% if page == current_page %>
+              <span class="current"><%= page %></span>
+            <% else %>
+              <%= link_to page, 
+                {:lang => params[:lang], 
+                :page => page, 
+                :pdid => params[:pdid], 
+                :sdt => @decisiontypesearch}, 
+                class: 'pagination-link' %>
+            <% end %>
+            
+            <% prev_page = page %>
+          <% end %>
+          
+          <!-- Next link -->
+          <% if @lsd_publicdecisions.next_page %>
+            <%= link_to("#{t 'navigation.paginator_next'}", 
+              {:lang => params[:lang], 
+              :page => @lsd_publicdecisions.next_page, 
+              :pdid => params[:pdid], 
+              :sdt => @decisiontypesearch}, 
+              class: 'pagination-link') %>
+          <% end %>
+        <% end %>
+      </div>
+    </div>
+    
+    <%# Fix: Added font-size:0 and line-height:0 inline to eliminate any spacing %>
+    <div class="space_yellow" style="font-size:0; line-height:0;"></div>
+    <div id="endcontent_yellow_page" style="font-size:0; line-height:0; display:block;"><%= image_tag "foot-yellow.gif", alt: "..", style: "display:block; width:100%;" %></div>
   </div>
 </div>
 
@@ -176,7 +172,7 @@
         </tr>
         <tr>
           <td>
-            <input type="button" name="button2" class="button_send_green" value="<%= t 'navigation.btn_send' %>" onclick="validate_submit();"
+            <input type="button" name="button2" class="button_send_green" value="<%= t 'navigation.btn_send' %>" onclick=""
             style="background-image: url('<%= asset_path('button-replay.gif') %>');"
              />
           </td>
