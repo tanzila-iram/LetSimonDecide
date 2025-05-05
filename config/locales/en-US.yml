@@ -158,8 +158,8 @@ en-US:
     press: "Press"
     
   bottombar:
-    copy_right: "&copy; Copyright Strategic Connections Enterprises LLC."
-    trademark: " - Let Simon Decide, Decisions Made Easy and Simon&rsquo;s logo are registered trademarks of Strategic Connections Enterprises LLC."
+    copy_right: "© Copyright Strategic Connections Enterprises LLC."
+    trademark: " - Let Simon Decide, Decisions Made Easy and Simon’s logo are registered trademarks of Strategic Connections Enterprises LLC."
     title_generic_email: "Send an email"
     txt_generic_email_subject: "sent to you a message"
     txt_msg_email_ok: "Your e-mail has been sent."
