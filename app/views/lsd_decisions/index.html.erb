@@ -55,7 +55,16 @@
           <td class="lines_table"><%= completedate[0] %></td>
             <td class="lines_table">
               <% if lsd_decision.d_blocked && lsd_decision.d_bestoption != 0 %>
-                <%= image_tag 'closeddecision.gif', border: 0, title: "|#{t('section.My_Decisions.txt_blocked_decision')} #{t('section.My_Decisions.txt_blocked_decision_2')}", class: 'with_tooltip' %>
+               <div class="tooltip-wrapper">
+                  <%= image_tag 'closeddecision.gif', border: 0,
+                      title: "", # Clear native title tooltip
+                      class: 'with_tooltip'
+                  %>
+                  <span class="custom-tooltip">
+                    <%= t('section.My_Decisions.txt_blocked_decision') %> 
+                     <%= t('section.My_Decisions.txt_blocked_decision_2') %>
+                  </span>
+                </div>
                 <%= link_to lsd_decision.d_name, 
                 "#{lsd_decisions_path}/show/decisiongoto?cb=#{lsd_decision.d_seccioncomeback}&d=#{lsd_decision.id}&n=#{lsd_decision.d_name}&bd=#{lsd_decision.d_blocked}&bo=#{lsd_decision.d_bestoption}&fflag=#{lsd_decision.d_factorflag}&dlang=#{lsd_decision.d_language}",
                  title: lsd_decision.d_name,
@@ -368,3 +377,41 @@
 	});
   </script>
   <% end %>
+  <style>
+.with_tooltip {
+  cursor: help;
+}
+.tooltip-wrapper {
+  position: relative;
+  display: inline-block;
+}
+
+.custom-tooltip {
+  visibility: hidden;
+  width: 180px;
+  font-size: 12px;
+  background-color: #fffbb2;
+  color: #454b5a;
+  text-align: left;
+  border-radius: 2px;
+  border:1px solid rgb(217, 161, 123);
+  font-size: 12px;
+  line-height: 1.4;
+  padding:5px;
+  /* Positioning */
+  position: absolute;
+  z-index: 1;
+  top: -10px;
+  left: 180%;
+
+  /* Animations */
+  opacity: 0;
+  transition: opacity 0.3s;
+}
+
+.tooltip-wrapper:hover .custom-tooltip {
+  visibility: visible;
+  opacity: 1;
+}
+
+</style>
