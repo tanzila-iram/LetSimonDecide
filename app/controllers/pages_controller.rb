@@ -223,14 +223,15 @@ class PagesController < ApplicationController
   end
 
   # GET request
-  def simonspoll
-    @lsd_simonpolls = LsdSimonpoll.list_all(I18n.locale)
-    @lsd_simoncomments = LsdSimoncomment.where(locale: I18n.locale).order(sc_creationdate: :desc)
-
-    @comments = @lsd_simoncomments.present?
-    @other_locales = LOCALES_AVAILABLE.clone()
-    set_poll_meta
-  end
+ def simonspoll
+  # Use params[:lang] ONLY for comment filtering (no I18n.locale fallback)
+  @current_locale = params[:lang] || 'en-US'  # Default to 'en-US' if no param
+  @lsd_simoncomments = LsdSimoncomment.where(locale: @current_locale)
+                                     .order(sc_creationdate: :desc)
+  @other_locales = ['en-US', 'es-MX']  # Hardcode or fetch from DB
+  @comments = @lsd_simoncomments.present?
+  set_poll_meta
+end
 
   def othersimonities
     @lsd_testimonials = LsdTestimonial.all
