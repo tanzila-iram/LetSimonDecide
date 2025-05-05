@@ -26,7 +26,7 @@ module LsdNew
     # Specify the default locale and load paths
     config.simonURL = ENV["SIMON_URL"] || "https://www.letsimondecide.com/"
     config.i18n.default_locale = :"en-US"
-    config.i18n.available_locales = [ :"en-US", :en ] # Add other locales if needed
+    config.i18n.available_locales = [ :"en-US", :"es-MX" ] # Add other locales if needed
     config.i18n.load_path += Dir[Rails.root.join("config", "locales", "**", "*.{rb,yml}")]
   end
 end
