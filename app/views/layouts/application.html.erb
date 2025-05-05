@@ -1,3 +1,10 @@
+<%
+  if session[:locale].present? && session[:locale].to_s == 'es-MX' &&
+     I18n.locale.to_s != 'es-MX'
+    I18n.locale = :'es-MX'
+    logger.warn "EMERGENCY LOCALE OVERRIDE: Forced locale to es-MX from layout"
+  end
+%>
 <!DOCTYPE html>
 <html lang="en">
   <head>
