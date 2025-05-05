@@ -31,7 +31,7 @@ class LsdDecisionmatchsituationsController < ApplicationController
       @actualSituation_name = @lsd_situations[@count][:cs_currentsituation]
       @actualSituation_importance = @lsd_situations[@count][:cs_importancelevel]
 
-      @simonBubbleSays = "I will give more points to the alternatives that fit best with what is going on in your life today."
+      @simonBubbleSays = I18n.t("section.SimonBubble.matchsituations")
       @jQuery = "new_lsd_decisionmatchsituation"
 
       #verify if life profile has data for using the life match tool
@@ -74,7 +74,7 @@ class LsdDecisionmatchsituationsController < ApplicationController
     @matchAlternatives_list = LsdDecisionmatchsituation.getMatch(@actualSituation, @decisionId)
     @matchAlternatives = (@matchAlternatives_list=="")? []:@matchAlternatives_list.split(":")
 
-    @simonBubbleSays = "I will give more points to the alternatives that fit best with what is going on in your life today."
+    @simonBubbleSays = I18n.t("section.SimonBubble.matchsituations")
     @jQuery = "edit_lsd_decisionmatchsituation_"+@actualSituation.to_s
 
     #verify if life profile has data for using the life match tool
