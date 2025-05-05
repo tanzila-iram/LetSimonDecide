@@ -239,19 +239,22 @@
     </div>
 </div> 
 
-<div id="tipdialog" class="jqmNotice" style="display:none">
-	<div class="jqmnTitle jqDrag"><h3><%=t 'section.Score_Factors.txt_tips_title' %> <%=@decisionName%></h3></div>
-	<div class="jqmnContent">
-  <% if(!@checklistTips.nil?) %>		
-			<% for tip in @checklistTips do	%>
-			<% if tip.brief != ""%>
-				  +<a href="#" onclick="$('#tip_<%=tip.id%>').show(); return false;"><%= tip.brief %></a>
-				  <div id="tip_<%=tip.id%>" style="display:none" onclick="$('#tip_<%=tip.id%>').hide();return false;"><%=tip.tip %></div><br />
-		 	<% end %>
-			<% end #end for %>			   
-  <% end # end if %>
-	</div>
-	<img src="/images/close_icon.png" alt="close" class="jqmClose" />
+<div id="tipdialog" class="jqmNotice" style="display: none; left: 1150px; top: 396px; width: 250px; position: absolute;background-image: url('<%= asset_path("bg_help1.jpg") %>')">
+  <div class="jqmnTitle jqDrag">
+    <button type='button' class='cancel-tip' style="float: right;"><%= t "Alerts.txt_scorefactors_stars_no" %></button>
+    <h3><%= t 'section.Score_Factors.txt_tips_title' %> <%= @decision_name %></h3>
+  </div>
+  <div class="jqmnContent">
+    <% if !@checklistTips.nil? %>		
+      <% @checklistTips.each do |tip| %>
+        <% if tip.brief != "" %>
+          +<a href="#" class="tip-link" data-tip-id="tip_<%= tip.id %>"><%= tip.brief %></a>
+          <div id="tip_<%= tip.id %>" style="display:none" class="tip-detail"><%= tip.tip %></div><br />
+        <% end %>
+      <% end %>
+    <% end %>
+    <p><%= t 'Alerts.txt_scorefactors_stars' %></p>
+  </div>
 </div>
 
 <div class="errorExplanation" id="alertConfirmation">
