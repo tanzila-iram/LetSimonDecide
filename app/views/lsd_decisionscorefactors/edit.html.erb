@@ -120,6 +120,22 @@
           <% end %>
           <%= hidden_field_tag :factors, temp %>
         </table>
+         <% if !@checklistTips.nil? && @checklistTips.size>0 %>		
+        <table width="700" border="0" cellspacing="0" cellpadding="0">
+                <tr>
+                  <td><table width="160" border="0" align="right" cellpadding="0" cellspacing="0">
+                    <tr>
+                      <td style="font-size: 12px;"><%=t 'section.Score_Factors.hlp_did_you_know' %></td>
+                      <td>
+                        <%= link_to "#", id: "lnk_tip", class: "lnk_tipsbox" do %>
+                          <%= image_tag("advice_button.jpg", border: 0) %>
+                        <% end %>
+                      </td>
+                    </tr>
+                  </table></td>
+                </tr>
+              </table>
+      <% end %>		
       </div>
     </div>
 
@@ -230,4 +246,141 @@ document.addEventListener("DOMContentLoaded", function () {
 			return false;
 		});
 	});
+</script>
+<script>
+document.addEventListener('DOMContentLoaded', function() {
+  // Elements
+  const tipDialog = document.getElementById('tipdialog');
+  const tipLink = document.getElementById('lnk_tip');
+  const closeTipBtn = tipDialog?.querySelector('.close-tip');
+  const tipLinks = document.querySelectorAll('.tip-link');
+  const submitTipBtn = tipDialog?.querySelector('.submit-tip');
+  const cancelTipBtn = tipDialog?.querySelector('.cancel-tip');
+  
+  // State
+  let tipClosed = true;
+
+  // Initialize if elements exist
+  if (tipLink && tipDialog) {
+    // Toggle dialog on tip link click
+    tipLink.addEventListener('click', function(e) {
+      e.preventDefault();
+      toggleTipDialog();
+    });
+
+    // Close dialog button
+    if (closeTipBtn) {
+      closeTipBtn.addEventListener('click', function(e) {
+        e.preventDefault();
+        hideTipDialog();
+      });
+    }
+
+    // Handle tip links inside dialog
+    tipLinks.forEach(link => {
+      link.addEventListener('click', function(e) {
+        e.preventDefault();
+        const tipId = this.getAttribute('data-tip-id');
+        const tipDetail = document.getElementById(tipId);
+        if (tipDetail) {
+          tipDetail.style.display = tipDetail.style.display === 'none' ? 'block' : 'none';
+        }
+      });
+    });
+
+    // Handle tip detail clicks to hide them
+    document.querySelectorAll('.tip-detail').forEach(detail => {
+      detail.addEventListener('click', function(e) {
+        e.preventDefault();
+        this.style.display = 'none';
+      });
+    });
+
+    // Submit button
+    if (submitTipBtn) {
+      submitTipBtn.addEventListener('click', function() {
+        document.querySelector('#new_lsd_decisionscorefactor').dispatchEvent(new Event('submit'));
+        hideTipDialog();
+      });
+    }
+
+    // Cancel button
+    if (cancelTipBtn) {
+      cancelTipBtn.addEventListener('click', function() {
+        document.getElementById('comeback').value = '0';
+        hideTipDialog();
+      });
+    }
+
+    // Make dialog draggable
+    const dragHandle = tipDialog.querySelector('.jqDrag');
+    if (dragHandle) {
+      makeDraggable(tipDialog, dragHandle);
+    }
+  }
+
+  // Helper functions
+  function toggleTipDialog() {
+    if (tipClosed) {
+      showTipDialog();
+    } else {
+      hideTipDialog();
+    }
+  }
+
+  function showTipDialog() {
+    const tipLinkPos = tipLink.getBoundingClientRect();
+    const helpLink = document.getElementById('lnk_help');
+    
+    // Position dialog
+    if (helpLink) {
+      const helpLinkPos = helpLink.getBoundingClientRect();
+    }
+    
+    tipDialog.style.width = '250px';
+    tipDialog.style.display = 'block';
+    tipClosed = false;
+  }
+
+  function hideTipDialog() {
+    tipDialog.style.display = 'none';
+    tipClosed = true;
+  }
+
+  // Drag functionality
+  function makeDraggable(element, handle) {
+    let pos1 = 0, pos2 = 0, pos3 = 0, pos4 = 0;
+    
+    handle.onmousedown = dragMouseDown;
+    
+    function dragMouseDown(e) {
+      e = e || window.event;
+      e.preventDefault();
+      
+      pos3 = e.clientX;
+      pos4 = e.clientY;
+      
+      document.onmouseup = closeDragElement;
+      document.onmousemove = elementDrag;
+    }
+    
+    function elementDrag(e) {
+      e = e || window.event;
+      e.preventDefault();
+      
+      pos1 = pos3 - e.clientX;
+      pos2 = pos4 - e.clientY;
+      pos3 = e.clientX;
+      pos4 = e.clientY;
+      
+      element.style.top = (element.offsetTop - pos2) + "px";
+      element.style.left = (element.offsetLeft - pos1) + "px";
+    }
+    
+    function closeDragElement() {
+      document.onmouseup = null;
+      document.onmousemove = null;
+    }
+  }
+});
 </script>
