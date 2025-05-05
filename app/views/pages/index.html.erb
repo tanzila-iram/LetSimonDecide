@@ -4,8 +4,8 @@
       <%= image_tag "simon-small-home01.jpg", alt: "Simon's decision process" %>
     </div>
     <div class="title-description">
-      <h2><%= t 'pages.How_It_Works.title_0' %></h2>
-      <h3><%= t 'pages.How_It_Works.txt_0' %></h3>
+      <h2><%= raw(t('pages.How_It_Works.title_0')) %></h2>
+      <h3><%= raw(t 'pages.How_It_Works.txt_0') %></h3>
       <div>
         <input type="button" class="button-create-a-free-account" 
         value="<%= t 'pages.Home.btn_free_account' %>" 
