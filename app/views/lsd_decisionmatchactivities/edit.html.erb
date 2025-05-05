@@ -97,52 +97,67 @@
 <% end %>
 
 <script type="text/javascript">
-  function toggleCheckbox(alternativeId, activityId) {
-    const checkbox = document.getElementById(`checkbox_${alternativeId}_${activityId}`);
-    const img = document.getElementById(`checkbox_img_${alternativeId}_${activityId}`);
+ // Keep the original toggleCheckbox function
+function toggleCheckbox(alternativeId, activityId) {
+  const checkbox = document.getElementById(`checkbox_${alternativeId}_${activityId}`);
+  const img = document.getElementById(`checkbox_img_${alternativeId}_${activityId}`);
 
-    checkbox.checked = !checkbox.checked;
-    img.src = checkbox.checked ? '<%= asset_path("checkbox_y.gif") %>' : '<%= asset_path("checkbox_0.gif") %>';
+  checkbox.checked = !checkbox.checked;
+  img.src = checkbox.checked ? '<%= asset_path("checkbox_y.gif") %>' : '<%= asset_path("checkbox_0.gif") %>';
+}
+
+document.addEventListener("DOMContentLoaded", () => {
+  const form = document.querySelector("#edit_lsd_decisionmatchactivity_<%= @decisionId %>");
+  const saveButtons = document.querySelectorAll(".save-button-activity");
+  const comebackField = document.querySelector("#comeback");
+
+  // Select actual checkboxes via ID pattern
+  const activityCheckboxes = document.querySelectorAll("input[type='checkbox'][id^='checkbox_']");
+
+  function isAnyChecked() {
+    return Array.from(activityCheckboxes).some(cb => cb.checked);
   }
 
-  document.addEventListener("DOMContentLoaded", () => {
-    const form = document.querySelector("#edit_lsd_decisionmatchactivity_<%= @decisionId %>");
-    const nextButtons = document.querySelectorAll(".next-button-activity");
-    const saveButtons = document.querySelectorAll(".save-button-activity");
-    const comebackField = document.querySelector("#comeback");
+  // Remove any existing inline onclick handlers from next buttons
+  const nextButtons = document.querySelectorAll("a[href='#'][onclick*='submit']");
+  nextButtons.forEach(button => {
+    const originalOnclick = button.getAttribute("onclick");
+    button.removeAttribute("onclick");
+  });
 
-    // FIXED: Select actual checkboxes via ID pattern instead of class
-    const activityCheckboxes = form.querySelectorAll("input[type='checkbox'][id^='checkbox_']");
-
-    function isAnyChecked() {
-      return Array.from(activityCheckboxes).some(cb => cb.checked);
+  // Add our validation to the form submit event
+  form.addEventListener("submit", (e) => {
+    if (!isAnyChecked()) {
+      e.preventDefault();
+      alert("Please select at least one activity before continuing.");
+      return false;
     }
+    return true;
+  });
 
-    function validateAndSubmit(isSave = false) {
-      if (!isAnyChecked()) {
+  // Next button handler
+  nextButtons.forEach(button => {
+    button.addEventListener("click", (e) => {
+      e.preventDefault();
+      if (isAnyChecked()) {
+        form.submit();
+      } else {
         alert("Please select at least one activity before continuing.");
-        return;
       }
-
-      if (isSave && comebackField) {
-        comebackField.value = 1;
-      }
-
-      form.submit();
-    }
-
-    nextButtons.forEach(button => {
-      button.addEventListener("click", (e) => {
-        e.preventDefault();
-        validateAndSubmit(false);
-      });
-    });
-
-    saveButtons.forEach(button => {
-      button.addEventListener("click", (e) => {
-        e.preventDefault();
-        validateAndSubmit(true);
-      });
     });
   });
+
+  // Save button handler
+  saveButtons.forEach(button => {
+    button.addEventListener("click", (e) => {
+      e.preventDefault();
+      if (isAnyChecked()) {
+        comebackField.value = "1";
+        form.submit();
+      } else {
+        alert("Please select at least one activity before continuing.");
+      }
+    });
+  });
+});
 </script>

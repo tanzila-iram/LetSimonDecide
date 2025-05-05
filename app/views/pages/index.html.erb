@@ -124,10 +124,14 @@
                 <%= link_to decision.d_name, lsd_decision_path(decision.id, decision_name: decision_type_url_name(decision, @check_names), decision_id: decision.id) %>
               </td>
               <td style="vertical-align: middle;" class="line-table-home">
-                <%= decision.da_name %>
+                <%= best_alternative(decision) %>
               </td>
               <td style="vertical-align: middle;" class="line-table-home">
-                <%= decision.up_publicname %>
+               <% if decision.attributes && decision.attributes.has_key?('up_publicname') && !decision.attributes['up_publicname'].nil? %>
+                    <%= decision.attributes['up_publicname'] %>
+                  <% else %>
+                    N/A
+                  <% end %>
               </td>
               <td style="text-align: center; vertical-align: middle;" class="line-table-home-comments">
                 <table style="width: 22px; border: 0; cellspacing: 0; cellpadding: 0;">

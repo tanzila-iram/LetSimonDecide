@@ -76,71 +76,74 @@ class LsdDecisionmatchactivitiesController < ApplicationController
   def create
     @temp = params[:alternatives].split(":")
     @tempActivities = params[:activities].split(":")
-    i = 1
+    success_count = 0
     params[:lsd_decisionmatchactivity][:lsd_decisions_id] = session[:user_decision]
-    for alternative in @temp do
-      total = 0
-      params[:lsd_decisionmatchactivity][:lsd_decisionalternatives_id] = alternative
-      value = @tempActivities.size
-      for activity in @tempActivities do
-        if( !params[:"#{alternative}"].nil? && params[:"#{alternative}"].include?(activity) )
-          total = total + value
+    
+    # Process each alternative in its own transaction
+    @temp.each do |alternative|
+      ActiveRecord::Base.transaction do
+        total = 0
+        params[:lsd_decisionmatchactivity][:lsd_decisionalternatives_id] = alternative
+        value = @tempActivities.size
+        
+        @tempActivities.each do |activity|
+          if params[:"#{alternative}"].present? && params[:"#{alternative}"].include?(activity)
+            total += value
+          end
+          value -= 1
         end
-        value = value - 1
-      end #end for activity for calculate total
-      params[:lsd_decisionmatchactivity][:dma_activities] = params[:"#{alternative}"].nil? ? "" : params[:"#{alternative}"].join(":")
-      # @lsd_decisionmatchactivity = LsdDecisionmatchactivity.find_or_create_by(decisionmatchactivity_params)
-      # Define lookup keys
-      lookup_keys = {
-        lsd_decisions_id: decisionmatchactivity_params[:lsd_decisions_id],
-        lsd_decisionalternatives_id: decisionmatchactivity_params[:lsd_decisionalternatives_id]
-      }
-
-      # Find existing record or initialize a new one
-      @lsd_decisionmatchactivity = LsdDecisionmatchactivity.find_or_initialize_by(lookup_keys)
-
-      # Update attributes (whether it's a new record or existing)
-      @lsd_decisionmatchactivity.assign_attributes(decisionmatchactivity_params)
-
-      if(@lsd_decisionmatchactivity.save)
-        LsdDecisionlifematch.updateAlternativeActivityTotal(alternative, total)
-
-        session[:user_decisionNavigation][9]=1
-        LsdDecision.updateSectionCreated(session[:user_decisionNavigation], session[:user_decision])
-      else
-        i = 0
-      end #end if save
-    end #end for alternative
-
-    respond_to do |format|
-      if i == 1
-        if(session[:user_decisionNewTools][1]==1)
-           session[:user_decisionNewTools][1]=0
-           LsdDecision.updateDecisionNewTools(session[:user_decisionNewTools], session[:user_decision])
-        end
-        if(params[:comeback].to_s == "1")
-            LsdDecision.update_comeback("'lsd_decisionmatchactivities'", session[:user_decision])
-            format.html { redirect_to lsd_decisions_path }
+        
+        params[:lsd_decisionmatchactivity][:dma_activities] = params[:"#{alternative}"].present? ? params[:"#{alternative}"].join(":") : ""
+        
+        lookup_keys = {
+          lsd_decisions_id: decisionmatchactivity_params[:lsd_decisions_id],
+          lsd_decisionalternatives_id: decisionmatchactivity_params[:lsd_decisionalternatives_id]
+        }
+  
+        @lsd_decisionmatchactivity = LsdDecisionmatchactivity.find_or_initialize_by(lookup_keys)
+        @lsd_decisionmatchactivity.assign_attributes(decisionmatchactivity_params)
+  
+        if @lsd_decisionmatchactivity.save
+          LsdDecisionlifematch.updateAlternativeActivityTotal(alternative, total)
+          session[:user_decisionNavigation][9] = 1
+          LsdDecision.updateSectionCreated(session[:user_decisionNavigation], session[:user_decision])
+          success_count += 1
         else
-            #verify if life profile has data for using the life match tool
-            @hidden_tools = Hash.new
-            LsdDecision.hide_tools(session[:user_decision], @hidden_tools)
-            if(@hidden_tools["hide_pointofview"]==0) #point of view tool is selected
-               if(LsdDecisionpointofview.count_records(session[:user_decision])>0)
-                   format.html { redirect_to edit_lsd_decisionpointofview_path(session[:user_decision]) }
-               else
-                   format.html { redirect_to new_lsd_decisionpointofview_path }
-               end
-            else # redirect to process complete page
-              #The factor score is not completed and it is blocked
-              if(session[:factorflag]==1)
-                format.html { redirect_to new_lsd_decisionscorefactor_path }
-              else
-                format.html { redirect_to lsd_decisions_path+"/show/simonsays" }
-              end
-            end #point of view is not a selected tool
-        end #end if save and comeback
+          raise ActiveRecord::Rollback # Rollback just this alternative's changes
+        end
+      end
+    end
+  
+    respond_to do |format|
+      if success_count > 0
+        if session[:user_decisionNewTools][1] == 1
+          session[:user_decisionNewTools][1] = 0
+          LsdDecision.updateDecisionNewTools(session[:user_decisionNewTools], session[:user_decision])
+        end
+        
+        if params[:comeback].to_s == "1"
+          LsdDecision.update_comeback("'lsd_decisionmatchactivities'", session[:user_decision])
+          format.html { redirect_to lsd_decisions_path }
+        else
+          @hidden_tools = {}
+          LsdDecision.hide_tools(session[:user_decision], @hidden_tools)
+          
+          if @hidden_tools["hide_pointofview"] == 0
+            if LsdDecisionpointofview.count_records(session[:user_decision]) > 0
+              format.html { redirect_to edit_lsd_decisionpointofview_path(session[:user_decision]) }
+            else
+              format.html { redirect_to new_lsd_decisionpointofview_path }
+            end
+          else
+            if session[:factorflag] == 1
+              format.html { redirect_to new_lsd_decisionscorefactor_path }
+            else
+              format.html { redirect_to lsd_decisions_path + "/show/simonsays" }
+            end
+          end
+        end
       else
+        # Only redirect to new path if ALL alternatives failed
         format.html { redirect_to new_lsd_decisionmatchactivity_path }
       end
     end
