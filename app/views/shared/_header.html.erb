@@ -19,22 +19,15 @@
           <%= link_to image_tag('icon-email-small.gif', alt: 'email', class: 'icon_gemail_class', id: 'icon_gemail') %>
         </td>
         <td>
-          <% other_locales = LOCALES_AVAILABLE.clone %>
-          <% other_locales.delete(@images_lang) %>
-          <%= form_with url: "", id: "change_language", method: :get do %>
-            <%= hidden_field_tag :locale %>
-            <% other_locales.each do |locale| %>
-              <a href="#"
-                onclick="event.preventDefault(); document.getElementById('locale').value = '<%= locale %>'; document.getElementById('change_language').submit();"
-                class="textnone">
-                <%= t "topbar.#{locale}" %>
-                  <%= image_tag 'arrow_down.gif', alt: 'language_arrow_down' %>
-              </a>
-            <% end %>
+          <% if I18n.locale.to_s == 'en-US' %>
+            <%= link_to "Español", change_locale_path(locale: 'es-MX'), method: :get %>
+          <% else %>
+            <%= link_to "English", change_locale_path(locale: 'en-US'), method: :get %>
           <% end %>
+          <%= link_to image_tag 'arrow_down.gif', alt:"language_arrow_down"  %>
         </td>
         <td style="height:23px">
-          <span class="line-header">|</span>&nbsp;&nbsp;
+          <span class="line-header" style="margin-left:10px;">|</span>&nbsp;&nbsp;
           <% if session[:user_id].nil? %>
             <%= t 'topbar.already_member' %>
             <%= link_to image_tag('icon_sing.gif', alt: "Simon's log in option") + " #{t 'topbar.sign_in'}".html_safe, '#', class: 'text', onclick: "toggle_loginbox(#{cookies[:user_token] ? 1 : 0})" %>

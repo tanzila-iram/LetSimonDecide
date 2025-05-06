@@ -102,7 +102,7 @@ Rails.application.routes.draw do
   get "/decision-media-coverage/press", to: "pages#press"
   get "/blog", to: "pages#blog"
   post '/community-decisions/simonites-say', to: 'lsd_simoncomments#create'
-
+  get '/change_locale/:locale', to: 'application#change_locale', as: :change_locale
   # Catch-all route
   get ":controller(/:action(/:id))"
   get ":controller(/:action(/:id.:format))"

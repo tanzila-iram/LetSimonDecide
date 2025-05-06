@@ -177,7 +177,7 @@ class PagesController < ApplicationController
     end
     
     # Rest of your view setup remains the same...
-    @simonBubbleSays = "There's strength in numbers, Simonites! You can (and should) decide to work together as a community by publishing your decisions and sharing advice with each other."
+    @simonBubbleSays =  I18n.t("section.SimonBubble.helpothers")
     @other_locales = LOCALES_AVAILABLE.clone().delete("#{decisionsLocale}")
     @breadcrumb = helpers.safe_join([view_context.link_to(t("Breadcrumbs.page_helpothers"), "#")], " ")
     @images_lang = I18n.locale
@@ -236,14 +236,15 @@ class PagesController < ApplicationController
   end
 
   # GET request
-  def simonspoll
-    @lsd_simonpolls = LsdSimonpoll.list_all(I18n.locale)
-    @lsd_simoncomments = LsdSimoncomment.where(locale: I18n.locale).order(sc_creationdate: :desc)
-
-    @comments = @lsd_simoncomments.present?
-    @other_locales = LOCALES_AVAILABLE.clone()
-    set_poll_meta
-  end
+ def simonspoll
+  # Use params[:lang] ONLY for comment filtering (no I18n.locale fallback)
+  @current_locale = params[:lang] || 'en-US'  # Default to 'en-US' if no param
+  @lsd_simoncomments = LsdSimoncomment.where(locale: @current_locale)
+                                     .order(sc_creationdate: :desc)
+  @other_locales = ['en-US', 'es-MX']  # Hardcode or fetch from DB
+  @comments = @lsd_simoncomments.present?
+  set_poll_meta
+end
 
   def othersimonities
     @lsd_testimonials = LsdTestimonial.all
@@ -269,7 +270,7 @@ class PagesController < ApplicationController
 
   # GET request: Privacy
   def privacy
-    @simonBubbleSays = "I don’t share your personal information and you won’t receive spam from me!"
+    @simonBubbleSays =  I18n.t("section.SimonBubble.privacy")
     set_breadcrumb("privacy")
     set_page_title("Let Simon Decide respects the privacy of your account information and how you decide.")
     @meta_description = "Users should feel confident that Let Simon Decide chooses to protect the privacy of community members and their decisions."
@@ -278,7 +279,7 @@ class PagesController < ApplicationController
 
   # GET request: Promise
   def promise
-    @simonBubbleSays = "To decide on your best option, my advice is to use my favorite ingredients: simplicity, facts, feelings, and sharing."
+    @simonBubbleSays = I18n.t("section.SimonBubble.promise")
     set_breadcrumb("promise")
     set_page_title("Decision making advice to help you decide")
     @meta_description = "Why you should use Let Simon Decide for advice to make the right decision."
@@ -292,7 +293,7 @@ class PagesController < ApplicationController
 
   # GET request: Simon Rules
   def simonrules
-    @simonBubbleSays = "Decide to be a good Simonite."
+    @simonBubbleSays = I18n.t("section.SimonBubble.simonrules")
     set_breadcrumb("rules")
     set_page_title("Decision making rules you should follow on Let Simon Decide.")
     @meta_description = "Rules users should follow if they decide to use decision making tools and advice."

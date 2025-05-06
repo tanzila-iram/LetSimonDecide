@@ -16,11 +16,14 @@
       name: 'next',
       formaction: (redirect_url + (redirect_url.include?('?') ? '&' : '?') + 'comeback=0'),
       class: 'button-nav-next',
-      style: "background: url(#{asset_path("#{session[:locale]}/button_nav_next.gif")}) no-repeat center;
-              border: none;
-              margin: 0;
-              padding: 0;
-              width: 70px; /* Adjust width to match image size */
-              height: 27px; /* Adjust height to match image size */;
-              text-indent: -9999px;" %>
+     style: "background: url(#{asset_path("#{session[:locale]}/button_nav_next.gif")}) no-repeat center;
+            image-rendering: pixelated;
+            transform: translateZ(0);
+            border: none;
+            margin: 0;
+            padding: 0;
+            width: 70px;
+            height: 27px;
+            text-indent: -9999px;"
+  %>
 </div>
