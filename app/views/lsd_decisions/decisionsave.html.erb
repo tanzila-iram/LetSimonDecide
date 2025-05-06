@@ -23,12 +23,10 @@
           <%= link_to image_tag("#{session[:locale]}/button_nav_back.gif", alt: t('navigation.back'), title: t('navigation.back_title')), show_decisionsummary_lsd_decisions_path, style: "background: none; border: none; padding: 0;" %>
           
           <%= button_tag(type: 'submit', name: "save_only", title: t('navigation.back_later_title'), style: "background: none; border: none; padding: 0;") do %>
-            <%= image_tag("#{session[:locale]}/button_nav_save.gif", alt: t('navigation.come_back_later')) %>
+            <%= image_tag("#{session[:locale]}/button_nav_save_rr.gif", alt: t('navigation.come_back_later')) %>
           <% end %>
 
-          <%= button_tag(type: 'submit', name: "save_and_next", title: t('navigation.next_title'), style: "background: none; border: none; padding: 0;") do %>
-            <%= image_tag("#{session[:locale]}/button_nav_next.gif", alt: t('navigation.next')) %>
-          <% end %>
+          
         <% else %>
           <%= link_to image_tag("#{session[:locale]}/button_nav_back.gif", alt: t('navigation.back'), title: t('navigation.back_title')), show_decisionsummary_lsd_decisions_path, style: "background: none; border: none; padding: 0;" %>
           
@@ -141,12 +139,10 @@
         <%= link_to image_tag("#{session[:locale]}/button_nav_back.gif", alt: t('navigation.back'), title: t('navigation.back_title')), show_decisionsummary_lsd_decisions_path, style: "background: none; border: none; padding: 0;" %>
         
         <%= button_tag(type: 'submit', name: "save_only", title: t('navigation.back_later_title'), style: "background: none; border: none; padding: 0;") do %>
-          <%= image_tag("#{session[:locale]}/button_nav_save.gif", alt: t('navigation.come_back_later')) %>
+          <%= image_tag("#{session[:locale]}/button_nav_save_rr.gif", alt: t('navigation.come_back_later')) %>
         <% end %>
 
-        <%= button_tag(type: 'submit', name: "save_and_next", title: t('navigation.next_title'), style: "background: none; border: none; padding: 0;") do %>
-          <%= image_tag("#{session[:locale]}/button_nav_next.gif", alt: t('navigation.next')) %>
-        <% end %>
+       
       <% else %>
         <%= link_to image_tag("#{session[:locale]}/button_nav_back.gif", alt: t('navigation.back'), title: t('navigation.back_title')), show_decisionsummary_lsd_decisions_path, style: "background: none; border: none; padding: 0;" %>
         
