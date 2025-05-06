@@ -93,7 +93,9 @@
           <li><a href="<%=edit_lsd_decision_path(@decisionId) %>" class="lititle"><%=t 'section.Decision_Profile.lnk_decision_profile_menu' %></a></li>
           <li><a href="<%=lsd_decisions_path+'/new/tools'%>" class="lititle"><%=t 'section.Select_Tool.lnk_select_tools_menu' %></a></li>
           <li><a href="<%=edit_lsd_decisionalternative_path(@decisionId)%>" class="lititle"><%=t 'section.Alternatives.lnk_alternatives_menu' %></a></li>
-          <li  class="<%=@importance_selected==0? 'liselected2' : 'lisubtitle' %>"><a href="<%=@importance_selected==1? edit_lsd_decisionfactor_path(@decisionId):'#' %>" <%=@importance_selected==0? '' : 'class="lititle"' %>><%=t 'section.Factors.lnk_factors_menu' %></a></li>
+          <li class="<%= @importance_selected == 0 ? 'liselected2' : 'lisubtitle' %>" style="<%= 'background-image: url(' + asset_path("bullet.gif") + ')' if @importance_selected == 0 %>">
+            <a href="<%=@importance_selected==1? edit_lsd_decisionfactor_path(@decisionId):'#' %>" <%=@importance_selected==0? '' : 'class="lititle"' %>><%=t 'section.Factors.lnk_factors_menu' %></a>
+          </li>
           <% if session[:user_decisionNavigation][3]==1 %>
           <li style="<%= @importance_selected == 1 ? 'background-image: url(' + asset_path('bullet.gif') + '); background-repeat: no-repeat; ' : '' %>"
             class="<%= @importance_selected == 1 ? 'liselected2' : '' %>">

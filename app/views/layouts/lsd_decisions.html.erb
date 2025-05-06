@@ -219,15 +219,27 @@
               <div class="main_menu">
                 <ul>
                   <% if !session[:user_decisionNavigation][0].nil? && session[:user_decisionNavigation][0] == 1 %>
-                    <li class="<%= 'liselected2' if @selected_decision_profile.present? %>"  style="<%= 'background-image: url(' + asset_path('bullet.gif') + '); background-repeat: no-repeat;' if @selected_decision_profile.present? %>">
-                      <a href="<%= edit_lsd_decision_path(@decision_id) %>" <%=(!@selected_decision_profile.nil?) ? "" : "class=\"lititle\"" %>>
-                        <%= t 'section.Decision_Profile.lnk_decision_profile_menu' %>
-                      </a>
+                    <li class="<%= 'liselected2' if @selected_decision_profile.present? %>" style="<%= 'background-image: url(' + asset_path('bullet.gif') + '); background-repeat: no-repeat;' if @selected_decision_profile.present? %>">
+                      <% if current_page?(new_lsd_decision_path) %>
+                        <a style="pointer-events: none; cursor: default;" class="<%= @selected_decision_profile.present? ? '' : 'lititle' %>">
+                          <%= t 'section.Decision_Profile.lnk_decision_profile_menu' %>
+                        </a>
+                      <% else %>
+                        <a href="<%= edit_lsd_decision_path(@decision_id) %>" class="<%= @selected_decision_profile.present? ? '' : 'lititle' %>">
+                          <%= t 'section.Decision_Profile.lnk_decision_profile_menu' %>
+                        </a>
+                      <% end %>
                     </li>
                   <% else %>
-                    <li class="<%= 'liselected2' if @selected_decision_profile.present? %>"
-                      style="<%= 'background-image: url(' + asset_path('bullet.gif') + '); background-repeat: no-repeat;' if @selected_decision_profile.present? %>">
-                      <%= link_to t('section.Decision_Profile.lnk_decision_profile_menu'), new_lsd_decision_path(@decision_id), class: (@selected_decision_profile.present? ? '' : 'lititle') %>
+                    <li class="<%= 'liselected2' if @selected_decision_profile.present? || current_page?(new_lsd_decision_path) %>"
+                      style="<%= 'background-image: url(' + asset_path('bullet.gif') + '); background-repeat: no-repeat;' if @selected_decision_profile.present? || current_page?(new_lsd_decision_path) %>">
+                      <% if current_page?(new_lsd_decision_path) %>
+                        <a style="pointer-events: none; cursor: default;" class="<%= @selected_decision_profile.present? ? '' : 'lititle' %>">
+                          <%= t 'section.Decision_Profile.lnk_decision_profile_menu' %>
+                        </a>
+                      <% else %>
+                        <%= link_to t('section.Decision_Profile.lnk_decision_profile_menu'), new_lsd_decision_path(@decision_id), class: (@selected_decision_profile.present? ? '' : 'lititle') %>
+                      <% end %>
                     </li>
                   <% end %>
 
