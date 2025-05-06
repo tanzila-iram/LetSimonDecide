@@ -41,7 +41,7 @@ Rails.application.configure do
   config.action_mailer.perform_deliveries = true
 
   ActionMailer::Base.default content_type: "text/html"
-  config.action_mailer.default_url_options = { host: "localhost", port: 3000 }
+  config.action_mailer.default_url_options = { host: ENV.fetch("DOMAIN_NAME"), protocol: "https" } # Note: We are running staging server in development mode hence its necessary will change this later
 
   # Change to :null_store to avoid any caching.
   config.cache_store = :memory_store
@@ -54,9 +54,6 @@ Rails.application.configure do
 
   # Make template changes take effect immediately.
   config.action_mailer.perform_caching = false
-
-  # Set localhost to be used by links generated in mailer templates.
-  config.action_mailer.default_url_options = { host: "localhost", port: 3000 }
 
   # Print deprecation notices to the Rails logger.
   config.active_support.deprecation = :log

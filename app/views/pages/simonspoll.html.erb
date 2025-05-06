@@ -28,10 +28,12 @@
               </tr>
               <tr>
                 <td align="center">
-                    <%=t 'pages.Forums.txt_change_comments_language'%>&nbsp;
-                    <% for locale in @other_locales do %>
-                      <a href="?lang=<%=locale%>">&nbsp;<%=t "topbar.#{locale}"%></a>  &nbsp;
-                    <% end %>
+                  <%=t 'pages.Forums.txt_change_comments_language'%>&nbsp;
+                  <% if @current_locale == 'en-US' %>
+                    <a href="?lang=es-MX">Español</a>
+                  <% else %>
+                    <a href="?lang=en-US">English</a>
+                  <% end %>
                 </td>
               </tr>
             </table>
@@ -73,12 +75,17 @@
                                 name="lsd_simoncomments[lsd_users_id]" 
                                 value="<%= session[:user_id] || 0 %>" 
                                 type="hidden" />
-                          <textarea id="lsd_simoncomments_sc_message" 
-                                    class="emailmsg lsd_decisioncomments" 
-                                    name="lsd_simoncomments[sc_message]" 
-                                    cols="40" rows="2" 
-                                    required="true">
-                          </textarea>
+                          <%= text_area_tag(
+                            'lsd_simoncomments[sc_message]',
+                            nil,
+                            id: 'lsd_simoncomments_sc_message',
+                            class: 'emailmsg lsd_decisioncomments',
+                            rows: 2,
+                            cols: 40,
+                            required: true,
+                            style: 'text-align: left; vertical-align: top; padding-top: 4px; line-height: 1.2;') 
+                          %>
+
                         </td>
                       </tr>
                       <tr>

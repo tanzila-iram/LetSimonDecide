@@ -28,12 +28,15 @@ class LsdSimoncommentsController < ApplicationController
   def create
     # Adjust owner value if user_id is 10 (moved to separate method for clarity)
     set_owner_value_if_needed
-
+  
     # Convert special characters to HTML entities
     sanitize_input
-
+  
     @lsd_simoncomment = LsdSimoncomment.new(simoncomment_params)
-
+    
+    # Set the locale explicitly (either from params or I18n.locale)
+    @lsd_simoncomment.locale = params[:lang] || I18n.locale.to_s
+  
     if @lsd_simoncomment.save
       render_response_success
     else

@@ -98,7 +98,7 @@ class LsdDecisionfactorsController < ApplicationController
     @lsd_decisionfactor = LsdDecisionfactor.find_by_lsd_decisions_id(@decisionId) # for put form
     @lsd_decisionfactorData = LsdDecisionfactor.list_all(@decisionId)
 
-    @simonBubbleSays = "Think about what is really important to you and make that factor your number one priority."
+    @simonBubbleSays = I18n.t("section.SimonBubble.factors_new")
     @total_factors = @lsd_decisionfactorData.size
     @jQuery = "edit_lsd_decisionfactor_#{@lsd_decisionfactor[:id]}"
     @importance_selected = 1

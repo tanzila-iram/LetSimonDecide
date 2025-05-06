@@ -10,42 +10,147 @@ class ApplicationController < ActionController::Base
   before_action :set_locale
   before_action :login_from_cookie
 
-  private
+  def default_url_options
+    # Don't add locale parameter to URLs
+    # This ensures clean URLs without the locale parameter
+    {}
+  end
 
-  # Set the locale for the application
-  def set_locale
-    # Update session locale if passed in params and it's valid
-    session[:locale] = params[:locale] if params[:locale].present? && LOCALES_AVAILABLE.include?(params[:locale])
-
-    # Determine locale based on browser settings
-    http_accepted_language = I18n.default_locale
-    if (http_language_header = request.env["HTTP_ACCEPT_LANGUAGE"]).present?
-      http_accepted_language = parse_http_language(http_language_header)
-    end
-
-    # Set locale from session, cookies, or default
-    I18n.locale = session[:locale] || cookies[:lang_token] || http_accepted_language
-
-    # Ensure locales are loaded
-    I18n.load_path += Dir[Rails.root.join("config", "locales", "*.{rb,yml}")]
-
-    # Redirect to user profile setup if necessary
-    if params[:userprofile] == "1"
-      redirect_to new_lsd_userprofile_path
+  def change_locale
+    locale = params[:locale].to_sym
+    if I18n.available_locales.include?(locale)
+      set_locale_persistence(locale)
+      
+      # Get the referer without any locale parameter
+      referer_uri = URI(request.referer || root_path)
+      base_path = referer_uri.path
+      
+      # Keep all query parameters except locale
+      query_params = Rack::Utils.parse_query(referer_uri.query || "")
+      query_params.delete("locale")
+      
+      # Construct the redirect URL without locale parameter
+      redirect_url = base_path
+      redirect_url += "?#{query_params.to_query}" if query_params.present?
+      
+      redirect_to redirect_url
+    else
+      redirect_back(fallback_location: root_path, alert: "Locale not available")
     end
   end
 
-  # Parse the HTTP_ACCEPT_LANGUAGE header to determine the user's preferred language
-  def parse_http_language(header)
-    header.split(",").each do |lang|
-      case lang.split("-")[0]
-      when "en"
-        return "en-US"
-      when "es"
-        return "es-MX"
+
+  private
+
+  # Set the locale for the application
+  def set_locale  
+    # ----- OVERRIDE FOR TESTING -----
+    # Force the locale from session/cookie if present, bypassing all other logic
+    if session[:locale].present?
+      locale_str = session[:locale].to_s
+      if I18n.available_locales.map(&:to_s).include?(locale_str)
+        Rails.logger.info "LOCALE DEBUG - FORCE OVERRIDE using session locale: #{locale_str}"
+        I18n.locale = locale_str.to_sym
+        return
       end
     end
-    I18n.default_locale
+    
+    if cookies[:lang_token].present?
+      locale_str = cookies[:lang_token].to_s
+      if I18n.available_locales.map(&:to_s).include?(locale_str)
+        Rails.logger.info "LOCALE DEBUG - FORCE OVERRIDE using cookie locale: #{locale_str}"
+        session[:locale] = locale_str # Make sure session is in sync
+        I18n.locale = locale_str.to_sym
+        return
+      end
+    end
+    # ----- END OVERRIDE -----
+    
+    # Normal flow below - if we reach here, the overrides didn't work
+    Rails.logger.info "LOCALE DEBUG - Session locale: #{session[:locale].inspect}"
+    Rails.logger.info "LOCALE DEBUG - Cookie locale: #{cookies[:lang_token].inspect}"
+    
+    locale_to_set = nil
+    
+    # 1. Explicit param (highest priority - from URL or change_locale action)
+    if params[:locale].present?
+      locale_str = params[:locale].to_s
+      Rails.logger.info "LOCALE DEBUG - Checking param locale: #{locale_str}"
+      if I18n.available_locales.map(&:to_s).include?(locale_str)
+        locale_to_set = locale_str
+        Rails.logger.info "LOCALE DEBUG - Using param locale: #{locale_to_set}"
+      end
+    
+    # 2. User's explicit choice from session/cookie
+    elsif session[:locale].present?
+      locale_str = session[:locale].to_s
+      Rails.logger.info "LOCALE DEBUG - Checking session locale: #{locale_str}"
+      if I18n.available_locales.map(&:to_s).include?(locale_str)
+        locale_to_set = locale_str
+        Rails.logger.info "LOCALE DEBUG - Using session locale: #{locale_to_set}"
+      end
+    
+    elsif cookies[:lang_token].present?
+      locale_str = cookies[:lang_token].to_s
+      Rails.logger.info "LOCALE DEBUG - Checking cookie locale: #{locale_str}"
+      if I18n.available_locales.map(&:to_s).include?(locale_str)
+        locale_to_set = locale_str
+        # Ensure session is in sync with cookie
+        session[:locale] = locale_str
+        Rails.logger.info "LOCALE DEBUG - Using cookie locale: #{locale_to_set}"
+      end
+    
+    # 3. Browser preference (only if no explicit choice exists)
+    elsif (browser_locale = extract_browser_locale)
+      locale_str = browser_locale.to_s
+      Rails.logger.info "LOCALE DEBUG - Checking browser locale: #{locale_str}"
+      if I18n.available_locales.map(&:to_s).include?(locale_str)
+        locale_to_set = locale_str
+        Rails.logger.info "LOCALE DEBUG - Using browser locale: #{locale_to_set}"
+      end
+    end
+    
+    # 4. Fallback to default
+    if locale_to_set.nil?
+      locale_to_set = I18n.default_locale.to_s
+      Rails.logger.info "LOCALE DEBUG - Using default locale: #{locale_to_set}"
+    end
+    
+    # Apply the locale - convert to symbol as that's what I18n expects
+    Rails.logger.info "LOCALE DEBUG - Setting locale to: #{locale_to_set} (as symbol: #{locale_to_set.to_sym})"
+    I18n.locale = locale_to_set.to_sym
+    
+    # Log what we ended up with
+    Rails.logger.info "LOCALE DEBUG - Final locale set to: #{I18n.locale}"
+  end
+  
+  def set_locale_persistence(locale)
+    locale = locale.to_s
+    Rails.logger.debug "LOCALE PERSISTENCE - Setting locale to: #{locale}"
+    
+    # Make sure the locale is valid
+    if I18n.available_locales.map(&:to_s).include?(locale)
+      I18n.locale = locale
+      session[:locale] = locale
+      
+      # Ensure cookie is properly set
+      cookies.permanent[:lang_token] = { 
+        value: locale, 
+        expires: 1.year.from_now,
+        secure: Rails.env.production?,
+        httponly: true
+      }
+      
+      Rails.logger.debug "LOCALE PERSISTENCE - Locale set to: #{locale}, session: #{session[:locale]}, cookie: #{cookies[:lang_token]}"
+    else
+      Rails.logger.warn "LOCALE PERSISTENCE - Invalid locale: #{locale}, available: #{I18n.available_locales.map(&:to_s)}"
+    end
+  end
+  
+  def extract_browser_locale
+    return nil unless request.env['HTTP_ACCEPT_LANGUAGE']
+    locale = request.env['HTTP_ACCEPT_LANGUAGE'].to_s.scan(/^[a-z]{2}/).first
+    locale.present? ? locale : nil
   end
 
   # Verify user session or redirect to the home page
@@ -129,22 +234,36 @@ class ApplicationController < ActionController::Base
 
     @profile = LsdUserprofile.getresume_record(user.id)
     if @profile
-      configure_user_session_with_profile(user)
+      configure_user_session_with_profile
     else
       configure_default_session
     end
   end
 
-  def configure_user_session_with_profile(user)
-    session[:locale] = params[:locale].presence || @profile.up_language
+  def configure_user_session_with_profile
+    # Don't override existing locale preference if already set in URL
+    unless params[:locale].present?
+      locale = @profile.up_language.presence || I18n.default_locale.to_s
+      Rails.logger.debug "USER SESSION - Setting locale from profile: #{locale}"
+      set_locale_persistence(locale)
+    end
+    
     session[:user_publicname] = @profile.up_publicname
-    cookies[:lang_token] = { value: session[:locale], expires: 2.weeks.from_now.utc }
-    cookies[:blog_token] = { value: "#{session[:user_publicname]}&&#{session[:user_id]}", expires: 1.week.from_now.utc }
+    cookies[:blog_token] = { 
+      value: "#{session[:user_publicname]}&&#{session[:user_id]}", 
+      expires: 1.week.from_now.utc,
+      secure: Rails.env.production?,
+      httponly: true
+    }
     redirect_to lsd_decisions_path
   end
 
   def configure_default_session
-    session[:locale] = params[:locale].presence || "en-US"
+    # Don't override existing locale preference if already set in URL
+    unless params[:locale].present?
+      set_locale_persistence(I18n.default_locale)
+    end
+    
     session[:user_publicname] = ""
     redirect_to new_lsd_userprofile_path
   end

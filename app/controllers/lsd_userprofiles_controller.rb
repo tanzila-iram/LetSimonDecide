@@ -19,7 +19,7 @@ class LsdUserprofilesController < ApplicationController
   # GET /lsd_userprofiles/new
   def new
     if LsdUserprofile.existrecord(session[:user_id])
-      redirect_to lsd_userprofile_path
+      redirect_to lsd_userprofile_path(id: session[:user_id])
     else
       @lsd_userprofile = LsdUserprofile.new
       @user_login = session[:user_login]

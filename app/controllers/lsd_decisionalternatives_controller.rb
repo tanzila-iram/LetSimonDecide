@@ -37,7 +37,7 @@ class LsdDecisionalternativesController < ApplicationController
       end
 
       @lsd_decisionalternative = LsdDecisionalternative.new
-      @simonBubbleSays = "Take a minute to think hard about your alternatives so you don’t leave anything out. Sometimes a walk in the park can help."
+      @simonBubbleSays = I18n.t("section.SimonBubble.alternatives_new")
 
       # J query validation form id
       @jQuery = "new_lsd_decisionalternative"
@@ -77,7 +77,7 @@ class LsdDecisionalternativesController < ApplicationController
     @user_login = session[:user_login]
     @decision_name = session[:user_decisionName]
     @decisionId = session[:user_decision]
-    @simonBubbleSays = "Take a minute to think hard about your alternatives so you don’t leave anything out. Sometimes a walk in the park can help."
+    @simonBubbleSays = I18n.t("section.SimonBubble.alternatives_edit")
 
     @jQuery = "edit_lsd_decisionalternative_#{@decisionId}"
 

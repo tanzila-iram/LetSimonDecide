@@ -25,7 +25,8 @@ class LsdDecisionscorefactorsController < ApplicationController
       
       @back_url = @count==0 ? lsd_decisionfactors_path+"/new/importance" :  edit_lsd_decisionscorefactor_path(@lsd_decisionalternative[@count-1][:id])
 
-      @simonBubbleSays = "I will combine these scores and your rankings to identify which alternative matches best with the factors that are most important to you."
+      @simonBubbleSays = I18n.t("section.SimonBubble.scorefactors")
+
       @jQuery = "new_lsd_decisionscorefactor"
       
       #verify if life profile has data for using the life match tool
@@ -133,7 +134,7 @@ class LsdDecisionscorefactorsController < ApplicationController
       when "5" then @scoretxt = "best"  
     end    
 
-    @simonBubbleSays = "I will combine these scores and your rankings to identify which alternative matches best with the factors that are most important to you."
+    @simonBubbleSays = I18n.t("section.SimonBubble.scorefactors")
     @jQuery = "edit_lsd_decisionscorefactor_"+@actualAlternative.to_s
     
     #get selected tools

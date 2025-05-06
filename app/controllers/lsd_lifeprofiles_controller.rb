@@ -5,7 +5,8 @@ class LsdLifeprofilesController < ApplicationController
   def index
     @user_login = session[:user_login]
     @locale = session[:locale]
-    @simonBubbleSays = "I will compare all your future decisions with this information, so, like a good investment, your answers will pay off down the road."
+    @simonBubbleSays = I18n.t("section.SimonBubble.lifeprofile")
+
 
     @next_url = lsd_goals_path("/new")
     @back_url = new_lsd_userprofile_path
@@ -33,7 +34,7 @@ class LsdLifeprofilesController < ApplicationController
     @pt = LsdPersonalitytype.getresume_record(@user_id)
     @fa = LsdFavoriteactivity.where(lsd_users_id: session[:user_id])
     @ds = LsdDecisionstyle.getresume_record(@user_id)
-    @simonBubbleSays = "I will compare all your future decisions with this information, so, like a good investment, your answers will pay off down the road."
+    @simonBubbleSays = I18n.t("section.SimonBubble.lifeprofile")
 
     # Set links for profile sections
     @goals_link = @g&.empty? ? new_lsd_goal_path : edit_lsd_goal_path(@user_id)
