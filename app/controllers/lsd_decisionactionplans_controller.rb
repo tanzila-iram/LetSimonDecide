@@ -14,10 +14,10 @@ class LsdDecisionactionplansController < ApplicationController
   # GET /lsd_decisionactionplans/new
   def new
     @lsd_decisionactionplan = LsdDecisionactionplan.new    
-    @lsd_decisionInfo = LsdDecision.getForActionPlan(session[:user_decision])    
+    @lsd_decisionInfo = LsdDecision.getForActionPlan(session[:user_decision])
     @decision_name = session[:user_decisionName]
 
-    @bestalternative = @lsd_decisionInfo.d_bestoption == -1 ? "<span class=\"bold\">#{I18n.t('section.My_Decisions.txt_upps_tie')}</span>" : @lsd_decisionInfo.da_name
+    @bestalternative = @lsd_decisionInfo.d_bestoption == -1 ? ("<span class=\"bold\">#{I18n.t('section.My_Decisions.txt_upps_tie')}</span>").html_safe : @lsd_decisionInfo.da_name
     
     # date print format
     temp = @lsd_decisionInfo.d_creationdate.to_fs(:db).split(" ")
@@ -75,11 +75,8 @@ class LsdDecisionactionplansController < ApplicationController
     end
   
   
-    @best_alternative = if @lsd_decision_info.d_bestoption == -1
-      "<span class=\"bold\">#{t('section.My_Decisions.txt_upps_tie')}</span>"
-    else
-      @lsd_decision_info.d_name
-    end
+    @bestalternative =@lsd_decision_info.d_bestoption == -1 ? ("<span class=\"bold\">#{I18n.t('section.My_Decisions.txt_upps_tie')}</span>").html_safe : @lsd_decision_info.da_name
+
   
     # date print format
     temp = @lsd_decision_info.d_creationdate.to_fs(:db).split(" ")
