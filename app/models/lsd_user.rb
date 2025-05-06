@@ -187,6 +187,15 @@ class LsdUser < ApplicationRecord
     Digest::SHA1.hexdigest(Time.now.to_s)
   end
 
+  # Activate user account
+  def activate
+    @activated = true
+    self.activationcode = ""
+    self.state = "active"
+    self.user_activationdate = DateTime.now.to_s
+    save
+  end
+
   protected
 
   # Encrypt the password before saving
@@ -200,15 +209,6 @@ class LsdUser < ApplicationRecord
   # Check if password is required
   def password_required?
     new_record? || password.present? || password_confirmation.present?
-  end
-
-  # Activate user account
-  def activate
-    @activated = true
-    self.activationcode = ""
-    self.state = "active"
-    self.user_activationdate = DateTime.now.to_s
-    save(false)
   end
 
   def emails_should_match
