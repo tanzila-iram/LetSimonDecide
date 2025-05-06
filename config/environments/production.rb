@@ -57,7 +57,7 @@ Rails.application.configure do
   }
   config.action_mailer.raise_delivery_errors = true
   ActionMailer::Base.default content_type: "text/html"
-  config.action_mailer.default_url_options = { host: "localhost", port: 3000 }
+  config.action_mailer.default_url_options = { host: ENV.fetch("DOMAIN_NAME"), protocol: "https" }
 
   # Don't log any deprecations.
   config.active_support.report_deprecations = false

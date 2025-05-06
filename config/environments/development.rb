@@ -41,7 +41,7 @@ Rails.application.configure do
   config.action_mailer.perform_deliveries = true
 
   ActionMailer::Base.default content_type: "text/html"
-  config.action_mailer.default_url_options = { host: "localhost", port: 3000 }
+  config.action_mailer.default_url_options = { host: ENV.fetch("DOMAIN_NAME") }
 
   # Change to :null_store to avoid any caching.
   config.cache_store = :memory_store
