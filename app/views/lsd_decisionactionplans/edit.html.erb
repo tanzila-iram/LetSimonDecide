@@ -66,7 +66,7 @@
     <div class="note_yellow" style="border-radius:10px;">
       <strong><%= t 'section.Action_Plan.txt_date_time' %>: </strong><%= @decisionCreateDate %><br />
       <strong><%= t 'section.Action_Plan.txt_decision_name' %>: </strong><%= @lsd_decision_info.d_name %><br />
-      <strong><%= t 'section.Action_Plan.txt_decision_objective' %>: </strong><%= @lsd_decision_info.d_objective %><br />
+      <strong><%= t 'section.Action_Plan.txt_decision_objective' %>: </strong><%= @lsd_decision_info.d_objective.present? || "N/A" %><br />
       <strong><%= t 'section.Action_Plan.txt_best_alternative' %>: </strong><%= @bestalternative %>
     </div>
     <div class="space"></div>

@@ -901,15 +901,15 @@ class LsdDecisionsController < ApplicationController
 
   def decisionsave
     @user_login = session[:user_login]
-    @decisionName = session[:user_decisionName]
-    @decisionId = session[:user_decision]
-    @simonBubbleSays = "decision_save"
+    @decision_name = session[:user_decisionName]
+    @decision_id = session[:user_decision]
+    @simonBubbleSays =  I18n.t("section.SimonBubble.decision_save")
     @locale = session[:locale]
-    @lsd_decision = LsdDecision.find(@decisionId)
+    @lsd_decision = LsdDecision.find(@decision_id)
     
     # Verify if life profile has data for using the life match tool
     @hidden_tools = {}
-    LsdDecision.hide_tools(@decisionId, @hidden_tools)
+    LsdDecision.hide_tools(@decision_id, @hidden_tools)
            
     @selected_save_decision = 1
     @back_url = decision_help_advice_simon_path(@lsd_decision)
@@ -937,7 +937,7 @@ class LsdDecisionsController < ApplicationController
   def decisionoutcome
     @decision_id = session[:user_decision]
     @user_login = session[:user_login]
-    @decisionName = session[:user_decisionName]
+    @decision_name = session[:user_decisionName]
     @decisionId = session[:user_decision]
     @simonBubbleSays = "Simonites in similar situations can learn from your experience if you score your decision. It doesn’t help to share what choice you made if you don’t share how you felt about the result."
     @jQuery = "edit_lsd_decision_#{@decisionId}"

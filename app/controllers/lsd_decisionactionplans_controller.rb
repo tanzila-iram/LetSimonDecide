@@ -14,10 +14,10 @@ class LsdDecisionactionplansController < ApplicationController
   # GET /lsd_decisionactionplans/new
   def new
     @lsd_decisionactionplan = LsdDecisionactionplan.new    
-    @lsd_decisionInfo = LsdDecision.getForActionPlan(session[:user_decision])    
+    @lsd_decisionInfo = LsdDecision.getForActionPlan(session[:user_decision])
     @decision_name = session[:user_decisionName]
 
-    @bestalternative = @lsd_decisionInfo.d_bestoption == -1 ? "<span class=\"bold\">#{I18n.t('section.My_Decisions.txt_upps_tie')}</span>" : @lsd_decisionInfo.da_name
+    @bestalternative = @lsd_decisionInfo.d_bestoption == -1 ? ("<span class=\"bold\">#{I18n.t('section.My_Decisions.txt_upps_tie')}</span>").html_safe : @lsd_decisionInfo.da_name
     
     # date print format
     temp = @lsd_decisionInfo.d_creationdate.to_fs(:db).split(" ")
@@ -39,7 +39,7 @@ class LsdDecisionactionplansController < ApplicationController
     @user_login = session[:user_login]
     @user_public_name = session[:user_publicname]
     @decisionName = session[:user_decisionName]
-    @simonBubbleSays = "You can talk the talk, but can you walk the walk? Creating an action plan helps you turn from a thinker into a go-getter-you’ve done enough thinking, so go get ‘em!"
+    @simonBubbleSays = I18n.t("section.SimonBubble.actionplan")
     @locale = session[:locale]
     @jQuery = "new_lsd_decisionactionplan"
   
@@ -68,18 +68,15 @@ class LsdDecisionactionplansController < ApplicationController
   
     # Fix: Fetch action plan by actual `id`, not `lsd_decisions_id`
     @lsd_decisionactionplans = LsdDecisionactionplan.find_by(id: params[:id])
-    @simonBubbleSays = "You can talk the talk, but can you walk the walk? Creating an action plan helps you turn from a thinker into a go-getter-you’ve done enough thinking, so go get ‘em!"
+    @simonBubbleSays = I18n.t("section.SimonBubble.actionplan")
 
     if @lsd_decisionactionplans.nil?
       flash[:error] = "No action plan found with ID: #{params[:id]}"
     end
   
   
-    @best_alternative = if @lsd_decision_info.d_bestoption == -1
-      "<span class=\"bold\">#{t('section.My_Decisions.txt_upps_tie')}</span>"
-    else
-      @lsd_decision_info.d_name
-    end
+    @bestalternative =@lsd_decision_info.d_bestoption == -1 ? ("<span class=\"bold\">#{I18n.t('section.My_Decisions.txt_upps_tie')}</span>").html_safe : @lsd_decision_info.da_name
+
   
     # date print format
     temp = @lsd_decision_info.d_creationdate.to_fs(:db).split(" ")
