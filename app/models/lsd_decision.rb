@@ -714,19 +714,16 @@ class LsdDecision < ApplicationRecord
   end
   
 
-  # Get decision information for action plan template
   def self.getForActionPlan(decision)
-    temp = find_by_sql([ "SELECT D.d_name, D.d_objective, D.d_creationdate, D.d_bestoption
-                          FROM lsd_decisions D WHERE D.id = ? LIMIT 1", decision ])
-
-    return nil if temp.blank?  # Ensure it doesn't return an empty result
-
-    if temp[0].d_bestoption == -1 # There is a tie
-      temp[0]
+    decision = LsdDecision.find_by(id: decision)
+    return nil unless decision
+  
+    if decision.d_bestoption == -1
+      decision
     else
-      temp2 = find_by_sql([ "SELECT A.da_name FROM lsd_decisionalternatives A WHERE A.id = ? LIMIT 1", temp[0].d_bestoption ])
-      temp[0].define_singleton_method(:da_name) { temp2[0]&.da_name } # Add da_name dynamically
-      temp[0]
+      alternative = LsdDecisionalternative.find_by(id: decision.d_bestoption)
+      decision.define_singleton_method(:da_name) { alternative&.da_name }
+      decision
     end
   end
 

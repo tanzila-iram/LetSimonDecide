@@ -127,7 +127,6 @@ function openPreviewModal() {
         button.addEventListener('click', function(e) {
           if (!isAnyRadioButtonChecked() && !e.target.classList.contains('jqmClose')) {
             e.preventDefault();
-            showModal(modal);
             return false;
           }
         });
@@ -168,9 +167,9 @@ function openPreviewModal() {
           <tr>
             <td align="left" valign="top">
             	<strong><%=t 'section.Decision_Process.txt_inbox_decision_profile_name' %>:</strong>&nbsp;<%= h @lsd_decision.d_name %><br />
-				<strong><%=t 'section.Summary_Analytics.lbl_decision_date' %>:</strong>&nbsp;<%= @decisionCreateDate %><br />
-              	<strong><%=t 'section.Decision_Process.txt_inbox_decision_profile_objective' %>:</strong>&nbsp;<%= h @lsd_decision.d_objective %><br />
-				<strong><%=t 'section.Summary_Analytics.lbl_best_alternative' %>:</strong>&nbsp;<%= @bestalternative %><br /><br />
+				      <strong><%=t 'section.Summary_Analytics.lbl_decision_date' %>:</strong>&nbsp;<%= @decisionCreateDate %><br />
+              <strong><%=t 'section.Decision_Process.txt_inbox_decision_profile_objective' %>:</strong>&nbsp;<%= @lsd_decision.d_objective.present? ? h(@lsd_decision.d_objective) : 'N/A' %><br />
+				      <strong><%=t 'section.Summary_Analytics.lbl_best_alternative' %>:</strong>&nbsp;<%= @bestalternative %><br /><br />
                 <table border="0" cellspacing="0" cellpadding="0">
                 <tr>
                   <td align="left" valign="top"><strong><%=t "section.Decision_Profile.#{@lsd_decision.d_importance}" %></strong></td>
@@ -201,17 +200,41 @@ function openPreviewModal() {
                 <table border="0" cellspacing="0" cellpadding="0">
 	              <tr>
 				<% if !@lsd_personality.nil? %>
-					<td width="80" align="center" valign="top">
-	        			<%= image_tag "icon-small-#{@lsd_personality.pt_dominanttype}.gif", class: "dominanttype" %><br />
-						<%=t 'section.Personality.txt_inbox_dominant_summary'%>
-						<div id="dom_tt" class="tt_left"><%=@title_domiant%></div>
-					</td>
+					<td width="80" align="center" valign="top" style="position: relative;">
+            <div style="position: relative; display: inline-block;">
+              <%= image_tag "icon-small-#{@lsd_personality.pt_dominanttype}.gif", class: "dominanttype" %>
+              <div class="tt_left" style="display: none; top: 140%; position: absolute; left: 50%; transform: translateX(-50%);">
+                <%= @title_domiant %>
+              </div>
+            </div>
+            <br/>
+            <%= t 'section.Personality.txt_inbox_dominant_summary' %>
+            
+            <style>
+              .dominanttype:hover + .tt_left, 
+              .tt_left:hover {
+                display: block !important;
+              }
+            </style>
+          </td>
 					<td width="14" align="center" valign="top">&nbsp;</td>
-					<td width="80" align="center" valign="top">
-		 	            <%= image_tag "icon-small-#{@lsd_personality.pt_alternativetype}.gif", class: "alternativetype" %><br />
-						<%=t 'section.Personality.txt_inbox_alternative_summary'%>
-						<div id="alt_tt" class="tt_right"><%=@title_alternative%></div>
-					</td>
+					<td width="80" align="center" valign="top" style="position: relative;">
+            <div style="position: relative; display: inline-block;">
+              <%= image_tag "icon-small-#{@lsd_personality.pt_alternativetype}.gif", class: "alternativetype" %>
+              <div class="tt_right" style="display: none; top: 140%; position: absolute; left: 50%; transform: translateX(-50%);">
+                <%= @title_alternative %>
+              </div>
+            </div>
+            <br/>
+            <%= t 'section.Personality.txt_inbox_alternative_summary' %>
+            
+            <style>
+              .alternativetype:hover + .tt_right, 
+              .tt_right:hover {
+                display: block !important;
+              }
+            </style>
+          </td>
 				    <td width="14" align="center" valign="top">&nbsp;</td>
 				    <% end %>
 				<% if @lsd_decisionstyle!="" %>
@@ -268,15 +291,10 @@ function openPreviewModal() {
                      <td style="width: 172px;">
                        <table>
                           <tr>
-                           <td colspan="2" height="35" align="center" valign="top"><%=t 'section.Save.txt_other_simonities_see' %><br />
-                           <input type="button" onclick="openPreviewModal()" class="input_preview" onMouseOver="this.className='input_hover'" onMouseOut="this.className='input_preview'" name="button2" value="<%=t 'section.Save.lnk_preview'%>"  />
-                            <!-- Modal -->
-                            <div id="previewModal" style="display: none; position: fixed; inset: 0; background: rgba(0,0,0,0.5); z-index: 1000;">
-                              <div style="background: white; width: 56%; height: 80%; margin: 5% auto; padding: 1rem; overflow: auto; position: relative;">
-                                <button type="button" onclick="closePreviewModal()" style="position: absolute; top: 10px; right: 10px;">❌</button>
-                                <div id="previewContent" style="height: 100%; overflow-y: auto;"></div>
-                              </div>
-                            </div>
+                            <td colspan="2" height="35" align="center" valign="top"><%=t 'section.Save.txt_other_simonities_see' %><br />
+                              <input type="button" class="input_preview" name="button2" value="<%=t 'section.Save.lnk_preview'%>" />
+                              <br />
+                            </td>
                           </tr>
                          <tr>
                            <td colspan="2"><%= image_tag "icon-save-decision3.gif", border: 0, usemap: "#previewmap" %></td>
@@ -616,11 +634,11 @@ function openPreviewModal() {
 
 	<div id="view_detail" class="summary_detail">
 		
-<% if(@tools.size == 1) %>		
-	<script type="text/javascript">
-		//show detail graph only when only one tool is selected
-		jQuery('#view_detail').show(); 
-	</script>
+<% if @tools.size == 1 %>
+  <script type="text/javascript">
+    // Show detail graph when only one tool is selected
+    document.getElementById('view_detail').style.display = 'block';
+  </script>
 <% end %>
 	  <% # ------------------------------------------------------------------------------------------------------------------------------ 
 		if( (@alltools==1 || @tools.include?("chk_selectedtools_myscores")) && (@factorsSort.size>0 && @factorsScore.size>0) ) %>
@@ -1058,7 +1076,7 @@ function openPreviewModal() {
                 <tr>
                   <td colspan="2" align="center">
                     <%= f.hidden_field :summary, value: "1" %>
-                    <%= f.submit value: @owner_this_decision ? (t 'section.Summary_Analytics.btn_add_comment_owner') : (t 'section.Summary_Analytics.btn_add_comment'), class: "button_green_add_comment", style: "background-image: url('#{asset_path('button-green.jpg')}');" %>
+                    <%= f.submit value: @owner_this_decision ? (t 'section.Summary_Analytics.btn_add_comment_owner') : (t 'section.Summary_Analytics.btn_add_comment_owner'), class: "button_green_add_comment", style: "background-image: url('#{asset_path('button-green.jpg')}');" %>
                     &nbsp;&nbsp;<%= f.check_box :replyall, checked: true, id: "replyall" %>&nbsp;<small><%= t 'section.Summary_Analytics.txt_check_replyall' %></small>
                   </td>
                 </tr>
@@ -1169,7 +1187,9 @@ function openPreviewModal() {
     </div>
   </div>
 </div>	
-<% if @lsd_decision.d_blocked %>
+<%
+=begin%>
+ <% if @lsd_decision.d_blocked %>
 <div id="sidebar_summary_show_content">
   <div id="sidebar_summary_show">
 	<div align="left">
@@ -1178,7 +1198,9 @@ function openPreviewModal() {
 	</div>
  </div>
 </div>	
-<% end %>
+<% end %> 
+<%
+=end%>
 
   <% if(@percentaje.nil?) 
 		@percentaje = !@percentajefactor.nil? ? @percentajefactor : ( !@percentajelifematch.nil? ? @percentajelifematch : @percentajepointsofView)
@@ -1194,9 +1216,9 @@ function openPreviewModal() {
   <% end %>
   
 <div id="previewframe" class="jqmPreview" style="display: none">
-	<a href="#" class="jqmClose"><%=t 'Helpdialog.close' %></a>
-	<div class="jqmnTitle"><h3><%=t 'section.Summary_Analytics.lnk_how_simon_calculates_result'%></h3></div>
-	<iframe id="previewcontent" src=""></iframe>
+  <a href="#" class="jqmClose"><%=t 'Helpdialog.close' %></a>
+  <div class="jqmnTitle"><h3><%=t 'section.Summary_Analytics.lnk_how_simon_calculates_result'%></h3></div>
+  <iframe id="previewcontent" src=""></iframe>
 </div>
 
 <div class="errorExplanation" id="alert_nextbutton" style="background-image: url('<%= asset_path("bg_usser_error.jpg") %>')" >
@@ -1218,7 +1240,7 @@ function openPreviewModal() {
 </div>
 
   <!-- Email Modal Dialog -->
-<div id="emaildialog" class="jqmNotice"  style="background-image: url('<%= asset_path("bg_help1.jpg") %>');display:none">
+<div id="emaildialog" class="jqmNotice"  style="background-image: url('<%= asset_path("bg_help1.jpg") %>');display:none; margin-left: 17%;margin-top: 105px;">
   <div class="jqmnTitle jqDrag">
     <h3>Email your Summary</h3>
   </div>
@@ -1257,3 +1279,84 @@ function openPreviewModal() {
   </div>
   <%= image_tag(asset_path('close_icon.png'), alt: 'close', class: 'jqmClose', id:'jqmClose') %>
 </div>
+
+<script>
+  document.addEventListener('DOMContentLoaded', function() {
+    // Get the elements
+    const previewFrame = document.getElementById('previewframe');
+    const previewContent = document.getElementById('previewcontent');
+    const closeButton = previewFrame.querySelector('.jqmClose');
+    
+    // Create an overlay element
+    const overlay = document.createElement('div');
+    overlay.className = 'modal-overlay';
+    overlay.style.display = 'none';
+    overlay.style.position = 'fixed';
+    overlay.style.top = '0';
+    overlay.style.left = '0';
+    overlay.style.width = '100%';
+    overlay.style.height = '100%';
+    overlay.style.backgroundColor = 'rgba(0, 0, 0, 0.5)'; // 50% opacity black
+    overlay.style.zIndex = '999';
+    document.body.appendChild(overlay);
+    
+    // Function to show the modal
+    function showPreviewModal() {
+      // Use the current decision ID directly
+      const decisionId = '<%= @decisionId %>';
+      const decisionName = '<%= @lsd_decision.d_name.to_s.strip.gsub(/COPY-/, "").gsub(/\s/, "-").gsub(/[^\w-]/, '').downcase %>';
+      
+      // Build the specific URL format for the preview modal
+      const previewUrl = `/lsd_decisions/${decisionId}?decision_id=${decisionId}&decision_name=${decisionName}&preview=1`;
+      
+      previewFrame.style.height = '90%';
+      previewContent.src = previewUrl;
+      
+      // Display the modal and overlay
+      previewFrame.style.display = 'block';
+      overlay.style.display = 'block';
+      
+      // Center the modal
+      previewFrame.style.position = 'fixed';
+      previewFrame.style.zIndex = '1000';
+      previewFrame.style.top = '48%';
+      previewFrame.style.left = '70%'; // Centered horizontally (was 78%)
+      previewFrame.style.transform = 'translate(-50%, -50%)';
+      
+      return false;
+    }
+    
+    // Function to hide the modal
+    function hidePreviewModal() {
+      previewFrame.style.display = 'none';
+      overlay.style.display = 'none';
+    }
+    
+    // Attach event listeners
+    closeButton.addEventListener('click', function(event) {
+      event.preventDefault();
+      hidePreviewModal();
+    });
+    
+    // Close when clicking on overlay
+    overlay.addEventListener('click', hidePreviewModal);
+    
+    // Replace the button onclick event
+    const previewButton = document.querySelector('.input_preview');
+    if (previewButton) {
+      previewButton.addEventListener('click', function(event) {
+        event.preventDefault();
+        showPreviewModal();
+      });
+      
+      // Handle mouseover/mouseout events for the button
+      previewButton.addEventListener('mouseover', function() {
+        this.className = 'input_hover';
+      });
+      
+      previewButton.addEventListener('mouseout', function() {
+        this.className = 'input_preview';
+      });
+    }
+  });
+</script>
