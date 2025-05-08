@@ -71,11 +71,13 @@
         '/decision-media-coverage/press',
         '/',
         '/lsd_users/new',
+        '/lsd_users',
         '/lsd_session/new',
         '/lsd_personalitytypes/new/helplist',
         '/lsd_personalitytypes/new/tiebreak',
         '/lsd_favoriteactivities/new/importance',
-        '/decision-making-tools/terms'
+        '/decision-making-tools/terms',
+        '/pages/terms'
       ].include?(request.path)
     %>
     <%= image_tag 'exclamation_mark.gif', id: 'excmark', alt: t('topbar.simon_tip_exclamation'), onclick: 'toggle_simon_tooltip();' %>
