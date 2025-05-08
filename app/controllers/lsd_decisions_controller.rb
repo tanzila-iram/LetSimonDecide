@@ -140,28 +140,39 @@ class LsdDecisionsController < ApplicationController
 
   # GET /lsd_decisions/1
   def show
-    # si la decision no existe redireccionar a HelpOthers, jucachap
     decision_id = params[:id] || params[:decision_id]
-    @decision_id = session[:user_decision]
-    if !LsdDecision.exists?(params[:decision_id].to_i)
+    @decision_id = decision_id || session[:user_decision]
+    
+    Rails.logger.info "PREVIEW DEBUG: #{params.inspect}"
+    
+    # Check if decision exists
+    if !LsdDecision.exists?(decision_id.to_i)
       redirect_to "/pages/helpothers"
-    else
-      @lsd_decision = LsdDecision.decisionresume(params[:decision_id])
-      if (@lsd_decision.nil? || @lsd_decision.d_public!=1) && params[:preview].nil?
-        redirect_to "/pages/helpothers"
-      else
-        @hide_templateHeader = 0
-        if !params[:preview].nil? && params[:preview]=="1"
-          @hide_templateHeader = 1
-        end
-
-        @showmydecisionstab = session[:user_login].nil? ? 0 : 1
-        @decisionId = params[:decision_id]
-        @alternatives = LsdDecisionalternative.list_all(@decisionId)
-        @factors = LsdDecisionfactor.list_all(@decisionId)
-        @lsd_personality = LsdPersonalitytype.getresume_record(@lsd_decision.lsd_users_id)
-        @lsd_decisionstyle = LsdDecisionstyle.getdecisionstyle(@lsd_decision.lsd_users_id)
-        @max_bar_size = 80
+      return
+    end
+    
+    # Load decision data
+    @lsd_decision = LsdDecision.decisionresume(decision_id) 
+    # Check if decision is public or preview mode is active
+    if (@lsd_decision.nil? || @lsd_decision.d_public != 1) && params[:preview] != "1"
+      redirect_to "/pages/helpothers"
+      return
+    end
+    
+    # Set template header visibility based on preview parameter
+    @hide_templateHeader = params[:preview] == "1" ? 1 : 0
+    
+    # Store the formatted decision name for use in URLs
+    @formatted_decision_name = @lsd_decision.d_name.to_s.strip.gsub(/COPY-/, "").gsub(/\s/, "-").gsub(/[^\w-]/, '').downcase
+    
+    # Continue with the rest of your existing code...
+    @showmydecisionstab = session[:user_login].nil? ? 0 : 1
+    @decisionId = decision_id
+    @alternatives = LsdDecisionalternative.list_all(@decisionId)
+    @factors = LsdDecisionfactor.list_all(@decisionId)
+    @lsd_personality = LsdPersonalitytype.getresume_record(@lsd_decision.lsd_users_id)
+    @lsd_decisionstyle = LsdDecisionstyle.getdecisionstyle(@lsd_decision.lsd_users_id)
+    @max_bar_size = 80
 
         @user_login = session[:user_login].nil? ? "" : session[:user_login]
         @simonBubbleSays = "summary_analytics"
@@ -224,7 +235,7 @@ class LsdDecisionsController < ApplicationController
 
 
         # best option higher than the next best option
-        @bestalternative = @lsd_decision.d_bestoption > 0 ? @name["#{@lsd_decision.d_bestoption}"] : "<span class=\"bold\">"+(t "section.My_Decisions.txt_upps_tie")+"</span>"
+        @bestalternative = @lsd_decision.d_bestoption > 0 ? @name["#{@lsd_decision.d_bestoption}"] : ("<span class=\"bold\">" + (t "section.My_Decisions.txt_upps_tie") + "</span>").html_safe
 
         LsdDecision.retrieveTotals(@total, @factorsSort, actualfactors, @importance_factor, @factorsScore, @lifematch, @pointsofView, @name, @decisionId, @tools)
 
@@ -355,9 +366,7 @@ class LsdDecisionsController < ApplicationController
         # para saber si el user is propietario de la decision
         @owner_this_decision = LsdDecision.where(lsd_users_id: session[:user_id], id: @decisionId).exists?        # si se da click desde un email de notificacion de comentario realizado a una decision
         # se crea una cookie para que cuando el usuario se logee quede en la misma decision listo para responder (si lo desea).
-        cookies[:tocommentsback] = "/show/#{params[:decision_id]}#subtitle" if !params[:from].nil? && params[:from].to_s == "emailcomment" && session[:user_id].nil?
-      end # end check if decision is public
-    end # review if decision exist
+        cookies[:tocommentsback] = "/show/#{params[:decision_id]}#subtitle" if !params[:from].nil? && params[:from].to_s == "emailcomment" && session[:user_id].nil?     
   end
 
   # GET /lsd_decisions/show/recommendsimon
@@ -636,27 +645,31 @@ class LsdDecisionsController < ApplicationController
       redirect_to edit_lsd_decision_path(@decisionId)
     else
       @lsd_decision = LsdDecision.decisionresume(@decisionId)
+      puts "@lsd_decision>>>>>>>>>>>: #{@lsd_decision.inspect}"
       @alternatives = LsdDecisionalternative.list_all(@decisionId)
       @factors = LsdDecisionfactor.list_all(@decisionId)
       @lsd_personality = LsdPersonalitytype.getresume_record(session[:user_id]) if web == 1
       @lsd_decisionstyle = LsdDecisionstyle.getdecisionstyle(session[:user_id]) if web == 1
 
       temp = @lsd_decision.d_creationdate.strftime("%Y-%m-%d").split("-")
-      temp2 = temp[0].split("-")
       monthtemp = I18n.t('date.month_names')
 
-
-      if(locale=="en-US")
-        case temp2[2].to_s
-           when "01" then  dateday="st"
-           when "02" then  dateday="nd"
-           when "03" then  dateday="rd"
-           else
-              dateday="th"
+      if locale == "en-US"
+        day = temp[2].to_i  # Use temp[2], not temp2[2]
+        if day.between?(1, 31)
+          case day
+            when 1, 21, 31 then dateday = "st"
+            when 2, 22     then dateday = "nd"
+            when 3, 23     then dateday = "rd"
+            else                dateday = "th"
+          end
+          day_display = day.to_s  # Or "%02d" % day to keep leading zero
+          @decisionCreateDate = "#{monthtemp[temp[1].to_i]} #{day_display}#{dateday} - #{temp[0]}"
+        else
+          @decisionCreateDate = "#{monthtemp[temp[1].to_i]} #{temp[2]} - #{temp[0]}"  # Fallback
         end
-        @decisionCreateDate = monthtemp[temp2[1].to_i].to_s+" "+temp2[2].to_s+"#{dateday} - "+temp2[0].to_s
       else
-        @decisionCreateDate = monthtemp[temp2[1].to_i].to_s+" "+temp2[2].to_s+" - "+temp2[0].to_s
+        @decisionCreateDate = "#{monthtemp[temp[1].to_i]} #{temp[2]} - #{temp[0]}"  # Non-US format
       end
       @total = Hash.new
       @name = Hash.new
@@ -775,12 +788,11 @@ class LsdDecisionsController < ApplicationController
         typedetails.each do |key,value|
           if(key == @lsd_personality.pt_dominanttype.to_s)
             value.each do |typedetail|
-             @title_domiant += (t "section.Personality.#{typedetail}")+"<br />"
-            end #end value.each
+              @title_domiant = (@title_domiant.to_s + (t("section.Personality.#{typedetail}") + "<br />").html_safe).html_safe            end #end value.each
           end #end if
           if(key == @lsd_personality.pt_alternativetype.to_s)
             value.each do |typedetail|
-              @title_alternative += (t "section.Personality.#{typedetail}")+"<br />"
+              @title_alternative = (@title_alternative.to_s + (t("section.Personality.#{typedetail}")+"<br />").html_safe).html_safe
             end #end value.each
           end #end if
         end #end typedetails.each
@@ -841,7 +853,8 @@ class LsdDecisionsController < ApplicationController
 
       #se hace el render segun la necesidad especificada (webservice => json, sistema web => html)
       if web == 1
-          @bestalternative = @lsd_decision.d_bestoption > 0 ? @name["#{@lsd_decision.d_bestoption}"] : "<span class=\"bold\">"+(t 'section.My_Decisions.txt_upps_tie')+"</span>"
+          @bestalternative = @lsd_decision.d_bestoption > 0 ? @name["#{@lsd_decision.d_bestoption}"] : ("<span class=\"bold\">" + (t "section.My_Decisions.txt_upps_tie") + "</span>").html_safe
+
           respond_to do |format|
             format.html # new.html.erb
           end
