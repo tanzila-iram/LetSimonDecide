@@ -1,50 +1,76 @@
-<div id="generic_email" class="jqmNotice"  style="background-image: url('<%= asset_path("bg_help1.jpg") %>'); display:none;">
+<div class="errorExplanation" id="alertError">
+  <h2><%=t 'Alerts.txt_warning'%></h2>
+  <p>
+  <ul></ul>
+  </p>
+  <div style='text-align: center'><input type='button' value='OK' class='jqmClose' /></div>
+</div>
+<div class="errorExplanation" id="alert_gemail">
+  <h2><%=t 'bottombar.title_generic_email'%></h2>
+  <p></p>
+</div>
+<div class="errorExplanation" id="browserError">
+  <h2><%=t 'Alerts.txt_warning'%></h2>
+  <p><%=t 'Alerts.txt_warning_browser'%></p>
+  <div id="browsers">
+    <table width="258" border="0" cellspacing="0" cellpadding="0">
+      <tr>
+        <td><a href="http://www.firefox.com/" target="_blank" id="bre_lnk_firefox"><img src="/images/img_bre.gif" alt="Firefox" width="52" height="39" border="0" /></a></td>
+        <td><a href="http://www.microsoft.com/windows/internet-explorer/download-ie.aspx" target="_blank" id="bre_lnk_ie"><img src="/images/img_bre.gif" alt="Internet Explorer" width="51" height="39" border="0" /></a></td>
+        <td><a href="http://www.apple.com/safari/" target="_blank" id="bre_lnk_safari"><img src="/images/img_bre.gif" alt="Safari" width="52" height="39" border="0" /></a></td>
+        <td><a href="http://www.google.com/chrome" target="_blank" id="bre_lnk_chrome"><img src="/images/img_bre.gif" alt="Google Chromer" width="51" height="39" border="0" /></a></td>
+        <td><a href="http://www.opera.com/download/" target="_blank" id="bre_lnk_opera"><img src="/images/img_bre.gif" alt="Opera" width="52" height="39" border="0" /></a></td>
+      </tr>
+    </table>
+  </div>
+</div>
+<div id="generic_email" class="jqmNotice" style="background-image: url('<%= asset_path("bg_help1.jpg") %>'); display:none;">
   <div class="jqmnTitle jqDrag">
     <h3><%= t 'bottombar.title_generic_email' %></h3>
   </div>
   <div class="jqmnContent">
     <%= form_with url: '/lsd_emailer/genericemail/new', id: 'new_lsd_generic_email', class: 'new_lsd_generic_email', method: :post do %>
-      <input type="hidden" id="fk_fld" />
-      <table style="width: 200px; border: 0; align: center; cellpadding: 2; cellspacing: 0;">
-        <tr>
-          <td style="vertical-align: middle; font-family: Arial, Helvetica, sans-serif; font-size: 12px;">
-            <% if session[:user_id].present? %>
-              <%= t 'Emailer.txt_lbl_send_email_from' %><%= t 'Emailer.email_from_name' %><br />
-              <%= t 'Emailer.txt_lbl_send_email_subject_form' %>&nbsp;<%= session[:user_publicname] + " " + t("bottombar.txt_generic_email_subject") %><br />
-            <% else %>
-              <%= t 'pages.ContactUs.txt_inbox_name' %>
-              <input name="email[name]" type="text" id="gemail_name" class="emailname" value="" style="width: 211px; font-family: Arial, Helvetica, sans-serif; font-size: 11px;" /><br />
-              <%= t 'pages.ContactUs.txt_inbox_email' %>
-              <input name="email[from]" type="text" id="gemail_from" class="emailfrom" value="" style="width: 211px; font-family: Arial, Helvetica, sans-serif; font-size: 11px;" />
-            <% end %>
-          </td>
-        </tr>
-        <tr>
-          <td style="vertical-align: middle; font-family: Arial, Helvetica, sans-serif; font-size: 12px;">
-            <%= t 'Emailer.txt_lbl_send_email_to' %><br />
-            <input name="email[to]" type="text" id="gemail_to" class="emailto" value="" style="width: 211px; font-family: Arial, Helvetica, sans-serif; font-size: 11px;" />
-          </td>
-        </tr>
-        <tr>
-          <td colspan="2" style="text-align: left; font-family: Arial, Helvetica, sans-serif; font-size: 12px;">
-            <%= t 'Emailer.txt_lbl_send_email_message' %><br />
-            <% if session[:user_id].present? %>
-              <textarea name="email[msg]" id="gemail_msg" class="emailmsg lsd_decisioncomments" style="width: 211px; height: 80px; font-family: Arial, Helvetica, sans-serif; font-size: 11px;" rows="3" cols="5"></textarea>
-            <% else %>
-              <textarea name="email[msg]" id="gemail_msg" class="emailmsg lsd_decisioncomments" style="width: 211px; height: 80px; font-family: Arial, Helvetica, sans-serif; font-size: 11px;" rows="3" cols="5"><%= t 'section.Recommend_Simon.txt_write_introduction' %></textarea>
-            <% end %>
-          </td>
-        </tr>
-        <tr>
-          <td style="vertical-align: middle;">
-            <% if session[:user_id].present? %>
-             <%= button_tag t('navigation.btn_send'), id: 'btn_gemail', class: 'button_send_green', onclick: "sendgEmail('#{ '/lsd_emailer/sendgemail/new' }', '#{ t('Alerts.txt_min_1_recipient') }', '#{ t('Alerts.txt_provide_valid_emails') }', '#{ t('bottombar.txt_msg_email_ok') }')" ,style: "background-image: url(#{asset_path('button-search-signin.gif')});  border: 1px solid #fff; border-radius:12px;"  %>
-            <% else %>
-              <%= button_tag t('navigation.btn_send'), id: 'btn_gemail', class: 'button_send_green', onclick: "sendgEmail2('#{ '/lsd_emailer/sendgemail/new' }', '#{ t('Alerts.txt_min_1_recipient') }', '#{ t('Alerts.txt_provide_valid_emails') }', '#{ t('bottombar.txt_msg_email_ok') }', '#{ t('Alerts.txt_fillfields') }')" %>
-            <% end %>
-          </td>
-        </tr>
-      </table>
+    <input type="hidden" id="fk_fld" />
+    <table style="width: 200px; border: 0; align: center; cellpadding: 2; cellspacing: 0;">
+      <tr>
+        <td style="vertical-align: middle; font-family: Arial, Helvetica, sans-serif; font-size: 12px;">
+          <% if session[:user_id].present? %>
+          <%= t 'Emailer.txt_lbl_send_email_from' %><%= t 'Emailer.email_from_name' %><br />
+          <%= t 'Emailer.txt_lbl_send_email_subject_form' %>&nbsp;<%= session[:user_publicname] + " " + t("bottombar.txt_generic_email_subject") %><br />
+          <% else %>
+          <%= t 'pages.ContactUs.txt_inbox_name' %>
+          <input name="email[name]" type="text" id="gemail_name" class="emailname" value="" style="width: 211px; font-family: Arial, Helvetica, sans-serif; font-size: 11px;" /><br />
+          <%= t 'pages.ContactUs.txt_inbox_email' %>
+          <input name="email[from]" type="text" id="gemail_from" class="emailfrom" value="" style="width: 211px; font-family: Arial, Helvetica, sans-serif; font-size: 11px;" />
+          <% end %>
+        </td>
+      </tr>
+      <tr>
+        <td style="vertical-align: middle; font-family: Arial, Helvetica, sans-serif; font-size: 12px;">
+          <%= t 'Emailer.txt_lbl_send_email_to' %><br />
+          <input name="email[to]" type="text" id="gemail_to" class="emailto" value="" style="width: 211px; font-family: Arial, Helvetica, sans-serif; font-size: 11px;" />
+        </td>
+      </tr>
+      <tr>
+        <td colspan="2" style="text-align: left; font-family: Arial, Helvetica, sans-serif; font-size: 12px;">
+          <%= t 'Emailer.txt_lbl_send_email_message' %><br />
+          <% if session[:user_id].present? %>
+          <textarea name="email[msg]" id="gemail_msg" class="emailmsg lsd_decisioncomments" style="width: 211px; height: 80px; font-family: Arial, Helvetica, sans-serif; font-size: 11px;" rows="3" cols="5"></textarea>
+          <% else %>
+          <textarea name="email[msg]" id="gemail_msg" class="emailmsg lsd_decisioncomments" style="width: 211px; height: 80px; font-family: Arial, Helvetica, sans-serif; font-size: 11px;" rows="3" cols="5"><%= t 'section.Recommend_Simon.txt_write_introduction' %></textarea>
+          <% end %>
+        </td>
+      </tr>
+      <tr>
+        <td style="vertical-align: middle;">
+          <% if session[:user_id].present? %>
+          <%= button_tag t('navigation.btn_send'), id: 'btn_gemail', class: 'button_send_green', onclick: "sendgEmail('#{ '/lsd_emailer/sendgemail/new' }', '#{ t('Alerts.txt_min_1_recipient') }', '#{ t('Alerts.txt_provide_valid_emails') }', '#{ t('bottombar.txt_msg_email_ok') }')" ,style: "background-image: url(#{asset_path('button-search-signin.gif')});  border: 1px solid #fff; border-radius:12px;", type: 'button'  %>
+          <% else %>
+          <%= button_tag t('navigation.btn_send'), id: 'btn_gemail', class: 'button_send_green', onclick: "sendgEmail2('#{ '/lsd_emailer/sendgemail/new' }', '#{ t('Alerts.txt_min_1_recipient') }', '#{ t('Alerts.txt_provide_valid_emails') }', '#{ t('bottombar.txt_msg_email_ok') }', '#{ t('Alerts.txt_fillfields') }')" %>
+          <% end %>
+        </td>
+      </tr>
+    </table>
     <% end %>
   </div>
   <img src="<%= image_path('close_icon.png') %>" alt="close" class="jqmClose" />
