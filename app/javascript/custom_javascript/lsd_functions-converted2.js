@@ -435,6 +435,9 @@ window.sendgEmail = function (urlMailer, onerecipient, validemail, emailok) {
   buttonContainer.appendChild(okInput);
   alertGEmail.appendChild(buttonContainer);
 
+  okInput.addEventListener('click', function(){
+    $('#alert_gemail').hide();
+  });
   const sendButton = document.getElementById("btn_gemail");
   if (sendButton) {
     sendButton.disabled = true;
@@ -465,7 +468,7 @@ window.sendgEmail = function (urlMailer, onerecipient, validemail, emailok) {
 
     // Send the GET request
     fetch(urlMailer, {
-      method: "GET",
+      method: "POST",
       headers: {
         "Content-Type": "application/json",
       },
@@ -480,7 +483,7 @@ window.sendgEmail = function (urlMailer, onerecipient, validemail, emailok) {
           // Clear form fields
           document.querySelectorAll("#new_lsd_generic_email input[type=text], textarea").forEach(field => {
             field.value = "";
-          });
+          });      
         } else {
           if (alertMessage) alertMessage.innerHTML = "Error sending email";
         }

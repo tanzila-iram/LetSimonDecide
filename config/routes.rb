@@ -55,8 +55,8 @@ Rails.application.routes.draw do
     end
   end
   get "decision-making/:decision_name/:id", to: "lsd_decisions#show"
-  
-  post 'lsd_decisions/commentdecision', to: 'lsd_decisions#commentdecision'
+
+  post "lsd_decisions/commentdecision", to: "lsd_decisions#commentdecision"
   resources :lsd_decisionalternatives
   resources :lsd_decisionfactors do
     collection do
@@ -78,6 +78,8 @@ Rails.application.routes.draw do
       get "show/lifeprofile", action: :lifeprofile
       get "show/decisionsummary", action: :decisionsummary
       get "show/decisionactionplan", action: :decisionactionplan
+      # post the form to our existing sendgemail action
+      post "sendgemail/new", to: "lsd_emailer#sendgemail"
     end
   end
 
@@ -101,8 +103,8 @@ Rails.application.routes.draw do
   get "/decision-tools/features", to: "pages#features"
   get "/decision-media-coverage/press", to: "pages#press"
   get "/blog", to: "pages#blog"
-  post '/community-decisions/simonites-say', to: 'lsd_simoncomments#create'
-  get '/change_locale/:locale', to: 'application#change_locale', as: :change_locale
+  post "/community-decisions/simonites-say", to: "lsd_simoncomments#create"
+  get "/change_locale/:locale", to: "application#change_locale", as: :change_locale
   # Catch-all route
   get ":controller(/:action(/:id))"
   get ":controller(/:action(/:id.:format))"
