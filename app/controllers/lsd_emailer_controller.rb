@@ -92,23 +92,23 @@ class LsdEmailerController < ApplicationController
     recipient = params[:emailto].split(",").map(&:to_s)
     if session[:user_id]
       verify_user
-      # LsdEmailer.sendgemail(
-      #   recipient,
-      #   params[:message],
-      #   session[:user_publicname],
-      #   session[:user_login],
-      #   t("bottombar.txt_generic_email_subject"),
-      #   session[:locale]
-      # ).deliver_now
+      LsdEmailer.sendgemail(
+        recipient,
+        params[:message],
+        session[:user_publicname],
+        session[:user_login],
+        t("bottombar.txt_generic_email_subject"),
+        session[:locale]
+      ).deliver_now
     else
-      # LsdEmailer.sendgemail(
-      #   recipient,
-      #   params[:message],
-      #   params[:gemailname],
-      #   params[:gemailfrom],
-      #   t("bottombar.txt_generic_email_subject"),
-      #   I18n.locale
-      # ).deliver_now
+      LsdEmailer.sendgemail(
+        recipient,
+        params[:message],
+        params[:gemailname],
+        params[:gemailfrom],
+        t("bottombar.txt_generic_email_subject"),
+        I18n.locale
+      ).deliver_now
     end
 
     render plain: "1"
