@@ -3727,6 +3727,7 @@ div.jqmPreview .jqmClose {
 	top: 50%;
 	display: none;
 	color: #fff;
+	z-index: 3001;
 }
 #errorExplanation h2, #browserError h2, #alertError h2, #alertConfirmation h2, #alert_nextbutton h2 {
 	color:#FFF;
