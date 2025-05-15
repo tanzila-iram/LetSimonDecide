@@ -127,10 +127,10 @@ class LsdDecisionactionplansController < ApplicationController
     end
     
     @lsd_decisionactionplan.assign_attributes(
-      ap_what: Marshal.dump(what_arr),
-      ap_when: Marshal.dump(when_arr),
-      ap_who: Marshal.dump(who_arr),
-      ap_status: Marshal.dump(status_arr)
+      ap_what: what_arr.to_json,
+      ap_when: when_arr.to_json,
+      ap_who: who_arr.to_json,
+      ap_status: status_arr.to_json
     )
     
     respond_to do |format|
@@ -169,10 +169,10 @@ class LsdDecisionactionplansController < ApplicationController
     end
   
     # Save serialized data
-    @lsd_decisionactionplans.ap_what = Marshal.dump(what_arr)
-    @lsd_decisionactionplans.ap_when = Marshal.dump(when_arr)
-    @lsd_decisionactionplans.ap_who = Marshal.dump(who_arr)
-    @lsd_decisionactionplans.ap_status = Marshal.dump(status_arr)
+    @lsd_decisionactionplans.ap_what = what_arr.to_json
+    @lsd_decisionactionplans.ap_when = when_arr.to_json
+    @lsd_decisionactionplans.ap_who =  who_arr.to_json
+    @lsd_decisionactionplans.ap_status = status_arr.to_json
   
     respond_to do |format|
       if @lsd_decisionactionplans.save!
