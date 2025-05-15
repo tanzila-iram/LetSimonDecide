@@ -168,27 +168,39 @@
 <% end %>
 
 <script>
-  document.addEventListener('DOMContentLoaded', function() {
-    // Initialize counter based on existing items
-    let activity = <%= @all_what.size + 1 %>;
-    const maxActivities = 10;
+ document.addEventListener('DOMContentLoaded', function() {
+  const maxActivities = 10;
+  // Use @all_what.size directly (since activity rows are 1-indexed)
+  let visibleActivities = <%= @all_what.size %>;
+  console.log("Initial visible activities:", visibleActivities);
+  
+  const addMoreButton = document.getElementById('btn_addmore');
+  
+  // Hide button immediately if we're already at or over max
+  if (visibleActivities >= maxActivities && addMoreButton) {
+    addMoreButton.style.display = 'none';
+  }
+  
+  // Next activity to show would be visibleActivities + 1
+  let nextActivity = visibleActivities + 1;
+  
+  addMoreButton?.addEventListener('click', function() {
+    const nextRow = document.querySelector(`.activity_${nextActivity}`);
     
-    document.getElementById('btn_addmore')?.addEventListener('click', function() {
-      const nextRow = document.querySelector(`.activity_${activity}`);
+    if (nextRow) {
+      nextRow.style.display = 'table-row';
+      visibleActivities++;
+      nextActivity++;
       
-      if (nextRow) {
-        nextRow.style.display = 'table-row';
-        activity++;
-        
-        // Hide button if we've reached max activities
-        if (activity > maxActivities) {
-          this.style.display = 'none';
-        }
-      } else {
-        console.error('Could not find next activity row');
+      // Hide button if we've reached max activities
+      if (visibleActivities >= maxActivities) {
+        this.style.display = 'none';
       }
-    });
+    } else {
+      console.error('Could not find next activity row');
+    }
   });
+});
 </script>
 
 <script type="text/javascript">
