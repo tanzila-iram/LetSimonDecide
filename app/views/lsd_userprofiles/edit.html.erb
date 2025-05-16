@@ -1,5 +1,5 @@
 <div id="content_internal" style="padding: 0px 0px 0px 0px;">
-  <%= form_with(model: @lsd_userprofile, html: { class: "cmxform" }) do |f| %>
+  <%= form_with(model: @lsd_userprofile, method: :put, html: { class: "cmxform" }) do |f| %>
     <%= hidden_field_tag :comeback, "0" %>
 
    
@@ -32,20 +32,20 @@
               <div class="note_green" style="background-image: url('<%= asset_path('top-green2.jpg') %>');">
                 <table width="654" border="0" cellspacing="2" cellpadding="1">
                   <tr>
-                    <td><%= t 'section.Login.lbl_login_username' %>:</td>
-                    <td><%= @user_login %></td>
+                    <td style="white-space: nowrap;"><%= t 'section.Login.lbl_login_username' %>:</td>
+                    <td style="padding-left: 30px;"><%= @user_login %></td>
                     <td>&nbsp;</td>
                     <td>&nbsp;</td>
                   </tr>
                   <tr>
                     <td valign="middle"><%= t 'section.Personal_information.lbl_firstname' %>:</td>
-                    <td valign="middle"><%= f.text_field :up_firstname, class: "input2", size: "28", maxlength: "20" %></td>
+                    <td style="padding-left: 30px;" valign="middle"><%= f.text_field :up_firstname, class: "input2", size: "28", maxlength: "20" %></td>
                     <td><%= t 'section.Personal_information.lbl_lastname' %>:</td>
-                    <td align="left"><%= f.text_field :up_lastname, class: "input2", size: "28", maxlength: "20" %></td>
+                    <td  align="left"><%= f.text_field :up_lastname, class: "input2", size: "28", maxlength: "20" %></td>
                   </tr>
                   <tr>
                     <td valign="middle"><%= t 'section.Personal_information.lbl_publicname' %>:</td>
-                    <td valign="middle"><%= f.text_field :up_publicname, class: "input2 required with_tooltip", size: "28", title: "|#{t 'section.Personal_information.txt_publicname_help'}", maxlength: "20" %></td>
+                    <td style="padding-left: 30px;" valign="middle"><%= f.text_field :up_publicname, class: "input2 required with_tooltip", size: "28", title: "|#{t 'section.Personal_information.txt_publicname_help'}", maxlength: "20" %></td>
                     <td><%= t 'section.Personal_information.lbl_country' %>:</td>
                     <td align="left">
                       <select name="lsd_userprofile[up_countrycode]" class="selectlist_196 required">
@@ -58,8 +58,21 @@
                   </tr>
                   <tr>
                     <td><%= t 'section.Personal_information.lbl_gender' %>:</td>
-                    <td><%= f.select :up_gender, options_for_select([["#{t 'section.Personal_information.opt_gender_not_specified'}", "opt_gender_not_specified"], ["#{t 'section.Personal_information.opt_gender_female'}", "opt_gender_female"], ["#{t 'section.Personal_information.opt_gender_male'}", "opt_gender_male"]], @lsd_userprofile.up_gender) ,style: "width: 202px;" %></td>
-                    <td align="left" rowspan="2"><%= t 'section.Personal_information.lbl_postal_code' %> <%= t 'section.Personal_information.hlp_or' %><br /><%= t 'section.Personal_information.lbl_city' %>:</td>
+                    <td style="padding-left: 30px;">
+                      <%= f.select :up_gender, 
+                        options_for_select([
+                          ["#{t 'section.Personal_information.opt_gender_not_specified'}", "opt_gender_not_specified"],
+                          ["#{t 'section.Personal_information.opt_gender_female'}", "opt_gender_female"],
+                          ["#{t 'section.Personal_information.opt_gender_male'}", "opt_gender_male"]
+                        ], @lsd_userprofile.up_gender),
+                        {},
+                        { class: "select-width", style: "width: 92%;" }
+                      %>
+                    </td>           
+                   <td align="left" rowspan="2"><%= t 'section.Personal_information.lbl_postal_code' %><br/> <%= t 'section.Personal_information.hlp_or' %>
+                     <br />
+                     <%= t 'section.Personal_information.lbl_city' %>:
+                    </td>
                     <td valign="top" rowspan="2">
                       <%= f.text_field :up_postalcode, class: "input2 citypost", size: "28", maxlength: "10" %><br />
                       <%= f.text_field :up_city, class: "input2 citypost", size: "28", style: 'margin-top: 7px;', maxlength: "50" %>
@@ -67,14 +80,14 @@
                   </tr>
                   <tr>
                     <td><%= t 'section.Personal_information.lbl_age' %>:</td>
-                    <td align="left">
-                      <%= f.date_field :up_birthday, class: "required with_tooltip", size: "10", title: "|#{t 'section.Personal_information.hlp_why_the_childrens_online_privacy_protection'}" %>
+                    <td style="padding-left: 30px;" align="left">
+                      <%= f.date_field :up_birthday, class: "required with_tooltip", size: "10", title: "|#{t 'section.Personal_information.hlp_why_the_childrens_online_privacy_protection'}", style:'width:89%' %>
                     </td>
                   </tr>
                   <tr>
                     <td width="70" align="left"><%= t 'section.Personal_information.lbl_language' %>:</td>
-                    <td width="220">
-                      <select name="lsd_userprofile[up_language]" class="with_tooltip" title="|<%= t 'section.Personal_information.hlp_language' %>">
+                    <td style="padding-left: 30px;" width="220">
+                      <select name="lsd_userprofile[up_language]" class="with_tooltip" title="|<%= t 'section.Personal_information.hlp_language' %>" style='width:92%;'>
                         <% LOCALES_AVAILABLE.each do |locale| %>
                           <option value="<%= locale %>" <%= locale == @lsd_userprofile.up_language.to_s ? 'selected' : '' %>><%= t "topbar.#{locale}" %></option>
                         <% end %>
@@ -113,9 +126,36 @@
                 <table width="654" border="0" cellspacing="2" cellpadding="1">
                   <tr>
                     <td valign="top"><%= t 'section.Personal_information.lbl_change_password' %>:</td>
-                    <td valign="top"><%= f.password_field :change_password, class: "input2 with_tooltip", title: "|#{t 'section.Personal_information.hlp_change_password'}", maxlength: "15" %></td>
+                    <td valign="top">
+                      <%= f.password_field :change_password, 
+                        id: 'change_password_field',
+                        class: "input2", 
+                        maxlength: "15",
+                        autocomplete: "new-password",
+                        style: "cursor: help; position: relative;",
+                        onmouseover: "showCustomTooltip(event, '#{t('section.Personal_information.hlp_change_password')}')",
+                        onmouseout: "hideCustomTooltip()" %>                      
+                        <div id="custom_tooltip" style="
+                          display: none;
+                          position: absolute;
+                          z-index: 1000;
+                          background-color: #fffbb2;
+                          color: #333;
+                          padding: 8px 12px;
+                          border-radius: 4px;
+                          box-shadow: 0 2px 5px rgba(0,0,0,0.2);
+                          font-size: 12px;
+                          max-width: 250px;
+                          border-left: 4px solid #ff9800;
+                          "></div>
+                    </td>
                     <td valign="top"><%= t 'section.Personal_information.lbl_confirmation' %>:</td>
-                    <td valign="top"><%= f.password_field :password_confirmation, class: "input2", maxlength: "15" %></td>
+                    <td valign="top">
+                      <%= f.password_field :password_confirmation, 
+                        id: 'confirm_password_field',
+                        class: "input2", 
+                        maxlength: "15" %>
+                    </td>
                   </tr>
                   <tr>
                     <td colspan="4">
@@ -188,7 +228,7 @@
                   <tr id="collegeYear" <%= @lsd_userprofile.up_education == "opt_education_college" && @lsd_userprofile.up_occupation == "opt_occupation_student" ? "" : "style=\"display:none\"" %> >
                     <td height="35">&nbsp;</td>
                     <td>&nbsp;</td>
-                    <td><%= t 'section.Additional_Information.lbl_still_in_college' %>:</td>
+                    <td style="white-space: nowrap;"><%= t 'section.Additional_Information.lbl_still_in_college' %>:</td>
                     <td>
                       <%= select_tag "lsd_userprofile[up_collegeyear]", options_for_select([["", ""],
                         ["#{t 'section.Additional_Information.opt_college_freshman'}", "opt_college_freshman"], 
@@ -222,11 +262,19 @@
             </div>
             <div class="space_green"></div>
 
-            <div id="endcontent_yellow">
+            <div id="endcontent_yellow" style="border-bottom-left-radius: 9px; border-bottom-right-radius: 9px;">
               <div class="nav_buttons_bottom">
-                <a href="#" onclick="$('#edit_lsd_userprofile_<%= session[:user_id] %>').trigger('submit'); return false;">
+                <button type="submit" class="image-button" onclick="return validatePasswordMatch()">
                   <%= image_tag("button_nav_save.gif", alt: t('navigation.come_back_later'), title: t('navigation.come_back_later')) %>
-                </a>
+                </button>
+                <style>
+                  .image-button {
+                    background: none;
+                    border: none;
+                    padding: 0;
+                    cursor: pointer;
+                  }
+                </style>
               </div>
             </div>
             </div>
@@ -261,4 +309,37 @@
 		$('#sidebar2, #sidebar3').corners("9px");
 		$('#up_birthday').datepicker({mandatory: true, buttonImageOnly: true, yearRange: '<%=@yearArray[0]%>:<%=@yearArray[(@yearArray.size-1)]%>', gotoCurrent: true, buttonImage: '/images/calendar.gif', showOn: 'both', dateFormat: 'yy-mm-dd', buttonText: "<%= t 'section.Personal_information.lbl_select_date' %>" });
 	});
+</script>
+ <script>
+  function showCustomTooltip(event, message) {
+    const tooltip = document.getElementById('custom_tooltip');
+    tooltip.textContent = message;
+    tooltip.style.display = 'block';
+    tooltip.style.left = (event.target.offsetLeft + event.target.offsetWidth + 10) + 'px';
+    tooltip.style.top = event.target.offsetTop + 'px';
+  }
+
+  function hideCustomTooltip() {
+    document.getElementById('custom_tooltip').style.display = 'none';
+  }
+</script>
+<script>
+  function validatePasswordMatch() {
+    const password = document.getElementById('change_password_field').value;
+    const confirmPassword = document.getElementById('confirm_password_field').value;
+    
+    // Only validate if at least one password field has content
+    if (password || confirmPassword) {
+      if (password !== confirmPassword) {
+        alert('<%= t 'Alerts.txt_passwordconfirmation_same' %>');
+        // Highlight the fields in red
+        document.getElementById('change_password_field').style.borderColor = 'red';
+        document.getElementById('confirm_password_field').style.borderColor = 'red';
+        // Prevent form submission
+        return false;
+      }
+    }
+    // If validation passes or no passwords entered, allow form submission
+    return true;
+  }
 </script>
