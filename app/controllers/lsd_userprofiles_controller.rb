@@ -43,6 +43,7 @@ class LsdUserprofilesController < ApplicationController
   # GET /lsd_userprofiles/1/edit
   def edit
     @lsd_userprofile = LsdUserprofile.find(session[:user_id])
+    @breadcrumb = "Account Profile"
     @countries = LsdCountry.all
     @user_login = session[:user_login]
 
@@ -105,10 +106,10 @@ class LsdUserprofilesController < ApplicationController
     end
     @lsd_userprofile = LsdUserprofile.new(userprofile_params)
     @lsd_userprofile.id = session[:user_id]
-
-    if params[:change_password].present? && params[:password_confirmation].present?
+  
+    if params[:lsd_userprofile][:change_password].present? && params[:lsd_userprofile][:password_confirmation].present?
       @lsd_user = LsdUser.find(session[:user_id])
-      user_hash = { "pswd" => params[:change_password], "login" => @lsd_user.login, "salt" => "" }
+      user_hash = { "pswd" => params[:lsd_userprofile][:change_password], "login" => @lsd_user.login, "salt" => "" }
       @lsd_user.user_password = LsdUser.encrypt_updatepswd(user_hash)
       @lsd_user.salt = user_hash["salt"]
       @lsd_user.save(validate: false)
@@ -137,26 +138,44 @@ class LsdUserprofilesController < ApplicationController
   # PUT /lsd_userprofiles/1
   def update
     @lsd_userprofile = LsdUserprofile.find(session[:user_id])
+    
+    # Handle college year logic
     if params[:lsd_userprofile][:up_education] != "opt_education_college"
       params[:lsd_userprofile][:up_collegeyear] = ""
     end
-
+  
     respond_to do |format|
-      if @lsd_userprofile.update(userprofile_params)
+      # Update profile attributes
+      if @lsd_userprofile.update(userprofile_params.except(:change_password, :password_confirmation))
         session[:user_publicname] = params[:lsd_userprofile][:up_publicname]
         session[:locale] = params[:lsd_userprofile][:up_language]
-
+  
         cookies[:lang_token] = { value: session[:locale], expires: 2.weeks.from_now.utc }
         cookies[:blog_token] = { value: "#{session[:user_publicname]}&&#{session[:user_id]}", expires: 1.week.from_now.utc }
-
-        if params[:change_password].present? && params[:password_confirmation].present?
+  
+        # Handle password change separately
+        if params[:lsd_userprofile][:change_password].present? && 
+           params[:lsd_userprofile][:password_confirmation].present?
+          
           @lsd_user = LsdUser.find(session[:user_id])
-          user_hash = { "pswd" => params[:change_password], "login" => @lsd_user.login, "salt" => "" }
+          user_hash = { 
+            "pswd" => params[:lsd_userprofile][:change_password],
+            "login" => @lsd_user.login,
+            "salt" => "" 
+          }
           @lsd_user.user_password = LsdUser.encrypt_updatepswd(user_hash)
           @lsd_user.salt = user_hash["salt"]
           @lsd_user.save(validate: false)
-          LsdEmailer.deliver_sendchangepassword(@lsd_user.login, @lsd_user.login, params[:change_password], t("Emailer.changepassword.txt_changenote"), session[:locale])
+          
+          LsdEmailer.sendchangepassword(
+            @lsd_user.login, 
+            @lsd_user.login, 
+            params[:lsd_userprofile][:change_password], 
+            t("Emailer.changepassword.txt_changenote"), 
+            session[:locale]
+          )
         end
+        
         format.html { redirect_to lsd_decisions_path }
       else
         format.html { render :edit }
