@@ -1,4 +1,6 @@
 class LsdUserprofile < ApplicationRecord
+  attr_accessor :change_password, :password_confirmation
+  
   belongs_to :lsd_user, foreign_key: :id
 
   # enum up_language: { "en-US": "en-US", "es-MX": "es-MX" }, _suffix: true
