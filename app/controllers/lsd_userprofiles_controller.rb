@@ -138,6 +138,11 @@ class LsdUserprofilesController < ApplicationController
   # PUT /lsd_userprofiles/1
   def update
     @lsd_userprofile = LsdUserprofile.find(session[:user_id])
+
+    # Truncate gender to 17 chars if needed
+    if params[:lsd_userprofile][:up_gender].present?
+      params[:lsd_userprofile][:up_gender] = params[:lsd_userprofile][:up_gender][0...17]
+    end
     
     # Handle college year logic
     if params[:lsd_userprofile][:up_education] != "opt_education_college"
