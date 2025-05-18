@@ -147,21 +147,28 @@ export default class extends Controller {
   toggle() {
     const helpSection = document.querySelector("#factorshelp");
     if (helpSection) {
+      const isOpening = helpSection.style.display === "none";
       helpSection.style.display = helpSection.style.display === "none" ? "block" : "none";
       
-      if (helpSection.style.display === "block") {
+      if (isOpening) {
         this.checkCheckboxesBasedOnInputFields();
         
-        // Use the data-action attribute to find accordion headers
-        const firstAccordionHeader = helpSection.querySelector('[data-action="click->factors#toggleAccordion"]');
+        // Close all accordions first
+        this.closeAllAccordions();
         
+        // Open the first accordion
+        const firstAccordionHeader = helpSection.querySelector('[data-action="click->factors#toggleAccordion"]');
         if (firstAccordionHeader) {
-          // Simulate a click on the first accordion header
-          // This uses the existing toggle mechanism to ensure consistency
-          firstAccordionHeader.click();
-        } else {
-          console.error("Could not find any accordion headers in factorshelp");
+          const firstContent = firstAccordionHeader.nextElementSibling;
+          if (firstContent) {
+            // Skip animation for initial expansion
+            firstContent.style.display = "block";
+            this.activeAccordion = firstContent.id || 'first-accordion';
+          }
         }
+      } else {
+        // When closing the help section, clear the tracking
+        this.activeAccordion = null;
       }
     } else {
       console.error("Missing target: factorshelp");
@@ -173,116 +180,39 @@ export default class extends Controller {
     const clickedHeader = event.currentTarget;
     const content = clickedHeader.nextElementSibling;
     
-    if (content) {
-      // Explicitly check the actual visibility
-      const isVisible = window.getComputedStyle(content).display !== "none" && 
-                       (content.offsetHeight > 0);
-      
-      if (isVisible) {
-        // If already visible, just collapse this one
-        this.collapseAccordion(content);
-        this.currentlyExpandedAccordion = null;
-      } else {
-        // If opening a new accordion, first collapse any currently open one
-        if (this.currentlyExpandedAccordion && this.currentlyExpandedAccordion !== content) {
-          this.collapseAccordion(this.currentlyExpandedAccordion);
-        }
-        
-        // Then expand the clicked one
-        this.expandAccordion(content);
-        
-        // Update reference to currently expanded accordion
-        this.currentlyExpandedAccordion = content;
-      }
+    if (!content) return;
+    
+    // Add ID to content if it doesn't have one
+    if (!content.id) {
+      content.id = 'accordion-' + Date.now();
     }
-  }
-  
-  // Helper method to collapse a specific accordion content
-  collapseAccordion(content) {
-    if (!content) return;
     
-    // Cancel any ongoing transitions
-    content.style.transition = "none";
-    content.offsetHeight; // Force reflow
+    // If this accordion is already active, do nothing
+    if (this.activeAccordion === content.id) {
+      return;
+    }
     
-    // Set up for collapse animation
-    content.style.height = `${content.scrollHeight}px`;
-    content.style.overflow = "hidden";
-    content.offsetHeight; // Force reflow
+    // Close all accordions first
+    this.closeAllAccordions();
     
-    // Start animation
-    content.style.transition = "height 0.3s ease-in-out, opacity 0.3s ease-in-out";
-    content.style.height = "0px";
-    content.style.opacity = "0";
-    
-    const onTransitionEnd = function(event) {
-      if (event.propertyName === "height") {
-        content.style.display = "none";
-        content.style.transition = "";
-        content.removeEventListener("transitionend", onTransitionEnd);
-      }
-    };
-    
-    content.addEventListener("transitionend", onTransitionEnd);
-  }
-  
-  // Helper method to expand a specific accordion content
-  expandAccordion(content) {
-    if (!content) return;
-    
-    // Cancel any ongoing transitions
-    content.style.transition = "none";
-    
-    // Set initial state
+    // Then open the clicked one
     content.style.display = "block";
-    content.style.height = "0px";
-    content.style.opacity = "0";
-    content.style.overflow = "hidden";
-    
-    content.offsetHeight; // Force reflow
-    
-    // Start animation
-    content.style.transition = "height 0.3s ease-in-out, opacity 0.3s ease-in-out";
-    const targetHeight = content.scrollHeight;
-    content.style.height = `${targetHeight}px`;
-    content.style.opacity = "1";
-    
-    const onTransitionEnd = function(event) {
-      if (event.propertyName === "height") {
-        content.style.height = "auto";
-        content.style.overflow = "";
-        content.style.transition = "";
-        content.removeEventListener("transitionend", onTransitionEnd);
-      }
-    };
-    
-    content.addEventListener("transitionend", onTransitionEnd);
+    this.activeAccordion = content.id;
   }
   
-  // Helper method to collapse all accordion contents in a container
-  collapseAllAccordions(container) {
-    // Reset the current expanded accordion reference first
-    this.currentlyExpandedAccordion = null;
+  closeAllAccordions() {
+    // Find all accordion content elements
+    const allAccordionContents = document.querySelectorAll('[data-action="click->factors#toggleAccordion"]');
     
-    const allAccordionContents = [];
-    const allAccordionHeaders = container.querySelectorAll('[data-action="click->factors#toggleAccordion"]');
-    
-    // Collect all accordion contents
-    allAccordionHeaders.forEach(header => {
+    allAccordionContents.forEach(header => {
       const content = header.nextElementSibling;
       if (content) {
-        allAccordionContents.push(content);
+        content.style.display = "none";
       }
     });
     
-    // Collapse each content section without animation
-    allAccordionContents.forEach(content => {
-      content.style.transition = "none";
-      content.style.display = "none";
-      content.style.height = "0px";
-      content.style.opacity = "0";
-      content.style.overflow = "hidden";
-    });
+    // Reset active accordion tracking
+    this.activeAccordion = null;
   }
 
   checkCheckboxesBasedOnInputFields() {
