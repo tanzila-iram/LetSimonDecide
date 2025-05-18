@@ -330,9 +330,9 @@ end
   #-------------------------------------------------------------
 
   def suggestdecision
-    LsdEmailer.deliver_suggestdecision(params[:decisionname], params[:decisionobjective], params[:useremail], params[:flag], "Sugerencia de decision para SIMON", session[:locale])
+    LsdEmailer.suggestdecision(params[:decisionname], params[:decisionobjective], params[:useremail], params[:flag], "Sugerencia de decision para SIMON", session[:locale]).deliver_now
     flash[:emailok] = 1
-    redirect_to pages_checklists_path
+    redirect_to checklists_pages_path
   end
 
   def contactusemail
@@ -344,9 +344,9 @@ end
   def reportabuse
     user = session[:user_login].presence || "anonymous"
     subject = "Report Abuse - Let Simon Decide"
-    LsdEmailer.deliver_reportabuse(user, subject, params[:message])
+    LsdEmailer.reportabuse(user, subject, params[:message]).deliver_now
     flash[:emailok] = 1
-    redirect_to pages_helpothers_path
+    redirect_to helpothers_pages_path
   end
 
   def getresources

@@ -162,7 +162,7 @@
 <div id="emailabuse" class="jqmNotice" style="top:461px; display:none;; background-image: url('<%= asset_path('bg_help1.jpg') %>');">
   <div class="jqmnTitle jqDrag"><h3><%= t 'pages.Public_Decisions.btn_report_abuse' %></h3></div>
   <div class="jqmnContent">
-    <%= form_with url: "/pages/reportabuse", id: "pages_form", class: "page", method: :post do |form| %>
+    <%= form_with url: "/pages/reportabuse", id: "pages_form", class: "page", action: :reportabus, emethod: :post do |form| %>
       <table width="200" border="0" align="center" cellpadding="2" cellspacing="0">
         <tr>
           <td colspan="2" align="center">
@@ -172,7 +172,7 @@
         </tr>
         <tr>
           <td>
-            <input type="button" name="button2" class="button_send_green" value="<%= t 'navigation.btn_send' %>" onclick=""
+            <input type="button" name="button2" class="button_send_green" value="<%= t 'navigation.btn_send' %>" onclick="validate_submit()"
             style="background-image: url('<%= asset_path('button-replay.gif') %>');"
              />
           </td>

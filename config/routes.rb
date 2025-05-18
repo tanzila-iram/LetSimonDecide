@@ -92,6 +92,10 @@ Rails.application.routes.draw do
     collection do
       get :contactus
       post :contactusemail, action: :contactusemail
+      post :reportabuse, action: :reportabuse
+      get :helpothers, to: "pages#helpothers"
+      post :suggestdecision, action: :suggestdecision
+      get :checklists, to: "pages#checklists"
     end
   end
 
