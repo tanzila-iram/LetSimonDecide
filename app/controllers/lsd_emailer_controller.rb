@@ -70,18 +70,22 @@ class LsdEmailerController < ApplicationController
   end
 
   def decisionactionplan
-    recipient = params[:email][:to].split(",").map(&:to_s)
-
-    email_params = email_params_for_decisionactionplan
-    LsdEmailer.deliver_decisionactionplan(
+    recipient = Array.new
+    emails_temp = params[:email][:to].split(",")
+    for i in 0 .. emails_temp.size-1 do
+        recipient.push(emails_temp[i].to_s)  # ["bill@microsoft.com", "steve@apple.com"]
+    end
+    params[:email][:subject] = session[:user_publicname] +" #{t 'section.Action_Plan.txt_title_send_email_subject'}"
+    params[:email][:from] = (t "Emailer.email_from_name") + "<no-reply@letsimondecide.com>"
+    LsdEmailer.decisionactionplan(
       recipient,
-      email_params,
+      params[:email],
       session[:user_decision],
       session[:locale],
       t("date.month_names"),
       t("section.My_Decisions.txt_upps_tie"),
       LsdUser.select(:login).find_by(id: session[:user_id])&.login
-    )
+    ).deliver_now
 
     flash[:emailok] = 1
     redirect_to edit_lsd_decisionactionplan_path(session[:user_decision])
@@ -121,10 +125,6 @@ class LsdEmailerController < ApplicationController
   private
 
   def email_params_for_decisionsummary
-    params.require(:email).permit(:to, :subject, :from)
-  end
-
-  def email_params_for_decisionactionplan
     params.require(:email).permit(:to, :subject, :from)
   end
 

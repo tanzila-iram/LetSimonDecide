@@ -80,11 +80,10 @@ Rails.application.routes.draw do
       get "show/decisionactionplan", action: :decisionactionplan
       # post the form to our existing sendgemail action
       post "recommendsimon/new", action: :recommendsimon
-      post "show/lifeprofile", action: :lifeprofile
       post "lifeprofile/new", action: :lifeprofile
+      post "decisionactionplan/new", action: :decisionactionplan
       post "sendquestionnaire/new", action: :sendquestionnaire
-      post "show/decisionsummary", action: :decisionsummary
-      post "show/decisionactionplan", action: :decisionactionplan
+      post "decisionsummary/new", action: :decisionsummary
       post "sendgemail/new", to: "lsd_emailer#sendgemail"
     end
   end
