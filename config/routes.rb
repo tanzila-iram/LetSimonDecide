@@ -88,6 +88,13 @@ Rails.application.routes.draw do
     end
   end
 
+  resources :pages do
+    collection do
+      get :contactus
+      post :contactusemail, action: :contactusemail
+    end
+  end
+
   get "/activate/:activation_code", to: "lsd_users#activate", as: :activate, activation_code: nil
   get "lsd_users/show/forgotpassword", to: "lsd_users#forgotpassword"
   get "lsd_users/show/activatemessage", to: "lsd_users#activatemessage"
