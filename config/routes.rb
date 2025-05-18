@@ -82,6 +82,7 @@ Rails.application.routes.draw do
       post "recommendsimon/new", action: :recommendsimon
       post "show/lifeprofile", action: :lifeprofile
       post "lifeprofile/new", action: :lifeprofile
+      post "sendquestionnaire/new", action: :sendquestionnaire
       post "show/decisionsummary", action: :decisionsummary
       post "show/decisionactionplan", action: :decisionactionplan
       post "sendgemail/new", to: "lsd_emailer#sendgemail"

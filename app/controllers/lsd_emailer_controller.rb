@@ -1,6 +1,6 @@
 class LsdEmailerController < ApplicationController
   before_action :verify_user, except: [ :sendgemail ]
-  skip_before_action :verify_authenticity_token, only: [ :sendgemail ]
+  skip_before_action :verify_authenticity_token, only: [ :sendgemail, :sendquestionnaire ]
   def recommendsimon
     email_title = "#{t 'Emailer.recommendothers.txt_title'}"
     subject = "#{t 'Emailer.recommendothers.txt_subject'}"
@@ -88,7 +88,7 @@ class LsdEmailerController < ApplicationController
   end
 
   def sendquestionnaire
-    LsdEmailer.deliver_sendquestionnaire(params, session[:user_publicname], session[:user_login])
+    LsdEmailer.sendquestionnaire(params, session[:user_publicname], session[:user_login]).deliver_now
     render plain: "1"
   end
 

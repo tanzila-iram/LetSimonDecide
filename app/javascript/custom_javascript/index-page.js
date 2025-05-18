@@ -184,6 +184,7 @@ document.addEventListener('DOMContentLoaded', function() {
             
             // Show success message
             if (errorExplanation) {
+              alert('Email sent successfully');
               errorExplanation.innerHTML = successMessage
               errorExplanation.style.display = "block";
             }
@@ -198,6 +199,7 @@ document.addEventListener('DOMContentLoaded', function() {
             }, 3000);
           } else {
             if (errorExplanation) {
+              alert('Email sent successfully');
               errorExplanation.innerHTML = successMessage
               errorExplanation.style.display = "block";
               
