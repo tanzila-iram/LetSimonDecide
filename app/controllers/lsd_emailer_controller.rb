@@ -1,6 +1,6 @@
 class LsdEmailerController < ApplicationController
   before_action :verify_user, except: [ :sendgemail ]
-  skip_before_action :verify_authenticity_token, only: [ :sendgemail ]
+  skip_before_action :verify_authenticity_token, only: [ :sendgemail, :sendquestionnaire ]
   def recommendsimon
     email_title = "#{t 'Emailer.recommendothers.txt_title'}"
     subject = "#{t 'Emailer.recommendothers.txt_subject'}"
@@ -9,7 +9,7 @@ class LsdEmailerController < ApplicationController
     recipient = params[:email][:to].split(",").map(&:to_s)
     message = params[:email][:fkmsg]
 
-    LsdEmailer.deliver_recommendOthers(
+    LsdEmailer.recommendOthers(
       recipient,
       subject,
       message,
@@ -17,7 +17,7 @@ class LsdEmailerController < ApplicationController
       session[:locale],
       username,
       "#{t 'Emailer.email_from_name'}"
-    )
+    ).deliver_now
 
     flash[:emailok] = 1
 
@@ -27,20 +27,24 @@ class LsdEmailerController < ApplicationController
   end
 
   def lifeprofile
-    recipient = params[:email][:to].split(",").map(&:to_s)
-
-    email_params = email_params_for_lifeprofile
-    LsdEmailer.deliver_lifeprofile(
+    recipient = Array.new
+    emails_temp = params[:email][:to].split(",")
+    for i in 0 .. emails_temp.size-1 do
+        recipient.push(emails_temp[i].to_s)  # ["bill@microsoft.com", "steve@apple.com"]
+    end
+    params[:email][:subject] = session[:user_publicname] +" #{t 'section.Life_Profile.txt_title_send_email_subject'}"
+    params[:email][:from] = (t "Emailer.email_from_name") + "<no-reply@letsimondecide.com>"
+    LsdEmailer.lifeprofile(
       recipient,
-      email_params,
+      params[:email],
       session[:user_id],
       session[:locale],
       session[:user_publicname],
-      LsdUser.find(session[:user_id], select: [ "login" ]).login
-    )
+      LsdUser.select(:login).find_by(id: session[:user_id])&.login
+    ).deliver_now
 
     flash[:emailok] = 1
-    redirect_to lsd_lifeprofiles_path("/show")
+    redirect_to lsd_lifeprofiles_path+"/show"
   end
 
   def decisionsummary
@@ -58,7 +62,7 @@ class LsdEmailerController < ApplicationController
       tie_text,
       t("date.month_names"),
       t("Emailer.simonURL"),
-      LsdUser.find(session[:user_id], select: [ "login" ]).login
+      LsdUser.select(:login).find_by(id: session[:user_id])&.login
     )
 
     flash[:emailok] = 1
@@ -66,25 +70,29 @@ class LsdEmailerController < ApplicationController
   end
 
   def decisionactionplan
-    recipient = params[:email][:to].split(",").map(&:to_s)
-
-    email_params = email_params_for_decisionactionplan
-    LsdEmailer.deliver_decisionactionplan(
+    recipient = Array.new
+    emails_temp = params[:email][:to].split(",")
+    for i in 0 .. emails_temp.size-1 do
+        recipient.push(emails_temp[i].to_s)  # ["bill@microsoft.com", "steve@apple.com"]
+    end
+    params[:email][:subject] = session[:user_publicname] +" #{t 'section.Action_Plan.txt_title_send_email_subject'}"
+    params[:email][:from] = (t "Emailer.email_from_name") + "<no-reply@letsimondecide.com>"
+    LsdEmailer.decisionactionplan(
       recipient,
-      email_params,
+      params[:email],
       session[:user_decision],
       session[:locale],
       t("date.month_names"),
       t("section.My_Decisions.txt_upps_tie"),
-      LsdUser.find(session[:user_id], select: [ "login" ]).login
-    )
+      LsdUser.select(:login).find_by(id: session[:user_id])&.login
+    ).deliver_now
 
     flash[:emailok] = 1
     redirect_to edit_lsd_decisionactionplan_path(session[:user_decision])
   end
 
   def sendquestionnaire
-    LsdEmailer.deliver_sendquestionnaire(params, session[:user_publicname], session[:user_login])
+    LsdEmailer.sendquestionnaire(params, session[:user_publicname], session[:user_login]).deliver_now
     render plain: "1"
   end
 
@@ -116,15 +124,7 @@ class LsdEmailerController < ApplicationController
 
   private
 
-  def email_params_for_lifeprofile
-    params.require(:email).permit(:to, :subject, :from)
-  end
-
   def email_params_for_decisionsummary
-    params.require(:email).permit(:to, :subject, :from)
-  end
-
-  def email_params_for_decisionactionplan
     params.require(:email).permit(:to, :subject, :from)
   end
 

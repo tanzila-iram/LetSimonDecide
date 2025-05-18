@@ -44,7 +44,7 @@ class PagesController < ApplicationController
   def helpothers
     @decision_id = session[:user_decision]
     @lsd_decision = LsdDecision.decisionresume(@decision_id) if @decision_id.present?
-    
+
     # Load alternatives if decision exists
     if @lsd_decision
       @name = LsdDecisionalternative.where(lsd_decisions_id: @lsd_decision.id)
@@ -65,20 +65,20 @@ class PagesController < ApplicationController
     @total_factors = format_number(@total_factors)
     @total_alternatives = LsdDecisionalternative.get_total_alternatives_used.to_s
     @total_alternatives = format_number(@total_alternatives)
-    
+
     @var_sdt = params[:sdt]
     @decisiontypesearch = params[:sdt].presence || ""
     @tmp_id_decision = params[:pdid].presence || ""
-    
+
     # First, build base conditions without applying them yet
     base_conditions = { d_public: true }
     base_conditions[:lsd_checklist_id] = @decisiontypesearch if @decisiontypesearch.present?
-    
+
     # First, check if we have a pdid and if it exists
     if @tmp_id_decision.present?
       # Check if the specific decision exists
       decision = LsdDecision.find_by(id: @tmp_id_decision.to_i)
-      
+
       if !decision
         Rails.logger.info "Decision with ID #{@tmp_id_decision} not found"
         # If not found, clear the pdid to avoid filtering by it
@@ -86,7 +86,7 @@ class PagesController < ApplicationController
       else
         Rails.logger.info "Decision with ID #{@tmp_id_decision} found"
         Rails.logger.info "Decision has checklist_id: #{decision.lsd_checklist_id}"
-        
+
         # Get all decisions with the same checklist_id as this specific decision
         if decision.lsd_checklist_id && decision.lsd_checklist_id != 0
           @decisiontypesearch = decision.lsd_checklist_id.to_s
@@ -99,23 +99,23 @@ class PagesController < ApplicationController
         end
       end
     end
-    
+
     # Now build the query with proper conditions
     @lsd_publicdecisions = LsdDecision.joins("LEFT JOIN lsd_userprofiles ON lsd_decisions.lsd_users_id = lsd_userprofiles.id")
                                 .where(base_conditions)
                                 .where.not(lsd_checklist_id: 0) unless base_conditions[:id] # Skip this for single decision lookup
-                                
+
     # Add the select clause and order after the conditions
     @lsd_publicdecisions = @lsd_publicdecisions.select("lsd_decisions.*, lsd_userprofiles.up_publicname")
                                                .order(d_publisheddate: :desc)
-                                          
+
     # Add debug logging to check the actual SQL query
     begin
       Rails.logger.info "SQL Query: #{@lsd_publicdecisions.to_sql}"
     rescue => e
       Rails.logger.error "Could not generate SQL: #{e.message}"
     end
-    
+
     # Safely count results with a separate query
     begin
       # Clone the query but select only the ID for counting
@@ -126,7 +126,7 @@ class PagesController < ApplicationController
       Rails.logger.error "Could not count records: #{e.message}"
       total_count = 0
     end
-    
+
     # Use proper paginate with more defensive approach
     if total_count > 0
       @lsd_publicdecisions = @lsd_publicdecisions.paginate(page: params[:page], per_page: 20)
@@ -140,10 +140,10 @@ class PagesController < ApplicationController
         else
           Rails.logger.info "Falling back to unfiltered public results as sdt #{@decisiontypesearch} returned no results"
         end
-        
+
         @tmp_id_decision = ""
         @decisiontypesearch = ""
-        
+
         # Build a fresh query for fallback
         @lsd_publicdecisions = LsdDecision.joins("LEFT JOIN lsd_userprofiles ON lsd_decisions.lsd_users_id = lsd_userprofiles.id")
                                       .where(d_public: true)
@@ -155,38 +155,38 @@ class PagesController < ApplicationController
         @lsd_publicdecisions = @lsd_publicdecisions.paginate(page: params[:page], per_page: 20)
       end
     end
-    
+
     # Load decision types
     @decisionTypes = LsdDecision.decisionDecitionTypes(decisionsLocale)
-    
+
     # Initialize likes and comments arrays
     @totallikesbypublicdecision = []
     @totalcommentsbypublicdecision = []
     @lsd_publicdecisions.each_with_index do |publicdecision, i|
       likes = LsdDecisionlike.where(lsd_decisions_id: publicdecision.id).count
-      comments = LsdDecisioncomment.where(lsd_decisions_id: publicdecision.id, state: 'active').count
+      comments = LsdDecisioncomment.where(lsd_decisions_id: publicdecision.id, state: "active").count
       @totallikesbypublicdecision[i] = likes
       @totalcommentsbypublicdecision[i] = comments
     end
-    
+
     # Load checklist names
     all_check_list = LsdChecklist.list_all(I18n.locale)
     @check_names = Array.new()
     all_check_list.each do |check_list|
-      @check_names[check_list.id] = check_list.locale.strip.gsub(/\s/, "-").gsub(/[^\w-]/, '').downcase
+      @check_names[check_list.id] = check_list.locale.strip.gsub(/\s/, "-").gsub(/[^\w-]/, "").downcase
     end
-    
+
     # Rest of your view setup remains the same...
     @simonBubbleSays =  I18n.t("section.SimonBubble.helpothers")
     @other_locales = LOCALES_AVAILABLE.clone().delete("#{decisionsLocale}")
-    @breadcrumb = helpers.safe_join([view_context.link_to(t("Breadcrumbs.page_helpothers"), "#")], " ")
+    @breadcrumb = helpers.safe_join([ view_context.link_to(t("Breadcrumbs.page_helpothers"), "#") ], " ")
     @images_lang = I18n.locale
     @abuseemailOk = (!flash[:emailok].nil?)? 1 : 0
     flash[:emailok] = nil
     @page_title = "Get advice from seeing how Simon's users decide."
     @meta_description = "For advice and help deciding what you should choose, look at how other users have decided."
   end
-  
+
 
   # GET request
   def checklists
@@ -235,13 +235,13 @@ class PagesController < ApplicationController
     set_resource_meta
   end
 
-  # GET request
+ # GET request
  def simonspoll
   # Use params[:lang] ONLY for comment filtering (no I18n.locale fallback)
-  @current_locale = params[:lang] || 'en-US'  # Default to 'en-US' if no param
+  @current_locale = params[:lang] || "en-US"  # Default to 'en-US' if no param
   @lsd_simoncomments = LsdSimoncomment.where(locale: @current_locale)
                                      .order(sc_creationdate: :desc)
-  @other_locales = ['en-US', 'es-MX']  # Hardcode or fetch from DB
+  @other_locales = [ "en-US", "es-MX" ]  # Hardcode or fetch from DB
   @comments = @lsd_simoncomments.present?
   set_poll_meta
 end
@@ -284,7 +284,7 @@ end
     set_page_title("Decision making advice to help you decide")
     @meta_description = "Why you should use Let Simon Decide for advice to make the right decision."
   end
-  
+
   def blog
     @simonBubbleSays = "To decide on your best option, my advice is to use my favorite ingredients: simplicity, facts, feelings, and sharing."
     @breadcrumb = "<a href=\"#\"> #{t 'Breadcrumbs.blog'}</a>".html_safe
@@ -330,23 +330,23 @@ end
   #-------------------------------------------------------------
 
   def suggestdecision
-    LsdEmailer.deliver_suggestdecision(params[:decisionname], params[:decisionobjective], params[:useremail], params[:flag], "Sugerencia de decision para SIMON", session[:locale])
+    LsdEmailer.suggestdecision(params[:decisionname], params[:decisionobjective], params[:useremail], params[:flag], "Sugerencia de decision para SIMON", session[:locale]).deliver_now
     flash[:emailok] = 1
-    redirect_to pages_checklists_path
+    redirect_to checklists_pages_path
   end
 
   def contactusemail
-    LsdEmailer.deliver_contactus(params[:name], params[:email], params[:subject], params[:message], t("pages.ContactUs.txt_email_subject"), session[:locale])
+    LsdEmailer.contactus(params[:name], params[:email], params[:subject], params[:message], t("pages.ContactUs.txt_email_subject"), session[:locale]).deliver_now
     flash[:emailok] = 1
-    redirect_to pages_contactus_path
+    redirect_to contactus_pages_path
   end
 
   def reportabuse
     user = session[:user_login].presence || "anonymous"
     subject = "Report Abuse - Let Simon Decide"
-    LsdEmailer.deliver_reportabuse(user, subject, params[:message])
+    LsdEmailer.reportabuse(user, subject, params[:message]).deliver_now
     flash[:emailok] = 1
-    redirect_to pages_helpothers_path
+    redirect_to helpothers_pages_path
   end
 
   def getresources

@@ -76,7 +76,7 @@
     <div class="space"></div>
     <div class="note_green" style="background-image: url('<%= asset_path('top-green2.jpg') %>');">
       <%= t 'pages.Checklists.txt_instructions_suggest' %><br /><br />
-      <%= form_with(url: '/pages/suggestdecision', id: 'pages_form', class: 'page', method: :post) do |f| %>
+      <%= form_with(url: '/pages/suggestdecision', id: 'pages_form', class: 'page', action: :suggestdecision, method: :post) do |f| %>
         <%= hidden_field_tag :useremail, @useremail %>
         <%= hidden_field_tag :flag, @useremail.present? ? 1 : 0 %>
         <table style="width: 500px; border: 0; cellpadding: 4; cellspacing: 0;">
@@ -107,7 +107,6 @@
             <td style="text-align: right;">
               <button class="button_green"
                 type="submit"
-                disabled
                 style="background-image: url('<%= asset_path('button-green.jpg') %>'); ">
                 <%= t('pages.Checklists.btn_send_to_simon') %>
               </button>
