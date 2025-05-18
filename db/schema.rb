@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.0].define(version: 2025_01_07_105414) do
+ActiveRecord::Schema[8.0].define(version: 2025_05_15_093240) do
   create_table "lsd_alternatives", id: { type: :bigint, unsigned: true }, charset: "utf8mb3", force: :cascade do |t|
     t.bigint "lsd_checklists_id", default: 0, null: false, unsigned: true
     t.string "en-US", null: false
@@ -74,10 +74,10 @@ ActiveRecord::Schema[8.0].define(version: 2025_01_07_105414) do
 
   create_table "lsd_decisionactionplans", id: { type: :bigint, unsigned: true }, charset: "utf8mb3", force: :cascade do |t|
     t.bigint "lsd_decisions_id", null: false, unsigned: true
-    t.string "ap_what", null: false, collation: "latin1_swedish_ci"
-    t.string "ap_who", limit: 200, null: false, collation: "latin1_swedish_ci"
-    t.string "ap_when", limit: 200, null: false, collation: "latin1_swedish_ci"
-    t.string "ap_status", limit: 200, default: "\u0004\b{\u0006\"\bw_0\"\eopt_status_not_started", null: false, comment: "not_started/in_progress/completed/waiting/deferred"
+    t.text "ap_what", size: :long, null: false, collation: "latin1_swedish_ci"
+    t.text "ap_who", size: :long, null: false, collation: "latin1_swedish_ci"
+    t.text "ap_when", size: :long, null: false, collation: "latin1_swedish_ci"
+    t.text "ap_status", size: :long
     t.index ["lsd_decisions_id"], name: "lsd_decisions_id"
   end
 
