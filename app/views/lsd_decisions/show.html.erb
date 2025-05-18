@@ -28,11 +28,53 @@
               <tr>
                 <% if @lsd_personality.present? %>
                   <td width="80" align="center" valign="top">
-                    <%= image_tag(asset_path("icon-small-#{@lsd_personality.pt_dominanttype}.gif"), class: 'with_tooltip', title: "|#{@title_domiant}") %><br />
-                    <%= t('section.Personality.txt_inbox_dominant_summary') %>
+                    <div class="tooltip-container">
+                      <%= image_tag(asset_path("icon-small-#{@lsd_personality.pt_dominanttype}.gif"),
+                      style: "cursor: help;",
+                      onmouseover: "this.nextElementSibling.style.display='block'",
+                      onmouseout: "this.nextElementSibling.style.display='none'"
+                      ) %>
+                      <div class="trait-list">
+                        <% @title_domiant.split('<br />').each do |trait| %>
+                          <div><%= trait.strip %></div>
+                        <% end %>
+                      </div>
+                    </div>                    
+                   <%= t('section.Personality.txt_inbox_dominant_summary') %>
+                   <style>
+                    .tooltip-container { position: relative; display: inline-block; }
+                    .tooltip-container .trait-list {
+                      display: none;
+                      width: 180px;
+                      position: absolute;
+                      margin-left:80px;
+                      
+                      background-color: #fffbb2;
+                      color: #454b5a;
+                      text-align: left;
+                      border-radius: 2px;
+                      border:1px solid rgb(217, 161, 123);
+                      padding: 5px;
+                      position: absolute;
+                      top: 100%;
+                      left: 0;
+                    }
+                    .tooltip-container:hover .trait-list { display: block; }
+                  </style>
                   </td>
                   <td width="80" align="center" valign="top">
-                    <%= image_tag(asset_path("icon-small-#{@lsd_personality.pt_alternativetype}.gif"), class: 'with_tooltip', title: "|#{@title_alternative}") %><br />
+                     <div class="tooltip-container">
+                      <%= image_tag(asset_path("icon-small-#{@lsd_personality.pt_alternativetype}.gif"),
+                       style: "cursor: help;",
+                       onmouseover: "this.nextElementSibling.style.display='block'",
+                       onmouseout: "this.nextElementSibling.style.display='none'"
+                      ) %>
+                      <div class="trait-list">
+                        <% @title_alternative.split('<br />').each do |trait| %>
+                          <div><%= trait.strip %></div>
+                        <% end %>
+                      </div>
+                    </div>
                     <%= t('section.Personality.txt_inbox_alternative_summary') %>
                   </td>
                 <% end %>
