@@ -1,10 +1,3 @@
-<%
-  if session[:locale].present? && session[:locale].to_s == 'es-MX' &&
-     I18n.locale.to_s != 'es-MX'
-    I18n.locale = :'es-MX'
-    logger.warn "EMERGENCY LOCALE OVERRIDE: Forced locale to es-MX from layout"
-  end
-%>
 <!DOCTYPE html>
 <html lang="en">
   <head>
@@ -20,6 +13,11 @@
     <meta name="keywords" content="decision making, college decisions, major decisions, career decisions, job decisions," />
     <title><%= @page_title || 'Decision-making site that gives advice to help you make smart choices.' %></title>
     <%= stylesheet_link_tag "style", media: "all", "data-turbo-track": "reload" %>
+      <script>
+        console.log("Current locale from Rails: <%= I18n.locale %>");
+        console.log("Session locale: <%= session[:locale] %>");
+        console.log("Cookie locale: <%= cookies[:lang_token] %>");
+      </script>
   </head>
 
   <body style="background-image: url('<%= asset_path("background.gif") %>')">
