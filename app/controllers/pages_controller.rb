@@ -1,5 +1,6 @@
 class PagesController < ApplicationController
   protect_from_forgery only: [ :reportabuse, :contactusemail ]
+  before_action :set_images_lang
   # GET request
   def index
     @images_lang = I18n.locale
@@ -371,8 +372,8 @@ end
     "#{number[0, number_size - 3]},#{number[number_size - 3, number_size]}"
   end
 
-  def set_locale
-    @images_lang = I18n.locale
+  def set_images_lang
+    @images_lang = I18n.locale.to_s
   end
 
   def set_decision_stats(decisions)
