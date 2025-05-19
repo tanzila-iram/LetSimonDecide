@@ -2,9 +2,9 @@ document.addEventListener('DOMContentLoaded', function() {
     var emailClosed = true;
     var dialog = document.getElementById('emaildialog_recommend');
     var link = document.getElementById('lnk_recommend');
-    var emailInput = document.getElementById('emailto_recommend');
-    var emailMessageArea = document.getElementById('fk_emailmsg_recommend');
-    var sendButton = document.getElementById('btn_sendrecommend');
+    // var emailInput = document.getElementById('emailto_recommend');
+    // var emailMessageArea = document.getElementById('fk_emailmsg_recommend');
+    // var sendButton = document.getElementById('btn_sendrecommend');
     
     // Show/hide dialog when the link is clicked
     link.addEventListener('click', function(event) {
@@ -47,28 +47,28 @@ document.addEventListener('DOMContentLoaded', function() {
       });
     });
     
-    // Handle Send button click with validation
-    if (sendButton) {
-      sendButton.addEventListener('click', function(event) {
-        event.preventDefault(); // Prevent form submission
+    // // Handle Send button click with validation
+    // if (sendButton) {
+    //   sendButton.addEventListener('click', function(event) {
+    //     event.preventDefault(); // Prevent form submission
         
-        if (emailInput.value.trim() === '' || emailMessageArea.value.trim() === '') {
-          // Show alert if either field is empty
-          alert('Please add email address and message before sending.');
-          return; // Stop execution here if validation fails
-        }
+    //     if (emailInput.value.trim() === '' || emailMessageArea.value.trim() === '') {
+    //       // Show alert if either field is empty
+    //       alert('Please add email address and message before sending.');
+    //       return; // Stop execution here if validation fails
+    //     }
         
-        document.getElementById('emailmsg_recommend').value = emailMessageArea.value;
+    //     document.getElementById('emailmsg_recommend').value = emailMessageArea.value;
         
-        dialog.style.display = 'none';
-        emailClosed = true;
+    //     dialog.style.display = 'none';
+    //     emailClosed = true;
         
         
-        setTimeout(function() {
-          alert('Email sent successfully');
-        }, 10); // Small timeout to ensure dialog closes first visually
-      });
-    }
+    //     setTimeout(function() {
+    //       alert('Email sent successfully');
+    //     }, 10); // Small timeout to ensure dialog closes first visually
+    //   });
+    // }
     
     // Draggable functionality
     var isDragging = false;
@@ -184,6 +184,7 @@ document.addEventListener('DOMContentLoaded', function() {
             
             // Show success message
             if (errorExplanation) {
+              alert('Email sent successfully');
               errorExplanation.innerHTML = successMessage
               errorExplanation.style.display = "block";
             }
@@ -198,6 +199,7 @@ document.addEventListener('DOMContentLoaded', function() {
             }, 3000);
           } else {
             if (errorExplanation) {
+              alert('Email sent successfully');
               errorExplanation.innerHTML = successMessage
               errorExplanation.style.display = "block";
               

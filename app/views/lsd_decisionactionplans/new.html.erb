@@ -1,5 +1,5 @@
 <script type="text/javascript">
-  var activity = 1;
+var activity = 5; // Changed from 1 to 5 to show 5 fields by default
 </script>
 
 <%= form_with(model: @lsd_decisionactionplan, id: "action-plan-form", local: true, data: { turbo: false }) do |f| %>
@@ -137,26 +137,34 @@
 
 <script>
   document.addEventListener('DOMContentLoaded', function() {
-    let activity = 1; // Start counting from 1 (first hidden row is activity_2)
+    let activity = 5; // Start with 5 rows visible
     const maxActivities = 10;
     const addMoreButton = document.getElementById('btn_addmore');
     
-    if (addMoreButton) {
-      addMoreButton.addEventListener('click', function() {
-        activity++; // Move to next activity
-        const nextRow = document.querySelector(`.activity_${activity}`);
-        
-        if (nextRow) {
-          nextRow.style.display = 'table-row';
-          
-          // Hide button if we've reached max activities
-          if (activity >= maxActivities) {
-            this.style.display = 'none';
-          }
+    // Show first 5 rows by default
+    for (let i = 1; i <= 5; i++) {
+        const row = document.querySelector(`.activity_${i}`);
+        if (row) {
+            row.style.display = 'table-row';
         }
-      });
     }
-  });
+    
+    if (addMoreButton) {
+        addMoreButton.addEventListener('click', function() {
+            activity++; // Move to next activity
+            const nextRow = document.querySelector(`.activity_${activity}`);
+            
+            if (nextRow) {
+                nextRow.style.display = 'table-row';
+                
+                // Hide button if we've reached max activities
+                if (activity >= maxActivities) {
+                    this.style.display = 'none';
+                }
+            }
+        });
+    }
+});
 </script>
 
 <script type="text/javascript">
