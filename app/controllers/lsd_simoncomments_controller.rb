@@ -27,6 +27,14 @@ class LsdSimoncommentsController < ApplicationController
   # POST /lsd_simoncomments
   def create
     # Adjust owner value if user_id is 10 (moved to separate method for clarity)
+    if session[:user_id].blank?
+      # Allow anonymous comments
+      params[:lsd_simoncomments][:lsd_users_id] = 0
+    else
+      # Do something for logged-in users
+      verify_user
+    end
+
     set_owner_value_if_needed
   
     # Convert special characters to HTML entities
@@ -36,7 +44,13 @@ class LsdSimoncommentsController < ApplicationController
     
     # Set the locale explicitly (either from params or I18n.locale)
     @lsd_simoncomment.locale = params[:lang] || I18n.locale.to_s
-  
+
+    if session[:user_id].present?
+      params[:lsd_simoncomments][:lsd_users_id] = session[:user_id]
+    else
+      params[:lsd_simoncomments][:lsd_users_id] = nil
+    end
+      
     if @lsd_simoncomment.save
       render_response_success
     else
@@ -62,12 +76,21 @@ class LsdSimoncommentsController < ApplicationController
 
   # Verifies if the user session exists. If not, redirect to home
   def verify_user
+    return if session[:user_id].blank? # ⬅️ Skip verification if no session user
+  
     check = LsdUser.check_session(session[:user_id], I18n.t("Emailer.simonURL"))
+  
     if check != 0
       flash[:check_session] = 1
-      redirect_to check
+  
+      if check =~ /\Ahttp(s)?:\/\//
+        redirect_to check, allow_other_host: true
+      else
+        redirect_to check
+      end
     end
   end
+  
 
   # Finds the Simon comment by ID for the destroy action
   def set_lsd_simoncomment
