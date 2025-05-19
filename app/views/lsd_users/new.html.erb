@@ -114,9 +114,9 @@
           </tr>
           <tr>
             <td colspan="2" style="text-align: center;">
-              <%= link_to t('pages.Terms.title_terms_of_use'), "/pages/terms?reg=1", popup: ['', 'height=400,width=750,location=0,status=0,toolbar=0,menubar=0,resizable=1,scrollbars=1'] %>
+              <%= link_to t('pages.Terms.title_terms_of_use'), controller: 'pages', action: 'terms', popup: ['', 'height=400,width=750,location=0,status=0,toolbar=0,menubar=0,resizable=1,scrollbars=1'] %>
               &nbsp;&nbsp;&nbsp;&nbsp;
-              <%= link_to t('pages.Privacy.title_privacy_policy'), "/pages/privacy?reg=1", popup: ['', 'height=400,width=750,location=0,status=0,toolbar=0,menubar=0,resizable=1,scrollbars=1'] %> 
+              <%= link_to t('pages.Privacy.title_privacy_policy'), controller: 'pages', action: 'privacy', popup: ['', 'height=400,width=750,location=0,status=0,toolbar=0,menubar=0,resizable=1,scrollbars=1'] %> 
             </td>
           </tr>
           <tr>
