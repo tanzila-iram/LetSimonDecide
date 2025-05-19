@@ -6,9 +6,39 @@ class ApplicationController < ActionController::Base
   # Protect from forgery with the Rails default
   protect_from_forgery with: :exception
 
-  # Set up callbacks
-  before_action :set_locale
+  # Applications configuration
+  before_action :force_session_locale
   before_action :login_from_cookie
+  
+  # Force I18n.locale to always match session locale - highest priority
+  def force_session_locale
+    # Debug current state
+    log_locale_state("BEFORE force_session_locale")
+    
+    # If we have a session locale, it overrides everything
+    if session[:locale].present? && I18n.available_locales.map(&:to_s).include?(session[:locale].to_s)
+      I18n.locale = session[:locale].to_sym
+      Rails.logger.info "FORCING LOCALE FROM SESSION: #{session[:locale]}"
+      
+      # Ensure cookie is consistent with session
+      if cookies[:lang_token] != session[:locale]
+        cookies.permanent[:lang_token] = {
+          value: session[:locale],
+          expires: 1.year.from_now,
+          secure: Rails.env.production?,
+          httponly: true
+        }
+        Rails.logger.info "UPDATED COOKIE TO MATCH SESSION: #{session[:locale]}"
+      end
+    elsif cookies[:lang_token].present? && I18n.available_locales.map(&:to_s).include?(cookies[:lang_token].to_s)
+      # No session but valid cookie
+      session[:locale] = cookies[:lang_token]
+      I18n.locale = cookies[:lang_token].to_sym
+      Rails.logger.info "SETTING SESSION AND LOCALE FROM COOKIE: #{cookies[:lang_token]}"
+    end
+    
+    log_locale_state("AFTER force_session_locale")
+  end
 
   def default_url_options
     # Don't add locale parameter to URLs
@@ -17,140 +47,77 @@ class ApplicationController < ActionController::Base
   end
 
   def change_locale
-    locale = params[:locale].to_sym
-    if I18n.available_locales.include?(locale)
-      set_locale_persistence(locale)
-      
-      # Get the referer without any locale parameter
-      referer_uri = URI(request.referer || root_path)
-      base_path = referer_uri.path
-      
-      # Keep all query parameters except locale
-      query_params = Rack::Utils.parse_query(referer_uri.query || "")
-      query_params.delete("locale")
-      
-      # Construct the redirect URL without locale parameter
-      redirect_url = base_path
-      redirect_url += "?#{query_params.to_query}" if query_params.present?
-      
-      redirect_to redirect_url
-    else
-      redirect_back(fallback_location: root_path, alert: "Locale not available")
-    end
-  end
-
-
-  private
-
-  # Set the locale for the application
-  def set_locale  
-    # ----- OVERRIDE FOR TESTING -----
-    # Force the locale from session/cookie if present, bypassing all other logic
-    if session[:locale].present?
-      locale_str = session[:locale].to_s
-      if I18n.available_locales.map(&:to_s).include?(locale_str)
-        Rails.logger.info "LOCALE DEBUG - FORCE OVERRIDE using session locale: #{locale_str}"
-        I18n.locale = locale_str.to_sym
-        return
-      end
-    end
-    
-    if cookies[:lang_token].present?
-      locale_str = cookies[:lang_token].to_s
-      if I18n.available_locales.map(&:to_s).include?(locale_str)
-        Rails.logger.info "LOCALE DEBUG - FORCE OVERRIDE using cookie locale: #{locale_str}"
-        session[:locale] = locale_str # Make sure session is in sync
-        I18n.locale = locale_str.to_sym
-        return
-      end
-    end
-    # ----- END OVERRIDE -----
-    
-    # Normal flow below - if we reach here, the overrides didn't work
-    Rails.logger.info "LOCALE DEBUG - Session locale: #{session[:locale].inspect}"
-    Rails.logger.info "LOCALE DEBUG - Cookie locale: #{cookies[:lang_token].inspect}"
-    
-    locale_to_set = nil
-    
-    # 1. Explicit param (highest priority - from URL or change_locale action)
-    if params[:locale].present?
-      locale_str = params[:locale].to_s
-      Rails.logger.info "LOCALE DEBUG - Checking param locale: #{locale_str}"
-      if I18n.available_locales.map(&:to_s).include?(locale_str)
-        locale_to_set = locale_str
-        Rails.logger.info "LOCALE DEBUG - Using param locale: #{locale_to_set}"
-      end
-    
-    # 2. User's explicit choice from session/cookie
-    elsif session[:locale].present?
-      locale_str = session[:locale].to_s
-      Rails.logger.info "LOCALE DEBUG - Checking session locale: #{locale_str}"
-      if I18n.available_locales.map(&:to_s).include?(locale_str)
-        locale_to_set = locale_str
-        Rails.logger.info "LOCALE DEBUG - Using session locale: #{locale_to_set}"
-      end
-    
-    elsif cookies[:lang_token].present?
-      locale_str = cookies[:lang_token].to_s
-      Rails.logger.info "LOCALE DEBUG - Checking cookie locale: #{locale_str}"
-      if I18n.available_locales.map(&:to_s).include?(locale_str)
-        locale_to_set = locale_str
-        # Ensure session is in sync with cookie
-        session[:locale] = locale_str
-        Rails.logger.info "LOCALE DEBUG - Using cookie locale: #{locale_to_set}"
-      end
-    
-    # 3. Browser preference (only if no explicit choice exists)
-    elsif (browser_locale = extract_browser_locale)
-      locale_str = browser_locale.to_s
-      Rails.logger.info "LOCALE DEBUG - Checking browser locale: #{locale_str}"
-      if I18n.available_locales.map(&:to_s).include?(locale_str)
-        locale_to_set = locale_str
-        Rails.logger.info "LOCALE DEBUG - Using browser locale: #{locale_to_set}"
-      end
-    end
-    
-    # 4. Fallback to default
-    if locale_to_set.nil?
-      locale_to_set = I18n.default_locale.to_s
-      Rails.logger.info "LOCALE DEBUG - Using default locale: #{locale_to_set}"
-    end
-    
-    # Apply the locale - convert to symbol as that's what I18n expects
-    Rails.logger.info "LOCALE DEBUG - Setting locale to: #{locale_to_set} (as symbol: #{locale_to_set.to_sym})"
-    I18n.locale = locale_to_set.to_sym
-    
-    # Log what we ended up with
-    Rails.logger.info "LOCALE DEBUG - Final locale set to: #{I18n.locale}"
-  end
-  
-  def set_locale_persistence(locale)
-    locale = locale.to_s
-    Rails.logger.debug "LOCALE PERSISTENCE - Setting locale to: #{locale}"
-    
-    # Make sure the locale is valid
+    locale = params[:locale].to_s
     if I18n.available_locales.map(&:to_s).include?(locale)
-      I18n.locale = locale
+      # Hard-set all persistence layers (session first)
       session[:locale] = locale
-      
-      # Ensure cookie is properly set
-      cookies.permanent[:lang_token] = { 
-        value: locale, 
+      cookies.permanent[:lang_token] = {
+        value: locale,
         expires: 1.year.from_now,
         secure: Rails.env.production?,
         httponly: true
       }
+      I18n.locale = locale.to_sym
       
-      Rails.logger.debug "LOCALE PERSISTENCE - Locale set to: #{locale}, session: #{session[:locale]}, cookie: #{cookies[:lang_token]}"
-    else
-      Rails.logger.warn "LOCALE PERSISTENCE - Invalid locale: #{locale}, available: #{I18n.available_locales.map(&:to_s)}"
+      Rails.logger.info "LANGUAGE CHANGED TO: #{locale}"
     end
+    
+    # Redirect back but remove locale parameter from the URL
+    redirect_back_without_locale
   end
   
-  def extract_browser_locale
-    return nil unless request.env['HTTP_ACCEPT_LANGUAGE']
-    locale = request.env['HTTP_ACCEPT_LANGUAGE'].to_s.scan(/^[a-z]{2}/).first
-    locale.present? ? locale : nil
+  def redirect_back_without_locale
+    # Get the referrer URL
+    referer = request.referer
+    
+    if referer.present?
+      # Remove any locale parameter from the URL
+      clean_url = referer.gsub(/[?&]locale=[^&]+(&|$)/, '\1')
+      # Fix any trailing '&' or '?' characters
+      clean_url = clean_url.chomp('?').chomp('&')
+      redirect_to clean_url
+    else
+      redirect_to root_path
+    end
+  end
+
+  private
+
+
+
+  def locale_valid?(locale)
+    locale.present? && I18n.available_locales.map(&:to_s).include?(locale.to_s)
+  end
+
+  def locale_already_persisted?(locale)
+    session[:locale].to_s == locale.to_s && 
+    cookies[:lang_token].to_s == locale.to_s
+  end
+
+  def log_locale_state(prefix)
+    Rails.logger.info "#{prefix}:"
+    Rails.logger.info "  I18n.locale: #{I18n.locale}"
+    Rails.logger.info "  Session: #{session[:locale].inspect}"
+    Rails.logger.info "  Cookie: #{cookies[:lang_token].inspect}"
+    Rails.logger.info "  Params: #{params[:locale].inspect}"
+  end
+
+  def persist_locale(locale)
+    return unless locale_valid?(locale)
+    
+    locale = locale.to_s
+    session[:locale] = locale
+    cookies.permanent[:lang_token] = {
+      value: locale,
+      expires: 1.year.from_now,
+      secure: Rails.env.production?,
+      httponly: true
+    }
+    
+    # Make sure I18n.locale is also set
+    I18n.locale = locale.to_sym
+    
+    Rails.logger.info "PERSISTED LOCALE: #{locale}"
   end
 
   # Verify user session or redirect to the home page
@@ -241,11 +208,11 @@ class ApplicationController < ActionController::Base
   end
 
   def configure_user_session_with_profile
-    # Don't override existing locale preference if already set in URL
-    unless params[:locale].present?
-      locale = @profile.up_language.presence || I18n.default_locale.to_s
-      Rails.logger.debug "USER SESSION - Setting locale from profile: #{locale}"
-      set_locale_persistence(locale)
+    # Only set from profile if no locale preference exists
+    unless session[:locale].present? || cookies[:lang_token].present?
+      if @profile.up_language.present? && locale_valid?(@profile.up_language)
+        persist_locale(@profile.up_language)
+      end
     end
     
     session[:user_publicname] = @profile.up_publicname
@@ -259,9 +226,9 @@ class ApplicationController < ActionController::Base
   end
 
   def configure_default_session
-    # Don't override existing locale preference if already set in URL
-    unless params[:locale].present?
-      set_locale_persistence(I18n.default_locale)
+    # Only set default locale if no preference exists
+    unless session[:locale].present? || cookies[:lang_token].present?
+      persist_locale(I18n.default_locale)
     end
     
     session[:user_publicname] = ""
