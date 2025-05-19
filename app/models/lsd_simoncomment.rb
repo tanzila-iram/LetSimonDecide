@@ -1,6 +1,5 @@
 class LsdSimoncomment < ApplicationRecord
-  belongs_to :lsd_user, foreign_key: "lsd_users_id"
-
+  belongs_to :lsd_user, foreign_key: "lsd_users_id", optional: true
   validates :sc_publicname, :sc_message, :state, :locale, presence: true
   validates :sc_ownersimon, numericality: { only_integer: true, greater_than_or_equal_to: 0 }
   validates :state, inclusion: { in: %w[active inactive deleted], message: "%{value} is not a valid state" }
