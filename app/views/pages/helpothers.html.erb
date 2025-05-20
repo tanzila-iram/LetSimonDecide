@@ -90,7 +90,7 @@
         <% if @lsd_publicdecisions.total_pages > 1 %>
           <% current_page = @lsd_publicdecisions.current_page %>
           <% total_pages = @lsd_publicdecisions.total_pages %>
-          
+
           <!-- Previous link -->
           <% if @lsd_publicdecisions.previous_page %>
             <%= link_to("#{t 'navigation.paginator_previous'}", 
@@ -102,20 +102,24 @@
           <% end %>
           
           <!-- First few page numbers -->
-          <% visible_pages = [] %>
-          <% visible_pages += [1, 2, 3] %>
+          <% visible_pages = [1, 2, 3] %>
           
           <!-- Add current page and neighbors if not in first 3 pages -->
-          <% if current_page > 3 %>
+          <% if current_page > 3 && current_page < total_pages - 2 %>
             <% visible_pages += [current_page - 1, current_page, current_page + 1] %>
           <% end %>
           
-          <!-- Add last page if needed -->
+          <!-- Add last pages if needed, avoiding duplicates -->
           <% if total_pages > 3 %>
-            <% visible_pages += [total_pages] %>
+            <% if current_page >= total_pages - 2 %>
+              <!-- When near the end, show all remaining pages to avoid duplicates -->
+              <% visible_pages += ((total_pages - 3)..total_pages).to_a %>
+            <% else %>
+              <% visible_pages += [total_pages - 2, total_pages - 1, total_pages] unless visible_pages.include?(total_pages) %>
+            <% end %>
           <% end %>
           
-          <!-- Remove any out-of-range pages -->
+          <!-- Remove any out-of-range pages and duplicates -->
           <% visible_pages = visible_pages.select { |p| p >= 1 && p <= total_pages }.uniq.sort %>
           
           <!-- Display pages with gap markers -->
