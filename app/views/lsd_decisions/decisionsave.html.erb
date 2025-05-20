@@ -167,7 +167,7 @@
 </div>	
 <% end %>
  
-<div id="previewframe" class="jqmPreview" style="display: none">
+<div id="previewframe" class="jqmPreview" style="display: none; height: 90%;">
 	<a href="#" class="jqmClose"><%=t 'Helpdialog.close' %></a>
 	<div class="jqmnTitle"><h3><%=t 'Helpdialog.preview' %></h3></div>
 	<iframe id="previewcontent" src=""></iframe>
@@ -284,13 +284,14 @@
         previewFrame.style.display = 'block';
       };
     });
-    
+
     // Close buttons
     var closeButtons = document.querySelectorAll('.jqmClose');
     closeButtons.forEach(function(button) {
       button.onclick = function(e) {
         e.preventDefault();
-        var modal = this.closest('[class*="jqm"]');
+        // Look for either jqmPreview parent or any parent with jqm in class
+        var modal = this.closest('.jqmPreview') || this.closest('[class*="jqm"]');
         if (modal) modal.style.display = 'none';
       };
     });
