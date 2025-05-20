@@ -16,7 +16,15 @@
           <%= link_to image_tag('icon-digg-small.gif', alt: 'digg'), 'http://www.digg.com/submit?phase=2&url=http://www.letsimondecide.com/', target: '_new' %>
         </td>
         <td class="social_links_last">
-          <%= link_to image_tag('icon-email-small.gif', alt: 'email', class: 'icon_gemail_class', id: 'icon_gemail') %>
+          <% if session[:user_id].present? %>
+            <%= link_to image_tag(
+                  'icon-email-small.gif',
+                  alt: 'email',
+                  class: 'icon_gemail_class',
+                  id: 'icon_gemail'
+                )
+            %>
+          <% end %>
         </td>
         <td>
           <% if I18n.locale.to_s == 'en-US' %>
