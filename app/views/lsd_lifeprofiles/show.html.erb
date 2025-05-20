@@ -223,7 +223,9 @@
 
   <div id="endcontent_orange2" style="border-bottom-left-radius: 9px; border-bottom-right-radius: 9px;">
     <div class="nav_buttons_bottom">
+      <a href="<%= @next_url %>">
         <%= image_tag("#{session[:locale]}/button_nav_next_r.gif", alt: t('navigation.next'), title: t('navigation.next_title')) %>
+      </a>    
     </div>
   </div>
 
@@ -241,10 +243,18 @@
   </div>
 
 <script type="text/javascript">
-	$(document).ready(function() {
-		$('#endcontent_orange2').corners("bottom 9px");
-		<% if noemail >0 %>
-		 $('#lnk_tip').hide();
-		<% end %>
-	});
+  document.addEventListener('DOMContentLoaded', function() {
+    // round the bottom corners of #endcontent_orange2 by 9px
+    var orange = document.getElementById('endcontent_orange2');
+    if (orange) {
+      orange.style.borderBottomLeftRadius  = '9px';
+      orange.style.borderBottomRightRadius = '9px';
+    }
+
+    <% if noemail > 0 %>
+      // hide the tip link if noemail > 0
+      var tip = document.getElementById('lnk_tip');
+      if (tip) tip.style.display = 'none';
+    <% end %>
+  });
 </script>
