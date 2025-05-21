@@ -8,7 +8,7 @@ class LsdLifeprofilesController < ApplicationController
     @simonBubbleSays = I18n.t("section.SimonBubble.lifeprofile")
 
 
-    @next_url = lsd_goals_path("/new")
+    @next_url = new_lsd_goal_path
     @back_url = new_lsd_userprofile_path
 
     @help = "lifeprofile"
