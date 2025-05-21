@@ -308,6 +308,11 @@ end
     @hide_template_header = params[:reg] == "1" ? 1 : 0
   end
 
+  def show
+    # This will render app/views/pages/show.html.erb by default
+    # Or you can render a specific template:
+    render template: "pages/#{params[:id]}"
+  end
   # GET request: Calculates Result
   def calculatesresult
     @hide_template_header = 1
