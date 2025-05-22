@@ -20,7 +20,7 @@
         <tr>
           <td align="left"><%= t 'pages.Public_Decisions.txt_lbl_search_by_decisiontype'%>: </td>
           <td align="left">
-            <%= form_with url: "/online-simon-community/decisions", method: :get, id: "search_by_decisiontype" do |form| %>
+            <%= form_with url: "/online-simon-community/decisions", method: :get, id: "search_by_decisiontype",local: true do |form| %>
               <select name='sdt' id="sdt" class="input7" onchange="this.form.submit();">
                 <option value="0"></option>
                 <option value=""><%= t 'pages.Public_Decisions.txt_opt_selectall' %></option>
@@ -132,11 +132,11 @@
             <% if page == current_page %>
               <span class="current"><%= page %></span>
             <% else %>
-              <%= link_to page, 
-                {:lang => params[:lang], 
-                :page => page, 
-                :pdid => params[:pdid], 
-                :sdt => @decisiontypesearch}, 
+              <%= link_to page,
+                { lang: params[:lang],
+                  sdt: @decisiontypesearch,
+                  pdid: params[:pdid],
+                  page: page },
                 class: 'pagination-link' %>
             <% end %>
             
@@ -273,18 +273,13 @@
     }
 
     // Pagination links with search form
-    var paginationLinks = document.querySelectorAll('#pagination_links a');
-    <% if @decisiontypesearch != "" %>
-      if (paginationLinks.length > 0 && searchForm) {
-        paginationLinks.forEach(function(link) {
-          link.addEventListener('click', function(e) {
-            e.preventDefault();
-            searchForm.action = link.getAttribute('href');
-            searchForm.submit();
-          });
-        });
-      }
-    <% end %>
+    document.querySelectorAll('#pagination_links a').forEach(link=>{
+      link.addEventListener('click', e=>{
+        e.preventDefault();
+        window.location.href = link.href;
+      });
+    });
+
 
     // Error explanation close button
     var errorExplanation = document.getElementById('errorExplanation');
