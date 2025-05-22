@@ -120,16 +120,14 @@
           </td>
           <td align="center" class="lines_table">
             <% if lsd_decision.d_bestoption != 0 %>
-            <a href="<%= "#{lsd_decisions_path}/show/decisiongoto?cb=#{lsd_decisions_path}/show/decisionsave&d=#{lsd_decision.id}&n=#{lsd_decision.d_name}&ap=true&dlang=#{lsd_decision.d_language}" %>">
+           <a href="<%= "#{lsd_decisions_path}/show/decisionsave?cb=#{lsd_decisions_path}/show/decisiongoto&d=#{lsd_decision.id}&n=#{lsd_decision.d_name}&ap=true&dlang=#{lsd_decision.d_language}" %>">
               <%= image_tag (lsd_decision.d_public == 1 ? 'icon-save-yes.gif' : 'icon-save-no.gif'), border: 0, alt: '' %>
               <%= t 'section.My_Decisions.opt_options_share' %>
             </a>
             /
             <%= link_to t('section.My_Decisions.opt_options_copy'),
-                  "#{lsd_decisions_path}/show/decisiongoto?cb=#{lsd_decision.d_seccioncomeback}&d=#{lsd_decision.id}&n=#{lsd_decision.d_name}&bd=#{lsd_decision.d_blocked}&bo=#{lsd_decision.d_bestoption}&fflag=#{lsd_decision.d_factorflag}&c=1",
-                  class: 'disabled-link',
-                  onclick: 'return false;',
-                  style: 'pointer-events: none; color: #4e4e4e; text-decoration: none;' %>
+              "#{lsd_decisions_path}/show/decisiongoto?cb=#{lsd_decision.d_seccioncomeback}&d=#{lsd_decision.id}&n=#{lsd_decision.d_name}&bd=#{lsd_decision.d_blocked}&bo=#{lsd_decision.d_bestoption}&fflag=#{lsd_decision.d_factorflag}&c=1"
+              %>
             <br />
             <% if lsd_decision.d_actionplan %>
             <%= link_to t('section.My_Decisions.opt_options_actionplan'), "#{lsd_decisions_path}/show/decisiongoto?cb=#{lsd_decisionactionplans_path}/#{lsd_decision.id}/edit&d=#{lsd_decision.id}&n=#{lsd_decision.d_name}&ap=#{lsd_decision.d_actionplan}&dlang=#{lsd_decision.d_language}", data: { turbo: false } %>
