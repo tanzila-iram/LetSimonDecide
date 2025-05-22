@@ -623,6 +623,7 @@ class LsdDecisionsController < ApplicationController
   def decisionsummary
    
     @decision_id = session[:user_decision]
+    Rails.logger.debug "SESSION: #{session.to_hash.inspect}"
     if !params[:disp].nil? && params[:disp].strip != "" && params[:disp] == "iphone" #validacion correcta para parametros pasados por GET
       web = 0
       params[:web] = 0
