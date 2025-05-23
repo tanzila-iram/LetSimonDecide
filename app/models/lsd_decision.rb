@@ -57,33 +57,104 @@ class LsdDecision < ApplicationRecord
     id
   end
 
-  # Call stored procedure to copy a decision from "my tools"
-  def self.duplicatedecision(id, tools = nil, exist_factors = nil)
-    transaction do
-      original = find(id)
-      raise ActiveRecord::RecordNotFound, "Record with ID #{id} not found" unless original
+  # Deep‐clone this decision and all of its child records,
+  
+  def duplicate!
+    self.class.transaction do
+      # 1) Clone the decision itself
+      copy = dup
+      copy.d_name         = "COPY-#{d_name}"
+      copy.d_completedate = DateTime.current
+      copy.save!
 
-      duplicate = original.dup
-      if tools.present?
-        # Remove any extra single quotes and format as comma-separated if multiple tools are provided
-        sanitized_tools = tools.gsub(/'|"/, "")
-        duplicate.d_selectedtools = sanitized_tools
+      # 2) Clone alternatives first, build old→new ID map
+      alt_map = {}
+      lsd_decisionalternatives.find_each do |alt|
+        new_alt = alt.dup
+        new_alt.lsd_decisions_id = copy.id
+        new_alt.save!(validate: false)
+        alt_map[alt.id] = new_alt.id
       end
 
-      # Uncomment and adapt if `exist_factors` is required
-      # duplicate.exist_factors = exist_factors if exist_factors.present?
+      # 3) Clone all other has_many children (including goals & situations)
+      [
+        :lsd_decisionfactors,
+        :lsd_decisionscorefactors,
+        :lsd_decisionlifematches,
+        :lsd_decisionmatchgoals,
+        :lsd_decisionmatchsituations,
+        :lsd_decisionmatchactivities,
+        :lsd_decisionmatchpersonalities,
+        :lsd_decisionpointofviews,
+        :lsd_decisionactionplans,
+        :lsd_decisioncomments,
+        :lsd_decisionlikes
+      ].each do |assoc_name|
+        reflection = self.class.reflect_on_association(assoc_name)
 
-      if duplicate.save
-        duplicate
-      else
-        raise ActiveRecord::RecordInvalid, "Failed to duplicate record: #{duplicate.errors.full_messages.join(', ')}"
+        send(assoc_name).find_each do |child|
+          clone_child = child.dup
+
+          # — re-point the decision FK —
+          clone_child[ reflection.foreign_key ] = copy.id
+
+          # — re-wire the alternative FK if present —
+          if clone_child.has_attribute?("lsd_decisionalternatives_id")
+            clone_child.lsd_decisionalternatives_id =
+              alt_map.fetch(child.lsd_decisionalternatives_id)
+          elsif clone_child.has_attribute?("lsd_decisionalternative_id")
+            clone_child.lsd_decisionalternative_id =
+              alt_map.fetch(child.lsd_decisionalternative_id)
+          end
+
+          # — remap the checkbox-list columns —
+          if clone_child.has_attribute?("dmg_alternativesmatch")
+            old = (child.dmg_alternativesmatch || "").split(":").map(&:to_i)
+            new = old.map { |old_id| alt_map.fetch(old_id) }
+            clone_child.dmg_alternativesmatch = new.join(":")
+          end
+
+          if clone_child.has_attribute?("dms_alternativesmatch")
+            old = (child.dms_alternativesmatch || "").split(":").map(&:to_i)
+            new = old.map { |old_id| alt_map.fetch(old_id) }
+            clone_child.dms_alternativesmatch = new.join(":")
+          end
+
+          # — copy any other belongs_to FKs (goals_id, curr_situations_id, etc.) —
+          child.class.reflect_on_all_associations(:belongs_to).each do |b_ref|
+            fk = b_ref.foreign_key.to_s
+            next if fk == reflection.foreign_key.to_s
+            next if %w[
+              lsd_decisionalternatives_id
+              lsd_decisionalternative_id
+            ].include?(fk)
+            clone_child[fk] = child[fk]
+          end
+
+          # skip validations so we don’t re-run any presence checks
+          clone_child.save!(validate: false)
+        end
       end
+
+      # 4) Carry over any summary/tool fields you want
+      copy.update!(
+        d_selectedtools:      d_selectedtools,
+        d_selectedtools_text: d_selectedtools_text,
+        d_bestoption:         d_bestoption,
+        d_bestoption_tie:     d_bestoption_tie,
+        d_seccioncreated:     d_seccioncreated,
+        d_seccioncomeback:    d_seccioncomeback,
+        d_newselectedtool:    d_newselectedtool
+      )
+
+      copy
     end
-  rescue ActiveRecord::RecordNotFound, ActiveRecord::RecordInvalid => e
-    Rails.logger.error(e.message)
-    nil
   end
 
+  # For backwards compatibility
+  def self.duplicatedecision(id, *_)
+    find(id).duplicate!
+  end
   # Call stored procedure to copy a decision completely
   def self.duplicatedecision_complete(id, exist_factors)
     transaction do

@@ -565,19 +565,25 @@
                 <tr>
                   <td align="center" bgcolor="#FFFFFF"><%= i %></td>
                   <td bgcolor="#FFFFFF"><%= factor.df_name %></td>
-                  <td align="left" width="100" bgcolor="#FFFFFF">
-                    <%= image_tag(asset_path('Line_table.jpg'), width: ((@factorsSort["#{@min_to_max[@min_to_max.size-1][0]}_#{factor.id}"]*@max_bar_size)/75).round, height: 15) %>
-                  </td>
-                  <td align="center" bgcolor="#FFFFFF"><%= @factorsSort["#{@min_to_max[@min_to_max.size-1][0]}_#{factor.id}"] %></td>
-                  <td align="left" width="100" bgcolor="#FFFFFF">
-                    <%= image_tag(asset_path('Line_table.jpg'), width: ((@factorsSort["#{@min_to_max[@min_to_max.size-2][0]}_#{factor.id}"]*@max_bar_size)/75).round, height: 15) %>
-                  </td>
-                  <td align="center" bgcolor="#FFFFFF"><%= @factorsSort["#{@min_to_max[@min_to_max.size-2][0]}_#{factor.id}"] %></td>
-                  <% if @min_to_max.size-3 >= 0 %>
+
+                  <%# IDs of the top three alternatives %>
+                  <% top_ids = [
+                      @min_to_max[-1][0],
+                      @min_to_max[-2][0]
+                    ] +
+                    (@min_to_max.size >= 3 ? [@min_to_max[-3][0]] : [])
+                  %>
+
+                  <% top_ids.each do |alt_id| %>
+                    <% key   = "#{alt_id}_#{factor.id}" %>
+                    <% score = @factorsSort.fetch(key, 0).to_f %>
+                    <% bar   = ((score * @max_bar_size) / 75).round %>
+
                     <td align="left" width="100" bgcolor="#FFFFFF">
-                      <%= image_tag(asset_path('Line_table.jpg'), width: ((@factorsSort["#{@min_to_max[@min_to_max.size-3][0]}_#{factor.id}"]*@max_bar_size)/75).round, height: 15) %>
+                      <%= image_tag "Line_table.jpg",
+                            width: "#{bar}%", height: 15 %>
                     </td>
-                    <td align="center" bgcolor="#FFFFFF"><%= @factorsSort["#{@min_to_max[@min_to_max.size-3][0]}_#{factor.id}"] %></td>
+                    <td align="center" bgcolor="#FFFFFF"><%= score %></td>
                   <% end %>
                 </tr>
               <% end %>	  

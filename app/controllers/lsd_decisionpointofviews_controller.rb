@@ -27,6 +27,7 @@ class LsdDecisionpointofviewsController < ApplicationController
   def edit
     @user_login = session[:user_login]
     @decisionName = session[:user_decisionName]
+    @decision_name = session[:user_decisionName]
     @decisionId = session[:user_decision]
 
     @lsd_decisionpointofview = LsdDecisionpointofview.list_all(@decisionId)
