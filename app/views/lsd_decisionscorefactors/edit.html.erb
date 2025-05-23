@@ -1,52 +1,50 @@
-<%= form_with(url: "#{lsd_decisionscorefactors_path}/#{@actualAlternative}",
+<%= form_with url: lsd_decisionscorefactors_path(@actualAlternative),
               method: :patch,
               id: "edit_lsd_decisionscorefactor_#{@actualAlternative}",
               data: { turbo: false },
-              class: "edit_lsd_decisionscorefactor") do |f| %>
+              class: "edit_lsd_decisionscorefactor" do |f| %>
   <%= hidden_field_tag :alternatives, @alternatives %>
   <%= hidden_field_tag :comeback, "0" %>
   <input type="hidden" name="lsd_decisionscorefactor[dsf_total]" value="0" />
+
   <div id="content_2cols">
     <div id="content_yellow">
       <div id="upcontent_orange" style="background-image: url('<%= asset_path("top-orange.jpg") %>')">
         <div class="nav_title"><%= t 'section.Score_Factors.title_score_factors' %></div>
         <div class="nav_buttons">
-				<%= render partial: 'shared/nav_buttons', locals: {
-						f: f,
-						to_navigate: lsd_decisions_path,
-						formethod: 'get',
-						redirect_url: lsd_decisionscorefactor_path,
-						back_url: @back_url,
-				} %>
-			</div>
+          <%= render 'shared/nav_buttons', f: f,
+                                         to_navigate: lsd_decisions_path,
+                                         formethod: 'get',
+                                         redirect_url: lsd_decisionscorefactor_path,
+                                         back_url: @back_url %>
+        </div>
       </div>
+
       <div class="note_orangesup_back">
         <div class="space"></div>
-        <div class="note_orangesup"style="border-radius:10px;">
-          <%= t 'section.Score_Factors.txt_instructions_score_factors' %> 
-          <%= t 'section.Score_Factors.txt_instructions_score_factors2' %>
-          <br />
-          <div class="helplink">
-            <%=link_to "#{t 'section.Factors.lnk_edit_your_factors'}", edit_lsd_decisionfactor_path(@decisionId) %>
-            &nbsp;&nbsp;&nbsp;
-            <img src="<%= asset_path('arrow.gif') %>" alt=".." width="5" height="9" />
-            <a href="#" class="lnk_helpbox" id="lnk_help"><%=t 'Breadcrumbs.help'%></a>
-            <div id="helpdialog" class="jqmNotice jqmID3" style="display:none; background-image: url('<%= asset_path("bg_help1.jpg") %>'); top:395px; margin-left: 445px;">
-              <div class="jqmnTitle" style="display: flex; justify-content: space-between; align-items: center;">
-                <div style="display: flex; align-items: center;">
-                  <h3 style="margin-right: 10px;">Help Score Factors</h3>
-                </div>
-                <%= image_tag asset_path('close_icon.png'), alt: 'close', id: 'helpCloseBtn', style: 'cursor: pointer;' %>
-              </div>
-              <div class="jqmnContent" style="text-align: left; color: #fff; background-color: transparent; white-space: normal; word-wrap: break-word;">
-                <p><%= raw(t('Helpdialog.factors_score')) %></p>
-              </div>
+        <div class="note_orangesup" style="border-radius:10px;">
+          <%= t 'section.Score_Factors.txt_instructions_score_factors' %>
+          <%= t 'section.Score_Factors.txt_instructions_score_factors2' %><br />
 
+          <div class="helplink">
+            <%= link_to t('section.Factors.lnk_edit_your_factors'), edit_lsd_decisionfactor_path(@decisionId) %>
+            &nbsp;&nbsp;&nbsp;
+            <%= image_tag 'arrow.gif', width: 5, height: 9, alt: '..' %>
+            <a href="#" class="lnk_helpbox" id="lnk_help"><%= t 'Breadcrumbs.help' %></a>
+
+            <div id="helpdialog" class="jqmNotice jqmID3" style="display:none; background-image: url('<%= asset_path("bg_help1.jpg") %>'); top:395px; margin-left:445px;">
+              <div class="jqmnTitle" style="display:flex; justify-content:space-between; align-items:center;">
+                <h3 style="margin-right:10px;">Help Score Factors</h3>
+                <%= image_tag 'close_icon.png', alt: 'close', id: 'helpCloseBtn', style: 'cursor:pointer;' %>
+              </div>
+              <div class="jqmnContent" style="text-align:left; color:#fff; background-color:transparent; word-wrap:break-word;">
+                <p><%= raw t('Helpdialog.factors_score') %></p>
+              </div>
             </div>
           </div>
         </div>
-        
       </div>
+
       <div class="space_12"></div>
 
       <div class="note_yellow" style="background-image: url('<%= asset_path("top-yellow.jpg") %>'); border-radius:10px;">
@@ -56,106 +54,109 @@
               <h4><%= @actualAlternative_name %></h4>
             </td>
           </tr>
-          <% temp = ""
-          i = 0
-          @lsd_decisionfactor.each do |factor|
-            temp += "|#{factor.id}"
-            i += 1
-            @poor = @fair = @great = @best = "white"
-            case @factorscores["#{factor.id}"]
-            when "1"
-              @txt = "worst"
-            when "2"
-              @txt = "poor"
-              @poor = "red"
-            when "3"
-              @txt = "fair"
-              @poor = @fair = "red"
-            when "4"
-              @txt = "great"
-              @poor = @fair = @great = "red"
-            when "5"
-              @txt = "best"
-              @poor = @fair = @great = @best = "red"
-            else
-              @txt = "worst"
-            end
-          %>
-          <tr height="39">
-            <td class="txt_score_is_for" width="24" align="center">
-              <%= t 'section.Score_Factors.txt_phrase_scores' %>
-            </td>
-            <td width="244" class="bgscore4">
-            <% ["worst", "poor", "fair", "great", "best"].each_with_index do |level, index| %>
-              <% filled = (index + 1) <= (@factorscores["#{factor.id}"].to_i) ? "red" : "white" %>
-              <% score = index + 1%>
-              <%= image_tag asset_path("medium_#{filled}_star.gif"),
-                            id: "#{level}_#{i}",
-                            width: 40, height: 31,
-                            class: "stars_pointer",
-                            data: {
-                              score: index + 1,
-                              factor_id: factor.id,
-                              index: i,
-                              red_path: asset_path("medium_red_star.gif"),
-                              white_path: asset_path("medium_white_star.gif")
-                            } %>
-            <% end %>
-              <br />
-              <%= hidden_field_tag factor.id, @factorscores["#{factor.id}"], id: "score_#{factor.id}" %>
-            </td>
-            <td align="center" valign="middle" class="whitetextbg quote">
-              <div id="opt_factorscore_<%= i %>" class="txt_score_<%= @txt %>">
-                <%= t "section.Score_Factors.chk_factorscore_#{@txt}" %>
-              </div>
-            </td>
-            <td class="txt_score_is_for" align="center">
-              <%= t 'section.Score_Factors.txt_phrase_for' %>
-            </td>
-            <td width="191" align="center" valign="middle" class="whitetextbg">
-              <%= factor.df_name %>
-            </td>
-          </tr>
-          <%= hidden_field_tag "importance_#{factor.id}", factor.df_importance %>
+
+          <%# Initialize loop variables %>
+          <% temp = '' %>
+          <% i = 0 %>
+
+          <% @lsd_decisionfactor.each do |factor| %>
+            <% i += 1
+               idx        = i - 1
+               raw_score  = if @matchFactors[idx]
+                              @matchFactors[idx].split(':')[1].to_i
+                            else
+                              @factorscores[factor.id.to_s].to_i
+                            end
+               raw_score  = 1 unless raw_score.between?(1,5)
+               txt_map    = %w[worst poor fair great best]
+               txt        = txt_map[raw_score-1]
+            %>
+
+            <tr height="39">
+              <td class="txt_score_is_for" width="24" align="center">
+                <%= t 'section.Score_Factors.txt_phrase_scores' %>
+              </td>
+
+              <td width="244" class="bgscore4">
+                <% %w[worst poor fair great best].each_with_index do |level, idx2| %>
+  <% filled = (idx2 + 1) <= raw_score %>
+  <%= image_tag "medium_#{filled ? 'red' : 'white'}_star.gif",
+                id:     "#{level}_#{i}",
+                width: 40, height: 31,
+                class: 'stars_pointer',
+                data: {
+                  score:      idx2 + 1,
+                  factor_id:  factor.id,
+                  index:      i,
+                  red_path:   asset_path('medium_red_star.gif'),
+                  white_path: asset_path('medium_white_star.gif')
+                } %>
+<% end %>
+                <br />
+                <%= hidden_field_tag "score_\#{factor.id}", raw_score, id: "score_\#{factor.id}" %>
+              </td>
+
+              <td align="center" valign="middle" class="whitetextbg quote">
+                <div id="opt_factorscore_<%= i %>" class="txt_score_<%= txt %>">
+                  <%= t "section.Score_Factors.chk_factorscore_#{txt}" %>
+                </div>
+              </td>
+
+              <td class="txt_score_is_for" align="center">
+                <%= t 'section.Score_Factors.txt_phrase_for' %>
+              </td>
+
+              <td width="191" align="center" valign="middle" class="whitetextbg">
+                <%= factor.df_name %>
+              </td>
+            </tr>
+
+            <%= hidden_field_tag "importance_#{factor.id}", factor.df_importance %>
+            <% temp << "|#{factor.id}" %>
           <% end %>
+
           <%= hidden_field_tag :factors, temp %>
         </table>
-         <% if !@checklistTips.nil? && @checklistTips.size>0 %>		
-        <table width="700" border="0" cellspacing="0" cellpadding="0">
-                <tr>
-                  <td><table width="160" border="0" align="right" cellpadding="0" cellspacing="0">
-                    <tr>
-                      <td style="font-size: 12px;"><%=t 'section.Score_Factors.hlp_did_you_know' %></td>
-                      <td>
-                        <%= link_to "#", id: "lnk_tip", class: "lnk_tipsbox" do %>
-                          <%= image_tag("advice_button.jpg", border: 0) %>
-                        <% end %>
-                      </td>
-                    </tr>
-                  </table></td>
-                </tr>
-              </table>
-      <% end %>		
+
+        <% if @checklistTips.present? %>
+          <table width="700" border="0" cellspacing="0" cellpadding="0">
+            <tr>
+              <td>
+                <table width="160" border="0" align="right" cellpadding="0" cellspacing="0">
+                  <tr>
+                    <td style="font-size:12px;"><%= t 'section.Score_Factors.hlp_did_you_know' %></td>
+                    <td>
+                      <%= link_to '#', id: 'lnk_tip', class: 'lnk_tipsbox' do %>
+                        <%= image_tag 'advice_button.jpg', border: 0 %>
+                      <% end %>
+                    </td>
+                  </tr>
+                </table>
+              </td>
+            </tr>
+          </table>
+        <% end %>
       </div>
     </div>
 
     <div id="endcontent_yellow" style="border-bottom-left-radius:9px; border-bottom-right-radius:9px;">
       <div class="nav_buttons_bottom">
         <%= link_to @back_url do %>
-          <%= image_tag(asset_path("#{session[:locale]}/button_nav_back.gif"), alt: t('navigation.back'), title: t('navigation.back_title')) %>
+          <%= image_tag asset_path("#{session[:locale]}/button_nav_back.gif"), alt: t('navigation.back'), title: t('navigation.back_title') %>
         <% end %>
 
-        <a href="#" onclick="document.getElementById('comeback').value = 1; document.getElementById('edit_lsd_decisionscorefactor_<%= @actualAlternative %>').submit(); return false;">
-          <%= image_tag(asset_path("#{session[:locale]}/button_nav_save.gif"), alt: t('navigation.come_back_later'), title: t('navigation.back_later_title')) %>
+        <a href="#" onclick="document.getElementById('comeback').value=1; document.getElementById('edit_lsd_decisionscorefactor_<%= @actualAlternative %>').submit(); return false;">
+          <%= image_tag asset_path("#{session[:locale]}/button_nav_save.gif"), alt: t('navigation.come_back_later'), title: t('navigation.back_later_title') %>
         </a>
 
         <a href="#" onclick="document.getElementById('edit_lsd_decisionscorefactor_<%= @actualAlternative %>').submit(); return false;">
-          <%= image_tag(asset_path("#{session[:locale]}/button_nav_next.gif"), alt: t('navigation.next'), title: t('navigation.next_title')) %>
+          <%= image_tag asset_path("#{session[:locale]}/button_nav_next.gif"), alt: t('navigation.next'), title: t('navigation.next_title') %>
         </a>
       </div>
     </div>
   </div>
 <% end %>
+
 
 <script type="text/javascript">
 document.addEventListener("DOMContentLoaded", function () {
