@@ -1385,7 +1385,9 @@ function openPreviewModal() {
     // Get the elements
     const previewFrame = document.getElementById('previewframe');
     const previewContent = document.getElementById('previewcontent');
+    console.log("previewContent>>>>>>>>>>>>>",previewContent)
     const closeButton = previewFrame.querySelector('.jqmClose');
+    
     
     // Create an overlay element
     const overlay = document.createElement('div');
@@ -1408,6 +1410,20 @@ function openPreviewModal() {
       
       // Build the specific URL format for the preview modal
       const previewUrl = `/lsd_decisions/${decisionId}?decision_id=${decisionId}&decision_name=${decisionName}&preview=1`;
+
+      // Set iframe src
+      previewContent.src = previewUrl;
+
+      // Once it’s loaded, hide the comment form inside the iframe
+      previewContent.onload = function() {
+        try {
+          const doc = previewContent.contentDocument || previewContent.contentWindow.document;
+          const commentSection = doc.getElementById('comment_form');
+          if (commentSection) commentSection.style.display = 'none';
+        } catch (e) {
+          console.error("Could not access iframe contents:", e);
+        }
+      };
       
       previewFrame.style.height = '90%';
       previewContent.src = previewUrl;

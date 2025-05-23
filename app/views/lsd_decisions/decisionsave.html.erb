@@ -279,6 +279,21 @@
     previewLinks.forEach(function(link) {
       link.onclick = function(e) {
         e.preventDefault();
+        // find the iframe inside the previewframe
+        var iframe = previewFrame.querySelector('iframe');
+        
+        // every time we set a new src, attach an onload to hide #comment_form
+        iframe.onload = function() {
+          try {
+            var doc = iframe.contentDocument || iframe.contentWindow.document;
+            var commentForm = doc.getElementById('comment_form');
+            if (commentForm) {
+              commentForm.style.display = 'none';
+            }
+          } catch (err) {
+            console.error('Could not hide comment_form in preview iframe:', err);
+          }
+        };
         var myUrl = '/decision-making/<%= (@lsd_decision.lsd_checklist_id.to_i == 0 ? (@lsd_decision.d_language.to_s=="en-US" ? "help-me-decide" : "ayudame-a-decidir") : "#{@lsd_decision.d_name.to_s.strip.gsub(/COPY-/, "").gsub(/\s/, "-").gsub(/[^\w-]/, '').downcase}") %>/<%= session[:user_decision]%>?preview=1';
         previewFrame.querySelector('iframe').src = myUrl;
         previewFrame.style.display = 'block';
