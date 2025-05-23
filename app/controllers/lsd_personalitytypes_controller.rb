@@ -119,8 +119,8 @@ class LsdPersonalitytypesController < ApplicationController
       # Check if primary or secondary type is empty
       if personality_type_params[:pt_dominanttype].blank? || personality_type_params[:pt_alternativetype].blank?
         @lsd_personalitytype = LsdPersonalitytype.new(personality_type_params)
-        flash.now[:alert] = "Please select both primary and secondary personality types" # Use flash.now for render
-        render :new
+        flash[:alert] = "Please select both primary and secondary personality types" # Use flash.now for render
+        redirect_to new_lsd_personalitytype_path
         return
       end
       
@@ -138,7 +138,7 @@ class LsdPersonalitytypesController < ApplicationController
           redirect_to @lsd_personalitytype, notice: 'Personality type was successfully created.'
         end
       else
-        render :new
+        redirect_to new_lsd_personalitytype_paths
       end
     else
       # Help list submission
