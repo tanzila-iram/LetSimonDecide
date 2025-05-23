@@ -67,7 +67,7 @@ class LsdDecision < ApplicationRecord
       copy.d_completedate = DateTime.current
       copy.save!
 
-      # 2) Clone alternatives first, building old→new ID map
+      # 2) Clone alternatives first, build old→new ID map
       alt_map = {}
       lsd_decisionalternatives.find_each do |alt|
         new_alt = alt.dup
@@ -76,7 +76,7 @@ class LsdDecision < ApplicationRecord
         alt_map[alt.id] = new_alt.id
       end
 
-      # 3) Clone all other has_many children
+      # 3) Clone all other has_many children (including goals & situations)
       [
         :lsd_decisionfactors,
         :lsd_decisionscorefactors,
@@ -90,14 +90,15 @@ class LsdDecision < ApplicationRecord
         :lsd_decisioncomments,
         :lsd_decisionlikes
       ].each do |assoc_name|
-        parent_ref = self.class.reflect_on_association(assoc_name)
+        reflection = self.class.reflect_on_association(assoc_name)
+
         send(assoc_name).find_each do |child|
           clone_child = child.dup
 
           # — re-point the decision FK —
-          clone_child[parent_ref.foreign_key] = copy.id
+          clone_child[ reflection.foreign_key ] = copy.id
 
-          # — re-wire the alternative FK if present (plural or singular) —
+          # — re-wire the alternative FK if present —
           if clone_child.has_attribute?("lsd_decisionalternatives_id")
             clone_child.lsd_decisionalternatives_id =
               alt_map.fetch(child.lsd_decisionalternatives_id)
@@ -106,10 +107,23 @@ class LsdDecision < ApplicationRecord
               alt_map.fetch(child.lsd_decisionalternative_id)
           end
 
-          # — copy _all_ other belongs_to FKs verbatim —
+          # — remap the checkbox-list columns —
+          if clone_child.has_attribute?("dmg_alternativesmatch")
+            old = (child.dmg_alternativesmatch || "").split(":").map(&:to_i)
+            new = old.map { |old_id| alt_map.fetch(old_id) }
+            clone_child.dmg_alternativesmatch = new.join(":")
+          end
+
+          if clone_child.has_attribute?("dms_alternativesmatch")
+            old = (child.dms_alternativesmatch || "").split(":").map(&:to_i)
+            new = old.map { |old_id| alt_map.fetch(old_id) }
+            clone_child.dms_alternativesmatch = new.join(":")
+          end
+
+          # — copy any other belongs_to FKs (goals_id, curr_situations_id, etc.) —
           child.class.reflect_on_all_associations(:belongs_to).each do |b_ref|
             fk = b_ref.foreign_key.to_s
-            next if fk == parent_ref.foreign_key.to_s
+            next if fk == reflection.foreign_key.to_s
             next if %w[
               lsd_decisionalternatives_id
               lsd_decisionalternative_id
@@ -117,12 +131,12 @@ class LsdDecision < ApplicationRecord
             clone_child[fk] = child[fk]
           end
 
-          # skip validations (so we don’t re-run any presence checks)
+          # skip validations so we don’t re-run any presence checks
           clone_child.save!(validate: false)
         end
       end
 
-      # 4) Carry over summary/tool fields
+      # 4) Carry over any summary/tool fields you want
       copy.update!(
         d_selectedtools:      d_selectedtools,
         d_selectedtools_text: d_selectedtools_text,
@@ -137,11 +151,10 @@ class LsdDecision < ApplicationRecord
     end
   end
 
-  # Backwards‐compatible helper
+  # For backwards compatibility
   def self.duplicatedecision(id, *_)
     find(id).duplicate!
   end
-
   # Call stored procedure to copy a decision completely
   def self.duplicatedecision_complete(id, exist_factors)
     transaction do
