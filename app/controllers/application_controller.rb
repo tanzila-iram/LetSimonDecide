@@ -18,7 +18,6 @@ class ApplicationController < ActionController::Base
     # If we have a session locale, it overrides everything
     if session[:locale].present? && I18n.available_locales.map(&:to_s).include?(session[:locale].to_s)
       I18n.locale = session[:locale].to_sym
-      Rails.logger.info "FORCING LOCALE FROM SESSION: #{session[:locale]}"
       
       # Ensure cookie is consistent with session
       if cookies[:lang_token] != session[:locale]
@@ -37,7 +36,6 @@ class ApplicationController < ActionController::Base
       Rails.logger.info "SETTING SESSION AND LOCALE FROM COOKIE: #{cookies[:lang_token]}"
     end
     
-    log_locale_state("AFTER force_session_locale")
   end
 
   def default_url_options
