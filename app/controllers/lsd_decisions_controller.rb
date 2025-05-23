@@ -420,8 +420,9 @@ class LsdDecisionsController < ApplicationController
 
     # 4) Action‐plan shortcut
     if params[:ap].present?
-      target = params[:cb] == "true" ? params[:cb] : "#{params[:cb]}/new"
-      return redirect_to target
+      # cb already holds “/lsd_decisions/show/decisionoutcome”
+        path = params[:cb].start_with?("/") ? params[:cb] : "/#{params[:cb]}"
+      return redirect_to path
     end
 
     # 5) Blocked‐decision branches
@@ -632,7 +633,8 @@ class LsdDecisionsController < ApplicationController
 
   # GET /lsd_decisions/show/decisionsummary
   def decisionsummary
-   
+
+    @decision_name = session[:user_decisionName]
     @decision_id = session[:user_decision]
     if !params[:disp].nil? && params[:disp].strip != "" && params[:disp] == "iphone" #validacion correcta para parametros pasados por GET
       web = 0
