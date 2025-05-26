@@ -61,13 +61,26 @@ class LsdDecision < ApplicationRecord
   
   def duplicate!
     self.class.transaction do
-      # 1) Clone the decision itself
+      # 1) Extract the “base” name by stripping any existing "COPY N –" prefix
+      base_name = if (m = d_name.match(/^COPY\s+\d+\s+–(.+)$/))
+                    m[1]
+                  else
+                    d_name
+                  end
+  
+      # 2) Count how many existing copies we already have for that base_name
+      #    Matches exactly: COPY <digits> –<BaseName>
+      regex = "^COPY [0-9]+ –#{Regexp.escape(base_name)}$"
+      existing_count = self.class.where("d_name REGEXP ?", regex).count
+      copy_number    = existing_count + 1
+  
+      # 3) Clone the decision itself, assigning the new numbered name
       copy = dup
-      copy.d_name         = "COPY-#{d_name}"
+      copy.d_name         = "COPY #{copy_number} –#{base_name}"
       copy.d_completedate = DateTime.current
       copy.save!
-
-      # 2) Clone alternatives first, build old→new ID map
+  
+      # 4) Clone alternatives first, build old→new ID map
       alt_map = {}
       lsd_decisionalternatives.find_each do |alt|
         new_alt = alt.dup
@@ -75,8 +88,8 @@ class LsdDecision < ApplicationRecord
         new_alt.save!(validate: false)
         alt_map[alt.id] = new_alt.id
       end
-
-      # 3) Clone all other has_many children (including goals & situations)
+  
+      # 5) Clone all other has_many children (including goals & situations)
       [
         :lsd_decisionfactors,
         :lsd_decisionscorefactors,
@@ -91,14 +104,11 @@ class LsdDecision < ApplicationRecord
         :lsd_decisionlikes
       ].each do |assoc_name|
         reflection = self.class.reflect_on_association(assoc_name)
-
         send(assoc_name).find_each do |child|
           clone_child = child.dup
-
-          # — re-point the decision FK —
-          clone_child[ reflection.foreign_key ] = copy.id
-
-          # — re-wire the alternative FK if present —
+          clone_child[reflection.foreign_key] = copy.id
+  
+          # — re-point the alternative FK if present —
           if clone_child.has_attribute?("lsd_decisionalternatives_id")
             clone_child.lsd_decisionalternatives_id =
               alt_map.fetch(child.lsd_decisionalternatives_id)
@@ -106,21 +116,16 @@ class LsdDecision < ApplicationRecord
             clone_child.lsd_decisionalternative_id =
               alt_map.fetch(child.lsd_decisionalternative_id)
           end
-
-          # — remap the checkbox-list columns —
-          if clone_child.has_attribute?("dmg_alternativesmatch")
-            old = (child.dmg_alternativesmatch || "").split(":").map(&:to_i)
-            new = old.map { |old_id| alt_map.fetch(old_id) }
-            clone_child.dmg_alternativesmatch = new.join(":")
+  
+          # — remap any checkbox-list columns —
+          %w[dmg_alternativesmatch dms_alternativesmatch].each do |col|
+            next unless clone_child.has_attribute?(col)
+            old_ids = (child[col] || "").split(":").map(&:to_i)
+            new_ids = old_ids.map { |old_id| alt_map.fetch(old_id) }
+            clone_child[col] = new_ids.join(":")
           end
-
-          if clone_child.has_attribute?("dms_alternativesmatch")
-            old = (child.dms_alternativesmatch || "").split(":").map(&:to_i)
-            new = old.map { |old_id| alt_map.fetch(old_id) }
-            clone_child.dms_alternativesmatch = new.join(":")
-          end
-
-          # — copy any other belongs_to FKs (goals_id, curr_situations_id, etc.) —
+  
+          # — copy any other belongs_to FKs unchanged —
           child.class.reflect_on_all_associations(:belongs_to).each do |b_ref|
             fk = b_ref.foreign_key.to_s
             next if fk == reflection.foreign_key.to_s
@@ -130,13 +135,13 @@ class LsdDecision < ApplicationRecord
             ].include?(fk)
             clone_child[fk] = child[fk]
           end
-
-          # skip validations so we don’t re-run any presence checks
+  
+          # skip validations so we don’t re-run presence checks
           clone_child.save!(validate: false)
         end
       end
-
-      # 4) Carry over any summary/tool fields you want
+  
+      # 6) Carry over any summary/tool fields you want
       copy.update!(
         d_selectedtools:      d_selectedtools,
         d_selectedtools_text: d_selectedtools_text,

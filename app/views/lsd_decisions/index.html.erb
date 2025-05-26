@@ -87,10 +87,14 @@
           </td>
           <td class="lines_table">
             <% if lsd_decision.d_bestoption > 0 %>
-            <% alternative = LsdDecisionalternative.find(lsd_decision.d_bestoption) %>
-            <%= alternative.da_name %>
+              <% alternative = LsdDecisionalternative.find_by(id: lsd_decision.d_bestoption) %>
+              <% if alternative %>
+                <%= alternative.da_name %>
+              <% else %>
+                <span class="text-muted">Alternative not found</span>
+              <% end %>
             <% elsif lsd_decision.d_bestoption < 0 %>
-            <span class="bold"><%= t 'section.My_Decisions.txt_upps_tie' %></span>
+              <span class="bold"><%= t 'section.My_Decisions.txt_upps_tie' %></span>
             <% end %>
             &nbsp;
           </td>
