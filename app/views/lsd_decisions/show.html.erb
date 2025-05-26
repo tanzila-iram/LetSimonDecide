@@ -1171,5 +1171,9 @@ function validate_submit() {
   }
   return false;
 }
-
+  // if we're inside an iframe, hide the comment form immediately
+  if (window.self !== window.top) {
+    var cf = document.getElementById('comment_form');
+    if (cf) cf.style.display = 'none';
+  }
 </script>
