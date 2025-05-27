@@ -55,7 +55,9 @@
                   <td>
                     <div id="thesortable" class="sortable">
                       <% @lsd_decisionfactorData.each_with_index do |decisionfactor, i| %>
-                        <div class="portlet whitetextbg torder" id="factor_<%= decisionfactor.id %>" style="border-radius:5px; width: 424px;"><%= decisionfactor.df_name %></div>
+                        <div class="portlet whitetextbg torder sortable-item" id="factor_<%= decisionfactor.id %>" data-id="<%= decisionfactor.id %>" style="border-radius:5px; width: 424px;">
+                          <%= decisionfactor.df_name %>
+                        </div>
                       <% end %>
                     </div>
                   </td>
@@ -86,36 +88,116 @@
   <p><%= t 'section.Factors.txt_alert_update_message' %></p>
 </div>
 
+<!-- Modern SortableJS - Better for touch devices -->
+<script src="https://cdnjs.cloudflare.com/ajax/libs/Sortable/1.15.0/Sortable.min.js"></script>
+
 <script type="text/javascript">
-  document.addEventListener("DOMContentLoaded", function() {
+let sortableInstance = null;
+
+document.addEventListener("DOMContentLoaded", function() {
     console.log("DEBUG: DOMContentLoaded - JavaScript is executing!");
-    initializeSortable();
+    initializeModernSortable();
 });
 
 document.addEventListener("turbo:load", function() {
     console.log("DEBUG: Turbo Load - JavaScript is executing!");
-    initializeSortable();
+    initializeModernSortable();
 });
 
-function initializeSortable() {
-    let sortableElement = document.querySelector("#thesortable");
+function initializeModernSortable() {
+    const sortableElement = document.querySelector("#thesortable");
 
     if (!sortableElement) {
         console.warn("WARNING: #thesortable not found, retrying in 500ms...");
-        setTimeout(initializeSortable, 500); // Retry after 500ms if elements haven't loaded yet
+        setTimeout(initializeModernSortable, 500);
         return;
+    }
+
+    // Destroy existing instance if it exists
+    if (sortableInstance) {
+        sortableInstance.destroy();
     }
 
     console.log("DEBUG: Found #thesortable with", sortableElement.children.length, "items.");
 
-    $("#thesortable").sortable({
-        placeholder: "ui-state-highlight",
-        update: function(event, ui) {
-            let newOrder = $("#thesortable").sortable("toArray").map(id => id.split("_")[1]);
+    // Initialize SortableJS
+    sortableInstance = Sortable.create(sortableElement, {
+        animation: 150,
+        handle: '.sortable-item', // Entire item is draggable
+        ghostClass: 'sortable-ghost',
+        chosenClass: 'sortable-chosen',
+        dragClass: 'sortable-drag',
+        
+        // Touch-specific options
+        touchStartThreshold: 5,
+        delay: 100,
+        delayOnTouchOnly: true,
+        
+        // Better for mobile
+        forceFallback: false,
+        fallbackTolerance: 3,
+        
+        onUpdate: function(evt) {
+            // Get new order
+            const newOrder = Array.from(sortableElement.children).map(item => {
+                return item.id.split("_")[1];
+            });
+            
             console.log("DEBUG: New Sorted Order ->", newOrder);
-            $("#factors").val(newOrder.join("|"));
+            
+            // Update hidden field
+            const factorsField = document.querySelector("#factors");
+            if (factorsField) {
+                factorsField.value = newOrder.join("|");
+            }
+            
+            // Visual feedback
+            evt.item.style.transform = '';
+            setTimeout(() => {
+                evt.item.style.backgroundColor = '';
+                setTimeout(() => {
+                    evt.item.style.backgroundColor = '';
+                }, 300);
+            }, 100);
+        },
+        
+        onStart: function(evt) {
+            console.log("DEBUG: Drag started");
+            document.body.style.userSelect = 'none';
+        },
+        
+        onEnd: function(evt) {
+            console.log("DEBUG: Drag ended");
+            document.body.style.userSelect = '';
         }
+    });
+
+    // Add touch event listeners for better mobile experience
+    sortableElement.addEventListener('touchstart', function(e) {
+        // Prevent page scroll when dragging starts
+        e.preventDefault();
+    }, { passive: false });
+
+    // Add visual feedback for mobile users
+    const items = sortableElement.querySelectorAll('.sortable-item');
+    items.forEach(item => {
+        item.addEventListener('touchstart', function() {
+            this.style.backgroundColor = '#f0f8ff';
+        });
+        
+        item.addEventListener('touchend', function() {
+            setTimeout(() => {
+                this.style.backgroundColor = '';
+            }, 200);
+        });
     });
 }
 
+// Cleanup function for Turbo
+document.addEventListener("turbo:before-cache", function() {
+    if (sortableInstance) {
+        sortableInstance.destroy();
+        sortableInstance = null;
+    }
+});
 </script>
