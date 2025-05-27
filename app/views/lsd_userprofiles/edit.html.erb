@@ -45,7 +45,17 @@
                   </tr>
                   <tr>
                     <td valign="middle"><%= t 'section.Personal_information.lbl_publicname' %>:</td>
-                    <td style="padding-left: 30px;" valign="middle"><%= f.text_field :up_publicname, class: "input2 required with_tooltip", size: "28", title: "|#{t 'section.Personal_information.txt_publicname_help'}", maxlength: "20", required: true %></td>
+                    <td style="padding-left: 30px;" valign="middle">
+                      <%= f.text_field :up_publicname,
+                        class: "input2 required with_tooltip",
+                        size: "28",
+                        title: t('section.Personal_information.txt_publicname_help'),
+                        maxlength: 20,
+                        required: true,
+                        pattern: ".*\\S.*",
+                        onblur:  "this.value = this.value.trim()",
+                        oninput: "this.value = this.value.replace(/^\\s+/, '')" %>
+                    </td>
                     <td><%= t 'section.Personal_information.lbl_country' %>:</td>
                     <td align="left">
                       <select name="lsd_userprofile[up_countrycode]" class="selectlist_196 required">
