@@ -413,8 +413,8 @@ class LsdDecisionsController < ApplicationController
       LsdLifeprofilehistory.create_history(session[:user_id], copy.id)
 
       return redirect_to(
-        lsd_decisions_path,
-        notice: "Copied decision “#{copy.d_name}”; you’ll find it in your list below."
+        lsd_decisions_path
+        # notice: "Copied decision “#{copy.d_name}”; you’ll find it in your list below."
       )
     end
 
@@ -1331,7 +1331,7 @@ class LsdDecisionsController < ApplicationController
     end
 
     respond_to do |format|
-      format.html { redirect_to lsd_decisions_url, notice: "Decision was successfully deleted." }
+      format.html { redirect_to lsd_decisions_url }
       format.json { render plain: @json_result }
     end
   end
@@ -2439,8 +2439,8 @@ class LsdDecisionsController < ApplicationController
     # track history, rename, etc.
     LsdLifeprofilehistory.create_history(session[:user_id], copy.id)
 
-    redirect_to edit_lsd_decisionalternative_path(copy),
-                notice: "Copied decision “#{copy.d_name}”; you’re now working on the clone."
+    redirect_to edit_lsd_decisionalternative_path(copy)
+                # notice: "Copied decision “#{copy.d_name}”; you’re now working on the clone."
   end
 
   def update_session_data(existfactors)
