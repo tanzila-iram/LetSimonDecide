@@ -55,62 +55,50 @@ class LsdGoalsController < ApplicationController
 
   # POST /lsd_goals
   def create
-    puts "Received params: #{params.inspect}"
-
-    # Ensure user_id is set
-    goal_params = lsd_goal_params.merge(
+    # Merge in user and importance
+    goal_attrs = lsd_goal_params.merge(
       lsd_users_id: session[:user_id],
       g_importance: params[:g_importance].presence || 1
     )
-
-    puts "Received params: #{goal_params}"
-
-    # Check if at least one goal is provided
-    has_goal = params[:user_goal1].present? ||
-               (2..6).any? { |num| params["user_goal#{num}"].present? }
-
-    unless has_goal
+  
+    # Check that *at least one* goal is present:
+    main_present       = goal_attrs[:g_goals].present?
+    any_additional     = (2..6).any? { |i| params["user_goal#{i}"].present? }
+    unless main_present || any_additional
       flash[:alert] = "Please add at least 1 Goal"
-      redirect_to new_lsd_goal_path and return
+      return redirect_to new_lsd_goal_path
     end
-
-    @lsd_goal = LsdGoal.new(goal_params)
-    additional_goals = []
-
-    if params[:new_from_edit].nil?
-      (2..6).each do |num|
-        goal_key = "user_goal#{num}"
-        progress_key = "user_goal_progress#{num}"
-
-        if params[goal_key].present?
-          puts "Creating additional goal with: #{params[goal_key]}, Progress: #{params[progress_key]}"
-          additional_goals << LsdGoal.new(goal_params.merge(
-            g_goals: params[goal_key],
-            g_goalprogress: params[progress_key],
-            g_importance: num
-          ))
-        end
+  
+    # Build & save the primary goal
+    @lsd_goal = LsdGoal.new(goal_attrs)
+    if @lsd_goal.save
+      # Build & save any extras
+      (2..6).each do |i|
+        text     = params["user_goal#{i}"].presence or next
+        progress = params["user_goal_progress#{i}"]
+        LsdGoal.create!(
+          lsd_users_id:   session[:user_id],
+          g_goals:        text,
+          g_goalprogress: progress,
+          g_importance:   i
+        )
       end
-    end
-
-    respond_to do |format|
-      if @lsd_goal.save
-        additional_goals.each(&:save)
-    
-        case params[:commit]&.downcase
-        when 'save'
-          format.html { redirect_to lsd_lifeprofile_path(id: session[:user_id]) }
-        when 'comeback'
-          LsdUser.update_comeback("'lsd_goals'", session[:user_id])
-          format.html { redirect_to lsd_decisions_path }
-        else
-          format.html { redirect_to "#{lsd_currentsituations_path}/new" }
-        end
+  
+      # Redirect based on button
+      case params[:commit]&.downcase
+      when 'save'
+        redirect_to lsd_lifeprofile_path(id: session[:user_id])
+      when 'comeback'
+        LsdUser.update_comeback('lsd_goals', session[:user_id])
+        redirect_to lsd_decisions_path
       else
-        format.html { render action: "new" }
+        redirect_to "#{lsd_currentsituations_path}/new"
       end
+    else
+      render :new
     end
   end
+  
 
   # PUT /lsd_goals/1
   def update
