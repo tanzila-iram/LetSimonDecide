@@ -662,6 +662,8 @@ class LsdDecisionsController < ApplicationController
       puts "@lsd_decision>>>>>>>>>>>: #{@lsd_decision.inspect}"
       @alternatives = LsdDecisionalternative.list_all(@decisionId)
       @factors = LsdDecisionfactor.list_all(@decisionId)
+      puts "@factors>>>>>>>>>>>: #{@factors.inspect}"
+
       @lsd_personality = LsdPersonalitytype.getresume_record(session[:user_id]) if web == 1
       @lsd_decisionstyle = LsdDecisionstyle.getdecisionstyle(session[:user_id]) if web == 1
 
@@ -726,7 +728,10 @@ class LsdDecisionsController < ApplicationController
 
       #sort all scores
       # @min_to_max = @total.sort_by {|k,v| v} #sort the hash min to max
-      @min_to_max = @total.transform_values { |v| v.nan? ? 0.0 : v }.sort_by { |_k, v| v }
+      # sort all scores, mapping any NaN → 0.0
+      @min_to_max = @total
+        .transform_values { |v| v.to_f.nan? ? 0.0 : v }
+        .sort_by { |_k, v| v }
 
 
       #best option higher than the next best option
