@@ -121,142 +121,171 @@ class LsdDecisionalternativesController < ApplicationController
   # POST /lsd_decisionalternatives
   def create
     @user_decision = session[:user_decision]
-
-    # Check if all alternatives are blank
-    if lsd_decisionalternative_params[:da_names].all?(&:blank?)
-      flash[:alert] = "Please add at least one alternative."
+    
+    # Filter out blank alternatives and check if user has added at least 2 alternatives
+    valid_alternatives = lsd_decisionalternative_params[:da_names].reject(&:blank?)
+    
+    if valid_alternatives.length < 2
+      flash[:alert] = "Please add at least 2 alternatives to proceed."
       redirect_to new_lsd_decisionalternative_path and return
     end
-
-    lsd_decisionalternative_params[:da_names].each_with_index do |(key, value), index|
-      next if key.blank? # Skip blank fields
-      alternative = LsdDecisionalternative.create(
-        lsd_decisions_id: @user_decision,
-        lsd_alternatives_id: lsd_decisionalternative_params[:alternative_lists][index],
-        da_name: key
-      )
-
-      if alternative.save!
-        LsdDecisionalternative.insert_alternative_life_match(alternative.id, @user_decision)
+  
+    begin
+      ActiveRecord::Base.transaction do
+        valid_alternatives.each_with_index do |name, index|
+          alternative = LsdDecisionalternative.create!(
+            lsd_decisions_id: @user_decision,
+            lsd_alternatives_id: lsd_decisionalternative_params[:alternative_lists][index],
+            da_name: name
+          )
+          
+          LsdDecisionalternative.insert_alternative_life_match(alternative.id, @user_decision)
+        end
       end
-    end
-
-    session[:user_decisionNavigation][2] = 1
-    LsdDecision.updateSectionCreated(session[:user_decisionNavigation], @user_decision)
-    @hidden_tools = {}
-    LsdDecision.hide_tools(session[:user_decision], @hidden_tools)
-    if params[:comeback].to_s == "1"
+  
+      # Update session navigation
+      session[:user_decisionNavigation][2] = 1
+      LsdDecision.updateSectionCreated(session[:user_decisionNavigation], @user_decision)
+      
+      @hidden_tools = {}
+      LsdDecision.hide_tools(session[:user_decision], @hidden_tools)
+      
+      # Handle redirect logic
+      if params[:comeback] == "1"
         LsdDecision.update_comeback("'lsd_decisionalternatives'", session[:user_decision])
         redirect_to lsd_decisions_path
-    else
-      redirect_path = if @hidden_tools["hide_scores"] == 0
-                        LsdDecision.update_comeback("'lsd_decisionfactors'", session[:user_decision])
-                        new_lsd_decisionfactor_path
-      elsif @hidden_tools["hide_lifematch"].zero?
-                        if LsdDecisionmatchgoal.count_records(session[:user_decision]).positive?
-                          matchgoals = LsdDecisionmatchgoal.list_all(session[:user_decision])
-                          edit_lsd_decisionmatchgoal_path(matchgoals.first[:lsd_goals_id])
-                        else
-                          LsdDecision.update_comeback("'lsd_decisionmatchgoals'", session[:user_decision])
-                          new_lsd_decisionmatchgoal_path
-                        end
-      elsif LsdDecisionpointofview.count_records(session[:user_decision]).positive?
-                        edit_lsd_decisionpointofview_path(session[:user_decision])
       else
-                        LsdDecision.update_comeback("'lsd_decisionpointofviews'", session[:user_decision])
-                        new_lsd_decisionpointofview_path
+        redirect_path = if @hidden_tools["hide_scores"] == 0
+                          LsdDecision.update_comeback("'lsd_decisionfactors'", session[:user_decision])
+                          new_lsd_decisionfactor_path
+                        elsif @hidden_tools["hide_lifematch"].zero?
+                          if LsdDecisionmatchgoal.count_records(session[:user_decision]).positive?
+                            matchgoals = LsdDecisionmatchgoal.list_all(session[:user_decision])
+                            edit_lsd_decisionmatchgoal_path(matchgoals.first[:lsd_goals_id])
+                          else
+                            LsdDecision.update_comeback("'lsd_decisionmatchgoals'", session[:user_decision])
+                            new_lsd_decisionmatchgoal_path
+                          end
+                        elsif LsdDecisionpointofview.count_records(session[:user_decision]).positive?
+                          edit_lsd_decisionpointofview_path(session[:user_decision])
+                        else
+                          LsdDecision.update_comeback("'lsd_decisionpointofviews'", session[:user_decision])
+                          new_lsd_decisionpointofview_path
+                        end
+        redirect_to redirect_path
       end
-      redirect_to redirect_path
+      
+    rescue ActiveRecord::RecordInvalid => e
+      flash[:alert] = "Error creating alternatives: #{e.message}"
+      redirect_to new_lsd_decisionalternative_path
     end
   end
+  
   # PATCH/PUT /lsd_decisionalternatives/1
   def update
-    # Fetch existing alternatives from the database
-    existing_alternatives = LsdDecisionalternative.list_all(session[:user_decision]).index_by(&:id)
-
-    # Extract submitted params
-    alternative_ids = params[:lsd_decisionalternative][:alternative_ids] || []
-    alternative_names = params[:lsd_decisionalternative][:da_names] || []
-
-    # Check if all submitted alternatives are blank
-    if alternative_names.all?(&:blank?)
-      flash[:alert] = "You must have at least one alternative. No changes were made."
-      redirect_to edit_lsd_decisionalternative_path(session[:user_decision]) and return
-    end
-
-    added_alternatives = []
-    updated_alternatives = []
-    removed_alternatives = existing_alternatives.dup
-
-    alternative_ids.each_with_index do |alt_id, index|
-      alt_name = alternative_names[index].strip
-
-      # Skip empty alternative names
-      next if alt_name.blank?
-
-      if alt_id.present? && alt_id.to_i > 0
-        alt_id = alt_id.to_i
-        if existing_alternatives.key?(alt_id)
-          alternative = existing_alternatives[alt_id]
-
-          if alternative.da_name != alt_name
-            # The name has changed, update it
-            updated_alternatives << { old: alternative.da_name, new_name: alt_name }
-            alternative.update(da_name: alt_name)
-          end
-
-          # Keep track of processed alternatives so they are not removed
-          removed_alternatives.delete(alt_id)
-        end
-      else
-        # This is a new alternative (no ID provided)
-        added_alternatives << alt_name
-        LsdDecisionalternative.create(lsd_decisions_id: params[:id], da_name: alt_name, lsd_alternatives_id: 0)
+    begin
+      # Fetch existing alternatives from the database
+      existing_alternatives = LsdDecisionalternative.list_all(session[:user_decision]).index_by(&:id)
+      
+      # Extract submitted params
+      alternative_ids = params[:lsd_decisionalternative][:alternative_ids] || []
+      alternative_names = params[:lsd_decisionalternative][:da_names] || []
+      
+      # Filter out blank alternatives and check if user has at least 2 alternatives
+      valid_alternative_names = alternative_names.reject(&:blank?)
+      
+      if valid_alternative_names.length < 2
+        flash[:alert] = "Please add at least 2 alternatives to proceed."
+        redirect_to edit_lsd_decisionalternative_path(session[:user_decision]) and return
       end
-    end
-
-    # Prevent removing all alternatives
-    if removed_alternatives.size == existing_alternatives.size && added_alternatives.empty?
-      flash[:alert] = "You must have at least one alternative. No changes were made."
-      redirect_to edit_lsd_decisionalternative_path(session[:user_decision]) and return
-    end
-
-    # Remove alternatives that were not included in the params
-    removed_alternatives.each_value(&:destroy) if removed_alternatives.present?
-
-    if params[:comeback].to_s == "1"
-      LsdDecision.update_comeback("'lsd_decisionalternatives'", session[:user_decision])
-      redirect_to lsd_decisions_path
-    else
-      @hidden_tools = Hash.new
-      LsdDecision.hide_tools(session[:user_decision], @hidden_tools)
-      if @hidden_tools["hide_scores"] == 0 # user selects scores tool
-        LsdDecision.update_comeback("'lsd_decisionfactors'", session[:user_decision]) # come back to the next step
-        if LsdDecisionfactor.count_records(session[:user_decision]) > 0
-          redirect_to lsd_decisionfactors_path + "/" + session[:user_decision].to_s + "/edit"
+      
+      ActiveRecord::Base.transaction do
+        added_alternatives = []
+        updated_alternatives = []
+        removed_alternatives = existing_alternatives.dup
+        
+        alternative_ids.each_with_index do |alt_id, index|
+          alt_name = alternative_names[index]&.strip
+          
+          # Skip empty alternative names
+          next if alt_name.blank?
+          
+          if alt_id.present? && alt_id.to_i > 0
+            alt_id = alt_id.to_i
+            if existing_alternatives.key?(alt_id)
+              alternative = existing_alternatives[alt_id]
+              if alternative.da_name != alt_name
+                # The name has changed, update it
+                updated_alternatives << { old: alternative.da_name, new_name: alt_name }
+                alternative.update!(da_name: alt_name)
+              end
+              # Keep track of processed alternatives so they are not removed
+              removed_alternatives.delete(alt_id)
+            end
+          else
+            # This is a new alternative (no ID provided)
+            added_alternatives << alt_name
+            LsdDecisionalternative.create!(
+              lsd_decisions_id: params[:id], 
+              da_name: alt_name, 
+              lsd_alternatives_id: 0
+            )
+          end
+        end
+        
+        # Calculate remaining alternatives after removal
+        remaining_count = existing_alternatives.size - removed_alternatives.size + added_alternatives.size
+        
+        # Prevent having less than 2 alternatives after removal
+        if remaining_count < 2
+          flash[:alert] = "Please add at least 2 alternatives to proceed."
+          redirect_to edit_lsd_decisionalternative_path(session[:user_decision]) and return
+        end
+        
+        # Remove alternatives that were not included in the params
+        removed_alternatives.each_value(&:destroy) if removed_alternatives.present?
+      end
+      
+      # Handle redirect logic
+      if params[:comeback] == "1"
+        LsdDecision.update_comeback("'lsd_decisionalternatives'", session[:user_decision])
+        redirect_to lsd_decisions_path
+      else
+        @hidden_tools = {}
+        LsdDecision.hide_tools(session[:user_decision], @hidden_tools)
+        
+        if @hidden_tools["hide_scores"] == 0 # user selects scores tool
+          LsdDecision.update_comeback("'lsd_decisionfactors'", session[:user_decision]) # come back to the next step
+          if LsdDecisionfactor.count_records(session[:user_decision]) > 0
+            redirect_to "#{lsd_decisionfactors_path}/#{session[:user_decision]}/edit"
+          else
+            redirect_to "#{lsd_decisionfactors_path}/new"
+          end
         else
-          redirect_to lsd_decisionfactors_path + "/new"
-        end
-      else
-        if @hidden_tools["hide_lifematch"] == 0 # life match tool enabled
-          if LsdDecisionmatchgoal.count_records(session[:user_decision]) > 0
-            matchgoals = LsdDecisionmatchgoal.list_all(session[:user_decision])
-            redirect_to edit_lsd_decisionmatchgoal_path(matchgoals[0][:lsd_goals_id])
-          else
-            LsdDecision.update_comeback("'lsd_decisionmatchgoals'", session[:user_decision])
-            redirect_to new_lsd_decisionmatchgoal_path
-          end
-        else # life match tool disabled
-          # the last option tool is points of view
-          if LsdDecisionpointofview.count_records(session[:user_decision]) > 0
-            redirect_to edit_lsd_decisionpointofview_path(session[:user_decision])
-          else
-            LsdDecision.update_comeback("'lsd_decisionpointofviews'", session[:user_decision])
-            redirect_to new_lsd_decisionpointofview_path
+          if @hidden_tools["hide_lifematch"] == 0 # life match tool enabled
+            if LsdDecisionmatchgoal.count_records(session[:user_decision]) > 0
+              matchgoals = LsdDecisionmatchgoal.list_all(session[:user_decision])
+              redirect_to edit_lsd_decisionmatchgoal_path(matchgoals[0][:lsd_goals_id])
+            else
+              LsdDecision.update_comeback("'lsd_decisionmatchgoals'", session[:user_decision])
+              redirect_to new_lsd_decisionmatchgoal_path
+            end
+          else # life match tool disabled
+            # the last option tool is points of view
+            if LsdDecisionpointofview.count_records(session[:user_decision]) > 0
+              redirect_to edit_lsd_decisionpointofview_path(session[:user_decision])
+            else
+              LsdDecision.update_comeback("'lsd_decisionpointofviews'", session[:user_decision])
+              redirect_to new_lsd_decisionpointofview_path
+            end
           end
         end
       end
-    end # end if comeback
+      
+    rescue ActiveRecord::RecordInvalid => e
+      flash[:alert] = "Error updating alternatives: #{e.message}"
+      redirect_to edit_lsd_decisionalternative_path(session[:user_decision])
+    end
   end
 
   # DELETE /lsd_decisionalternatives/1
