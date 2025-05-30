@@ -413,8 +413,8 @@ class LsdDecisionsController < ApplicationController
       LsdLifeprofilehistory.create_history(session[:user_id], copy.id)
 
       return redirect_to(
-        lsd_decisions_path,
-        notice: "Copied decision “#{copy.d_name}”; you’ll find it in your list below."
+        lsd_decisions_path
+        # notice: "Copied decision “#{copy.d_name}”; you’ll find it in your list below."
       )
     end
 
@@ -662,6 +662,8 @@ class LsdDecisionsController < ApplicationController
       puts "@lsd_decision>>>>>>>>>>>: #{@lsd_decision.inspect}"
       @alternatives = LsdDecisionalternative.list_all(@decisionId)
       @factors = LsdDecisionfactor.list_all(@decisionId)
+      puts "@factors>>>>>>>>>>>: #{@factors.inspect}"
+
       @lsd_personality = LsdPersonalitytype.getresume_record(session[:user_id]) if web == 1
       @lsd_decisionstyle = LsdDecisionstyle.getdecisionstyle(session[:user_id]) if web == 1
 
@@ -726,7 +728,10 @@ class LsdDecisionsController < ApplicationController
 
       #sort all scores
       # @min_to_max = @total.sort_by {|k,v| v} #sort the hash min to max
-      @min_to_max = @total.transform_values { |v| v.nan? ? 0.0 : v }.sort_by { |_k, v| v }
+      # sort all scores, mapping any NaN → 0.0
+      @min_to_max = @total
+        .transform_values { |v| v.to_f.nan? ? 0.0 : v }
+        .sort_by { |_k, v| v }
 
 
       #best option higher than the next best option
@@ -1331,7 +1336,7 @@ class LsdDecisionsController < ApplicationController
     end
 
     respond_to do |format|
-      format.html { redirect_to lsd_decisions_url, notice: "Decision was successfully deleted." }
+      format.html { redirect_to lsd_decisions_url }
       format.json { render plain: @json_result }
     end
   end
@@ -2439,8 +2444,8 @@ class LsdDecisionsController < ApplicationController
     # track history, rename, etc.
     LsdLifeprofilehistory.create_history(session[:user_id], copy.id)
 
-    redirect_to edit_lsd_decisionalternative_path(copy),
-                notice: "Copied decision “#{copy.d_name}”; you’re now working on the clone."
+    redirect_to edit_lsd_decisionalternative_path(copy)
+                # notice: "Copied decision “#{copy.d_name}”; you’re now working on the clone."
   end
 
   def update_session_data(existfactors)

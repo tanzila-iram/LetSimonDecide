@@ -67,11 +67,11 @@ class LsdDecisionactionplansController < ApplicationController
     end
 
     # Fix: Fetch action plan by actual `id`, not `lsd_decisions_id`
-    @lsd_decisionactionplans = LsdDecisionactionplan.find_by(id: params[:id])
+    @lsd_decisionactionplans = LsdDecisionactionplan.find_by(params[:lsd_decisions_id])
     @simonBubbleSays = I18n.t("section.SimonBubble.actionplan")
 
     if @lsd_decisionactionplans.nil?
-      flash[:error] = "No action plan found with ID: #{params[:id]}"
+      flash[:error] = "No action plan found with ID: #{params[:lsd_decisions_id]}"
     end
 
 
