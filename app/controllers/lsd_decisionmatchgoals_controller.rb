@@ -61,7 +61,7 @@ class LsdDecisionmatchgoalsController < ApplicationController
     @lsd_alternatives = LsdDecisionalternative.list_all(@decisionId)
 
     @actualGoal = params[:id]
-    @goalInfo = LsdGoal.find(@actualGoal)
+    @goalInfo = LsdGoal.find_by(@actualGoal)
     @actualGoal_name = @goalInfo.g_goals
     @actualGoal_importance = @goalInfo.g_importance
 
