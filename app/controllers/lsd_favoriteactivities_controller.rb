@@ -66,7 +66,7 @@ class LsdFavoriteactivitiesController < ApplicationController
     importance = 6
 
     if Array(lsd_favoriteactivity_params[:fa_name]).all?(&:blank?)
-      flash[:alert] = "Please add at least one Favoriteactivity."
+      flash[:alert] = "Please add at least one Favorite Activity."
       redirect_to new_lsd_favoriteactivity_path and return
     end
 

@@ -1,0 +1,41 @@
+<!-- app/views/shared/_flash.html.erb -->
+<% flash.each do |type, msg| %>
+  <% if type == "alert" %>
+    <% bg, fg, br = "#f8d7da","#721c24","#f5c6cb" %>
+  <% else %>
+    <% bg, fg, br = "#d1ecf1","#0c5460","#bee5eb" %>
+  <% end %>
+  <div
+    data-controller="flash"
+    role="alert"
+    style="
+      position: fixed;
+      margin-left: 387px;
+      margin-top: -62px;
+      min-width:200px; max-width:320px;
+      padding:0.75rem 1rem;
+      border-radius:4px;
+      box-shadow:0 2px 6px rgba(0,0,0,0.2);
+      opacity:0; transform:translateY(-10px);
+      transition:opacity 0.3s ease, transform 0.3s ease;
+      z-index:1050;
+      display:flex; justify-content:space-between;
+      align-items:center;
+      background-color: <%= bg %>;
+      color:#c80b1c;
+      border:1px solid <%= br %>;
+    "
+  >
+    <%= msg %>
+    <button
+      type="button"
+      aria-label="Close"
+      data-action="click->flash#dismiss"
+      style="
+        background:transparent; border:none;
+        font-size:1.2rem; line-height:1;
+        color:currentColor; cursor:pointer;
+      "
+    >&times;</button>
+  </div>
+<% end %>
