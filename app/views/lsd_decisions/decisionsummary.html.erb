@@ -591,29 +591,71 @@ function openPreviewModal() {
                   <td align="center" bgcolor="#FFFFFF"><%= i %></td>
                   <td bgcolor="#FFFFFF"><%= t 'Breadcrumbs.decision_lifematch' %></td>
                   <td align="left" width="100" bgcolor="#FFFFFF">
+                    <% 
+                      # Safe calculation with nil check and NaN handling
+                      lifematch_value_1 = (@lifematch[@min_to_max[-1][0]] || 0).to_f
+                      max_bar_size = (@max_bar_size_new || 0).to_f
+                      divided_by = (@dividedby || 1).to_f
+                      
+                      # Handle NaN, Infinity, and division by zero
+                      if lifematch_value_1.nan? || max_bar_size.nan? || divided_by.nan? || divided_by == 0
+                        width_1 = 0
+                      else
+                        calculated_width = (lifematch_value_1 * max_bar_size) / divided_by
+                        width_1 = calculated_width.nan? || calculated_width.infinite? ? 0 : calculated_width.round
+                      end
+                    %>
                     <%= image_tag "Line_table.jpg",
-                          width: "#{((@lifematch[@min_to_max[-1][0]] * @max_bar_size_new) / @dividedby).round}%",
-                          height: 15 %>
+                        width: "#{width_1}%",
+                        height: 15 %>
                   </td>
                   <td align="center" bgcolor="#FFFFFF">
-                    <%= number_with_precision(@lifematch[@min_to_max[-1][0]], precision: 2, separator: '.') %>
+                    <%= number_with_precision(lifematch_value_1, precision: 2, separator: '.') %>
                   </td>
                   <td align="left" width="100" bgcolor="#FFFFFF">
+                    <% 
+                      # Safe calculation with nil check and NaN handling
+                      lifematch_value_2 = (@lifematch[@min_to_max[-2][0]] || 0).to_f
+                      max_bar_size = (@max_bar_size_new || 0).to_f
+                      divided_by = (@dividedby || 1).to_f
+                      
+                      # Handle NaN, Infinity, and division by zero
+                      if lifematch_value_2.nan? || max_bar_size.nan? || divided_by.nan? || divided_by == 0
+                        width_2 = 0
+                      else
+                        calculated_width = (lifematch_value_2 * max_bar_size) / divided_by
+                        width_2 = calculated_width.nan? || calculated_width.infinite? ? 0 : calculated_width.round
+                      end
+                    %>
                     <%= image_tag "Line_table.jpg",
-                          width: "#{((@lifematch[@min_to_max[-2][0]] * @max_bar_size_new) / @dividedby).round}%",
-                          height: 15 %>
+                        width: "#{width_2}%",
+                        height: 15 %>
                   </td>
                   <td align="center" bgcolor="#FFFFFF">
-                    <%= number_with_precision(@lifematch[@min_to_max[-2][0]], precision: 2, separator: '.') %>
+                    <%= number_with_precision(lifematch_value_2, precision: 2, separator: '.') %>
                   </td>
                   <% if @min_to_max.size > 2 %>
                     <td align="left" width="100" bgcolor="#FFFFFF">
+                      <% 
+                        # Safe calculation with nil check and NaN handling
+                        lifematch_value_3 = (@lifematch[@min_to_max[-3][0]] || 0).to_f
+                        max_bar_size = (@max_bar_size_new || 0).to_f
+                        divided_by = (@dividedby || 1).to_f
+                        
+                        # Handle NaN, Infinity, and division by zero
+                        if lifematch_value_3.nan? || max_bar_size.nan? || divided_by.nan? || divided_by == 0
+                          width_3 = 0
+                        else
+                          calculated_width = (lifematch_value_3 * max_bar_size) / divided_by
+                          width_3 = calculated_width.nan? || calculated_width.infinite? ? 0 : calculated_width.round
+                        end
+                      %>
                       <%= image_tag "Line_table.jpg",
-                            width: "#{((@lifematch[@min_to_max[-3][0]] * @max_bar_size_new) / @dividedby).round}%",
-                            height: 15 %>
+                          width: "#{width_3}%",
+                          height: 15 %>
                     </td>
                     <td align="center" bgcolor="#FFFFFF">
-                      <%= number_with_precision(@lifematch[@min_to_max[-3][0]], precision: 2, separator: '.') %>
+                      <%= number_with_precision(lifematch_value_3, precision: 2, separator: '.') %>
                     </td>
                   <% end %>
                 </tr>
@@ -623,8 +665,6 @@ function openPreviewModal() {
                   <td colspan="8" style="color: red;">⚠️ Debug: Not enough @min_to_max data for Life Match</td>
                 </tr>
               <% end %>
-            <% else %>
-            
             <% end %>
 
             <%#— My Points of View —%>
@@ -843,75 +883,138 @@ function openPreviewModal() {
           </tr>
           <tr>
             <td align="center" bgcolor="#FFFFFF">1</td>
-            <td bgcolor="#FFFFFF"><%=t 'section.Match_Goals.title_match_goals'%></td>
+            <td bgcolor="#FFFFFF"><%= t 'section.Match_Goals.title_match_goals' %></td>
+
             <td align="left" width="100" bgcolor="#FFFFFF">
-            		<%= image_tag "Line_table.jpg", width: "#{((@lifematch["#{@min_to_max[@min_to_max.size-1][0]}_goal"]*@max_bar_size_new)/25).round}%", height: 15 %>
-         	</td>
-            <td align="center" bgcolor="#FFFFFF"><%=@lifematch["#{@min_to_max[@min_to_max.size-1][0]}_goal"]%></td>
+              <%= image_tag "Line_table.jpg",
+                    width: "#{((@lifematch["#{@min_to_max[-1][0]}_goal"].to_f * @max_bar_size_new) / 25).round}%",
+                    height: 15 %>
+            </td>
+            <td align="center" bgcolor="#FFFFFF">
+              <%= @lifematch["#{@min_to_max[-1][0]}_goal"].to_i %>
+            </td>
+
             <td align="left" width="100" bgcolor="#FFFFFF">
-            		<%= image_tag "Line_table.jpg", width: "#{((@lifematch["#{@min_to_max[@min_to_max.size-2][0]}_goal"]*@max_bar_size_new)/25).round}%", height: 15 %>
-         	</td>
-            <td align="center" bgcolor="#FFFFFF"><%=@lifematch["#{@min_to_max[@min_to_max.size-2][0]}_goal"]%></td>
-			<% if @min_to_max.size-3 >= 0 %>
-            <td align="left" width="100" bgcolor="#FFFFFF">
-            		<%= image_tag "Line_table.jpg", width: "#{((@lifematch["#{@min_to_max[@min_to_max.size-3][0]}_goal"]*@max_bar_size_new)/25).round}%", height: 15 %>
-         	</td>
-            <td align="center" bgcolor="#FFFFFF"><%=@lifematch["#{@min_to_max[@min_to_max.size-3][0]}_goal"]%></td>
-			<% end %>
-          </tr>		  
-          <tr>
-            <td align="center" bgcolor="#FFFFFF">2</td>
-            <td bgcolor="#FFFFFF"><%=t 'section.Match_Situations.title_match_situation'%></td>
-            <td align="left" width="100" bgcolor="#FFFFFF">
-            		<%= image_tag "Line_table.jpg", width: "#{((@lifematch["#{@min_to_max[@min_to_max.size-1][0]}_situation"]*@max_bar_size_new)/25).round}%", height: 15 %>
-         	</td>
-            <td align="center" bgcolor="#FFFFFF"><%=@lifematch["#{@min_to_max[@min_to_max.size-1][0]}_situation"]%></td>
-            <td align="left" width="100" bgcolor="#FFFFFF">
-            		<%= image_tag "Line_table.jpg", width: "#{((@lifematch["#{@min_to_max[@min_to_max.size-2][0]}_situation"]*@max_bar_size_new)/25).round}%", height: 15 %>
-         	</td>
-            <td align="center" bgcolor="#FFFFFF"><%=@lifematch["#{@min_to_max[@min_to_max.size-2][0]}_situation"]%></td>
-			<% if @min_to_max.size-3 >= 0 %>
-            <td align="left" width="100" bgcolor="#FFFFFF">
-            		<%= image_tag "Line_table.jpg", width: "#{((@lifematch["#{@min_to_max[@min_to_max.size-3][0]}_situation"]*@max_bar_size_new)/25).round}%", height: 15 %>
-         	</td>
-            <td align="center" bgcolor="#FFFFFF"><%=@lifematch["#{@min_to_max[@min_to_max.size-3][0]}_situation"]%></td>
-			<% end %>
+              <%= image_tag "Line_table.jpg",
+                    width: "#{((@lifematch["#{@min_to_max[-2][0]}_goal"].to_f * @max_bar_size_new) / 25).round}%",
+                    height: 15 %>
+            </td>
+            <td align="center" bgcolor="#FFFFFF">
+              <%= @lifematch["#{@min_to_max[-2][0]}_goal"].to_i %>
+            </td>
+
+            <% if @min_to_max.size >= 3 %>
+              <td align="left" width="100" bgcolor="#FFFFFF">
+                <%= image_tag "Line_table.jpg",
+                      width: "#{((@lifematch["#{@min_to_max[-3][0]}_goal"].to_f * @max_bar_size_new) / 25).round}%",
+                      height: 15 %>
+              </td>
+              <td align="center" bgcolor="#FFFFFF">
+                <%= @lifematch["#{@min_to_max[-3][0]}_goal"].to_i %>
+              </td>
+            <% end %>
           </tr>
+
+        <tr>
+            <td align="center" bgcolor="#FFFFFF">2</td>
+            <td bgcolor="#FFFFFF"><%= t 'section.Match_Situations.title_match_situation' %></td>
+
+            <td align="left" width="100" bgcolor="#FFFFFF">
+              <%= image_tag "Line_table.jpg",
+                    width: "#{((@lifematch["#{@min_to_max[-1][0]}_situation"].to_f * @max_bar_size_new) / 25).round}%",
+                    height: 15 %>
+            </td>
+            <td align="center" bgcolor="#FFFFFF">
+              <%= @lifematch["#{@min_to_max[-1][0]}_situation"].to_i %>
+            </td>
+
+            <td align="left" width="100" bgcolor="#FFFFFF">
+              <%= image_tag "Line_table.jpg",
+                    width: "#{((@lifematch["#{@min_to_max[-2][0]}_situation"].to_f * @max_bar_size_new) / 25).round}%",
+                    height: 15 %>
+            </td>
+            <td align="center" bgcolor="#FFFFFF">
+              <%= @lifematch["#{@min_to_max[-2][0]}_situation"].to_i %>
+            </td>
+
+            <% if @min_to_max.size >= 3 %>
+              <td align="left" width="100" bgcolor="#FFFFFF">
+                <%= image_tag "Line_table.jpg",
+                      width: "#{((@lifematch["#{@min_to_max[-3][0]}_situation"].to_f * @max_bar_size_new) / 25).round}%",
+                      height: 15 %>
+              </td>
+              <td align="center" bgcolor="#FFFFFF">
+                <%= @lifematch["#{@min_to_max[-3][0]}_situation"].to_i %>
+              </td>
+            <% end %>
+          </tr>
+
           <tr>
             <td align="center" bgcolor="#FFFFFF">3</td>
-            <td bgcolor="#FFFFFF"><%=t 'section.Match_Activities.title_match_activities'%></td>
+            <td bgcolor="#FFFFFF"><%= t 'section.Match_Activities.title_match_activities' %></td>
+
             <td align="left" width="100" bgcolor="#FFFFFF">
-            		<%= image_tag "Line_table.jpg", width: "#{((@lifematch["#{@min_to_max[@min_to_max.size-1][0]}_activity"]*@max_bar_size_new)/25).round}%", height: 15 %>
-         	</td>
-            <td align="center" bgcolor="#FFFFFF"><%=@lifematch["#{@min_to_max[@min_to_max.size-1][0]}_activity"]%></td>
+              <%= image_tag "Line_table.jpg",
+                    width: "#{((@lifematch["#{@min_to_max[-1][0]}_activity"].to_f * @max_bar_size_new) / 25).round}%",
+                    height: 15 %>
+            </td>
+            <td align="center" bgcolor="#FFFFFF">
+              <%= @lifematch["#{@min_to_max[-1][0]}_activity"].to_i %>
+            </td>
+
             <td align="left" width="100" bgcolor="#FFFFFF">
-            		<%= image_tag "Line_table.jpg", width: "#{((@lifematch["#{@min_to_max[@min_to_max.size-2][0]}_activity"]*@max_bar_size_new)/25).round}%", height: 15 %>
-         	</td>
-            <td align="center" bgcolor="#FFFFFF"><%=@lifematch["#{@min_to_max[@min_to_max.size-2][0]}_activity"]%></td>
-			<% if @min_to_max.size-3 >= 0 %>
-            <td align="left" width="100" bgcolor="#FFFFFF">
-            		<%= image_tag "Line_table.jpg", width: "#{((@lifematch["#{@min_to_max[@min_to_max.size-3][0]}_activity"]*@max_bar_size_new)/25).round}%", height: 15 %>
-         	</td>
-            <td align="center" bgcolor="#FFFFFF"><%=@lifematch["#{@min_to_max[@min_to_max.size-3][0]}_activity"]%></td>
-			<% end %>
+              <%= image_tag "Line_table.jpg",
+                    width: "#{((@lifematch["#{@min_to_max[-2][0]}_activity"].to_f * @max_bar_size_new) / 25).round}%",
+                    height: 15 %>
+            </td>
+            <td align="center" bgcolor="#FFFFFF">
+              <%= @lifematch["#{@min_to_max[-2][0]}_activity"].to_i %>
+            </td>
+
+            <% if @min_to_max.size >= 3 %>
+              <td align="left" width="100" bgcolor="#FFFFFF">
+                <%= image_tag "Line_table.jpg",
+                      width: "#{((@lifematch["#{@min_to_max[-3][0]}_activity"].to_f * @max_bar_size_new) / 25).round}%",
+                      height: 15 %>
+              </td>
+              <td align="center" bgcolor="#FFFFFF">
+                <%= @lifematch["#{@min_to_max[-3][0]}_activity"].to_i %>
+              </td>
+            <% end %>
           </tr>
+
           <tr>
             <td align="center" bgcolor="#FFFFFF">4</td>
-            <td bgcolor="#FFFFFF"><%=t 'section.Match_Personality.title_match_personality'%></td>
+            <td bgcolor="#FFFFFF"><%= t 'section.Match_Personality.title_match_personality' %></td>
+
             <td align="left" width="100" bgcolor="#FFFFFF">
-            		<%= image_tag "Line_table.jpg", width: "#{((@lifematch["#{@min_to_max[@min_to_max.size-1][0]}_personality"]*@max_bar_size_new)/25).round}%", height: 15 %>
-         	</td>
-            <td align="center" bgcolor="#FFFFFF"><%=@lifematch["#{@min_to_max[@min_to_max.size-1][0]}_personality"]%></td>
+              <%= image_tag "Line_table.jpg",
+                    width: "#{((@lifematch["#{@min_to_max[-1][0]}_personality"].to_f * @max_bar_size_new) / 25).round}%",
+                    height: 15 %>
+            </td>
+            <td align="center" bgcolor="#FFFFFF">
+              <%= @lifematch["#{@min_to_max[-1][0]}_personality"].to_i %>
+            </td>
+
             <td align="left" width="100" bgcolor="#FFFFFF">
-            		<%= image_tag "Line_table.jpg", width: "#{((@lifematch["#{@min_to_max[@min_to_max.size-2][0]}_personality"]*@max_bar_size_new)/25).round}%", height: 15 %>
-         	</td>
-            <td align="center" bgcolor="#FFFFFF"><%=@lifematch["#{@min_to_max[@min_to_max.size-2][0]}_personality"]%></td>
-			<% if @min_to_max.size-3 >= 0 %>
-            <td align="left" width="100" bgcolor="#FFFFFF">
-            		<%= image_tag "Line_table.jpg", width: "#{((@lifematch["#{@min_to_max[@min_to_max.size-3][0]}_personality"]*@max_bar_size_new)/25).round}%", height: 15 %>
-         	</td>
-            <td align="center" bgcolor="#FFFFFF"><%=@lifematch["#{@min_to_max[@min_to_max.size-3][0]}_personality"]%></td>
-			<% end %>
+              <%= image_tag "Line_table.jpg",
+                    width: "#{((@lifematch["#{@min_to_max[-2][0]}_personality"].to_f * @max_bar_size_new) / 25).round}%",
+                    height: 15 %>
+            </td>
+            <td align="center" bgcolor="#FFFFFF">
+              <%= @lifematch["#{@min_to_max[-2][0]}_personality"].to_i %>
+            </td>
+
+            <% if @min_to_max.size >= 3 %>
+              <td align="left" width="100" bgcolor="#FFFFFF">
+                <%= image_tag "Line_table.jpg",
+                      width: "#{((@lifematch["#{@min_to_max[-3][0]}_personality"].to_f * @max_bar_size_new) / 25).round}%",
+                      height: 15 %>
+              </td>
+              <td align="center" bgcolor="#FFFFFF">
+                <%= @lifematch["#{@min_to_max[-3][0]}_personality"].to_i %>
+              </td>
+            <% end %>
           </tr>
           <tr>
             <td align="center" bgcolor="#FFFFFF">&nbsp;</td>

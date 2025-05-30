@@ -79,8 +79,8 @@ class LsdDecision < ApplicationRecord
       copy.d_name         = "COPY #{copy_number} –#{base_name}"
       copy.d_completedate = DateTime.current
       copy.save!
-  
-      # 4) Clone alternatives first, build old→new ID map
+
+      # 3) Clone alternatives → alt_map
       alt_map = {}
       lsd_decisionalternatives.find_each do |alt|
         new_alt = alt.dup
@@ -88,11 +88,38 @@ class LsdDecision < ApplicationRecord
         new_alt.save!(validate: false)
         alt_map[alt.id] = new_alt.id
       end
-  
-      # 5) Clone all other has_many children (including goals & situations)
+
+      # 4) Clone factors → factor_map
+      factor_map = {}
+      lsd_decisionfactors.find_each do |fact|
+        new_fact = fact.dup
+        new_fact.lsd_decisions_id = copy.id
+        new_fact.save!(validate: false)
+        factor_map[fact.id] = new_fact.id
+      end
+
+      # 5a) Clone score‐factors (remap alt‐FK & factor‐IDs)
+      lsd_decisionscorefactors.find_each do |sf|
+        clone_sf = sf.dup
+        clone_sf.lsd_decisions_id            = copy.id
+        clone_sf.lsd_decisionalternatives_id = alt_map[sf.lsd_decisionalternatives_id]
+
+        if sf.dsf_factorscores.present?
+          clone_sf.dsf_factorscores = sf.dsf_factorscores
+            .split(';')
+            .map { |pair|
+              old_f, score = pair.split(':', 2)
+              new_f        = factor_map[old_f.to_i]
+              "#{new_f}:#{score}"
+            }
+            .join(';')
+        end
+
+        clone_sf.save!(validate: false)
+      end
+
+      # 5b) Clone all other associations (except factors & score‐factors)
       [
-        :lsd_decisionfactors,
-        :lsd_decisionscorefactors,
         :lsd_decisionlifematches,
         :lsd_decisionmatchgoals,
         :lsd_decisionmatchsituations,
@@ -116,8 +143,7 @@ class LsdDecision < ApplicationRecord
             clone_child.lsd_decisionalternative_id =
               alt_map.fetch(child.lsd_decisionalternative_id)
           end
-  
-          # — remap any checkbox-list columns —
+
           %w[dmg_alternativesmatch dms_alternativesmatch].each do |col|
             next unless clone_child.has_attribute?(col)
             old_ids = (child[col] || "").split(":").map(&:to_i)
@@ -140,8 +166,8 @@ class LsdDecision < ApplicationRecord
           clone_child.save!(validate: false)
         end
       end
-  
-      # 6) Carry over any summary/tool fields you want
+
+      # 6) Copy summary/tool flags
       copy.update!(
         d_selectedtools:      d_selectedtools,
         d_selectedtools_text: d_selectedtools_text,
@@ -492,25 +518,30 @@ class LsdDecision < ApplicationRecord
   end
 
   # calculate life match totals for summary
-  def self.calculateSummaryLifeMatch(total_life,star_life,min_to_max,lifematch,url_images)
+  def self.calculateSummaryLifeMatch(total_life, star_life, min_to_max, lifematch, url_images)
     red_star = ActionController::Base.helpers.image_tag('small_red_star.gif', width: 15, height: 15, border: 0)
-    total_life[0] += lifematch["#{min_to_max[min_to_max.size-1][0]}"]
-    total_life[1] += lifematch["#{min_to_max[min_to_max.size-2][0]}"]
-    total_life[2] += (min_to_max.size-3 >= 0 ? lifematch["#{min_to_max[min_to_max.size-3][0]}"] : 0)
-    max = total_life[0] 
+    
+    # Safe addition with nil checks - convert nil to 0
+    total_life[0] += (lifematch["#{min_to_max[min_to_max.size-1][0]}"] || 0).to_f
+    total_life[1] += (lifematch["#{min_to_max[min_to_max.size-2][0]}"] || 0).to_f
+    total_life[2] += (min_to_max.size-3 >= 0 ? (lifematch["#{min_to_max[min_to_max.size-3][0]}"] || 0).to_f : 0)
+    
+    max = total_life[0]
     star_life[1] = star_life[2] = ""
     star_life[0] = ActionController::Base.helpers.image_tag('small_red_star.gif', width: 15, height: 15, border: 0)
-    if total_life[1]>=max
+    
+    if total_life[1] >= max
       max = total_life[1]
-      star_life[0] = (total_life[1]==total_life[0])? ActionController::Base.helpers.image_tag('small_red_star.gif', width: 15, height: 15, border: 0):""
+      star_life[0] = (total_life[1] == total_life[0]) ? ActionController::Base.helpers.image_tag('small_red_star.gif', width: 15, height: 15, border: 0) : ""
       star_life[1] = ActionController::Base.helpers.image_tag('small_red_star.gif', width: 15, height: 15, border: 0)
     end
-    if total_life[2]>=max
+    
+    if total_life[2] >= max
       max = total_life[2]
-      star_life[0] = (total_life[2]==total_life[0])? ActionController::Base.helpers.image_tag('small_red_star.gif', width: 15, height: 15, border: 0):""
-      star_life[1] = (total_life[2]==total_life[1])? ActionController::Base.helpers.image_tag('small_red_star.gif', width: 15, height: 15, border: 0):""
+      star_life[0] = (total_life[2] == total_life[0]) ? ActionController::Base.helpers.image_tag('small_red_star.gif', width: 15, height: 15, border: 0) : ""
+      star_life[1] = (total_life[2] == total_life[1]) ? ActionController::Base.helpers.image_tag('small_red_star.gif', width: 15, height: 15, border: 0) : ""
       star_life[2] = ActionController::Base.helpers.image_tag('small_red_star.gif', width: 15, height: 15, border: 0)
-    end   
+    end
   end
 
 
@@ -538,21 +569,46 @@ class LsdDecision < ApplicationRecord
 
   # select best alternative
   def self.selectBestOption(total, alternative_best_option)
-    sorted = total.sort_by { |_, v| v } # Sort from min to max
+    # Clean up the values before sorting to handle NaN, Infinity, and very small numbers
+    cleaned_total = {}
+    total.each do |key, value|
+      # Convert to float and handle edge cases
+      clean_value = value.to_f
+      
+      # Handle NaN, Infinity, and extremely small numbers
+      if clean_value.nan?
+        clean_value = 0.0
+      elsif clean_value.infinite?
+        clean_value = clean_value > 0 ? Float::MAX : -Float::MAX
+      elsif clean_value.abs < 1e-12  # Very small numbers close to zero
+        clean_value = 0.0
+      end
+      
+      cleaned_total[key] = clean_value
+    end
+    
+    # Sort the cleaned values
+    sorted = cleaned_total.sort_by { |_, v| v } # Sort from min to max
     last_index = sorted.size - 1
     max_value = sorted[last_index][1]
-
     tie_keys = [sorted[last_index][0]]
     selected_alternative = sorted[last_index][0]
-
+    
+    # Define a small epsilon for floating-point comparison
+    epsilon = 1e-10
+    
     (last_index - 1).downto(0) do |i|
-      if sorted[i][1] == max_value
+      # Use epsilon-based comparison instead of exact equality
+      if (sorted[i][1] - max_value).abs <= epsilon
         tie_keys << sorted[i][0]
         selected_alternative = -1
+      else
+        # Since we're going from highest to lowest, we can break here
+        # as soon as we find a value that's not tied
         break
       end
     end
-
+    
     alternative_best_option["alternativeSelected"] = selected_alternative.to_i
     alternative_best_option["alternativesTie"] = tie_keys.map(&:to_s).join(":")
   end
@@ -564,10 +620,10 @@ class LsdDecision < ApplicationRecord
       g = lifeprofile_history.total_goals
       cs = lifeprofile_history.total_currentsituations
       fa = lifeprofile_history.total_activities
-
+  
       temp = LsdDecisionmatchpersonality.list_all(decision_id)
       pt = temp.dmp_bestfit == 0 ? (temp.dmp_goodfit == 0 ? 0:1):1 #if any one !=0 then pt=>1
-
+  
       toolsweights["goals_ponderate"]=g*(g+1)/2
       toolsweights["situation_ponderate"]=cs*(cs+1)/2
       toolsweights["activities_ponderate"]=fa*(fa+1)/2
@@ -582,9 +638,10 @@ class LsdDecision < ApplicationRecord
       toolsweights["activities_ponderate"]=1.0
       toolsweights["personality_ponderate"]=1.0
     end
-
+  
     @weights = Hash.new
     LsdDecision.weightsTable_lifematch(@weights)
+    
     #my scores tool : consider the use of my life profile tool
     if tools.include?("chk_selectedtools_myscores")
       if tools.include?("chk_selectedtools_mylifematch") || tools.include?("chk_selectedtools_mypointsofview")
@@ -645,38 +702,55 @@ class LsdDecision < ApplicationRecord
           toolsweights["personality"]=@weights["p_3_#{pt}"]
       end
     end
+    
+    # Always calculate lifematch total - FIX FOR THE NIL ERROR
     toolsweights["lifematch"] =
-    toolsweights["goals"].to_f +
-    toolsweights["situation"].to_f +
-    toolsweights["personality"].to_f +
-    toolsweights["activities"].to_f
-
+    (toolsweights["goals"] || 0.0).to_f +
+    (toolsweights["situation"] || 0.0).to_f +
+    (toolsweights["personality"] || 0.0).to_f +
+    (toolsweights["activities"] || 0.0).to_f
+  
     #always my points of view has the rest of the percentage
     if tools.include?("chk_selectedtools_mypointsofview")
       toolsweights["mypoints"]=100.0-(toolsweights["lifematch"]+toolsweights["scores"])
     else
       toolsweights["mypoints"]=0.0
       if tools.include?("chk_selectedtools_mylifematch") && tools.include?("chk_selectedtools_myscores")
-         toolsweights["scores"]=toolsweights["scores"]+(toolsweights["scores"]/(toolsweights["scores"]+toolsweights["lifematch"]))*(100.0-(toolsweights["scores"]+toolsweights["lifematch"]))
-
-         toolsweights["goals"]=toolsweights["goals"]/toolsweights["lifematch"]*(100.0-toolsweights["scores"])
-         toolsweights["situation"]=toolsweights["situation"]/toolsweights["lifematch"]*(100.0-toolsweights["scores"])
-         toolsweights["activities"]=toolsweights["activities"]/toolsweights["lifematch"]*(100.0-toolsweights["scores"])
-         toolsweights["personality"]=toolsweights["personality"]/toolsweights["lifematch"]*(100.0-toolsweights["scores"])
-
-         toolsweights["lifematch"] = toolsweights["goals"]+toolsweights["situation"]+toolsweights["personality"]+toolsweights["activities"]
+         # Additional safety check to prevent division by zero and nil values
+         if toolsweights["lifematch"] != 0.0 && !toolsweights["lifematch"].nil?
+           # Ensure all individual weights are not nil before division
+           toolsweights["goals"] = (toolsweights["goals"] || 0.0).to_f
+           toolsweights["situation"] = (toolsweights["situation"] || 0.0).to_f
+           toolsweights["activities"] = (toolsweights["activities"] || 0.0).to_f
+           toolsweights["personality"] = (toolsweights["personality"] || 0.0).to_f
+           toolsweights["scores"] = (toolsweights["scores"] || 0.0).to_f
+           
+           toolsweights["scores"]=toolsweights["scores"]+(toolsweights["scores"]/(toolsweights["scores"]+toolsweights["lifematch"]))*(100.0-(toolsweights["scores"]+toolsweights["lifematch"]))
+  
+           toolsweights["goals"]=toolsweights["goals"]/toolsweights["lifematch"]*(100.0-toolsweights["scores"])
+           toolsweights["situation"]=toolsweights["situation"]/toolsweights["lifematch"]*(100.0-toolsweights["scores"])
+           toolsweights["activities"]=toolsweights["activities"]/toolsweights["lifematch"]*(100.0-toolsweights["scores"])
+           toolsweights["personality"]=toolsweights["personality"]/toolsweights["lifematch"]*(100.0-toolsweights["scores"])
+  
+           toolsweights["lifematch"] = toolsweights["goals"]+toolsweights["situation"]+toolsweights["personality"]+toolsweights["activities"]
+         end
       end
     end
-
+  
     #only my life profile tool
     if(toolsweights["mypoints"]==0.0 && toolsweights["scores"]==0.0)
-      toolsweights["goals"]=@weights["ga_3_#{g}"]/toolsweights["lifematch"]*100.0
-      toolsweights["situation"]=@weights["s_3_#{cs}"]/toolsweights["lifematch"]*100.0
-      toolsweights["activities"]=@weights["ga_3_#{fa}"]/toolsweights["lifematch"]*100.0
-      toolsweights["personality"]=@weights["p_3_#{pt}"]/toolsweights["lifematch"]*100.0
-      toolsweights["lifematch"] = toolsweights["goals"]+toolsweights["situation"]+toolsweights["personality"]+toolsweights["activities"]
+      if toolsweights["lifematch"] != 0.0 && !toolsweights["lifematch"].nil?  # Additional safety check
+        # Ensure variables are available for this section
+        if tools.include?("chk_selectedtools_mylifematch")
+          toolsweights["goals"]=@weights["ga_3_#{g}"]/toolsweights["lifematch"]*100.0
+          toolsweights["situation"]=@weights["s_3_#{cs}"]/toolsweights["lifematch"]*100.0
+          toolsweights["activities"]=@weights["ga_3_#{fa}"]/toolsweights["lifematch"]*100.0
+          toolsweights["personality"]=@weights["p_3_#{pt}"]/toolsweights["lifematch"]*100.0
+          toolsweights["lifematch"] = toolsweights["goals"]+toolsweights["situation"]+toolsweights["personality"]+toolsweights["activities"]
+        end
+      end
     end
-
+  
   end
 
 
