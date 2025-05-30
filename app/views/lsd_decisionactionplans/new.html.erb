@@ -87,7 +87,7 @@ var activity = 5; // Changed from 1 to 5 to show 5 fields by default
           <td><%= f.select :ap_status, options_for_select([["#{t('section.Action_Plan.opt_status_not_started')}", "opt_status_not_started"], ["#{t('section.Action_Plan.opt_status_in_progress')}", "opt_status_in_progress"], ["#{t('section.Action_Plan.opt_status_completed')}", "opt_status_completed"]], "opt_status_not_started") %></td>
         </tr>
 
-        <% (1..10).each do |i| %>
+        <% (2..10).each do |i| %>
           <tr class="activity_<%=i%>" style="display: none">
             <td><strong><%= i %>.</strong>
               <%= text_field_tag "what#{i}", nil, size: "26", maxlength: "35"%>
