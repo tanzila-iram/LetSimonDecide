@@ -879,42 +879,105 @@ document.addEventListener("DOMContentLoaded", function() {
         });
     });
 
-    // Click Event for #fknext
-    document.getElementById('fknext').addEventListener('click', function() {
-        let sgoals = document.querySelectorAll('.textfield_1');
-        sgoals.forEach(function(goal) {
-            if (!ngoals.includes(goal.value)) {
-                goal.value = "";
-            }
-        });
-
-        nchecks.forEach(function(check) {
-            for (let j = 0; j < sgoals.length; j++) {
-                if (sgoals[j].value === '') {
-                    sgoals[j].value = check;
-                    break;
-                }
-            }
-        });
-
-        let totnchecks = nchecks.length + ngoals.length;
-        if (totnchecks > 3) {
-            for (let i = 4; i <= totnchecks; i++) {
-                document.querySelectorAll('.obj_' + i).forEach(function(el) {
-                    el.style.display = '';
-                });
-            }
-            let more = totnchecks + 1;
-            if (more === 7) {
-                document.querySelector('.button_yellow4').style.display = 'none';
-            }
-        }
-
-        document.getElementById('simon_tooltip').style.display = 'none';
-        document.getElementById('simon_tooltip').innerHTML = '<div>' + title_1 + '</div>';
-        document.getElementById('helplist').style.display = 'none';
-        document.getElementById('goalsform').style.display = 'block';
+    /// Click Event for #fknext
+    document.getElementById('fknext').addEventListener('click', function(e) {
+      e.preventDefault();
+      
+      const addMoreBtn = document.getElementById('addmore-button');
+      
+      // Clear existing goals that aren't in ngoals array
+      let sgoals = document.querySelectorAll('.textfield_1');
+      sgoals.forEach(function(goal) {
+          if (!ngoals.includes(goal.value)) {
+              goal.value = "";
+          }
+      });
+      
+      // Fill empty goal fields with checked items
+      nchecks.forEach(function(check) {
+          for (let j = 0; j < sgoals.length; j++) {
+              if (sgoals[j].value === '') {
+                  sgoals[j].value = check;
+                  break;
+              }
+          }
+      });
+      
+      // Calculate total number of goals needed
+      let totnchecks = nchecks.length + ngoals.length;
+      
+      // Hide all goal fields beyond the first 3 initially
+      for (let i = 4; i <= 6; i++) {
+          document.querySelectorAll('.obj_' + i).forEach(function(el) {
+              el.style.display = 'none';
+          });
+      }
+      
+      // Show goal fields based on total number needed
+      if (totnchecks > 3) {
+          for (let i = 4; i <= Math.min(totnchecks, 6); i++) {
+              document.querySelectorAll('.obj_' + i).forEach(function(el) {
+                  el.style.display = '';
+              });
+          }
+      }
+      
+      // Hide "Add more" button if 6 or more goals are needed
+      if (totnchecks >= 6) {
+          addMoreBtn.style.display = 'none';
+      } else {
+          addMoreBtn.style.display = '';
+      }
+      
+      // Swap panels
+      document.getElementById('simon_tooltip').style.display = 'none';
+      document.getElementById('simon_tooltip').innerHTML = '<div>' + title_1 + '</div>';
+      document.getElementById('helplist').style.display = 'none';
+      document.getElementById('goalsform').style.display = 'block';
     });
+
+    // Optional: Add event listener to checkboxes to update display in real-time
+    document.addEventListener('change', function(e) {
+      if (e.target.matches("input[name='goallist[]']")) {
+          const checkedCount = document.querySelectorAll("input[name='goallist[]']:checked").length;
+          const addMoreBtn = document.getElementById('addmore-button');
+          
+          // Update the nchecks array
+          updateCheckedGoals();
+          
+          // Clear all goal input fields first (but keep the fields visible)
+          let sgoals = document.querySelectorAll('.textfield_1');
+          sgoals.forEach(function(goal) {
+              if (!ngoals.includes(goal.value)) {
+                  goal.value = "";
+              }
+          });
+          
+          // Fill goal fields with currently checked items
+          nchecks.forEach(function(check) {
+              for (let j = 0; j < sgoals.length; j++) {
+                  if (sgoals[j].value === '') {
+                      sgoals[j].value = check;
+                      break;
+                  }
+              }
+          });
+          
+          // Keep all input fields visible - don't hide any fields
+          // Only manage the "Add more" button visibility
+          if (addMoreBtn) {
+              addMoreBtn.style.display = (checkedCount >= 6 ? 'none' : '');
+          }
+      }
+    });
+
+    // Helper function to update nchecks array based on current checkbox state
+    function updateCheckedGoals() {
+      nchecks = [];
+      document.querySelectorAll("input[name='goallist[]']:checked").forEach(function(checkbox) {
+          nchecks.push(checkbox.value);
+      });
+    }
 
     // Replace jQuery Corners with CSS
     document.getElementById('endcontent_orange2').style.borderRadius = '0 0 9px 9px';
