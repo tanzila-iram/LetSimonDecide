@@ -786,33 +786,30 @@ function openPreviewModal() {
             <td height="20" valign="top"><strong><%=t 'section.Summary_Analytics.title_result_by_factor'%></strong></td>
           </tr>
         </table>
+        <%# Pre-compute the top-three alternative IDs just once %>
+        <% max_id    = @min_to_max.last[0] %>
+        <% second_id = @min_to_max[-2][0] %>
+        <% third_id  = @min_to_max.size >= 3 ? @min_to_max[-3][0] : nil %>
+
         <table width="700" border="0" align="center" cellpadding="3" cellspacing="1" bgcolor="#dbb10c">
           <tr class="title_table_mydecisions">
             <td width="20" align="center" bgcolor="#FFFFFF">&nbsp;</td>
-            <td align="center" bgcolor="#FFFFFF"><%=t 'section.Summary_Analytics.txt_table_factors_ranked'%></td>
+            <td align="center" bgcolor="#FFFFFF"><%= t 'section.Summary_Analytics.txt_table_factors_ranked' %></td>
             <td align="center" bgcolor="#FFFFFF">
-            	<%=@star_scores[0]%><strong><%= @name["#{@min_to_max[@min_to_max.size-1][0]}"] %></strong>
-			</td>
+              <%= @star_scores[0] %><strong><%= @name[max_id] %></strong>
+            </td>
             <td align="center" bgcolor="#FFFFFF">&nbsp;</td>
             <td align="center" bgcolor="#FFFFFF">
-            	<%=@star_scores[1]%><%= @name["#{@min_to_max[@min_to_max.size-2][0]}"] %>
-			</td>
+              <%= @star_scores[1] %><%= @name[second_id] %>
+            </td>
             <td align="center" bgcolor="#FFFFFF">&nbsp;</td>
-			<% if @min_to_max.size-3 >= 0 %>
-            <td align="center" bgcolor="#FFFFFF">
-            	<%=@star_scores[2]%><%= @name["#{@min_to_max[@min_to_max.size-3][0]}"] %>
-			</td>
-            <td align="center" bgcolor="#FFFFFF">&nbsp;</td>
-			<% end %>
-          </tr>		  	
-		  <%  i = 0
-			    for factor in @factors do
-				i = i + 1			
-        	%>
-				<%# Pre-compute the top-three alternative IDs %>
-          <% max_id    = @min_to_max.last[0] %>
-          <% second_id = @min_to_max[-2][0] %>
-          <% third_id  = @min_to_max.size >= 3 ? @min_to_max[-3][0] : nil %>
+            <% if third_id %>
+              <td align="center" bgcolor="#FFFFFF">
+                <%= @star_scores[2] %><%= @name[third_id] %>
+              </td>
+              <td align="center" bgcolor="#FFFFFF">&nbsp;</td>
+            <% end %>
+          </tr>
 
           <% @factors.each_with_index do |factor, idx| %>
             <tr>
@@ -830,21 +827,25 @@ function openPreviewModal() {
             </tr>
           <% end %>
 
-			<% end %>	  
-          
           <tr>
             <td align="center" bgcolor="#FFFFFF">&nbsp;</td>
-            <td bgcolor="#FFFFFF"><strong><%=t 'section.Summary_Analytics.txt_total_points'%></strong></td>
+            <td bgcolor="#FFFFFF"><strong><%= t 'section.Summary_Analytics.txt_total_points' %></strong></td>
             <td align="center" bgcolor="#FFFFFF">&nbsp;</td>
-            <td align="center" bgcolor="#FFFFFF"><strong><%=number_with_precision(@total_scores[0], :precision => 2, :separator => '.')%></strong></td>
+            <td align="center" bgcolor="#FFFFFF">
+              <strong><%= number_with_precision(@total_scores[0], precision: 2, separator: '.') %></strong>
+            </td>
             <td align="center" bgcolor="#FFFFFF">&nbsp;</td>
-            <td align="center" bgcolor="#FFFFFF"><strong><%=number_with_precision(@total_scores[1], :precision => 2, :separator => '.')%></strong></td>
-			<% if @min_to_max.size-3 >= 0 %>
-            <td align="center" bgcolor="#FFFFFF">&nbsp;</td>
-            <td align="center" bgcolor="#FFFFFF"><strong><%=number_with_precision(@total_scores[2], :precision => 2, :separator => '.')%></strong></td>
-			<% end %>
+            <td align="center" bgcolor="#FFFFFF">
+              <strong><%= number_with_precision(@total_scores[1], precision: 2, separator: '.') %></strong>
+            </td>
+            <% if third_id %>
+              <td align="center" bgcolor="#FFFFFF">&nbsp;</td>
+              <td align="center" bgcolor="#FFFFFF">
+                <strong><%= number_with_precision(@total_scores[2], precision: 2, separator: '.') %></strong>
+              </td>
+            <% end %>
           </tr>
-        </table>               
+        </table>
       </div>
       <div class="note_inf_yellow"><%= image_tag "down-yellow.jpg", alt: "", width: 720, height: 11 %></div>
 	  <% end #end if scores is a selected tool 
