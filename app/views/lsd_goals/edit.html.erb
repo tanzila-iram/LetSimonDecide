@@ -129,20 +129,29 @@
                 <tr class="obj_<%= i %>" <% if i >= 4 %>style="display:none"<% end %>>
                   <td>&nbsp;</td>
                   <td align="center">
-                    <table width="254" border="0" cellspacing="0" cellpadding="0">
+                    <table 
+                      width="254" 
+                      border="0" 
+                      cellspacing="0" 
+                      cellpadding="0"
+                      style="margin: 0 auto; table-layout: fixed;">
                       <tr>
                         <td colspan="5" align="center">
-                          <div class="ui-slider-container" style="background-image: url('<%= asset_path("slider.jpg") %>')">
-                            <div id="theslider-<%= i %>" class="ui-slider-<%= i %> ui-slider">
-                            </div>
+                          <div class="ui-slider-container" 
+                              style="background-image: url('<%= asset_path("slider.jpg") %>'); width:254px;">
+                            <div 
+                              id="theslider-<%= i %>" 
+                              class="ui-slider-<%= i %> ui-slider" 
+                              style="width:254px;"
+                            ></div>
                           </div>
                         </td>
                       </tr>
-                      <tr class="tr">
-                        <td width="20%" align="right">
+                      <tr>
+                        <td width="20%" align="center" style="padding-right: 15px;">
                           <%= form.radio_button "new_user_goal_progress_#{i}", 'opt_goal_progress_far' %>
                         </td>
-                        <td width="20%" align="center">
+                        <td width="20%" align="center" style="padding-right: 10px;">
                           <%= form.radio_button "new_user_goal_progress_#{i}", 'opt_goal_progress_justbegun' %>
                         </td>
                         <td width="20%" align="center">
@@ -151,14 +160,20 @@
                         <td width="20%" align="center">
                           <%= form.radio_button "new_user_goal_progress_#{i}", 'opt_goal_progress_almostdone' %>
                         </td>
-                        <td width="20%" align="left">
+                        <td width="20%" align="center" style="padding-left: 15px;">
                           <%= form.radio_button "new_user_goal_progress_#{i}", 'opt_goal_progress_done' %>
                         </td>
                       </tr>
                       <tr>
-                        <td width="84" align="left" colspan="2"><%= t('section.Goals.opt_goal_progress_far') %></td>
-                        <td align="center"><%= t('section.Goals.opt_goal_progress_half') %></td>
-                        <td width="84" align="right" colspan="2"><%= t('section.Goals.opt_goal_progress_done') %></td>
+                        <td colspan="2" align="left">
+                          <%= t('section.Goals.opt_goal_progress_far') %>
+                        </td>
+                        <td align="center">
+                          <%= t('section.Goals.opt_goal_progress_half') %>
+                        </td>
+                        <td colspan="2" align="right">
+                          <%= t('section.Goals.opt_goal_progress_done') %>
+                        </td>
                       </tr>
                       <tr>
                         <td colspan="5">&nbsp;</td>
