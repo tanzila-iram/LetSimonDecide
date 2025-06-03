@@ -165,6 +165,7 @@ en-US:
     txt_msg_email_ok: "Your e-mail has been sent."
       
   navigation:
+    username_hint: "Your e-mail address is your username"
     next: "NEXT"
     back: "BACK"
     login: "Sign In"
