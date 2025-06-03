@@ -1,5 +1,6 @@
 class ApplicationController < ActionController::Base
   include AuthenticatedSystem
+  rescue_from ActiveRecord::RecordNotFound, with: :error_404
 
   helper :all # Include all helpers globally
 
@@ -9,16 +10,16 @@ class ApplicationController < ActionController::Base
   # Applications configuration
   before_action :force_session_locale
   before_action :login_from_cookie
-  
+
   # Force I18n.locale to always match session locale - highest priority
   def force_session_locale
     # Debug current state
     log_locale_state("BEFORE force_session_locale")
-    
+
     # If we have a session locale, it overrides everything
     if session[:locale].present? && I18n.available_locales.map(&:to_s).include?(session[:locale].to_s)
       I18n.locale = session[:locale].to_sym
-      
+
       # Ensure cookie is consistent with session
       if cookies[:lang_token] != session[:locale]
         cookies.permanent[:lang_token] = {
@@ -35,7 +36,7 @@ class ApplicationController < ActionController::Base
       I18n.locale = cookies[:lang_token].to_sym
       Rails.logger.info "SETTING SESSION AND LOCALE FROM COOKIE: #{cookies[:lang_token]}"
     end
-    
+
   end
 
   def default_url_options
@@ -56,18 +57,18 @@ class ApplicationController < ActionController::Base
         httponly: true
       }
       I18n.locale = locale.to_sym
-      
+
       Rails.logger.info "LANGUAGE CHANGED TO: #{locale}"
     end
-    
+
     # Redirect back but remove locale parameter from the URL
     redirect_back_without_locale
   end
-  
+
   def redirect_back_without_locale
     # Get the referrer URL
     referer = request.referer
-    
+
     if referer.present?
       # Remove any locale parameter from the URL
       clean_url = referer.gsub(/[?&]locale=[^&]+(&|$)/, '\1')
@@ -79,6 +80,10 @@ class ApplicationController < ActionController::Base
     end
   end
 
+  def error_404
+    render file: Rails.root.join("public", "404.html"), layout: false, status: :not_found
+  end
+
   private
 
 
@@ -88,7 +93,7 @@ class ApplicationController < ActionController::Base
   end
 
   def locale_already_persisted?(locale)
-    session[:locale].to_s == locale.to_s && 
+    session[:locale].to_s == locale.to_s &&
     cookies[:lang_token].to_s == locale.to_s
   end
 
@@ -102,7 +107,7 @@ class ApplicationController < ActionController::Base
 
   def persist_locale(locale)
     return unless locale_valid?(locale)
-    
+
     locale = locale.to_s
     session[:locale] = locale
     cookies.permanent[:lang_token] = {
@@ -111,10 +116,10 @@ class ApplicationController < ActionController::Base
       secure: Rails.env.production?,
       httponly: true
     }
-    
+
     # Make sure I18n.locale is also set
     I18n.locale = locale.to_sym
-    
+
     Rails.logger.info "PERSISTED LOCALE: #{locale}"
   end
 
@@ -212,10 +217,10 @@ class ApplicationController < ActionController::Base
         persist_locale(@profile.up_language)
       end
     end
-    
+
     session[:user_publicname] = @profile.up_publicname
-    cookies[:blog_token] = { 
-      value: "#{session[:user_publicname]}&&#{session[:user_id]}", 
+    cookies[:blog_token] = {
+      value: "#{session[:user_publicname]}&&#{session[:user_id]}",
       expires: 1.week.from_now.utc,
       secure: Rails.env.production?,
       httponly: true
@@ -228,7 +233,7 @@ class ApplicationController < ActionController::Base
     unless session[:locale].present? || cookies[:lang_token].present?
       persist_locale(I18n.default_locale)
     end
-    
+
     session[:user_publicname] = ""
     redirect_to new_lsd_userprofile_path
   end

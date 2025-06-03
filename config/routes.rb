@@ -124,4 +124,6 @@ Rails.application.routes.draw do
   # Catch-all route
   get ":controller(/:action(/:id))"
   get ":controller(/:action(/:id.:format))"
+  match "*path", to: "application#error_404", via: :all,
+    constraints: ->(request) { !request.path_parameters[:path].start_with?("rails/") }
 end
