@@ -1,24 +1,40 @@
-<div id="sidebar_home" >
-  <a href="<%=(session[:user_id].nil?) ? new_lsd_user_path : new_lsd_decision_path %>" 
-    id="decision_link" 
-    class="decision-button">
-    <%= image_tag "#{@images_lang}/decision_btn_normal.jpg", alt: "decision button", class: "normal-state" %>
-    <%= image_tag "#{@images_lang}/decision_btn_pressed.jpg", alt: "decision button pressed", class: "pressed-state" %>
-  </a>
+<div id="sidebar_home">
+  <%= link_to (session[:user_id].nil? ? new_lsd_user_path : new_lsd_decision_path),
+              id: "decision_link",
+              class: "decision-button" do %>
+    <%= image_tag "#{@images_lang}/decision_btn_normal.jpg",
+                  alt: "decision button",
+                  class: "normal-state" %>
+    <%= image_tag "#{@images_lang}/decision_btn_pressed.jpg",
+                  alt: "decision button pressed",
+                  class: "pressed-state" %>
+  <% end %>
 </div>
+
 <style>
+  /* make sure iOS knows this is tappable */
   .decision-button {
     position: relative;
     display: inline-block;
+    cursor: pointer;                        /* hint for iOS */
+    -webkit-tap-highlight-color: transparent; /* remove gray flash on iOS */
   }
+
+  /* images shouldn’t intercept the touch/click */
+  .decision-button img {
+    pointer-events: none;
+    user-drag: none;    /* optional: prevents dragging on iOS */
+  }
+
+  /* two image states: only one shows at a time */
   .decision-button .pressed-state {
     display: none;
   }
-  .decision-button:active .normal-state,
+
+  /* when we add “active,” flip which image is visible */
   .decision-button.active .normal-state {
     display: none;
   }
-  .decision-button:active .pressed-state,
   .decision-button.active .pressed-state {
     display: inline;
   }
@@ -26,38 +42,33 @@
 
 <script>
   document.addEventListener('DOMContentLoaded', function() {
-    const decisionLink = document.getElementById('decision_link');
-    
-    if (decisionLink) {
-      // Mouse events
-      decisionLink.addEventListener('mousedown', function() {
-        this.classList.add('active');
-      });
-      
-      decisionLink.addEventListener('mouseup', function() {
-        this.classList.remove('active');
-      });
-      
-      decisionLink.addEventListener('mouseleave', function() {
-        this.classList.remove('active');
-      });
-      
-      // Touch events for mobile
-      decisionLink.addEventListener('touchstart', function() {
-        this.classList.add('active');
-      });
-      
-      decisionLink.addEventListener('touchend', function() {
-        this.classList.remove('active');
-      });
-      
-      // Ensure normal state returns after click
-      decisionLink.addEventListener('click', function() {
-        var self = this;
-        setTimeout(function() {
-          self.classList.remove('active');
-        }, 150);
-      });
-    }
+    var decisionLink = document.getElementById('decision_link');
+    if (!decisionLink) return;
+
+    /* helper to add/remove the “active” class */
+    function activate()   { decisionLink.classList.add('active'); }
+    function deactivate() { decisionLink.classList.remove('active'); }
+
+    /* desktop mouse events */
+    decisionLink.addEventListener('mousedown', activate);
+    decisionLink.addEventListener('mouseup', deactivate);
+    decisionLink.addEventListener('mouseleave', deactivate);
+
+    /* on touchstart, show pressed-state */
+    decisionLink.addEventListener('touchstart', function() {
+      activate();
+    });
+
+    /* on touchend, remove pressed-state and force navigation */
+    decisionLink.addEventListener('touchend', function(e) {
+      deactivate();
+      /* manually navigate on iOS */
+      window.location = decisionLink.getAttribute('href');
+    });
+
+    /* fallback: if click does fire, clear “active” shortly after */
+    decisionLink.addEventListener('click', function() {
+      setTimeout(deactivate, 150);
+    });
   });
 </script>
