@@ -462,10 +462,6 @@
       }
     });
 
-    if (!isAtLeastOneGoal) {
-      alert("Minimum 1 goal is required.");
-      return false;
-    }
     return true;
   }
 
@@ -688,10 +684,7 @@
           (field) => field.value.trim() !== "",
         )
   
-        if (!anyFieldsFilled) {
-          alert("Min 1 goal required")
-          return false
-        }
+        
   
         // If fields are filled but arrays are empty, update the arrays
         document.querySelectorAll(".textfield_1").forEach((field) => {
