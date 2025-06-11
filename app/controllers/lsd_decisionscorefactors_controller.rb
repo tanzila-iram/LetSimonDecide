@@ -228,16 +228,45 @@ class LsdDecisionscorefactorsController < ApplicationController
 
   # PUT /lsd_decisionscorefactors/1
   def update
-    @factorsArray = params[:factors].split("|")
+    
+    # Initialize variables
+    dsf_factorscores = []
+    dsf_total = 0
+  
+    # Extract factor IDs from the factors parameter
+    factor_ids = params[:factors].split("|").reject(&:empty?)
+  
+    # Build factorscores string and calculate total
+    factor_ids.each do |factor_id|
+      score = params["score_#{factor_id}"].to_i
+      importance = params["importance_#{factor_id}"].to_i
+      
+      dsf_factorscores << "#{factor_id}:#{score}"
+      dsf_total += (score * importance)
+    end
+  
+    # Join factorscores with semicolons
+    dsf_factorscores = dsf_factorscores.join(";")
+  
+    # Find and update the record
+    @lsd_decisionscorefactor = LsdDecisionscorefactor.find_by(
+      lsd_decisions_id: session[:user_decision],
+      lsd_decisionalternatives_id: params[:id]
+    )
+  
+    if @lsd_decisionscorefactor.update(
+      dsf_factorscores: dsf_factorscores,
+      dsf_total: dsf_total
+    )
+      if params[:disp].present? && params[:disp] == "iphone"
+        handle_iphone_update(dsf_factorscores, dsf_total)
+      else
+        handle_web_update(dsf_factorscores, dsf_total)
+      end
 
-    # Build factors and total
-    dsf_factorscores, dsf_total = build_factorscore_data_from_update(@factorsArray)
-
-    # Handle iphone-specific logic
-    if params[:disp].present? && params[:disp] == "iphone"
-      handle_iphone_update(dsf_factorscores, dsf_total)
     else
-      handle_web_update(dsf_factorscores, dsf_total)
+      # Handle failure
+      render :edit
     end
   end
 
