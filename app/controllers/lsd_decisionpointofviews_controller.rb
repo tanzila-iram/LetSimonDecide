@@ -97,7 +97,7 @@ class LsdDecisionpointofviewsController < ApplicationController
         else
           #The factor score is not completed and it is blocked
           if(session[:factorflag]==1)
-            format.html { redirect_to new_lsd_decisionscorefactor_path }
+            format.html { redirect_to lsd_decisions_path + "/show/simonsays" }
           else
             format.html { redirect_to lsd_decisions_path + "/show/simonsays" }
           end
@@ -225,7 +225,7 @@ class LsdDecisionpointofviewsController < ApplicationController
       LsdDecision.update_comeback("'lsd_decisionpointofviews'", session[:user_decision])
       redirect_to lsd_decisions_path
     else
-      redirect_to(session[:factorflag] == 1 ? new_lsd_decisionscorefactor_path : "#{lsd_decisions_path}/show/simonsays")
+      redirect_to(session[:factorflag] == 1 ? "#{lsd_decisions_path}/show/simonsays" : "#{lsd_decisions_path}/show/simonsays")
     end
   end
 
