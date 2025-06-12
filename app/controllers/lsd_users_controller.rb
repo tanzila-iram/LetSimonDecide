@@ -130,7 +130,7 @@ class LsdUsersController < ApplicationController
       end #end respond_to
    end #end else if :emailpassword
   end #end def create
-  
+
   # PUT /lsd_users/update
   def update
     @lsd_user = LsdUser.find(params[:id])
@@ -162,6 +162,7 @@ class LsdUsersController < ApplicationController
     self.current_lsd_user = LsdUser.find_and_activate(params[:activation_code])
     session[:user_login] = current_lsd_user.login
     session[:user_id] = current_lsd_user.id
+    session[:user_publicname] = current_lsd_user.lsd_userprofile.up_publicname.presence || ""
     session[:locale] = current_lsd_user.user_lang
     redirect_to new_lsd_userprofile_path
   rescue LsdUser::ActivationCodeNotFound
