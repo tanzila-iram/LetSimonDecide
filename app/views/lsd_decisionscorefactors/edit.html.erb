@@ -1,4 +1,4 @@
-<%= form_with url: lsd_decisionscorefactors_path(@actualAlternative),
+<%= form_with url: lsd_decisionscorefactor_path(@actualAlternative),
               method: :patch,
               id: "edit_lsd_decisionscorefactor_#{@actualAlternative}",
               data: { turbo: false },
@@ -93,7 +93,7 @@
                 } %>
 <% end %>
                 <br />
-                <%= hidden_field_tag "score_\#{factor.id}", raw_score, id: "score_\#{factor.id}" %>
+                <%= hidden_field_tag "score_#{factor.id}", raw_score, id: "score_#{factor.id}" %>
               </td>
 
               <td align="center" valign="middle" class="whitetextbg quote">
@@ -160,42 +160,36 @@
 
 <script type="text/javascript">
 document.addEventListener("DOMContentLoaded", function () {
-    window.bgpos2 = function (score, element, index, factorId) {
-        console.log(`bgpos2 executed: score=${score}, factorId=${factorId}, index=${index}`); // Debugging
+      window.bgpos2 = function (score, element, index, factorId) {
+    console.log(`bgpos2 executed: score=${score}, factorId=${factorId}, index=${index}`);
 
-        // Ensure factorId is correctly fetched
-        if (!factorId) {
-            console.error("Error: Factor ID is undefined.");
-            return;
-        }
+    // Update the hidden input field
+    let hiddenInput = document.getElementById(`score_${factorId}`);
+    if (hiddenInput) {
+        hiddenInput.value = score;
+        console.log(`Updated hidden field #score_${factorId} with value: ${score}`);
+    } else {
+        console.error(`Error: Hidden input #score_${factorId} not found!`);
+    }
 
-        // Find and update the correct hidden input field
-        let hiddenInput = document.getElementById(`score_${factorId}`);
-        if (hiddenInput) {
-            hiddenInput.value = score;
-            console.log(`Updated hidden field #score_${factorId} with value: ${score}`);
-        } else {
-            console.error(`Error: Hidden input #score_${factorId} not found!`);
-        }
+    // Update rating text display
+    let ratingText = document.getElementById(`opt_factorscore_${index}`);
+    let levels = ["worst", "poor", "fair", "great", "best"];
+    if (ratingText) {
+        ratingText.textContent = levels[score - 1].charAt(0).toUpperCase() + levels[score - 1].slice(1);
+        ratingText.className = `txt_score_${levels[score - 1]}`;
+    }
 
-        // Update rating text display
-        let ratingText = document.getElementById(`opt_factorscore_${index}`);
-        let levels = ["worst", "poor", "fair", "great", "best"];
-        if (ratingText) {
-            ratingText.textContent = levels[score - 1].charAt(0).toUpperCase() + levels[score - 1].slice(1);
-            ratingText.className = `txt_score_${levels[score - 1]}`;
-        }
-
-        // Change stars dynamically
-        let parentTd = element.closest("td");
-        if (parentTd) {
-            let stars = parentTd.querySelectorAll(".stars_pointer");
-            stars.forEach((star, idx) => {
-                let newSrc = idx < score ? star.dataset.redPath : star.dataset.whitePath;
-                star.src = newSrc;
-            });
-        }
-    };
+    // Change stars dynamically
+    let parentTd = element.closest("td");
+    if (parentTd) {
+        let stars = parentTd.querySelectorAll(".stars_pointer");
+        stars.forEach((star, idx) => {
+            let newSrc = idx < score ? star.dataset.redPath : star.dataset.whitePath;
+            star.src = newSrc;
+        });
+    }
+};
 
     // Attach event listeners to stars (ensure factorId is correctly retrieved)
     document.querySelectorAll(".stars_pointer").forEach((star) => {

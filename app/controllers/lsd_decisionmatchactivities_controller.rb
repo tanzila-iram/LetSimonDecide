@@ -136,7 +136,7 @@ class LsdDecisionmatchactivitiesController < ApplicationController
             end
           else
             if session[:factorflag] == 1
-              format.html { redirect_to new_lsd_decisionscorefactor_path }
+              format.html { redirect_to lsd_decisions_path + "/show/simonsays" }
             else
               format.html { redirect_to lsd_decisions_path + "/show/simonsays" }
             end
@@ -192,7 +192,7 @@ class LsdDecisionmatchactivitiesController < ApplicationController
        else # redirect to process complete page
          #The factor score is not completed and it is blocked
          if(session[:factorflag]==1)
-           redirect_to new_lsd_decisionscorefactor_path
+           redirect_to lsd_decisions_path+"/show/simonsays"
          else
            redirect_to lsd_decisions_path+"/show/simonsays"
          end

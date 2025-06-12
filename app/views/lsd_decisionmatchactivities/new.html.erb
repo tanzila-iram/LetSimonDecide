@@ -82,9 +82,12 @@
         <a href="#" class="save_button_match_activities">
           <%= image_tag "#{session[:locale]}/button_nav_save.gif", alt: t('navigation.come_back_later'), title: t('navigation.back_later_title') %>
         </a>
-        <a href="#" id="next_button_match_activities">
-          <%= image_tag "#{session[:locale]}/button_nav_next.gif", alt: t('navigation.next'), title: t('navigation.next_title') %>
-        </a>
+        <a href="#"
+         class="next_button_match_activities">
+          <%= image_tag "#{session[:locale]}/button_nav_next.gif",
+              alt: t('navigation.next'),
+              title: t('navigation.next_title') %>
+      </a>
       </div>
     </div>
   </div>
@@ -99,11 +102,11 @@
   }
 
   document.addEventListener("DOMContentLoaded", () => {
-    const form = document.getElementById("new_lsd_decisionmatchactivity");
-    const nextButton = document.getElementById("next_button_match_activities");
-    const saveButtons = document.querySelectorAll(".save_button_match_activities");
-    const comebackField = document.getElementById("comeback");
-    let isSubmitting = false; // Flag to track if form is being submitted
+    const form           = document.getElementById("new_lsd_decisionmatchactivity");
+    const nextButtons    = document.querySelectorAll(".next_button_match_activities");
+    const saveButtons    = document.querySelectorAll(".save_button_match_activities");
+    const comebackField  = document.getElementById("comeback");
+    let   isSubmitting   = false;
 
     const activityCheckboxes = form.querySelectorAll("input[type='checkbox'][id^='checkbox_']");
 
@@ -111,67 +114,56 @@
       return Array.from(activityCheckboxes).some(cb => cb.checked);
     }
 
-    function validateAndSubmit(isComeback = false) {
-      // Prevent duplicate submissions
-      if (isSubmitting) {
-        return;
-      }
+    function validateAndSubmit(event, isComeback = false) {
+      event.preventDefault();
+      if (isSubmitting) return;
 
       if (!isAnyChecked()) {
         alert("<%= j t('Alerts.txt_select_min_1_activity') %>");
         return;
       }
 
-      if (isComeback && comebackField) {
+      if (isComeback) {
         comebackField.value = 1;
       }
 
-      // Set the submitting flag
       isSubmitting = true;
-      
-      // Disable all buttons
-      if (nextButton) nextButton.disabled = true;
-      saveButtons.forEach(button => button.disabled = true);
+      nextButtons.forEach(btn => btn.disabled = true);
+      saveButtons.forEach(btn => btn.disabled = true);
 
-      // Visual feedback
-      const clickedButton = event.target;
-      if (clickedButton) {
-        const originalText = clickedButton.innerHTML;
-        clickedButton.innerHTML = 'Submitting...';
-        
-        // Even if the form fails for some reason, re-enable after timeout
-        setTimeout(function() {
-          isSubmitting = false;
-          if (nextButton) nextButton.disabled = false;
-          saveButtons.forEach(button => button.disabled = false);
-          clickedButton.innerHTML = originalText;
-        }, 10000); // Re-enable after 10 seconds
-      }
+      // Show feedback on the clicked button
+      const clickedButton = event.currentTarget;
+      const originalHTML  = clickedButton.innerHTML;
+      clickedButton.innerHTML = 'Submitting...';
 
-      // Submit the form
+      // Fallback to re-enable if something goes wrong
+      setTimeout(() => {
+        isSubmitting = false;
+        nextButtons.forEach(btn => btn.disabled = false);
+        saveButtons.forEach(btn => btn.disabled = false);
+        clickedButton.innerHTML = originalHTML;
+      }, 10000);
+
       form.submit();
     }
 
-    if (nextButton) {
-      nextButton.addEventListener("click", (e) => {
-        e.preventDefault();
-        validateAndSubmit(false);
-      });
-    }
-
-    saveButtons.forEach(button => {
-      button.addEventListener("click", (e) => {
-        e.preventDefault();
-        validateAndSubmit(true);
-      });
+    // Bind both top *and* bottom Next buttons
+    nextButtons.forEach(button => {
+      button.addEventListener("click", e => validateAndSubmit(e, false));
     });
 
-    // Also catch form submission directly
-    form.addEventListener("submit", () => {
+    // Bind “Save and come back later”
+    saveButtons.forEach(button => {
+      button.addEventListener("click", e => validateAndSubmit(e, true));
+    });
+
+    // Prevent double-submit on any manual form submission
+    form.addEventListener("submit", e => {
       if (isSubmitting) {
-        return false; // Prevent duplicate submissions
+        e.preventDefault();
+      } else {
+        isSubmitting = true;
       }
-      isSubmitting = true;
     });
   });
 </script>

@@ -13,9 +13,7 @@ class ApplicationController < ActionController::Base
 
   # Force I18n.locale to always match session locale - highest priority
   def force_session_locale
-    # Debug current state
-    log_locale_state("BEFORE force_session_locale")
-
+   
     # If we have a session locale, it overrides everything
     if session[:locale].present? && I18n.available_locales.map(&:to_s).include?(session[:locale].to_s)
       I18n.locale = session[:locale].to_sym

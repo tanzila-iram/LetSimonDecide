@@ -235,10 +235,13 @@
             class: 'btn_custom_final_submit'
           ) %>
           <%= f.submit 'Next',
-                      name: 'next',
-                      formaction: (lsd_decisionpointofview_path + (lsd_decisionpointofview_path.include?('?') ? '&' : '?') + 'comeback=0'),
-                    id: 'hidden_final_submit',
-                    style: "display: none;" %>
+            name: 'next',
+            id: 'hidden_final_submit',
+            formaction: (lsd_decisionpointofview_path(@decisionId) +
+                        (lsd_decisionpointofview_path(@decisionId).include?('?') ? '&' : '?') +
+                        'comeback=0'),
+            style: "display: none;" %>
+
         </div>
       </div>
       <div class="note_orangesup_back">
@@ -293,17 +296,16 @@
       <div class="nav_buttons_bottom" style="float:right; display: flex; gap: 0; margin: 0; padding: 11px;">
           <%= link_to(image_tag(asset_path("#{session[:locale]}/button_nav_back.gif"), alt: t('navigation.back'), title: t('navigation.back_title')), '#', class: 'btn_fkback', data: { action: 'back' }) %>
           <%= link_to(image_tag(asset_path("#{session[:locale]}/button_nav_back.gif"), alt: t('navigation.back'), title: t('navigation.back_title')), @back, class: 'btn_rlback') %>
-          <%= f.submit t('navigation.come_back_later'),
-      class: 'button-nav-save',
-      formaction: lsd_decisionpointofviews_path + '?comeback=1',
-      title: t('navigation.back_later_title'),
-      style: "background: url(#{asset_path("#{session[:locale]}/button_nav_save.gif")}) no-repeat center;
-              border: none;
-              margin: 0;
-              padding: 0;
-              width: 70px;
-              height: 27px;
-              text-indent: -9999px;" %>
+        <%= f.submit 'Save',
+          class: 'button-nav-save',
+          formaction: (lsd_decisionpointofview_path(@decisionId) + (lsd_decisionpointofview_path(@decisionId).include?('?') ? '&' : '?') + 'comeback=1'),
+          style: "background: url(#{asset_path("#{session[:locale]}/button_nav_save.gif")}) no-repeat center;
+                  border: none;
+                  margin: 0;
+                  padding: 0;
+                  width: 70px; /* Adjust width to match image size */
+                  height: 27px; /* Adjust height to match image size */;
+                  text-indent: -9999px;" %>
 
 
           <%= render partial: 'shared/next_button', locals: { jQuery: @jQuery } %>
@@ -314,26 +316,25 @@
 
 <script>
   document.addEventListener("DOMContentLoaded", function () {
-    let currentStep = 1; // Track current section
-    const totalSteps = 4; // Number of sections
+    let currentStep = 1;            // Track current section
+    const totalSteps = 4;           // Number of sections
 
-    const fakeBtn = document.querySelector(".btn_custom_final_submit");
-    const form = document.querySelector("form");
+    const fakeBtn      = document.querySelector(".btn_custom_final_submit");
     const realSubmitBtn = document.getElementById("hidden_final_submit");
+    const form         = document.querySelector("form");
 
-    if (fakeBtn && form && realSubmitBtn) {
+    // Custom final‐step “Next”
+    if (fakeBtn && realSubmitBtn && form) {
       fakeBtn.addEventListener("click", function (event) {
         event.preventDefault();
-
         const finalStep = document.querySelector(".point_4");
-        const checked = finalStep.querySelectorAll("input[type='radio']:checked, input[type='checkbox']:checked");
-
+        const checked   = finalStep.querySelectorAll(
+          "input[type='radio']:checked, input[type='checkbox']:checked"
+        );
         if (checked.length === 0) {
           alert("<%= j t('Alerts.txt_select_min_1_alternative') %>");
           return;
         }
-
-        // ✅ Trigger real submit button click (which includes form values)
         realSubmitBtn.click();
       });
     }
@@ -342,40 +343,42 @@
       document.querySelectorAll(".btn_fkback").forEach(btn => {
         btn.style.display = currentStep > 1 ? "inline-block" : "none";
       });
-
       document.querySelectorAll(".btn_rlback").forEach(btn => {
         btn.style.display = currentStep > 1 ? "none" : "inline-block";
       });
     }
 
+    // Shared Next buttons (steps 1–4)
     document.querySelectorAll(".btn_fknext").forEach(button => {
       button.addEventListener("click", function (event) {
-        event.preventDefault(); // Stop the link from navigating
+        event.preventDefault();
 
-        const currentStepContainer = document.querySelector('.point_' + currentStep);
-
-        // Look for any checked radio or checkbox input inside the current step
-        const checked = currentStepContainer.querySelectorAll('input[type="checkbox"]:checked, input[type="radio"]:checked');
-
+        const container = document.querySelector(".point_" + currentStep);
+        const checked   = container.querySelectorAll(
+          "input[type='checkbox']:checked, input[type='radio']:checked"
+        );
         if (checked.length === 0) {
           alert("<%= j t('Alerts.txt_select_min_1_alternative') %>");
-          return; // Don't continue
+          return;
         }
 
-        // ✅ Move to the next screen
         if (currentStep < totalSteps) {
-          currentStepContainer.style.display = "none";
+          // ● move to next step
+          container.style.display = "none";
           currentStep++;
           document.querySelector(".point_" + currentStep).style.display = "block";
           updateButtons();
+        } else {
+          // ● final step: submit form
+          realSubmitBtn.click();
         }
       });
     });
 
+    // Back buttons
     document.querySelectorAll(".btn_fkback").forEach(button => {
       button.addEventListener("click", function (event) {
         event.preventDefault();
-
         if (currentStep > 1) {
           document.querySelector(".point_" + currentStep).style.display = "none";
           currentStep--;
@@ -385,7 +388,7 @@
       });
     });
 
-    // Initialize button states
+    // Initialize
     updateButtons();
   });
 </script>

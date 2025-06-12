@@ -291,79 +291,82 @@
 <% end %>
 
 <script>
-  document.addEventListener("DOMContentLoaded", function () {
-    let currentStep = 1; // Track current section
-    const totalSteps = 4; // Number of sections
+document.addEventListener("DOMContentLoaded", () => {
+  let currentStep = Number(document.getElementById("current_step").value) || 1;
+  const totalSteps = 4;
 
-    const fakeBtn = document.querySelector(".btn_custom_final_submit");
-    const form = document.querySelector("form");
-    const realSubmitBtn = document.getElementById("hidden_final_submit");
+  const fakeBtn       = document.querySelector(".btn_custom_final_submit");
+  const form          = document.querySelector("form");
+  const realSubmitBtn = document.getElementById("hidden_final_submit");
 
-    if (fakeBtn && form && realSubmitBtn) {
-      fakeBtn.addEventListener("click", function (event) {
-        event.preventDefault();
+  /* ---------- HELPERS ---------- */
+  const pointOf = step => document.querySelector(`.point_${step}`);
 
-        const finalStep = document.querySelector(".point_4");
-        const checked = finalStep.querySelectorAll("input[type='radio']:checked, input[type='checkbox']:checked");
+  const hasSelection = container =>
+    container.querySelectorAll('input[type="checkbox"]:checked, input[type="radio"]:checked').length > 0;
 
-        if (checked.length === 0) {
-          alert("<%= j t('Alerts.txt_select_min_1_alternative') %>");
-          return;
-        }
-
-        // ✅ Trigger real submit button click (which includes form values)
-        realSubmitBtn.click();
-      });
-    }
-
-    function updateButtons() {
-      document.querySelectorAll(".btn_fkback").forEach(btn => {
-        btn.style.display = currentStep > 1 ? "inline-block" : "none";
-      });
-
-      document.querySelectorAll(".btn_rlback").forEach(btn => {
-        btn.style.display = currentStep > 1 ? "none" : "inline-block";
-      });
-    }
-
-    document.querySelectorAll(".btn_fknext").forEach(button => {
-      button.addEventListener("click", function (event) {
-        event.preventDefault(); // Stop the link from navigating
-
-        const currentStepContainer = document.querySelector('.point_' + currentStep);
-
-        // Look for any checked radio or checkbox input inside the current step
-        const checked = currentStepContainer.querySelectorAll('input[type="checkbox"]:checked, input[type="radio"]:checked');
-
-        if (checked.length === 0) {
-          alert("<%= j t('Alerts.txt_select_min_1_alternative') %>");
-          return; // Don't continue
-        }
-
-        // ✅ Move to the next screen
-        if (currentStep < totalSteps) {
-          currentStepContainer.style.display = "none";
-          currentStep++;
-          document.querySelector(".point_" + currentStep).style.display = "block";
-          updateButtons();
-        }
-      });
+  function updateButtons() {
+    document.querySelectorAll(".btn_fkback").forEach(b => {
+      b.style.display = currentStep > 1 ? "inline-block" : "none";
     });
-
-    document.querySelectorAll(".btn_fkback").forEach(button => {
-      button.addEventListener("click", function (event) {
-        event.preventDefault();
-
-        if (currentStep > 1) {
-          document.querySelector(".point_" + currentStep).style.display = "none";
-          currentStep--;
-          document.querySelector(".point_" + currentStep).style.display = "block";
-          updateButtons();
-        }
-      });
+    document.querySelectorAll(".btn_rlback").forEach(b => {
+      b.style.display = currentStep > 1 ? "none" : "inline-block";
     });
+    document.getElementById("current_step").value = currentStep;
+  }
 
-    // Initialize button states
-    updateButtons();
+  /* ---------- NEXT / FINAL ---------- */
+  document.querySelectorAll(".btn_fknext").forEach(btn => {
+    btn.addEventListener("click", e => {
+      e.preventDefault();
+
+      const currentContainer = pointOf(currentStep);
+
+      if (!hasSelection(currentContainer)) {
+        alert("<%= j t('Alerts.txt_select_min_1_alternative') %>");
+        return;
+      }
+
+      if (currentStep < totalSteps) {
+        currentContainer.style.display = "none";
+        pointOf(++currentStep).style.display = "block";
+        updateButtons();
+      } else {
+        // Step 4 – trigger final submit
+        fakeBtn?.click();
+      }
+    });
   });
+
+  /* ---------- BACK ---------- */
+  document.querySelectorAll(".btn_fkback").forEach(btn => {
+    btn.addEventListener("click", e => {
+      e.preventDefault();
+      if (currentStep > 1) {
+        pointOf(currentStep).style.display = "none";
+        pointOf(--currentStep).style.display = "block";
+        updateButtons();
+      }
+    });
+  });
+
+  /* ---------- FINAL SUBMIT ---------- */
+  fakeBtn?.addEventListener("click", e => {
+    e.preventDefault();
+    const finalContainer = pointOf(totalSteps);
+
+    if (!hasSelection(finalContainer)) {
+      alert("<%= j t('Alerts.txt_select_min_1_alternative') %>");
+      return;
+    }
+
+    // minimal, reliable submit
+    realSubmitBtn?.click();
+  });
+
+  /* ---------- INIT ---------- */
+  updateButtons();
+  console.log("Navigation initialized, current step:", currentStep);
+});
+
 </script>
