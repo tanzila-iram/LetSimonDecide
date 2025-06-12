@@ -51,8 +51,10 @@ class LsdEmailerController < ApplicationController
     recipient = params[:email][:to].split(",").map(&:to_s)
 
     email_params = email_params_for_decisionsummary
+    email_params[:subject] = "#{session[:user_publicname]} #{t('section.Summary_Analytics.txt_title_send_email_subject')}"
+    email_params[:from] = "#{t('Emailer.email_from_name')} <no-reply@letsimondecide.com>"
     tie_text = t("section.My_Decisions.txt_upps_tie")
-    LsdEmailer.deliver_decisionsummary(
+    LsdEmailer.decisionsummary(
       recipient,
       email_params,
       session[:user_decision],
@@ -63,10 +65,10 @@ class LsdEmailerController < ApplicationController
       t("date.month_names"),
       t("Emailer.simonURL"),
       LsdUser.select(:login).find_by(id: session[:user_id])&.login
-    )
+    ).deliver_later
 
-    flash[:emailok] = 1
-    redirect_to lsd_decisions_path("/show/decisionsummary")
+    flash[:emailok] = "Email sent successfully"
+    redirect_to lsd_decisions_path + "/show/decisionsummary"
   end
 
   def decisionactionplan

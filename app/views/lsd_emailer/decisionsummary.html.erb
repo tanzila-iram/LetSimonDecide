@@ -145,24 +145,28 @@
           </td>
           <td width="1" style="background-color:#ff9900"></td>
           <td width="325" align="left" valign="top" style="background-color:#fff">
-            <table border="0" cellspacing="2" cellpadding="0">
+            <table border="0" cellspacing="2" cellpadding="0" align="center">
               <tr>
-                <% if @lsd_decision.d_outcome_text.present? %>
-                  <% if @lsd_decision.d_outcome_text == "chk_outcome_text_overall" %>
-                    <td width="96" align="center" valign="top" style="font-family: Arial, Helvetica, sans-serif; font-size: 12px; color: #454B5A;">
-                      <%= image_tag asset_path('icon-chk_outcome_text_overall.gif'), width: 72, height: 71 %><br />
-                      <%= t('section.Outcome.chk_outcome_text_overall') %>
-                    </td>
+                <td align="center" valign="middle" style="height: 39px; width: 241px;">
+                  <% red_star_count = @lsd_decision.d_outcome.to_i.clamp(0, 5) %>
+                  <% white_star_count = 5 - red_star_count %>
+
+                  <% red_star_count.times do %>
+                    <%= image_tag "#{t('Emailer.simonURL')}images/medium_red_star.gif", alt: t('section.Outcome.title_outcome'), width: 40, height: 31, border: 0 %>
                   <% end %>
-                <% end %>
+
+                  <% white_star_count.times do %>
+                    <%= image_tag "#{t('Emailer.simonURL')}images/medium_white_star.gif", alt: t('section.Outcome.title_outcome'), width: 40, height: 31, border: 0 %>
+                  <% end %>
+                </td>
               </tr>
             </table>
           </td>
         </tr>
         <tr>
-          <td width="325"><%= image_tag asset_path('down-orange8.jpg'), alt: '..', width: 325, height: 10 %></td>
+          <td width="325"><%= image_tag asset_path('down-yellow9.jpg'), alt: '..', width: 325, height: 10 %></td>
           <td><%= image_tag asset_path('space1.jpg'), width: 1, height: 10 %></td>
-          <td width="325"><%= image_tag asset_path('down-orange8.jpg'), alt: '..', width: 325, height: 10 %></td>
+          <td width="325"><%= image_tag asset_path('down-yellow9.jpg'), alt: '..', width: 325, height: 10 %></td>
         </tr>
       </table>
     </td>
@@ -280,10 +284,10 @@
             <td width="20" align="center" style="background-color:#fff; font-family: Arial, Helvetica, sans-serif; font-size: 12px; line-height: normal; color: #454B5A;">1</td>
             <td style="background-color:#fff; font-family: Arial, Helvetica, sans-serif; font-size: 12px; line-height: normal; color: #454B5A;">
               <%= @name[@min_to_max.last[0]] %>
-              <%= image_tag(asset_path('images/small_red_star.gif'), width: 15, height: 15, border: 0) %>
+              <%= image_tag(asset_path('small_red_star.gif'), width: 15, height: 15, border: 0) %>
             </td>
             <td align="left" width="350" style="background-color:#fff;">
-              <%= image_tag(asset_path('images/Line_table.jpg'), width: (350 * ((@min_to_max.last[1] * @max_bar_size_new) / @dividedby) / 100).round, height: 15) %>
+              <%= image_tag(asset_path('Line_table.jpg'), width: (350 * ((@min_to_max.last[1] * @max_bar_size_new) / @dividedby) / 100).round, height: 15) %>
             </td>
             <td align="center" style="background-color:#fff; font-family: Arial, Helvetica, sans-serif; font-size: 12px; line-height: normal; color: #454B5A;">
               <%= number_with_precision(@min_to_max.last[1], precision: 2, separator: '.') %>
@@ -299,7 +303,7 @@
                 <%= @name[@min_to_max[alternative][0]] %>
               </td>
               <td align="left" width="350" style="background-color:#fff;">
-                <%= image_tag(asset_path('images/Line_table.jpg'), width: (350 * ((@min_to_max[alternative][1] * @max_bar_size_new) / @dividedby) / 100).round, height: 15) %>
+                <%= image_tag(asset_path('Line_table.jpg'), width: (350 * ((@min_to_max[alternative][1] * @max_bar_size_new) / @dividedby) / 100).round, height: 15) %>
               </td>
               <td align="center" style="background-color:#fff; font-family: Arial, Helvetica, sans-serif; font-size: 12px; line-height: normal; color: #454B5A;">
                 <%= number_with_precision(@min_to_max[alternative][1], precision: 2, separator: '.') %>
@@ -467,20 +471,20 @@
                 <td style="text-align:center; background-color:#FFFFFF; font-family:Arial, Helvetica, sans-serif; font-size:12px; line-height:normal; color:#454B5A;"><%= index + 1 %></td>
                 <td style="background-color:#FFFFFF; font-family:Arial, Helvetica, sans-serif; font-size:12px; line-height:normal; color:#454B5A;"><%= factor.df_name %></td>
                 <td style="background-color:#FFFFFF; text-align:left;">
-                  <%= image_tag asset_path('Line_table.jpg'), width: ((@factorsSort["#{@min_to_max[-1][0]}_#{factor.id}"] * @max_bar_size) / 75).round, height: 15 %>
+                  <%= image_tag asset_path('Line_table.jpg'), width: ((@factorsSort["#{@min_to_max[-1][0]}_#{factor.id}"] || 1 * @max_bar_size) / 75).round, height: 15 %>
                 </td>
                 <td style="text-align:center; background-color:#FFFFFF; font-family:Arial, Helvetica, sans-serif; font-size:12px; line-height:normal; color:#454B5A;">
                   <%= @factorsSort["#{@min_to_max[-1][0]}_#{factor.id}"] %>
                 </td>
                 <td style="background-color:#FFFFFF; text-align:left;">
-                  <%= image_tag asset_path('Line_table.jpg'), width: ((@factorsSort["#{@min_to_max[-2][0]}_#{factor.id}"] * @max_bar_size) / 75).round, height: 15 %>
+                  <%= image_tag asset_path('Line_table.jpg'), width: ((@factorsSort["#{@min_to_max[-2][0]}_#{factor.id}"] || 1 * @max_bar_size) / 75).round, height: 15 %>
                 </td>
                 <td style="text-align:center; background-color:#FFFFFF; font-family:Arial, Helvetica, sans-serif; font-size:12px; line-height:normal; color:#454B5A;">
                   <%= @factorsSort["#{@min_to_max[-2][0]}_#{factor.id}"] %>
                 </td>
                 <% if @min_to_max.size - 3 >= 0 %>
                   <td style="background-color:#FFFFFF; text-align:left;">
-                    <%= image_tag asset_path('Line_table.jpg'), width: ((@factorsSort["#{@min_to_max[-3][0]}_#{factor.id}"] * @max_bar_size) / 75).round, height: 15 %>
+                    <%= image_tag asset_path('Line_table.jpg'), width: ((@factorsSort["#{@min_to_max[-3][0]}_#{factor.id}"] || 1 * @max_bar_size) / 75).round, height: 15 %>
                   </td>
                   <td style="text-align:center; background-color:#FFFFFF; font-family:Arial, Helvetica, sans-serif; font-size:12px; line-height:normal; color:#454B5A;">
                     <%= @factorsSort["#{@min_to_max[-3][0]}_#{factor.id}"] %>
@@ -581,7 +585,7 @@
         <% end %>
       </div>
       <div style="width: 715px;">
-        <%= image_tag File.join(t('Emailer.simonURL'), asset_path("images/email_end.gif")), alt: "", width: 715, height: 8 %>
+        <%= image_tag File.join(t('Emailer.simonURL'), asset_path("email_end.gif")), alt: "", width: 715, height: 8 %>
       </div>
 		</td>
 	</tr>

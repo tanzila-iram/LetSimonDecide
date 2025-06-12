@@ -25,18 +25,18 @@ function openPreviewModal() {
   document.addEventListener('DOMContentLoaded', function() {
     // Get the modal element
     const modal = document.getElementById('alert_nextbutton');
-    
+
     // Initially hide the modal
     if (modal) {
       modal.style.display = 'none';
     }
-    
+
     // Function to show the modal
     function showModal(modalElement) {
       if (!modalElement) return;
-      
+
       modalElement.style.display = 'block';
-      
+
       // Add overlay effect to the page
       const overlay = document.createElement('div');
       overlay.className = 'modal-overlay';
@@ -48,27 +48,27 @@ function openPreviewModal() {
       overlay.style.backgroundColor = 'rgba(0, 0, 0, 0.5)';
       overlay.style.zIndex = '999';
       document.body.appendChild(overlay);
-      
+
       // Position the modal in center
       modalElement.style.position = 'fixed';
-      modalElement.style.zIndex = '3000';  
+      modalElement.style.zIndex = '3000';
      // Store reference to the overlay
       modalElement.overlay = overlay;
     }
-    
+
     // Function to hide the modal
     function hideModal(modalElement) {
       if (!modalElement) return;
-      
+
       modalElement.style.display = 'none';
-      
+
       // Remove the overlay
       if (modalElement.overlay) {
         document.body.removeChild(modalElement.overlay);
         modalElement.overlay = null;
       }
     }
-    
+
     // Function to check if any radio button is checked
     function isAnyRadioButtonChecked() {
       const radioButtons = document.querySelectorAll('input[type="radio"]');
@@ -79,11 +79,11 @@ function openPreviewModal() {
       }
       return false;
     }
-    
+
     // Make the functions globally available
     window.showModal = showModal;
     window.hideModal = hideModal;
-    
+
     // FIXED: Set up click handler for the OK button in the modal
     // Using event delegation in case the button is dynamically loaded
     document.addEventListener('click', function(e) {
@@ -91,14 +91,14 @@ function openPreviewModal() {
         hideModal(modal);
       }
     });
-    
+
     <% if @lsd_decision.d_public.to_i == 2 %>
       // Check if radio button is selected on page load
       if (!isAnyRadioButtonChecked()) {
         // Show the modal on page load if no radio button is checked
         showModal(modal);
       }
-      
+
       // Add event listeners to all links
       document.querySelectorAll('a').forEach(link => {
         link.addEventListener('click', function(e) {
@@ -110,18 +110,19 @@ function openPreviewModal() {
           }
         });
       });
-      
+
       // Also prevent form submissions if no radio is checked
       document.querySelectorAll('form').forEach(form => {
         form.addEventListener('submit', function(e) {
           if (!isAnyRadioButtonChecked()) {
             e.preventDefault();
             showModal(modal);
+            alert("Please check the relevant `share your decision` options");
             return false;
           }
         });
       });
-      
+
       // Add event listeners to all buttons that aren't within forms
       document.querySelectorAll('button:not([type="submit"]), input[type="button"]').forEach(button => {
         button.addEventListener('click', function(e) {
@@ -209,9 +210,9 @@ function openPreviewModal() {
             </div>
             <br/>
             <%= t 'section.Personality.txt_inbox_dominant_summary' %>
-            
+
             <style>
-              .dominanttype:hover + .tt_left, 
+              .dominanttype:hover + .tt_left,
               .tt_left:hover {
                 display: block !important;
               }
@@ -227,9 +228,9 @@ function openPreviewModal() {
             </div>
             <br/>
             <%= t 'section.Personality.txt_inbox_alternative_summary' %>
-            
+
             <style>
-              .alternativetype:hover + .tt_right, 
+              .alternativetype:hover + .tt_right,
               .tt_right:hover {
                 display: block !important;
               }
@@ -347,26 +348,26 @@ function openPreviewModal() {
               <%= image_tag "icon-chk_selectedtools_mypointsofview.gif", width: 72, height: 71 %>
               <%=t 'section.Select_Tool.chk_selectedtools_mypointsofview' %>
             </td>
-            
+
             <td width="14" align="center" valign="top">&nbsp;</td>
-            <%    else 					    
-            i=0 
-            for tool in @tools	
+            <%    else
+            i=0
+            for tool in @tools
                 i = i+1	%>
-                
+
           <td width="80" align="center" valign="top">
           <%= image_tag "icon-#{tool}.gif", width: 72, height: 71 %><br />
                   <%=t "section.Select_Tool.#{tool}" %>					</td>
             <td width="14"></td>
-            
+
           <% 	 	end #for   %>
            <td id="tietextfor_alltools" >
                 <%= (t('section.Summary_Analytics.txt_tietext_alltools')).html_safe%>
                 <% if i<3 %>
                   <%=link_to("#{t 'section.Summary_Analytics.lnk_go_to_your_tools'}",lsd_decisions_path+"/new/tools")  %>
-                <% end %>					
+                <% end %>
               </td>
-             
+
           <%
               end #end if check all
               else
@@ -377,7 +378,7 @@ function openPreviewModal() {
           %>
         </tr>
       </table>
-      
+
       </div>
       <div class="note_inf_yellow"><%= image_tag "down-yellow.jpg", alt: "", width: 720, height: 11 %></div>
 		 <div class="space_5"></div>
@@ -387,7 +388,7 @@ function openPreviewModal() {
             <td width="363"><%=t 'section.Decision_Process.title_inbox_alternatives' %></td>
             <% if(@hidden_tools["hide_scores"]==0) %>
              <td width="305"><%=t 'section.Decision_Process.title_inbox_factors' %></td>
-            <% end %>			
+            <% end %>
           </tr>
         </table>
       </div>
@@ -396,73 +397,73 @@ function openPreviewModal() {
           <tr>
             <td><%= image_tag "top-orange9.jpg", width: 350, height: 0 %></td>
             <td><%= image_tag "space1.jpg", width: 1, height: 9 %></td>
-            <% if(@hidden_tools["hide_scores"]==0) %>			
+            <% if(@hidden_tools["hide_scores"]==0) %>
               <td><%= image_tag "top-orange9.jpg", alt: "..", width: 350, height: 0 %></td>
-            <% end %>			
+            <% end %>
           </tr>
           <tr>
             <td width="350" align="center" bgcolor="#FFFFFF"  style="padding: 10px;border-radius: 10px;">
             	<table width="320" border="0" align="center" cellpadding="2" cellspacing="4" class="tbl_prlists">
-                        <% i=0 
-                  for decisionalternative in @alternatives					  
+                        <% i=0
+                  for decisionalternative in @alternatives
                     i=i+1
                   %>
                     <tr>
                       <td width="21" align="center"><%= image_tag "icon#{i}-small.gif", width: 21, height: 21 %></td>
                       <td width="100%" height="22" class="whitetextbg">&nbsp;<%= decisionalternative.da_name %></td>
-                    </tr>					  
+                    </tr>
                 <% end %>
               </table>
 			      </td>
             <td>&nbsp;</td>
-            <% if(@hidden_tools["hide_scores"]==0) %>			
+            <% if(@hidden_tools["hide_scores"]==0) %>
               <td width="350" align="center" bgcolor="#FFFFFF" style="padding: 10px;border-radius: 10px;">
                 <table width="320" border="0" align="center" cellpadding="2" cellspacing="4" class="tbl_prlists">
-                        <% i=0 
-                  for decisionfactor in @factors 
+                        <% i=0
+                  for decisionfactor in @factors
                     i=i+1
                   %>
                     <tr>
                       <td width="21" align="center"><%= image_tag "icon#{i}-small.gif", width: 21, height: 21 %></td>
                       <td width="100%" height="22" class="whitetextbg">&nbsp;<%= decisionfactor.df_name %></td>
-                    </tr>					  
+                    </tr>
                   <% end %>
                   <% if(i==0) %>
                     <tr>
                       <td align="center"></td>
                       <td width="100%">No ha definido factores pero tiene la herramienta My Scores activa.</td>
-                    </tr>					  
+                    </tr>
                   <% end %>
                 </table>
               </td>
-            <% end %>			  
+            <% end %>
           </tr>
           <tr>
             <td><%= image_tag "down-yellow9.jpg", width: 350, height: 0 %></td>
             <td><%= image_tag "space1.jpg", width: 1, height: 9 %></td>
-            <% if(@hidden_tools["hide_scores"]==0) %>						
+            <% if(@hidden_tools["hide_scores"]==0) %>
               <td><%= image_tag "down-yellow9.jpg", width: 350, height: 0 %></td>
-            <% end %>			
+            <% end %>
           </tr>
         </table>
       </div>
-	  
+
       <div class="subtitle_green">
       	<table width="100%">
       		<tr>
             <td><%=t 'section.Summary_Analytics.title_inbox_overall'%></td>
-            <td class="helplink">					
+            <td class="helplink">
               <%=link_to (t 'section.Summary_Analytics.lnk_how_simon_calculates_result'), "/pages/calculatesresult"%>
             </td>
           </tr>
-      	</table> 
-	    </div>	  
+      	</table>
+	    </div>
       <div class="note_yellow" style="background-image: url('<%= asset_path("top-yellow.jpg") %>')" >
         <table width="700" border="0" align="center" cellpadding="3" cellspacing="1" bgcolor="#dbb10c">
           <tr>
             <td align="center" bgcolor="#FFFFFF">
             <%= image_tag "small_red_star.gif", width: 15, height: 15, border: 0 %>
-                    <strong><%= @name["#{@min_to_max[@min_to_max.size-1][0]}"] %> </strong> 
+                    <strong><%= @name["#{@min_to_max[@min_to_max.size-1][0]}"] %> </strong>
               <%=t 'section.Summary_Analytics.txt_table_scored'%>
               <strong>
                 <% temp = number_with_precision(@percentaje, :precision=>2, :separator => '.')
@@ -470,13 +471,13 @@ function openPreviewModal() {
                   <%=t 'section.Summary_Analytics.txt_table_littlebit'%>
                 <% else %>
                   <%=temp%>%
-                <% end %>					
+                <% end %>
               </strong>
               <%=t 'section.Summary_Analytics.txt_table_difference'%>
               <strong><%= @name["#{@min_to_max[@min_to_max.size-2][0]}"] %> </strong>
             </td>
           </tr>
-        </table>		
+        </table>
       </div>
       <div class="note_inf_yellow"><%= image_tag "down-yellow.jpg", alt: "", width: 720, height: 11 %></div>
       <div class="space"></div>
@@ -495,9 +496,9 @@ function openPreviewModal() {
               <%= number_with_precision(@min_to_max[@min_to_max.size-1][1], :precision => 2, :separator => '.') %>
             </td>
           </tr>
-          <% i = 1 %>			   
+          <% i = 1 %>
           <% (@min_to_max.size-2).downto(0) do |alternative| %>
-            <% i = i + 1 %>	
+            <% i = i + 1 %>
             <tr>
               <td width="20" align="center" bgcolor="#FFFFFF"><%= i %></td>
               <td bgcolor="#FFFFFF"><%= @name["#{@min_to_max[alternative][0]}"] %></td>
@@ -581,7 +582,7 @@ function openPreviewModal() {
                 </tr>
               <% end %>
             <% else %>
-            
+
             <% end %>
 
             <%#— My Life Match —%>
@@ -591,12 +592,12 @@ function openPreviewModal() {
                   <td align="center" bgcolor="#FFFFFF"><%= i %></td>
                   <td bgcolor="#FFFFFF"><%= t 'Breadcrumbs.decision_lifematch' %></td>
                   <td align="left" width="100" bgcolor="#FFFFFF">
-                    <% 
+                    <%
                       # Safe calculation with nil check and NaN handling
                       lifematch_value_1 = (@lifematch[@min_to_max[-1][0]] || 0).to_f
                       max_bar_size = (@max_bar_size_new || 0).to_f
                       divided_by = (@dividedby || 1).to_f
-                      
+
                       # Handle NaN, Infinity, and division by zero
                       if lifematch_value_1.nan? || max_bar_size.nan? || divided_by.nan? || divided_by == 0
                         width_1 = 0
@@ -613,12 +614,12 @@ function openPreviewModal() {
                     <%= number_with_precision(lifematch_value_1, precision: 2, separator: '.') %>
                   </td>
                   <td align="left" width="100" bgcolor="#FFFFFF">
-                    <% 
+                    <%
                       # Safe calculation with nil check and NaN handling
                       lifematch_value_2 = (@lifematch[@min_to_max[-2][0]] || 0).to_f
                       max_bar_size = (@max_bar_size_new || 0).to_f
                       divided_by = (@dividedby || 1).to_f
-                      
+
                       # Handle NaN, Infinity, and division by zero
                       if lifematch_value_2.nan? || max_bar_size.nan? || divided_by.nan? || divided_by == 0
                         width_2 = 0
@@ -636,12 +637,12 @@ function openPreviewModal() {
                   </td>
                   <% if @min_to_max.size > 2 %>
                     <td align="left" width="100" bgcolor="#FFFFFF">
-                      <% 
+                      <%
                         # Safe calculation with nil check and NaN handling
                         lifematch_value_3 = (@lifematch[@min_to_max[-3][0]] || 0).to_f
                         max_bar_size = (@max_bar_size_new || 0).to_f
                         divided_by = (@dividedby || 1).to_f
-                        
+
                         # Handle NaN, Infinity, and division by zero
                         if lifematch_value_3.nan? || max_bar_size.nan? || divided_by.nan? || divided_by == 0
                           width_3 = 0
@@ -707,7 +708,7 @@ function openPreviewModal() {
                 </tr>
               <% end %>
             <% else %>
-            
+
             <% end %>
 
             <%# Total Points row %>
@@ -761,19 +762,19 @@ function openPreviewModal() {
           </div>
           <div class="space"></div>
 <% else  %>
-	  </div>	  
+	  </div>
  	  <div class="note_inf_yellow"><%= image_tag "down-yellow.jpg", alt: "", width: 720, height: 10 %></div>
 <% end %>
 
 	<div id="view_detail" class="summary_detail">
-		
+
 <% if @tools.size == 1 %>
   <script type="text/javascript">
     // Show detail graph when only one tool is selected
     document.getElementById('view_detail').style.display = 'block';
   </script>
 <% end %>
-	  <% # ------------------------------------------------------------------------------------------------------------------------------ 
+	  <% # ------------------------------------------------------------------------------------------------------------------------------
 		if( (@alltools==1 || @tools.include?("chk_selectedtools_myscores")) && (@factorsSort.size>0 && @factorsScore.size>0) ) %>
       <div class="space"></div>
     <div class="note_yellow" style="background-image: url('<%= asset_path("top-yellow.jpg") %>')" >
@@ -848,9 +849,9 @@ function openPreviewModal() {
         </table>
       </div>
       <div class="note_inf_yellow"><%= image_tag "down-yellow.jpg", alt: "", width: 720, height: 11 %></div>
-	  <% end #end if scores is a selected tool 
+	  <% end #end if scores is a selected tool
 		# ------------------------------------------------------------------------------------------------------------------------------
-	    if( @alltools==1 || @tools.include?("chk_selectedtools_mylifematch")) 
+	    if( @alltools==1 || @tools.include?("chk_selectedtools_mylifematch"))
 	  %>
          <div class="space"></div>
       <div class="note_yellow" style="background-image: url('<%= asset_path("top-yellow.jpg") %>')" >
@@ -1029,12 +1030,12 @@ function openPreviewModal() {
             <td align="center" bgcolor="#FFFFFF"><strong><%=number_with_precision(@total_life[2], :precision => 2, :separator => '.')%></strong></td>
 			<% end %>
           </tr>
-        </table>        
+        </table>
       </div>
       <div class="note_inf_yellow"><%= image_tag "down-yellow.jpg", alt: "", width: 720, height: 11 %></div>
-	  <% end # end if life match is a selected tool 
+	  <% end # end if life match is a selected tool
 		# ------------------------------------------------------------------------------------------------------------------------------
-		 if( @alltools==1 || @tools.include?("chk_selectedtools_mypointsofview")) 
+		 if( @alltools==1 || @tools.include?("chk_selectedtools_mypointsofview"))
 	  %>
       <div class="space"></div>
       <div class="note_yellow" style="background-image: url('<%= asset_path("top-yellow.jpg") %>')" >
@@ -1150,28 +1151,28 @@ function openPreviewModal() {
             <td align="center" bgcolor="#FFFFFF"><strong><%=number_with_precision(@total_points[2], :precision => 2, :separator => '.')%></strong></td>
 			<% end %>
           </tr>
-        </table>        
+        </table>
       </div>
       <div class="note_inf_yellow"><%= image_tag "down-yellow.jpg", alt: "", width: 720, height: 11 %></div>
 	  <% end #end if points of view is a selected tool %>
-	  
+
 	  <% if(@tools.size > 1) %>
 	  <div id="btn_close_detail">
         <div class="note_yellow6" style="background-image: url('<%= asset_path("top-yellow.jpg") %>')">
 	        <table width="690" border="0" cellspacing="0" cellpadding="0">
 	          <tr>
 	            <td align="center"><label>
-                <input type="submit" name="button" class="button_bytool" value="<%= t('section.Summary_Analytics.btn_close_detail') %>" 
+                <input type="submit" name="button" class="button_bytool" value="<%= t('section.Summary_Analytics.btn_close_detail') %>"
                   style="background-image: url('<%= asset_path("button-bytool.gif") %>')"
                   id="btn_close_detail" />
               </label></td>
 	          </tr>
-	        </table>		
+	        </table>
 	      </div>
 	 	  <div class="note_inf_yellow"><%= image_tag "down-yellow.jpg", alt: "", width: 720, height: 11 %></div>
 	  </div>
 	  <% end #@tools.size for close btn %>
-	  
+
       <div class="space"></div>
 
     </div>
@@ -1261,7 +1262,7 @@ function openPreviewModal() {
     <!-- end -->
 
     <div class="note_yellow" style="background-image: url('<%= asset_path("top-yellow.jpg") %>')" >
-      
+
         <!-- Seccion para add comments y resumen de Likes -->
         <table width="700">
           <tr>
@@ -1393,7 +1394,7 @@ function openPreviewModal() {
 		</div>
     </div>
   </div>
-</div>	
+</div>
 <%
 =begin%>
  <% if @lsd_decision.d_blocked %>
@@ -1401,15 +1402,15 @@ function openPreviewModal() {
   <div id="sidebar_summary_show">
 	<div align="left">
 		<%=t 'section.My_Decisions.txt_blocked_decision' %>
-		<%=link_to "#{t 'section.My_Decisions.lnk_copyfromsummary'}", lsd_decisions_path+"/show/decisiongoto?cb="+@lsd_decision.d_seccioncomeback.to_s+"&d="+@lsd_decision.id.to_s+"&n="+@lsd_decision.d_name.to_s+"&bd="+@lsd_decision.d_blocked.to_s+"&bo="+@lsd_decision.d_bestoption.to_s+"&fflag="+@lsd_decision.d_factorflag.to_s+"&c=1" %> 
+		<%=link_to "#{t 'section.My_Decisions.lnk_copyfromsummary'}", lsd_decisions_path+"/show/decisiongoto?cb="+@lsd_decision.d_seccioncomeback.to_s+"&d="+@lsd_decision.id.to_s+"&n="+@lsd_decision.d_name.to_s+"&bd="+@lsd_decision.d_blocked.to_s+"&bo="+@lsd_decision.d_bestoption.to_s+"&fflag="+@lsd_decision.d_factorflag.to_s+"&c=1" %>
 	</div>
  </div>
-</div>	
-<% end %> 
+</div>
+<% end %>
 <%
 =end%>
 
-  <% if(@percentaje.nil?) 
+  <% if(@percentaje.nil?)
 		@percentaje = !@percentajefactor.nil? ? @percentajefactor : ( !@percentajelifematch.nil? ? @percentajelifematch : @percentajepointsofView)
      end %>
   <% if @sendEmailOk ==1 %>
@@ -1419,9 +1420,9 @@ function openPreviewModal() {
 		$('#errorExplanation').append($("<div style='text-align: center'><input type='button' value='OK' class='jqmClose' /></div>"));
 		$('#errorExplanation').jqmShow();
 	});
-  </script>  
+  </script>
   <% end %>
-  
+
 <div id="previewframe" class="jqmPreview" style="display: none">
   <a href="#" class="jqmClose"><%=t 'Helpdialog.close' %></a>
   <div class="jqmnTitle"><h3><%=t 'section.Summary_Analytics.lnk_how_simon_calculates_result'%></h3></div>
@@ -1453,35 +1454,36 @@ function openPreviewModal() {
   </div>
   <div class="jqmnContent">
     <p>
-      <%= form_with url: "/lsd_emailer/recommendsimon/new", id: "new_lsd_emailer", class: "new_lsd_emailer", method: :post do %>
-        <input type="hidden" id="fk_fld" />
-        <table width="200" border="0" align="center" cellpadding="2" cellspacing="0">
-          <tr>
-            <td valign="middle">
-              From: Let Simon Decide<br />
-              Subject: new sent to you a Decision Summary.
-            </td>
-          </tr>
-          <tr>
-            <td valign="middle">
-              Write email addresses separated by comma *<br />
-              <input name="email[to]" type="text" id="emailto" class="required emailto" value="" style="width: 211px;font-family: Arial, Helvetica, sans-serif; font-size:11px;" />
-            </td>
-          </tr>
-          <tr>
-            <td colspan="2" align="left">
-              Write a message here<br />
-              <textarea name="email[fkmsg]" id="fk_emailmsg" class="emailmsg lsd_decisioncomments" style="width: 211px;height: 80px; font-family: Arial, Helvetica, sans-serif; font-size: 11px;" rows="3"></textarea>
-              <input type="hidden" name="email[message]" id="emailmsg" value="" />
-            </td>
-          </tr>
-          <tr>
-            <td>
-              <input type="button" name="button2" class="button_send_green" value="Send" style="background-image: url('<%= asset_path("button-replay.gif") %>')"/>
-            </td>
-          </tr>
-        </table>
-      <% end %>
+    <%= form_with url: decisionsummary_new_lsd_emailer_index_path, id: "new_lsd_emailer", class: "new_lsd_emailer", method: :post, local: true do |f| %>
+      <%= hidden_field_tag :fk_fld, nil, id: "fk_fld" %>
+
+      <table width="200" border="0" align="center" cellpadding="2" cellspacing="0">
+        <tr>
+          <td valign="middle">
+            From: Let Simon Decide<br />
+            Subject: <%= @user_public_name || 'Someone' %> sent you a Decision Summary.
+          </td>
+        </tr>
+        <tr>
+          <td valign="middle">
+            Write email addresses separated by commas *<br />
+            <%= f.text_field :to, name: "email[to]", id: "emailto", class: "required emailto", style: "width: 211px; font-family: Arial, Helvetica, sans-serif; font-size:11px;" %>
+          </td>
+        </tr>
+        <tr>
+          <td colspan="2" align="left">
+            Write a message here<br />
+            <%= text_area_tag "email[fkmsg]", nil, id: "fk_emailmsg", class: "emailmsg lsd_decisioncomments", style: "width: 211px; height: 80px; font-family: Arial, Helvetica, sans-serif; font-size: 11px;", rows: 3 %>
+            <%= hidden_field_tag "email[message]", "", id: "emailmsg" %>
+          </td>
+        </tr>
+        <tr>
+          <td>
+            <%= f.submit "Send", id: "btn_sendrecommend", name: "button2", class: "button_send_green", style: "background-image: url('#{asset_path("button-replay.gif")}');" %>
+          </td>
+        </tr>
+      </table>
+    <% end %>
     </p>
   </div>
   <%= image_tag(asset_path('close_icon.png'), alt: 'close', class: 'jqmClose', id:'jqmClose') %>
@@ -1494,8 +1496,8 @@ function openPreviewModal() {
     const previewContent = document.getElementById('previewcontent');
     console.log("previewContent>>>>>>>>>>>>>",previewContent)
     const closeButton = previewFrame.querySelector('.jqmClose');
-    
-    
+
+
     // Create an overlay element
     const overlay = document.createElement('div');
     overlay.className = 'modal-overlay';
@@ -1508,13 +1510,13 @@ function openPreviewModal() {
     overlay.style.backgroundColor = 'rgba(0, 0, 0, 0.5)'; // 50% opacity black
     overlay.style.zIndex = '999';
     document.body.appendChild(overlay);
-    
+
     // Function to show the modal
     function showPreviewModal() {
       // Use the current decision ID directly
       const decisionId = '<%= @decisionId %>';
       const decisionName = '<%= @lsd_decision.d_name.to_s.strip.gsub(/COPY-/, "").gsub(/\s/, "-").gsub(/[^\w-]/, '').downcase %>';
-      
+
       // Build the specific URL format for the preview modal
       const previewUrl = `/lsd_decisions/${decisionId}?decision_id=${decisionId}&decision_name=${decisionName}&preview=1`;
 
@@ -1531,39 +1533,39 @@ function openPreviewModal() {
           console.error("Could not access iframe contents:", e);
         }
       };
-      
+
       previewFrame.style.height = '90%';
       previewContent.src = previewUrl;
-      
+
       // Display the modal and overlay
       previewFrame.style.display = 'block';
       overlay.style.display = 'block';
-      
+
       // Center the modal
       previewFrame.style.position = 'fixed';
       previewFrame.style.zIndex = '1000';
       previewFrame.style.top = '48%';
       previewFrame.style.left = '70%'; // Centered horizontally (was 78%)
       previewFrame.style.transform = 'translate(-50%, -50%)';
-      
+
       return false;
     }
-    
+
     // Function to hide the modal
     function hidePreviewModal() {
       previewFrame.style.display = 'none';
       overlay.style.display = 'none';
     }
-    
+
     // Attach event listeners
     closeButton.addEventListener('click', function(event) {
       event.preventDefault();
       hidePreviewModal();
     });
-    
+
     // Close when clicking on overlay
     overlay.addEventListener('click', hidePreviewModal);
-    
+
     // Replace the button onclick event
     const previewButton = document.querySelector('.input_preview');
     if (previewButton) {
@@ -1571,12 +1573,12 @@ function openPreviewModal() {
         event.preventDefault();
         showPreviewModal();
       });
-      
+
       // Handle mouseover/mouseout events for the button
       previewButton.addEventListener('mouseover', function() {
         this.className = 'input_hover';
       });
-      
+
       previewButton.addEventListener('mouseout', function() {
         this.className = 'input_preview';
       });
