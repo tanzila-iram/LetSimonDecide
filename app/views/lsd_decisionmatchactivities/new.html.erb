@@ -12,8 +12,11 @@
           <a href="#" class="save_button_match_activities">
             <%= image_tag "#{session[:locale]}/button_nav_save.gif", alt: t('navigation.come_back_later'), title: t('navigation.back_later_title') %>
           </a>
-          <a href="#" id="next_button_match_activities">
-            <%= image_tag "#{session[:locale]}/button_nav_next.gif", alt: t('navigation.next'), title: t('navigation.next_title') %>
+          <a href="#"
+            class="next_button_match_activities">
+              <%= image_tag "#{session[:locale]}/button_nav_next.gif",
+                alt: t('navigation.next'),
+                title: t('navigation.next_title') %>
           </a>
 
         </div>
@@ -134,7 +137,6 @@
       // Show feedback on the clicked button
       const clickedButton = event.currentTarget;
       const originalHTML  = clickedButton.innerHTML;
-      clickedButton.innerHTML = 'Submitting...';
 
       // Fallback to re-enable if something goes wrong
       setTimeout(() => {
