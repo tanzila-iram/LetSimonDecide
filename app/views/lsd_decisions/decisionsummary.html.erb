@@ -117,7 +117,8 @@ function openPreviewModal() {
           if (!isAnyRadioButtonChecked()) {
             e.preventDefault();
             showModal(modal);
-            alert("Please check the relevant `share your decision` options");
+            // Removing this alert because system shows another toaster when redirected to the page
+            // alert("Please check the relevant `share your decision` options");
             return false;
           }
         });

@@ -13,14 +13,14 @@ $(document).ready(function() {
 	var defvals = new Array("<%=t 'Emailer.txt_lbl_send_email_from'%>", "<%=t 'Emailer.txt_lbl_send_email_to'%>", "<%=t 'Emailer.txt_lbl_send_email_message'%>", "<%=t 'section.Recommend_Simon.txt_write_introduction'%>");
 	//for validating fields
 	$("#<%=@jQuery%>").validate();
-	
+
 	$('#simon_tooltip').show();
-	
+
 	//for validating email summary fields
 	$("#new_lsd_emailer").validate();
-	
+
 	var hpclosed = true;
-	$('#helpdialog').jqDrag('.jqDrag').jqm({ 
+	$('#helpdialog').jqDrag('.jqDrag').jqm({
 		overlay: 0,
 		onShow: function(h) {
 			/* callback executed when a trigger click. Show notice */
@@ -31,9 +31,9 @@ $(document).ready(function() {
 		},
 		onHide: function(h) {
 			/* callback executed on window hide. Hide notice, overlay. */
-			h.w.slideUp("slow",function() { if(h.o) h.o.remove(); }); 
+			h.w.slideUp("slow",function() { if(h.o) h.o.remove(); });
 			hpclosed = !hpclosed;
-		} 
+		}
 	});
 	$('#lnk_help').click(function() {
 		if(hpclosed) {
@@ -43,16 +43,16 @@ $(document).ready(function() {
 		}
 		return false;
 	});
-	
-	$('#errorExplanation').jqm({ 
+
+	$('#errorExplanation').jqm({
 		overlay: 70,
 		modal: true,
 		onShow: function(h) {
 				h.w.fadeIn('normal');
 		},
 		onHide: function(h) {
-			h.w.fadeOut("slow",function() { if(h.o) h.o.remove(); }); 
-		} 
+			h.w.fadeOut("slow",function() { if(h.o) h.o.remove(); });
+		}
 	});
 
 	$('.emailto').val(defvals[1]).focus(function() {
@@ -76,7 +76,7 @@ $(document).ready(function() {
 				$(this).text(defvals[2]);
 		}
 	});
-	
+
 	/** email form validation **/
 	$('#new_lsd_emailer_recommend').submit(function() {
 		epat = /^[a-z][a-z0-9\.\_\-]*@[a-z][a-z0-9\-\_]*(\.[a-z]+)+$/i
@@ -90,7 +90,7 @@ $(document).ready(function() {
 		}
 		if ($('#new_lsd_emailer_recommend .emailto').val() != defvals[1]) {
 			em2ch = $('#new_lsd_emailer_recommend .emailto').val().split(/\,\s*/);
-			
+
 			for( i=0; i<em2ch.length; i++ ) {
 				em2ch[i] = $.trim(em2ch[i]);
 				if (em2ch[i] != "") {
@@ -99,7 +99,7 @@ $(document).ready(function() {
 						return false;
 					}
 				}
-			} 
+			}
 		} else {
 			alert("<%=t 'Alerts.txt_min_1_recipient' %>");
 			return false;
@@ -110,7 +110,7 @@ $(document).ready(function() {
 
 	//CODE FOR RECOMMEND SIMON EMAIL
 	var emailclosed = true;
-	$('#emaildialog_recommend').jqDrag('.jqDrag').jqm({ 
+	$('#emaildialog_recommend').jqDrag('.jqDrag').jqm({
 		overlay: 0,
 		onShow: function(t) {
 			tbpos = $('#lnk_recommend').offset();
@@ -119,9 +119,9 @@ $(document).ready(function() {
 			emailclosed = !emailclosed;
 		},
 		onHide: function(t) {
-			t.w.fadeOut("slow", function() { if(t.o) t.o.remove(); }); 
+			t.w.fadeOut("slow", function() { if(t.o) t.o.remove(); });
 			emailclosed = !emailclosed;
-		} 
+		}
 	});
 	$('#lnk_recommend').click(function() {
 		if(emailclosed) {
@@ -140,7 +140,7 @@ $(document).ready(function() {
  <%= render 'shared/header' %>
 
 <div id="submenucontent" style="background-image: url('<%= asset_path("back-menu.jpg") %>')">
-  <a href="/"><%= t 'Breadcrumbs.home' %></a> 
+  <a href="/"><%= t 'Breadcrumbs.home' %></a>
   <%= image_tag "arrow.gif", alt: "..", width: 5, height: 9 %>
   <%= link_to "#{t 'Breadcrumbs.my_decisions'}", lsd_decisions_path %>
   <%= link_to "#{@decisionName}", "#" %>
@@ -204,7 +204,7 @@ $(document).ready(function() {
         </tr>
         <tr>
           <td>
-             <%= button_tag t('navigation.btn_send'), id: 'btn_gemail', class: 'button_send_green', onclick: "sendgEmail('#{ '/lsd_emailer/sendgemail/new' }', '#{ t('Alerts.txt_min_1_recipient') }', '#{ t('Alerts.txt_provide_valid_emails') }', '#{ t('bottombar.txt_msg_email_ok') }')" ,style: "background-image: url(#{asset_path('button-search-signin.gif')});  border: 1px solid #fff; border-radius:12px;"  %>
+						<%= form.submit t('navigation.btn_send'), name: "button2", class: "button_send_green", style: "background-image: url('#{asset_path("button-replay.gif")}');" %>
           </td>
         </tr>
       </table>
@@ -218,7 +218,7 @@ $(document).ready(function() {
 	<div class="jqmnContent">
 		<p>
 			<%  form_tag "/lsd_emailer/recommendsimon/new", :id=>"new_lsd_emailer_recommend", :class=>"new_lsd_emailer", :action=>"recommendsimon", :method=> :post do %>
-			<input type="hidden" id="fk_fld" />   	
+			<input type="hidden" id="fk_fld" />
 			<table width="200" border="0" align="center" cellpadding="2" cellspacing="0">
 		        <tr>
 		          <td valign="middle">
@@ -231,8 +231,8 @@ $(document).ready(function() {
 		          	<%=t 'Emailer.txt_lbl_send_email_to'%><br />
 		          	<input name="email[to]" type="text" id="emailto_recommend" class="required emailto" value="" style="width: 211px; font-face: Arial; font-size:11px;" />
 					</td>
-		        </tr>		        
-		          <td colspan="2" align="left">		          	
+		        </tr>
+		          <td colspan="2" align="left">
 				    <%=t 'Emailer.txt_lbl_send_email_message'%><br />
 		          	<textarea name="email[fkmsg]" id="fk_emailmsg_recommend" class="emailmsg lsd_decisioncomments" style="width: 211px;height: 80px; font-face: Arial; font-size: 11px;"" rows="3"><%=t 'section.Recommend_Simon.txt_write_introduction'%></textarea>
 					<input type="hidden" name="email[message]" id="emailmsg_recommend" value="<%=t 'section.Recommend_Simon.txt_write_introduction'%>" />
@@ -242,10 +242,10 @@ $(document).ready(function() {
 		          <td>
 		          	<input id="btn_sendrecommend" type="submit" name="button2" class="button_send_green" value="<%=t 'navigation.btn_send'%>" />
 				  </td>
-		        </tr>				
+		        </tr>
 			</table>
-  		    <% end %>				
-		</p>	
+  		    <% end %>
+		</p>
 	</div>
 	<img src="/images/close_icon.png" alt="close" class="jqmClose" />
 </div>

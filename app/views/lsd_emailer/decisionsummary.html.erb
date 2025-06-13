@@ -325,7 +325,7 @@
               <td width="20" align="center" bgcolor="#FFFFFF">&nbsp;</td>
               <td align="center" bgcolor="#FFFFFF">&nbsp;</td>
               <td align="center" bgcolor="#FFFFFF">
-                <%= image_tag(asset_path('images/small_red_star.gif'), width: 15, height: 15, border: 0) %>
+                <%= image_tag(asset_path('small_red_star.gif'), width: 15, height: 15, border: 0) %>
                 <strong><%= @name[@min_to_max.last[0]] %></strong>
               </td>
               <td align="center" bgcolor="#FFFFFF">&nbsp;</td>
@@ -344,20 +344,20 @@
                   <%= t('Breadcrumbs.decision_scorefactors') %>
                 </td>
                 <td align="left" width="100" bgcolor="#FFFFFF">
-                  <%= image_tag(asset_path('images/Line_table.jpg'), width: ((@factorsScore[@min_to_max.last[0]] * @max_bar_size_new) / @dividedby).round, height: 15) %>
+                  <%= image_tag(asset_path('Line_table.jpg'), width: ((@factorsScore[@min_to_max.last[0]] * @max_bar_size_new) / @dividedby).round, height: 15) %>
                 </td>
                 <td align="center" bgcolor="#FFFFFF" style="font-family: Arial, Helvetica, sans-serif; font-size: 12px; line-height: normal; color: #454B5A;">
                   <%= number_with_precision(@factorsScore[@min_to_max.last[0]], precision: 2, separator: '.') %>
                 </td>
                 <td align="left" width="100" bgcolor="#FFFFFF">
-                  <%= image_tag(asset_path('images/Line_table.jpg'), width: ((@factorsScore[@min_to_max[-2][0]] * @max_bar_size_new) / @dividedby).round, height: 15) %>
+                  <%= image_tag(asset_path('Line_table.jpg'), width: ((@factorsScore[@min_to_max[-2][0]] * @max_bar_size_new) / @dividedby).round, height: 15) %>
                 </td>
                 <td align="center" bgcolor="#FFFFFF" style="font-family: Arial, Helvetica, sans-serif; font-size: 12px; line-height: normal; color: #454B5A;">
                   <%= number_with_precision(@factorsScore[@min_to_max[-2][0]], precision: 2, separator: '.') %>
                 </td>
                 <% if @min_to_max.size - 3 >= 0 %>
                   <td align="left" width="100" bgcolor="#FFFFFF">
-                    <%= image_tag(asset_path('images/Line_table.jpg'), width: ((@factorsScore[@min_to_max[-3][0]] * @max_bar_size_new) / @dividedby).round, height: 15) %>
+                    <%= image_tag(asset_path('Line_table.jpg'), width: ((@factorsScore[@min_to_max[-3][0]] * @max_bar_size_new) / @dividedby).round, height: 15) %>
                   </td>
                   <td align="center" bgcolor="#FFFFFF" style="font-family: Arial, Helvetica, sans-serif; font-size: 12px; line-height: normal; color: #454B5A;">
                     <%= number_with_precision(@factorsScore[@min_to_max[-3][0]], precision: 2, separator: '.') %>
@@ -373,20 +373,20 @@
                   <%= t('Breadcrumbs.decision_lifematch') %>
                 </td>
                 <td align="left" width="100" bgcolor="#FFFFFF">
-                  <%= image_tag(asset_path('images/Line_table.jpg'), width: ((@lifematch[@min_to_max.last[0]] * @max_bar_size_new) / @dividedby).round, height: 15) %>
+                  <%= image_tag(asset_path('Line_table.jpg'), width: ((@lifematch[@min_to_max.last[0]] * @max_bar_size_new) / @dividedby).round, height: 15) %>
                 </td>
                 <td align="center" bgcolor="#FFFFFF" style="font-family: Arial, Helvetica, sans-serif; font-size: 12px; line-height: normal; color: #454B5A;">
                   <%= number_with_precision(@lifematch[@min_to_max.last[0]], precision: 2, separator: '.') %>
                 </td>
                 <td align="left" width="100" bgcolor="#FFFFFF">
-                  <%= image_tag(asset_path('images/Line_table.jpg'), width: ((@lifematch[@min_to_max[-2][0]] * @max_bar_size_new) / @dividedby).round, height: 15) %>
+                  <%= image_tag(asset_path('Line_table.jpg'), width: ((@lifematch[@min_to_max[-2][0]] * @max_bar_size_new) / @dividedby).round, height: 15) %>
                 </td>
                 <td align="center" bgcolor="#FFFFFF" style="font-family: Arial, Helvetica, sans-serif; font-size: 12px; line-height: normal; color: #454B5A;">
                   <%= number_with_precision(@lifematch[@min_to_max[-2][0]], precision: 2, separator: '.') %>
                 </td>
                 <% if @min_to_max.size - 3 >= 0 %>
                   <td align="left" width="100" bgcolor="#FFFFFF">
-                    <%= image_tag(asset_path('images/Line_table.jpg'), width: ((@lifematch[@min_to_max[-3][0]] * @max_bar_size_new) / @dividedby).round, height: 15) %>
+                    <%= image_tag(asset_path('Line_table.jpg'), width: ((@lifematch[@min_to_max[-3][0]] * @max_bar_size_new) / @dividedby).round, height: 15) %>
                   </td>
                   <td align="center" bgcolor="#FFFFFF" style="font-family: Arial, Helvetica, sans-serif; font-size: 12px; line-height: normal; color: #454B5A;">
                     <%= number_with_precision(@lifematch[@min_to_max[-3][0]], precision: 2, separator: '.') %>
@@ -402,20 +402,20 @@
                   <%= t('Breadcrumbs.decision_crowds') %>
                 </td>
                 <td align="left" width="100" bgcolor="#FFFFFF">
-                  <%= image_tag(asset_path('images/Line_table.jpg'), width: ((@crowds[@min_to_max.last[0]] * @max_bar_size_new) / @dividedby).round, height: 15) %>
+                  <%= image_tag(asset_path('Line_table.jpg'), width: ((@crowds[@min_to_max.last[0]] * @max_bar_size_new) / @dividedby).round, height: 15) %>
                 </td>
                 <td align="center" bgcolor="#FFFFFF" style="font-family: Arial, Helvetica, sans-serif; font-size: 12px; line-height: normal; color: #454B5A;">
                   <%= number_with_precision(@crowds[@min_to_max.last[0]], precision: 2, separator: '.') %>
                 </td>
                 <td align="left" width="100" bgcolor="#FFFFFF">
-                  <%= image_tag(asset_path('images/Line_table.jpg'), width: ((@crowds[@min_to_max[-2][0]] * @max_bar_size_new) / @dividedby).round, height: 15) %>
+                  <%= image_tag(asset_path('Line_table.jpg'), width: ((@crowds[@min_to_max[-2][0]] * @max_bar_size_new) / @dividedby).round, height: 15) %>
                 </td>
                 <td align="center" bgcolor="#FFFFFF" style="font-family: Arial, Helvetica, sans-serif; font-size: 12px; line-height: normal; color: #454B5A;">
                   <%= number_with_precision(@crowds[@min_to_max[-2][0]], precision: 2, separator: '.') %>
                 </td>
                 <% if @min_to_max.size - 3 >= 0 %>
                   <td align="left" width="100" bgcolor="#FFFFFF">
-                    <%= image_tag(asset_path('images/Line_table.jpg'), width: ((@crowds[@min_to_max[-3][0]] * @max_bar_size_new) / @dividedby).round, height: 15) %>
+                    <%= image_tag(asset_path('Line_table.jpg'), width: ((@crowds[@min_to_max[-3][0]] * @max_bar_size_new) / @dividedby).round, height: 15) %>
                   </td>
                   <td align="center" bgcolor="#FFFFFF" style="font-family: Arial, Helvetica, sans-serif; font-size: 12px; line-height: normal; color: #454B5A;">
                     <%= number_with_precision(@crowds[@min_to_max[-3][0]], precision: 2, separator: '.') %>

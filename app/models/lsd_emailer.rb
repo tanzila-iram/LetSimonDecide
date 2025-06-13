@@ -269,6 +269,7 @@ class LsdEmailer < ApplicationMailer
     I18n.locale             = locale
     @lsd_decisionactionplans= LsdDecisionactionplan.find_by(lsd_decisions_id: decision)
     @lsd_decisionInfo       = LsdDecision.getForActionPlan(decision)
+    @user_message = message_params[:message]
     # Deserialize and build view data
     @all_what   = LsdDecisionactionplan.deserialize(@lsd_decisionactionplans.ap_what)
     @all_when   = LsdDecisionactionplan.deserialize(@lsd_decisionactionplans.ap_when)

@@ -82,21 +82,21 @@ en-US:
       models:
         lsd_user:
           attributes:
-            login:  
+            login:
               taken: "( e-mail address ) already exist"
               invalid: "invalid email"
               too_short: "is too short"
               blank: "must be given"
-            password:  
+            password:
               blank: "must be given"
               too_short: "is too short"
               too_long: "is too long"
             user_hearaboutus:
-              blank: "must be given"  
+              blank: "must be given"
   active_record:
-    error:      
+    error:
       header_message: ["Couldn't save this {{object_name}}: 1 error", "Couldn't save this {{object_name}}: {{count}} errors."]
-      message: "Please check the following fields:"   
+      message: "Please check the following fields:"
     error_messages:
       inclusion: "is not included in the list"
       exclusion: "is not available"
@@ -128,18 +128,18 @@ en-US:
       txt_code: "Error 500"
       txt_instruction: "We've been notified about this issue and we'll take a look at it shortly."
     lnk_return: "return back"
-    
+
   topbar:
     testimonials: "Testimonials"
     my_decisions: "My Decisions"
     help_others: "How Simonites Decide"
     check_lists: "Simon's Decisions"
-    forum: "Simon's Blog"      
+    forum: "Simon's Blog"
     poll: "Simonites Say"
     resources: "Simon's Resources"
     features: "Simon's Decisions Features"
     user: "User"
-    sign_in: "Sign in"    
+    sign_in: "Sign in"
     register: "Register"
     my_life_profile: "My life profile"
     forgot_password: "Forgot your details?"
@@ -156,14 +156,14 @@ en-US:
     team: "The team"
     testimonials: "Testimonials"
     press: "Press"
-    
+
   bottombar:
     copy_right: "© Copyright Strategic Connections Enterprises LLC."
     trademark: " - Let Simon Decide, Decisions Made Easy and Simon’s logo are registered trademarks of Strategic Connections Enterprises LLC."
     title_generic_email: "Send an email"
     txt_generic_email_subject: "sent to you a message"
     txt_msg_email_ok: "Your e-mail has been sent."
-      
+
   navigation:
     username_hint: "Your e-mail address is your username"
     next: "NEXT"
@@ -184,7 +184,7 @@ en-US:
     btn_email: "E-mail"
     btn_print: "Print"
     btn_cancel: "Cancel"
-    btn_send: "Send"    
+    btn_send: "Send"
     opt_neither: "None"
     back_title: "Go to the previous step"
     back_later_title: "Save and exit the decision process"
@@ -199,7 +199,7 @@ en-US:
     page_checklists: "Decision Checklists"
     page_resources: "Simon's Favorite Resources"
     page_about: "Who we are"
-    page_contactus: "Contact Us"    
+    page_contactus: "Contact Us"
     page_forum: "Forum"
     page_helpothers: "Public Decisions"
     blog: "Simon's Blog"
@@ -215,13 +215,13 @@ en-US:
     user_registration: "User Registration"
     user_edit: "User Edit"
     my_account_profile: "Account Profile"
-    my_life_profile: "Life Profile"    
+    my_life_profile: "Life Profile"
     my_goals: "Goals"
     my_currentsituation: "Current Situation"
     my_personality: "Personality Type"
     my_favoriteactivites: "Favorite Activities"
     my_decisionstyle: "Decision Style"
-    my_decisions: "My Decisions" 
+    my_decisions: "My Decisions"
     recommendsimon: "Recommend Simon to Others"
     decision_profile: "Decision Profile"
     decision_tools: "Your tools"
@@ -239,7 +239,7 @@ en-US:
     decision_actionplan: "Action Plan"
     decision_resources: "Simon's Resources"
     help: "Help"
-    
+
   Emailer:
     txt_take_decision: "Make a smart decision today!"
     txt_click: "Click to start"
@@ -260,7 +260,7 @@ en-US:
         txt_3: "Use Simon tools for all your important decisions. Then, share your experiences and learn from other users."
         txt_4: "Simon is always looking for ways to improve, so feel free to give him feedback. Contact us at"
         txt_5: "<strong>Important note:</strong> Please add this \"from\" email address to your contact list so that your activation email and other notifications from our site don't get caught in your spam/junk mail folder."
-        txt_thanks: "Thank you!"        
+        txt_thanks: "Thank you!"
         txt_email_notification: "A confirmation email has been sent to the e-mail address you provided. Please open this e-mail and click on the link to finalize the registration process."
     recommendothers:
         txt_subject: "wants you to check out Let Simon Decide"
@@ -274,7 +274,7 @@ en-US:
         txt_how_works3: "Discover what Simon says is the best option for you, based on your input as well as Simon’s proprietary algorithm.  Breathe a sigh of relief."
         txt_how_works4: "Save your results, compare them with other Simonites and make an action plan."
         txt_regards: "Regards,"
-    forgotpassword:    
+    forgotpassword:
         txt_subject: "New password for Let Simon Decide"
         txt_introduction: "Here is your new password"
         lbl_user_id: "User"
@@ -284,7 +284,7 @@ en-US:
         txt_list_2: "Click on \"My Account Profile\""
         txt_list_3: "Below \"Personal Information\" enter your new password"
         txt_list_4: "Click on \"Save\""
-        txt_thanks: "Keep making decisions easily," 
+        txt_thanks: "Keep making decisions easily,"
         txt_sign: "Simon"
         txt_information_not_found: "Information not found, please try again."
         txt_notitication: "An e-mail has been sent to you from support@letsimondecide.com with your new login information."
@@ -300,12 +300,12 @@ en-US:
     replydecision:
         txt_commentnotereply: "The author of this decision ({{decision_name}}) made a comment"
         txt_commenttitlereply: "The author of the decision has made a comment"
-        
+
   section:
     app_name: "Let Simon Decide"
     company_name: "Strategic Connections Enterprises LLC."
     where_you_are: "Where you are"
-    decision_name: "Decision Name"    
+    decision_name: "Decision Name"
     simon_smart_searches: "Simon's Smart Search"
     Register:
       title_register_user: "Signup Now!"
@@ -323,14 +323,14 @@ en-US:
       opt_hear_about_us_article: "Read an article"
       opt_hear_about_us_friend: "From a friend"
       opt_hear_about_us_searchengine: "Web search engine"
-      opt_hear_about_us_webadvertising: "Web advertisement" 
-      opt_hear_about_us_printadvertising: "Print advertisement" 
-      opt_hear_about_us_telephone: "Telephone" 
+      opt_hear_about_us_webadvertising: "Web advertisement"
+      opt_hear_about_us_printadvertising: "Print advertisement"
+      opt_hear_about_us_telephone: "Telephone"
       opt_hear_about_us_email: "Email"
       opt_hear_about_facebook: "Social Network Facebook"
-      opt_hear_about_us_other: "Other" 
+      opt_hear_about_us_other: "Other"
       chk_register_accept_terms: "I accept the Terms of Use."
-      btn_register: "Register"      
+      btn_register: "Register"
       txt_advertising: "You won't receive advertising e-mails ever; the thought of spam makes Simon ill."
       title_free_membership: "It's Free!"
       txt_free_membership: "Allow Simon to recognize you outside of Facebook Connect with a valid email and password and to maintain your privacy with a public username."
@@ -342,7 +342,7 @@ en-US:
       txt_home_sign_up_free: "for a Free Account"
       txt_msg_account_activated: "Your account has been activated!. You can log in below."
       txt_title_code_not_found: "Activation code not found."
-      txt_msg_code_not_found_explanation: "This link is not valid. Maybe you are already an active user or the link is incorrect."     
+      txt_msg_code_not_found_explanation: "This link is not valid. Maybe you are already an active user or the link is incorrect."
       txt_msg_code_not_found_explanation_emailhelp: "If you have problems to access the site, please contact "
       welcome_title: "Activate your Let Simon Decide account"
       welcome_email_notification: "We've sent an email to"
@@ -355,7 +355,7 @@ en-US:
       title_register_edit_user: "Update Your Information"
       hlp_register_edit_fbconnect: "Click on the red button to get started!"
       btn_next_form_edit_user : "Next"
-    Login: 
+    Login:
       title_new_users:  "New Users"
       text_if_no_registerer:  "If you don’t have a Facebook account"
       lnk_click_here:  "Click here to register."
@@ -412,7 +412,7 @@ en-US:
       opt_month_november:  "November"
       opt_month_december:  "December"
       hlp_type_only_if_you_want_to_modify:  "If you want to change your password type it here"
-      hlp_type_only_if_you_want_to_modify_confirm:  "Confirm your new password"      
+      hlp_type_only_if_you_want_to_modify_confirm:  "Confirm your new password"
       hlp_or:  "and/or"
       opt_gender_not_specified : "Select a Gender"
       opt_gender_female:  "Female"
@@ -649,7 +649,7 @@ en-US:
       opt_country_zambia:  "Zambia"
       opt_country_zimbabwe:  "Zimbabwe"
       txt_welcome_message_alert: "Please complete the required information to continue with the registration process."
-    Additional_Information:  
+    Additional_Information:
       title_additional_information: "Additional Information (optional)"
       lbl_marital_status: "Marital Status"
       lbl_income: "Income"
@@ -706,7 +706,7 @@ en-US:
       opt_education_high_school: "High School"
       opt_education_college: "College"
       opt_education_masters: "Masters"
-      opt_education_phd: "PhD/Doctorate"  
+      opt_education_phd: "PhD/Doctorate"
       opt_college_freshman: "Freshman"
       opt_college_sophomore: "Sophomore"
       opt_college_junior: "Junior"
@@ -789,7 +789,7 @@ en-US:
       chk_moregoals_run_my_own_race:  "Run My Own Race"
       chk_moregoals_be_famous:  "Be Famous"
       lnk_complete_my_goals: "Complete my Goals"
-    Situation:  
+    Situation:
       title_your_current_situation:  "Your Current Situation"
       title_your_current_situation_email:  "Current Situation"
       txt_instructions_your_current_situation:  "What is your current situation? Are you moving to another country? Are you saving money to start that business? Are you just taking it easy for now? In order of importance, please describe your current situation below in 1 to 3 phrases. These statements will be used along the decision making process."
@@ -1055,11 +1055,11 @@ en-US:
       txt_write_email_here: "Write e-mail address here"
       txt_write_introduction: "I recently discovered a free decision-making tool called Let Simon Decide, and I think you might benefit from it as well. I found it really takes the guesswork and stress out of decisions."
       btn_add_more: "Add more"
-      btn_send: "Send"      
+      btn_send: "Send"
       txt_title_send_email_subject: "recommends Simon!"
-    Decision_Profile:    
+    Decision_Profile:
       title_decision_profile: "Decision Profile"
-      title_inbox_type: "Decision Type"      
+      title_inbox_type: "Decision Type"
       opt_inbox_type: "--Choose a Decision Type--"
       opt_inbox_other: "My own decision"
       txt_instructions: "To start the decision process, choose a decision type from the drop-down list below or create your own in the field below. Each decision from the drop-down list is supported by a factors checklist, a great resource which will suggest important factors for you to consider. Why do extra work when Simon has already done it for you? "
@@ -1067,7 +1067,7 @@ en-US:
       hlp_inbox_other_type: "If you decide to create your own decision type, it's recommended that you phrase your decision type as \"Choosing a ...\" or \"Should I ...\""
       title_inbox_objective: "Description (optional)"
       hlp_inbox_objective_note: "Do not enter personally identifiable information."
-      hlp_inbox_objective: "This will help you identify your decision. If your decision type is \"Choosing a Vacation\", you may want to specify \"Spring Break 2009\" so you can tell it apart from similar decisions, but a description may not always be necessary. To protect your privacy, avoid personal information."      
+      hlp_inbox_objective: "This will help you identify your decision. If your decision type is \"Choosing a Vacation\", you may want to specify \"Spring Break 2009\" so you can tell it apart from similar decisions, but a description may not always be necessary. To protect your privacy, avoid personal information."
       title_inbox_importance: "Importance"
       hlp_inbox_importance: "Using the stars, please indicate how important this decision is for you."
       hlp_inbox_importance_2: "This will help Simon recommend tools to you."
@@ -1078,7 +1078,7 @@ en-US:
       opt_importance_important_example: "Simon considers an important decision to be a critical decision that may or may not depend on your goals, current situation, personality type, and activities. Examples of an important decision are Choosing Health Insurance, a Business Partner, or an Investment."
       opt_importance_somewhat_important_example: "Simon considers a decision to be somewhat important when it is not critical to your life. There may be less details and analysis involved, and the outcome may not be long-term. Examples include Choosing a Phone Carrier, a Vacation, or a Bicycle."
       btn_example: "Examples"
-      lnk_decision_profile_menu: "DECISION PROFILE"    
+      lnk_decision_profile_menu: "DECISION PROFILE"
     Select_Tool:
       title_select_tools: "Select Your Tools"
       txt_instructions_your_tools: "Simon offers different types of tools to help you think through your personal decisions. Each tool provides a different way of looking at your choices. You can select just one of Simon’s tools or choose more than one, prompting Simon to approach your decision from different angles to help you come to a final decision. Look at the list below and check one, two, or three:"
@@ -1112,7 +1112,7 @@ en-US:
       btn_example: "Examples"
       btn_add_more: "Add More"
       lbl_having_trouble: "Having trouble thinking of alternatives?"
-      lnk_alternatives_menu: "YOUR ALTERNATIVES"      
+      lnk_alternatives_menu: "YOUR ALTERNATIVES"
     Factors:
       title_factors: "Define Your Factors"
       txt_instructions_factors: "List all the factors that are important to you for this decision. For example, if you are buying a house, some factors might be: price, location, size, etc. You don't have to list your factors in order of importance. Try to keep your factors as brief as possible, avoid adjectives and keep the length down to 1-2 words."
@@ -1156,8 +1156,8 @@ en-US:
       lnk_score_factors_menu: "Score Factors"
       lnk_score_factors_importance_menu: "Importance"
       link_to_go_to: "Score Next Alternative"
-      txt_tips_title: "Tips for"  
-      txt_tips_more_tips: "More on Tips for"      
+      txt_tips_title: "Tips for"
+      txt_tips_more_tips: "More on Tips for"
       txt_more_google_results: "More results in"
     Match_Goals:
       title_match_goals: "Match Against Your Goals"
@@ -1186,7 +1186,7 @@ en-US:
       btn_example: "Examples"
       txt_your_alternatives: "Your Alternatives"
       lnk_match_activities_menu: "Activities Match"
-    Match_Points_of_View: 
+    Match_Points_of_View:
       title_match_factspoints: "Points of View: Facts"
       txt_instructions_match_factspoints: "Select what you think is the best alternative(s) for each of the following questions. Don’t over think your answers--just pick whatever comes to mind. "
       txt_match_factspoints: "Based on all the information and facts that you have, which alternative is your best option?"
@@ -1239,7 +1239,7 @@ en-US:
       txt_tietext_alltools: "Consider using another tool to break the tie. If you are still stuck, try:<ul><li>Adjusting your factors and alternatives</li><li>Emailing a friend for advice</li><li>Go outside, breathe some fresh air and think about your alternatives<br/> before you come back to Simon.</li></ul>"
       lnk_go_to_your_tools: "Go to my tools"
       lnk_how_simon_calculates_result: "How Simon calculates the result"
-      txt_disclaimer: "<span class=\"bold\">Disclaimer:</span> Simon’s overall result and its individual tool recommendations reflect the information you have provided. However, they are not optimal. Sometimes, Simon’s tools yield different recommendations for the same decision. In that case, you can choose the recommendation of the tool that you feel is most appropriate for your decision. If you can, before selecting a course of action, please discuss Simon’s recommendation(s) with other people."      
+      txt_disclaimer: "<span class=\"bold\">Disclaimer:</span> Simon’s overall result and its individual tool recommendations reflect the information you have provided. However, they are not optimal. Sometimes, Simon’s tools yield different recommendations for the same decision. In that case, you can choose the recommendation of the tool that you feel is most appropriate for your decision. If you can, before selecting a course of action, please discuss Simon’s recommendation(s) with other people."
       txt_title_technical_explanation: "A more technical explanation"
       txt_how_simon_calculates_result: "Simon is designed to be easy to use. To maintain its simplicity, its designers have limited Simon’s current capabilities. Mathematically, Simon uses a weighted sum to reach an overall recommendation from the results of its separate tools. At this time, Simon automatically determines the weight for each tool’s recommendation as it computes an overall recommended course of action. In a future release, Simon may allow you to manipulate the weights given to each tool’s result to yield an overall recommendation. <br />Simon does not at this time take into account the uncertainty and/or preference trade-offs that are part of every important decision. Its recommendations are not optimal in any strict sense of the term, and they do not meet the criterion of admissibility. Over time, as Simon’s capabilities are further enhanced, it may increasingly address uncertainty, preference trade-offs, and, eventually, optimality."
       txt_title_simon_point_system: "About Simon’s point system"
@@ -1253,7 +1253,7 @@ en-US:
       txt_explanation_factors: "In order to make your process as easy as possible, Simon has spent hours upon hours brainstorming every possible factor you might consider (he offers thousands!)."
       txt_explanation_results: "Simon's unique scientific algorithm is like a high-tech decision making calculator! It considers all of your inputs to make the right decision for you."
       title_alert_next_button: "Save and Share"
-      txt_alert_next_button: "After reviewing your decision summary, decide if you want to share your decision and click on save"
+      txt_alert_next_button: "After reviewing your decision summary, select the relevant \"Share your decision\" options, decide if you want to share your decision and click on save"
       title_section_comments: "Simonites' Comments"
       btn_add_comment: "Add Comment"
       btn_add_comment_owner: "Comment / Reply"
@@ -1306,7 +1306,7 @@ en-US:
       txt_status: "Status"
       opt_status_not_started: "Not Started"
       opt_status_in_progress: "In Progress"
-      opt_status_completed: "Completed" 
+      opt_status_completed: "Completed"
       lnk_save_goback_decisions: "Save and go back to My Decisions"
       lnk_goback_decisions: "Go back to My Decisions"
       txt_title_send_email: "Email your Action Plan"
@@ -1317,7 +1317,7 @@ en-US:
     Outcome:
       title_outcome: "Decision Outcome"
       txt_instructions: "Let Simon and the Simonites know how your decision turned out. Use the star system below to score the outcome of your decision."
-      txt_instructions_2: "If your decision is saved as public, these ratings and comments will be shared with other Simonites." 
+      txt_instructions_2: "If your decision is saved as public, these ratings and comments will be shared with other Simonites."
       title_inbox_comments: "Comments:"
       lnk_save_go_back: "Save and Go back to My Decisions"
     SimonBubble:
@@ -1335,7 +1335,7 @@ en-US:
       userprofile: "Before we get started, I'm going to need some basic information."
       lifeprofile: "I will compare all your future decisions with this information, so, like a good investment, your answers will pay off down the road."
       usergoals: "Later in the decision process, I will match your goals against each of your alternatives to see which will bring you closest to your dreams."
-      usergoals_help: "Your goals are like a ruler that you can use to measure your options. See where each option measures up against your goals and figure out which alternative brings you closest to your dreams." 
+      usergoals_help: "Your goals are like a ruler that you can use to measure your options. See where each option measures up against your goals and figure out which alternative brings you closest to your dreams."
       current_situations: "Like it or not, your current situation affects your options and decision making process. Understanding and explaining your current situation will allow you to make a better choice."
       personality_type: "I will match your personality type against all your future alternatives to recommend you the best fit."
       personality_type_result: "Relax! You can always go back to the test to change your selections if the outcome doesn’t feel right or if you are just feeling a little unsure."
@@ -1388,10 +1388,10 @@ en-US:
       summary_analytics_10_to_30: "This is an acceptable point difference for the winning alternative. I recommend that you monitor any changes in your factors, since this can impact the outcome of your decision in the future."
       summary_analytics_30_more: "I consider this to be a significant point difference for the winning alternative. You have a winner--go for it! Just make sure that you were objective throughout the process."
       decision_save: "Publishing your decision is like good karma. Remember the \"Golden Rule\"?? Share your decision if you want others to share with you."
-      actionplan: "You can talk the talk, but can you walk the walk? Creating an action plan helps you turn from a thinker into a go-getter-you’ve done enough thinking, so go get ‘em!"      
+      actionplan: "You can talk the talk, but can you walk the walk? Creating an action plan helps you turn from a thinker into a go-getter-you’ve done enough thinking, so go get ‘em!"
       outcome: "Simonites in similar situations can learn from your experience if you score your decision. It doesn’t help to share what choice you made if you don’t share how you felt about the result."
       resources: "I’m directing you to these outside resources as a suggestion, but I don’t have any direct involvement with anything you come across outside our community."
-  pages:     
+  pages:
     Public_Decisions:
       title_public_decisions: "How Simonites Decide"
       txt_instructions: "Here are some recent decisions from members of the Simon community, aka Simonites. Click on any of the decisions below to get advice from what they decided to do. "
@@ -1402,7 +1402,7 @@ en-US:
       txt_table_bestoption: "Simon Says"
       txt_table_outcome: "Outcome"
       txt_table_posted_by: "Posted By"
-      txt_table_remaining: "Remaining"      
+      txt_table_remaining: "Remaining"
       btn_report_abuse: "Report Abuse"
       txt_lbl_send_email_message: "Write a message here"
       txt_reportabuse_send_email_alert: "Your e-mail has been sent."
@@ -1414,7 +1414,7 @@ en-US:
       txt_timeago_hours: "hours"
       txt_timeago_one_day: "1 day"
       txt_timeago_about_one_day: "1 day"
-      txt_timeago_days: "days"      
+      txt_timeago_days: "days"
       txt_timeago_one_day: "1 day"
       txt_lbl_search_by_decisiontype: "Search by decision type"
       txt_opt_selectall: "Select all"
@@ -1446,7 +1446,7 @@ en-US:
       title_3: "DISCOVER YOUR BEST OPTION AND WHY"
       txt_3: "The agony is over! Save and share your results, and relish your newfound peace of mind."
       title_4: "GET YOUR RESULT AND CHECK ACTIONS PLANS"
-    Checklists:      
+    Checklists:
       title_checklists: "Decide With Simon's Checklist Supported Decisions"
       txt_instructions: "All the decision types below are supported by Simon’s Factor Checklists, which contain hundreds of important factors that should give advice and help you decide what to do."
       txt_instructions_2: "Click on any decision type to get advice and decide on your own related choice."
@@ -1472,18 +1472,18 @@ en-US:
       txt_category_opt_student: "Student Decisions"
       txt_category_opt_relationships_family: "Relationships / Family"
       txt_all_decisions_private: "All decisions in this category are private"
-    Resources:  
+    Resources:
       title_resources: "Simon's Favorite Resources"
       txt_instructions: "Simon has compiled these outside resources for users who decide to continue their research or act on their decision. Simon has done his best to offer helpful resources, but he should not be held responsible for the information, advice, or services these websites offer, <b>nor do these resources impact his decision making process.</b>"
       txt_sponsor: "Sponsor"
       txt_funresources: "Fun Resources"
-    SimonPolls:  
+    SimonPolls:
       title_polls: "Simonites Say"
       txt_instructions_polls: "Help other Simonites decide by voting for what you think is their best alternative."
     Forums:
       txt_subtitle: "Want to ask other Simonites for advice on how to decide? Is there a cool feature you think Simon should offer? Feel like showering him with compliments--or telling him what you can't stand? Go ahead and decide to join the conversation."
       txt_change_comments_language: "View Comments in"
-    ContactUs:  
+    ContactUs:
       title_contact_us: "Contact Us"
       txt_support: "If you have any questions or advice for how we should improve Let Simon Decide, please send us a note at "
       txt_contact: "For media inquiries or general company questions, email"
@@ -1536,7 +1536,7 @@ en-US:
       txt_caryl: "Caryl Bloom, PhD, is the expert psychologist responsible for developing Simon’s personality tests. When she realized that being a medical technologist, waitress, and professional student wouldnt last forever and that she could get paid well for listening to people's problems and offering advice, she decided to stop doing free street therapy and got a license. Now she wants to be a profiler...or a hairdresser. While she is deciding, you should look at her accomplishments. <br />Dr. Bloom received her PhD in Psychology in 1998 from the California Graduate Institute following a BA and MA in Counseling Psychology from Loyola Marymount University. She has been a faculty member in the graduate psychology program at Argosy University and Mount Saint Mary’s College. Dr. Bloom had been in private practice for seventeen years in Manhattan Beach before relocating to Miami for two years. While in Miami, where she was the Assistant Dean at the Institute for Advanced Studies in Personology and Psychopathology, she co-edited her first book, Personalized Clinical Assessment (April 2008), with Dr. Theodore Millon. She is currently developing new inventories (psychological assessment tools) for couples and seniors. She is also on the lecture circuit, presenting trainings and workshops on Millon theory, taxonomy, assessment, and intervention."
       txt_jose_title: "Lead Mathematician"
       txt_jose: "Jose Manuel Benita, better known as Chema, is a 31-year-old student. Yes, he is still studying. He holds a degree in actuarial sciences from UNAM, Mexico and is about to finish his PhD in Mathematical/Computational Neuroscience from the Universitat Politècnica de Catalunya. He is married and the father of a great boy, and he loves to spend time with his family. He decided to join the Let Simon Decide team as the \"guru\" for statistical analysis. He is helping to develop Simon's brain in order to help  you get his advice and make your decisions. Chema frequently uses Let Simon Decide himself for decisions about what he should do once he finishes his PhD, where he should live, and many, many more. Because even though Chema is a brilliant math wizard, he's no match for Simon when it comes to smart decision making!"
-      txt_team_thanks: "LetSimonDecide.com has many people to thank for their contributions and support., without which Simon, the ultimate in cool geeks, would not exist. A huge “thank you” goes out to the previous founders and investors, web development team, employees, partners and friends and family." 
+      txt_team_thanks: "LetSimonDecide.com has many people to thank for their contributions and support., without which Simon, the ultimate in cool geeks, would not exist. A huge “thank you” goes out to the previous founders and investors, web development team, employees, partners and friends and family."
       txt_team_thanks_names: "Mariana Solar <br />Danoris Holdings Limited<br />Mike Mead<br />Elda & Jorge Serrat<br />Carlos Seoane<br />Blake Newman<br />Luis Cuellar<br />Margaret Florián <br />Manuel Otalvaro<br />Ricardo Infante<br />Felipe Ceballos Rivera<br />Javier Solar<br />Genaro Salgado <br />Irina Gaal<br />Nathalie Kim<br />Amy Morton<br />Helga Johnson<br />Matt Hemington <br />Pablo Monroy<br />Cheryl Hodgson<br />Sayra Brynn<br />Mayra Prado<br />Samuel Holtzman<br />Marcela Arevalo<br />Tina Fuentes<br />Sue Bohle<br />Kim Uberti<br />Allison Citino"
       title_how_make_business: "HOW WE DO BUSINESS"
       txt_make_business: "Transparency is important to Simon. To make Simon’s tools and advice available for free, we provide custom decision system (CDS) solutions to companies and other institutions that want to improve their business and operational decisions. For example, we work with companies to develop easy-to-use decision systems to help their employees asses and think through their alternatives when making financial decisions, thereby reducing the risk inherent in business decision making. We also work with university counselors to help them improve and expand their services to students choosing their academic major. We never share any of your personally identifiable information with other service providers unless you specifically give us permission to do so. For more information please contact us at <a href='mailto:info@strategic-connections.net'>info@strategic-connections.net</a>"
@@ -1686,11 +1686,11 @@ en-US:
       txt_subtitle_guidelines_8: "provide material support or resources (or to conceal or disguise the nature, location, source, or ownership of material support or resources) to any organization(s) designated by the United States government as a foreign terrorist organization pursuant to section 219 of the Immigration and Nationality Act;"
       txt_subtitle_guidelines_9: "\"stalk\" or otherwise harass another; and/or"
       txt_subtitle_guidelines_10: "collect or store personal data about other users in connection with the prohibited conduct and activities set forth in these User Guidelines."
-    Press:  
+    Press:
       title_press: "What the press is saying"
-    Features:  
+    Features:
       title_features: "Features"
-      txt_support: "Si tienes alguna sugeren"          
+      txt_support: "Si tienes alguna sugeren"
       txt_title_1: "Your Unique Life Profile"
       txt_description_1: "Your goals. Your current situation. Your personality type. All of these things influence how you should decide--and how Simon gives advice. That's why Simon decided to develop a proprietary life profile – and why he weighs your alternatives against it. Fill it out one time only, and it should benefit you each time you decide."
       txt_title_2: "Common Decision Checklists"
@@ -1711,14 +1711,14 @@ en-US:
   Alerts:
     txt_either_is_required: "Either {1} is required"
     txt_minvalue: "Please enter at least {0} characters."
-    txt_is_required: "This information is required"    
+    txt_is_required: "This information is required"
     txt_valid_email: "Please enter a valid email address."
-    txt_userprofile_postal_code_city: "Postal code or City"    
+    txt_userprofile_postal_code_city: "Postal code or City"
     txt_item_already_in_list: "already in list"
-    txt_user_profile_samevale: "Please enter the same value again."    
+    txt_user_profile_samevale: "Please enter the same value again."
     txt_user_profile_selecthaveusercode: "Indicate if you have a user code or not"
     txt_user_profile_enterusercode: "User code is required"
-    txt_user_profile_entervalidusercode: "The user code is not valid"    
+    txt_user_profile_entervalidusercode: "The user code is not valid"
     txt_min_7_statements: "Please, choose at least 7 statements"
     txt_max_10_options: "At most 10 options can be selected or filled"
     txt_max_11_statements: "At most 11 statements selected"
@@ -1787,7 +1787,7 @@ en-US:
     close: "Close"
     lifeprofile: "Completing your Life Profile is a one-time-only task-you will never have to deal with it again (unless you choose to update it). After you are done, Simon will be able to guide you more knowledgably through the decision process. Facts and figures are all very helpful, but they aren’t the only factors that impact a decision. Your qualitative Life Profile plays an important role as well, so help Simon help you!"
     lifeprofile_summary: "Part of what makes Simon so unique is that instead of just comparing your alternatives with each other, he takes a look to see how your options match up with you—your personality, your favorite activities, your current situation, and so on. We aren’t robots from the future; we are each different, so the best option for you may not be the best option for your brother, best friend, or neighbor. It doesn’t matter which college is better than the other; it matters which is the better fit for you. In order to always take your distinctive personality into consideration, Simon will use your life profile to help you with all your future decisions."
-    usergoals: "Goal (noun): an objective; the purpose toward which your efforts are directed; the end which you aim to reach. <br />In everyday language, a goal is what you are trying to achieve or where you are trying to get. It’s the finish line you are working toward. <br/>Goals can be big or little, long-term or short-term. Some examples of goals are:<br /><ul><li>Getting into a top college</li><li>Learning to speak French</li><li>Buying a new car</li><li>Running a marathon</li><li>Starting a family</li></ul>Whatever your goals are, Simon will help you make decisions that will get you closer and closer to your goals until you reach them." 
+    usergoals: "Goal (noun): an objective; the purpose toward which your efforts are directed; the end which you aim to reach. <br />In everyday language, a goal is what you are trying to achieve or where you are trying to get. It’s the finish line you are working toward. <br/>Goals can be big or little, long-term or short-term. Some examples of goals are:<br /><ul><li>Getting into a top college</li><li>Learning to speak French</li><li>Buying a new car</li><li>Running a marathon</li><li>Starting a family</li></ul>Whatever your goals are, Simon will help you make decisions that will get you closer and closer to your goals until you reach them."
     usersituation: "Your current situation includes a variety of issues, from your finances to your relationships to your job. Use clear, simple language to summarize the major components of your current situation.Some examples of phrases to describe your current situation are: \"Saving up for a new car\", \"Still in graduate school\", \"Ready to make a career change\", and so on."
     personality_type: "If you don’t already know your personality type, don’t worry; Simon will help you discover it. To find out your personality type, just take Simon’s personality test."
     personality_type_result: "Just like your Life Profile, feel free to change your personality type at any time. You can make your changes manually or you can decide to take (or re-take) the personality test until you establish the primary and alternative types that feel right to you."
@@ -1806,4 +1806,4 @@ en-US:
     decision_new: "When completing your Decision Profile, be as clear and concise as possible so that you can identify your decisions later on. Here are some examples of ideal decision types and descriptions: <br /><ul><li> Type: Choosing a College. <br />Description: To decide between attending UCLA and UC Berkeley. </li><li>Type: Quitting my Job. <br />Description: To decide when and how to quit my job on a positive note. </li><li>Type: Choosing a House. <br />Description: To find and purchase a house that meets all my criteria.</li></ul>"
     action_plan: "When creating your action plan, think of that old journalism mantra, \"Who, what, when, where, why, and how?\" Whatever your decision is, there will be steps you need to take to bring your decision to life. Ask yourself what steps need to be accomplished, when they need to be accomplished, where they need to be accomplished, make sure there is a reason why they need to be accomplished, and figure out how these things can be accomplished. Usually the \"who\" will be you, but if your action plan will include other people, identify them as well. By figuring out your \"who, what, when, where, why, and how\", you will be able to establish your action plan."
     decision_outcome: "To evaluate the outcome of your decision, ask yourself some simple questions and answer honestly. Some questions to consider are:<br /><ul><li>How happy were you with the outcome of your decision?</li><li>How did the outcome bring you closer to or further from your goals?</li><li>How does the outcome match up with your priorities?</li><li>How does the outcome affect the time you get to spend on your favorite activities?</li><li>What did you learn from the decision outcome?</li></ul>If you answer these questions positively, your opinion of the decision outcome is most likely positive, and vice versa. Positive, negative, or neutral, your answers will help you determine how you feel about the outcome of your decision."
-    
+

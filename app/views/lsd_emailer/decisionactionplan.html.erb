@@ -1,7 +1,7 @@
 <table style="background-color: #ecc013; width: 715px;" cellpadding="0" cellspacing="0" border="0">
   <tr>
     <td>
-      <%= image_tag 'email_top.gif', alt: '..', width: 715, height: 8 %>
+      <%= image_tag 'email_top.gif', alt: '', width: 715, height: 8 %>
     </td>
   </tr>
   <tr>
@@ -14,7 +14,7 @@
       <table width="685" border="0" align="center" cellpadding="0" cellspacing="0">
         <tr>
           <td width="91">
-            <%= image_tag 'top-orange4.jpg', alt: '..', width: 685, height: 10 %>
+            <%= image_tag 'top-orange4.jpg', alt: '', width: 685, height: 10 %>
           </td>
         </tr>
         <tr>
@@ -24,7 +24,7 @@
         </tr>
         <tr>
           <td>
-            <%= image_tag 'down-orange.jpg', alt: '..', width: 685, height: 10 %>
+            <%= image_tag 'down-orange.jpg', alt: '', width: 685, height: 10 %>
           </td>
         </tr>
       </table>
@@ -35,7 +35,7 @@
       <table width="685" border="0" align="center" cellpadding="0" cellspacing="0">
         <tr>
           <td width="91">
-            <%= image_tag 'top-yellow.jpg', alt: '..', width: 685, height: 10 %>
+            <%= image_tag 'top-yellow.jpg', alt: '', width: 685, height: 10 %>
           </td>
         </tr>
         <tr>
@@ -99,30 +99,37 @@
         </tr>
         <tr style="font-family: Arial, Helvetica, sans-serif; font-size: 12px;">
           <td align="center" bgcolor="#FFFFFF">
-            <% @all_what.each_with_index do |what, i| %>
+            <% @all_what.each_with_index do |(_, what), i| %>
               <br /><strong><%= i + 1 %>.</strong>&nbsp;<%= what %><br />
             <% end %>
             <br />
           </td>
+
           <td></td>
+
           <td align="center" bgcolor="#FFFFFF">
-            <% @all_who.each do |who| %>
+            <% @all_who.each do |_, who| %>
               <br /><%= who %><br />
             <% end %>
             <br />
           </td>
+
           <td></td>
+
           <td align="center" bgcolor="#FFFFFF">
-            <% @all_when.each do |w| %>
-              <br /><%= w %><br />
+            <% @all_when.each do |_, when_val| %>
+              <br /><%= when_val %><br />
             <% end %>
             <br />
           </td>
+
           <td></td>
+
           <td align="center" bgcolor="#FFFFFF">
-            <% @all_status.each do |status| %>
+            <% @all_status.each do |_, status| %>
               <br /><%= t("section.Action_Plan.#{status}") %><br />
             <% end %>
+            <br />
           </td>
         </tr>
         <tr>
