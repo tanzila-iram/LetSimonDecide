@@ -4945,3 +4945,24 @@ h3.title-home2{
 	width: 16px;
 	color: aqua; /* This works with SVG files to change their color */
   }
+
+a.delete-factor-btn,
+a.delete-factor-btn:link,
+a.delete-factor-btn:visited {
+  display: inline-block;
+  padding: 4px 8px;
+  font-size: 13px;
+  line-height: 1;
+  color: rgb(223, 22, 16);
+  background-color: #fff;
+  border: 1px solid rgb(135, 127, 127);
+  border-radius: 3px;
+  text-decoration: none;
+  cursor: pointer;
+}
+
+/* 2) Hover state */
+a.delete-factor-btn:hover {
+  background-color: #d9534f;
+  color: #fff;
+}

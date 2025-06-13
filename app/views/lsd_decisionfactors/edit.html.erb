@@ -13,15 +13,15 @@
   <%= hidden_field_tag :totalfactors, @lsd_decisionfactor.size %>
   <div id="content_2cols">
     <div id="content_yellow">
-		  <div id="upcontent_orange" style="background-image: url('<%= asset_path("top-orange.jpg") %>')">
+      <div id="upcontent_orange" style="background-image: url('<%= asset_path("top-orange.jpg") %>')">
         <div class="nav_title"><%= t 'section.Factors.title_factors' %></div>
-					<%= render partial: 'shared/nav_buttons', locals: {
-						f: f,
-						to_navigate: lsd_decisions_path,
-						formethod: 'get',
-						redirect_url: lsd_decisionfactor_path(@decisionId),
-						back_url: edit_lsd_decisionalternative_path(@decisionId)
-					} %>
+        <%= render partial: 'shared/nav_buttons', locals: {
+          f: f,
+          to_navigate: lsd_decisions_path,
+          formethod: 'get',
+          redirect_url: lsd_decisionfactor_path(@decisionId),
+          back_url: edit_lsd_decisionalternative_path(@decisionId)
+        } %>
       </div>
       <div class="note_orangesup_back">
         <div class="space"></div>
@@ -29,7 +29,7 @@
           <%= t 'section.Factors.txt_instructions_factors' %><br />
           <div class="helplink" data-controller="factors">
             <% if @help_factors.present? %>
-			      	<%= link_to (t 'section.Factors.txt_instructions_factors_link_to_factors'),
+              <%= link_to (t 'section.Factors.txt_instructions_factors_link_to_factors'),
                 '#',
                 id: "showfactorshelp",
                 data: { action: "click->factors#toggle" },
@@ -59,7 +59,7 @@
         <table border="0" align="center" cellpadding="0" cellspacing="11">
           <% i = 0; @actual_factors = "" %>
 
-          <% (1..15).each do |i| %>
+         <% (1..15).each do |i| %>
             <tr class="<%= "pair_#{(i/2.0).ceil}" if i > 5 %>" 
                 style="<%= 'display: none' unless @lsd_decisionfactor[i-1] || i <= 5 %>"
                 data-factor-id="<%= @lsd_decisionfactor[i-1]&.id %>"
@@ -74,132 +74,137 @@
                       id: "factor_#{i}",
                       class: 'textfield_1 required',
                       maxlength: 70,
-                      pattern: "^[\s]*([A-Za-z0-9'\/]+(?:-[A-Za-z0-9'\/]+)*)(?:[\s]+([A-Za-z0-9'\/]+(?:-[A-Za-z0-9'\/]+)*))*[\s]*$",
-                      title: "Please enter a valid factors letters only",
+                      pattern: "^[\\s]*([A-Za-z0-9'\\/]+(?:-[A-Za-z0-9'\\/]+)*)(?:[\\s]+([A-Za-z0-9'\\/]+(?:-[A-Za-z0-9'\\/]+)*))*[\\s]*$",
+                      title: "Please enter valid factors, letters only",
                       data: { factors_target: "textfield", action: "input->factors#textFieldChanged" } %>
+              </td>
+              <td>
+                <% if @lsd_decisionfactor[i-1] %>
+                 <%= link_to 'Delete',
+										lsd_decisionfactor_path(@lsd_decisionfactor[i-1]),
+										class: 'delete-factor-btn',
+										data: { turbo: false, factor_id: @lsd_decisionfactor[i-1].id } %>
+
+                <% end %>
               </td>
             </tr>
           <% end %>
 
           <tr>
             <td align="center">&nbsp;</td>
-			<td height="30" align="right">
-			    <input type="button" id="btn_addmore" name="button" 
-					style="background: url(<%= asset_path('button-yellow2.gif') %>) no-repeat center;" 
-					class="button_yellow2" 
-					value="<%=t 'section.Factors.btn_add_more' %>" 
-					onclick="addNextHiddenPair();" />
-			</td>
+            <td height="30" align="right">
+                <input type="button" id="btn_addmore" name="button" 
+                  style="background: url(<%= asset_path('button-yellow2.gif') %>) no-repeat center;" 
+                  class="button_yellow2" 
+                  value="<%=t 'section.Factors.btn_add_more' %>" 
+                  onclick="addNextHiddenPair();" />
             </td>
-
           </tr>
 
           <% if !@help_factors.nil? && @help_factors.size > 0 %>
-								<tr>
-										<td align="center" width="30">&nbsp;</td>
-										<td height="69" width="448" align="center"
-												style="background: url(<%= asset_path('background_define_your_factor.jpg') %>) no-repeat center;">
-												<div class="space-padding1">
-														<%= t 'section.Factors.hlp_checklist' %>
-												</div>
+            <tr>
+              <td align="center" width="30">&nbsp;</td>
+              <td height="69" width="448" align="center"
+                  style="background: url(<%= asset_path('background_define_your_factor.jpg') %>) no-repeat center;">
+                  <div class="space-padding1">
+                    <%= t 'section.Factors.hlp_checklist' %>
+                  </div>
 
-												<input type="button"
-														name="button2"
-														class="button_yellow3b"
-														style="background: url(<%= asset_path('button-orange3.gif') %>) no-repeat center;"
-														value="<%= t 'section.Factors.btn_consider_this' %>"
-														id="showfactorshelp"
-														data-action="click->factors#toggle"
-														data-factors-target="button" />
-										</td>
-								</tr>
+                  <input type="button"
+                    name="button2"
+                    class="button_yellow3b"
+                    style="background: url(<%= asset_path('button-orange3.gif') %>) no-repeat center;"
+                    value="<%= t 'section.Factors.btn_consider_this' %>"
+                    id="showfactorshelp"
+                    data-action="click->factors#toggle"
+                    data-factors-target="button" />
+              </td>
+            </tr>
 
-								<tr>
-										<td align="center" width="30">&nbsp;</td>
-										<td>
-												<div id="factorshelp" data-factors-target="factorshelp" style="display:none">
-														<div class="note_yellow6_alternatives">
-														<% topIds = Array.new %>
-														<ul class="ui-accordion-container" id="helplist">
-													<% if !@topFactors.empty? %>
-														<li>
-													<a href="#" data-action="click->factors#toggleAccordion"
-													style="background-image: url('<%= asset_path("bg-button-accordion.jpg") %>');
-														background-repeat: no-repeat;
-														background-position: left top;
-														font-size: 15px;
-													color: #FFF;
-													padding: 5px 5px 5px 12px;
-														margin-top: 7px;
-														margin-bottom: 5px;
-													display: block;
-													border: 0px;
-														text-decoration: none;">
-														<%= t 'section.Factors.txt_lnk_topfactors' %>
-														</a>
-														<div style="display: none;">
-														<% for topfactor in @topFactors do
-														topIds << topfactor.id %>
-														<label>
-														<input type="checkbox"
-														value="<%= "#{topfactor.id}_&&_#{topfactor.df_name}" %>"
-														id="check_alt_<%= "#{topfactor.id}" %>"
-														class="checkalternative"
-														data-factors-target="checkbox"
-														data-action="change->factors#updateTextField"
-													/>
-													<%= topfactor.df_name %>
-														</label>
-													<% end %>
-														</div>
-													</li>
-													<% end %>
+            <tr>
+              <td align="center" width="30">&nbsp;</td>
+              <td>
+                <div id="factorshelp" data-factors-target="factorshelp" style="display:none">
+                  <div class="note_yellow6_alternatives">
+                  <% topIds = Array.new %>
+                  <ul class="ui-accordion-container" id="helplist">
+                <% if !@topFactors.empty? %>
+                  <li>
+                <a href="#" data-action="click->factors#toggleAccordion"
+                style="background-image: url('<%= asset_path("bg-button-accordion.jpg") %>');
+                  background-repeat: no-repeat;
+                  background-position: left top;
+                  font-size: 15px;
+                color: #FFF;
+                padding: 5px 5px 5px 12px;
+                  margin-top: 7px;
+                  margin-bottom: 5px;
+                display: block;
+                border: 0px;
+                  text-decoration: none;">
+                  <%= t 'section.Factors.txt_lnk_topfactors' %>
+                  </a>
+                  <div style="display: none;">
+                  <% for topfactor in @topFactors do
+                  topIds << topfactor.id %>
+                  <label>
+                  <input type="checkbox"
+                  value="<%= "#{topfactor.id}_&&_#{topfactor.df_name}" %>"
+                  id="check_alt_<%= "#{topfactor.id}" %>"
+                  class="checkalternative"
+                  data-factors-target="checkbox"
+                  data-action="change->factors#updateTextField"
+                />
+                <%= topfactor.df_name %>
+                  </label>
+                <% end %>
+                  </div>
+                </li>
+                <% end %>
 
+                  <% @checklistcategories.each do |category| %>
+                <% if @factorsIdHash[category].present? && @factorsNameHash[category].present? %>
+                  <li>
+                <a href="#" data-action="click->factors#toggleAccordion"
+                style="background-image: url('<%= asset_path("bg-button-accordion.jpg") %>');
+                  background-repeat: no-repeat;
+                  background-position: left top;
+                  font-size: 15px;
+                color: #FFF;
+                padding: 5px 5px 5px 12px;
+                  margin-top: 7px;
+                  margin-bottom: 5px;
+                display: block;
+                border: 0px;
+                  text-decoration: none;">
+                  <%= @categorynamesHash[category] %>
+                  </a>
+                  <div style="display: none;">
+                  <% factorsIdHash_array = @factorsIdHash[category].split(";") %>
+                  <% factorsNameHash_array = @factorsNameHash[category].split("_&&_") %>
 
-														<% @checklistcategories.each do |category| %>
-													<% if @factorsIdHash[category].present? && @factorsNameHash[category].present? %>
-														<li>
-													<a href="#" data-action="click->factors#toggleAccordion"
-													style="background-image: url('<%= asset_path("bg-button-accordion.jpg") %>');
-														background-repeat: no-repeat;
-														background-position: left top;
-														font-size: 15px;
-													color: #FFF;
-													padding: 5px 5px 5px 12px;
-														margin-top: 7px;
-														margin-bottom: 5px;
-													display: block;
-													border: 0px;
-														text-decoration: none;">
-														<%= @categorynamesHash[category] %>
-														</a>
-														<div style="display: none;">
-														<% factorsIdHash_array = @factorsIdHash[category].split(";") %>
-														<% factorsNameHash_array = @factorsNameHash[category].split("_&&_") %>
-
-
-														<% factorsIdHash_array.each_with_index do |id, index| %>
-														<% next if index == 0 || topIds.include?(id.to_i) %>
-														<label>
-														<input type="checkbox"
-														value="<%= "#{id}_&&_#{factorsNameHash_array[index]}" %>"
-														id="check_alt_<%= "#{topfactor.id}" %>"
-														class="checkalternative"
-														data-factors-target="checkbox"
-														data-action="change->factors#updateTextField" />
-														<%= factorsNameHash_array[index] %>
-														</label>
-														<% end %>
-														</div>
-														</li>
-														<% end %>
-														<% end %>
-														</ul>
-														</div>
-												</div>
-										</td>
-								</tr>
-						<% end %>
+                  <% factorsIdHash_array.each_with_index do |id, index| %>
+                  <% next if index == 0 || topIds.include?(id.to_i) %>
+                  <label>
+                  <input type="checkbox"
+                  value="<%= "#{id}_&&_#{factorsNameHash_array[index]}" %>"
+                  id="check_alt_<%= "#{id}" %>"
+                  class="checkalternative"
+                  data-factors-target="checkbox"
+                  data-action="change->factors#updateTextField" />
+                  <%= factorsNameHash_array[index] %>
+                  </label>
+                  <% end %>
+                  </div>
+                  </li>
+                  <% end %>
+                  <% end %>
+                  </ul>
+                  </div>
+                </div>
+              </td>
+            </tr>
+          <% end %>
         </table>
       </div>
       <div class="note_inf_yellow"></div>
@@ -210,15 +215,74 @@
     </div>
     <div id="endcontent_yellow" style="border-bottom-left-radius: 9px;border-bottom-right-radius: 9px;">
       <%= render partial: 'shared/nav_buttons', locals: {
-				f: f,
-				to_navigate: lsd_decisions_path,
-				formethod: 'get',
-				redirect_url: lsd_decisionfactor_path(@decisionId),
-				back_url: edit_lsd_decisionalternative_path(@decisionId)
-			} %>
+        f: f,
+        to_navigate: lsd_decisions_path,
+        formethod: 'get',
+        redirect_url: lsd_decisionfactor_path(@decisionId),
+        back_url: edit_lsd_decisionalternative_path(@decisionId)
+      } %>
     </div>
   </div>
 <% end %>
+
+<script>
+	function addNextHiddenPair() {
+		// Find the next hidden row and show it
+		const hiddenRows = document.querySelectorAll('tr[style*="display: none"]');
+		if (hiddenRows.length > 0) {
+			hiddenRows[0].style.display = '';
+			
+			// Focus on the text field in the newly shown row
+			const textField = hiddenRows[0].querySelector('input[type="text"]');
+			if (textField) {
+				textField.focus();
+			}
+		}
+		
+		// Prevent form submission
+		return false;
+	}
+
+	// Prevent delete buttons from submitting the main form
+	document.addEventListener('DOMContentLoaded', function() {
+		const deleteButtons = document.querySelectorAll('.delete-factor-btn');
+		deleteButtons.forEach(button => {
+			button.addEventListener('click', function(e) {
+				e.stopPropagation();
+				e.preventDefault();
+				
+				// Single confirmation dialog
+				if (confirm('Are you sure you want to delete this factor?')) {
+					// Create a separate form for deletion
+					const form = document.createElement('form');
+					form.method = 'POST';
+					form.action = this.href;
+					form.style.display = 'none';
+					
+					// Add method override for DELETE
+					const methodInput = document.createElement('input');
+					methodInput.type = 'hidden';
+					methodInput.name = '_method';
+					methodInput.value = 'delete';
+					form.appendChild(methodInput);
+					
+					// Add CSRF token
+					const csrfToken = document.querySelector('meta[name="csrf-token"]');
+					if (csrfToken) {
+						const csrfInput = document.createElement('input');
+						csrfInput.type = 'hidden';
+						csrfInput.name = 'authenticity_token';
+						csrfInput.value = csrfToken.content;
+						form.appendChild(csrfInput);
+					}
+					
+					document.body.appendChild(form);
+					form.submit();
+				}
+			});
+		});
+	});
+</script>
 
 <script>
 function addNextHiddenPair() {

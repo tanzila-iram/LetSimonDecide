@@ -341,11 +341,13 @@ class LsdDecisionfactorsController < ApplicationController
       LsdDecision.updateFactorFlag(session[:user_decision], 1)
     end
 
+    # redirect back into the editor with a fresh load
     respond_to do |format|
-      format.html
-      # If it's not a Turbo Stream, provide a fallback response (redirect or JSON)
-      format.json { render json: @json_result }
-      format.html { redirect_to lsd_decisionfactors_path + "/#{session[:user_decision]}/edit" }
+      format.html do
+        flash[:alert] = "Factor was successfully deleted."
+        redirect_to edit_lsd_decisionfactor_path
+      end
+      format.json { head :no_content }
     end
   end
 
