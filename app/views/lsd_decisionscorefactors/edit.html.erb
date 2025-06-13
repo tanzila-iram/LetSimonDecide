@@ -55,22 +55,17 @@
             </td>
           </tr>
 
-          <%# Initialize loop variables %>
           <% temp = '' %>
           <% i = 0 %>
 
           <% @lsd_decisionfactor.each do |factor| %>
-            <% i += 1
-               idx        = i - 1
-               raw_score  = if @matchFactors[idx]
-                              @matchFactors[idx].split(':')[1].to_i
-                            else
-                              @factorscores[factor.id.to_s].to_i
-                            end
-               raw_score  = 1 unless raw_score.between?(1,5)
-               txt_map    = %w[worst poor fair great best]
-               txt        = txt_map[raw_score-1]
-            %>
+            <% i += 1 %>
+            <%#-- find the “id:score” entry for this factor --%>
+            <% pair = @matchFactors.find { |m| m.to_s.split(':').first == factor.id.to_s } %>
+            <% raw_score = pair ? pair.split(':')[1].to_i : @factorscores[factor.id.to_s].to_i %>
+            <% raw_score = 1 unless raw_score.between?(1,5) %>
+            <% txt_map = %w[worst poor fair great best] %>
+            <% txt     = txt_map[raw_score - 1] %>
 
             <tr height="39">
               <td class="txt_score_is_for" width="24" align="center">
@@ -79,19 +74,19 @@
 
               <td width="244" class="bgscore4">
                 <% %w[worst poor fair great best].each_with_index do |level, idx2| %>
-  <% filled = (idx2 + 1) <= raw_score %>
-  <%= image_tag "medium_#{filled ? 'red' : 'white'}_star.gif",
-                id:     "#{level}_#{i}",
-                width: 40, height: 31,
-                class: 'stars_pointer',
-                data: {
-                  score:      idx2 + 1,
-                  factor_id:  factor.id,
-                  index:      i,
-                  red_path:   asset_path('medium_red_star.gif'),
-                  white_path: asset_path('medium_white_star.gif')
-                } %>
-<% end %>
+                  <% filled = (idx2 + 1) <= raw_score %>
+                  <%= image_tag "medium_#{filled ? 'red' : 'white'}_star.gif",
+                                id:     "#{level}_#{i}",
+                                width:  40, height: 31,
+                                class:  'stars_pointer',
+                                data: {
+                                  score:     idx2 + 1,
+                                  factor_id: factor.id,
+                                  index:     i,
+                                  red_path:  asset_path('medium_red_star.gif'),
+                                  white_path:asset_path('medium_white_star.gif')
+                                } %>
+                <% end %>
                 <br />
                 <%= hidden_field_tag "score_#{factor.id}", raw_score, id: "score_#{factor.id}" %>
               </td>
@@ -107,7 +102,7 @@
               </td>
 
               <td width="191" align="center" valign="middle" class="whitetextbg">
-                <%= factor.df_name %>
+                <%= "#{factor.id} – #{factor.df_name}" %>
               </td>
             </tr>
 
