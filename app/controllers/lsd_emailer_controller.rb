@@ -19,11 +19,8 @@ class LsdEmailerController < ApplicationController
       "#{t 'Emailer.email_from_name'}"
     ).deliver_later
 
-    flash[:emailok] = 1
-
-    respond_to do |format|
-      format.html { redirect_to lsd_decisions_path }
-    end
+    flash[:emailok] = "Email sent successfully"
+    redirect_to lsd_decisions_path
   end
 
   def lifeprofile
