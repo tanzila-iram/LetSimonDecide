@@ -5,7 +5,8 @@ document.addEventListener('DOMContentLoaded', function() {
     // var emailInput = document.getElementById('emailto_recommend');
     // var emailMessageArea = document.getElementById('fk_emailmsg_recommend');
     // var sendButton = document.getElementById('btn_sendrecommend');
-    
+    var recommendForm = document.getElementById('new_lsd_emailer_recommend')
+
     // Show/hide dialog when the link is clicked
     link.addEventListener('click', function(event) {
       event.preventDefault();
@@ -21,22 +22,22 @@ document.addEventListener('DOMContentLoaded', function() {
         emailClosed = true;
       }
     });
-    
+
     // Method 1: Use event delegation for the close icon
     document.addEventListener('click', function(event) {
       if (event.target && (
-          event.target.id === 'jqmClose' || 
-          event.target.className === 'jqmClose' || 
+          event.target.id === 'jqmClose' ||
+          event.target.className === 'jqmClose' ||
           event.target.classList.contains('jqmClose')
       )) {
         dialog.style.display = 'none';
         emailClosed = true;
       }
     });
-    
+
     // Method 2: Try multiple selectors to find the close icon
     var closeSelectors = ['#jqmClose', '.jqmClose', 'img.jqmClose', '#emaildialog_recommend .jqmClose'];
-    
+
     closeSelectors.forEach(function(selector) {
       var closeElements = document.querySelectorAll(selector);
       closeElements.forEach(function(element) {
@@ -46,30 +47,73 @@ document.addEventListener('DOMContentLoaded', function() {
         });
       });
     });
-    
+
     // // Handle Send button click with validation
     // if (sendButton) {
     //   sendButton.addEventListener('click', function(event) {
     //     event.preventDefault(); // Prevent form submission
-        
+
     //     if (emailInput.value.trim() === '' || emailMessageArea.value.trim() === '') {
     //       // Show alert if either field is empty
     //       alert('Please add email address and message before sending.');
-    //       return; // Stop execution here if validation fails
+    //       return false; // Stop execution here if validation fails
     //     }
-        
+
     //     document.getElementById('emailmsg_recommend').value = emailMessageArea.value;
-        
+
     //     dialog.style.display = 'none';
     //     emailClosed = true;
-        
-        
+
+
     //     setTimeout(function() {
     //       alert('Email sent successfully');
     //     }, 10); // Small timeout to ensure dialog closes first visually
     //   });
     // }
-    
+
+     if (recommendForm) {
+      recommendForm.addEventListener('submit', function (e) {
+        const emailTo = document.getElementById('emailto_recommend');
+        const emailMsg = document.getElementById('fk_emailmsg_recommend');
+        const hiddenEmailMsg = document.getElementById('emailmsg_recommend');
+
+        if (emailTo) {
+          const inputValue = emailTo.value.trim();
+
+          // Reject if space used as separator
+          if (/\s/.test(inputValue) && !/,/.test(inputValue)) {
+            emailTo.style.border = '1px solid red';
+            alert("Please separate multiple email addresses using commas.");
+            e.preventDefault();
+            return;
+          }
+
+          // Split strictly on commas
+          const emails = inputValue.split(",").map(e => e.trim()).filter(Boolean);
+          const invalidEmails = emails.filter(email => !validateEmail(email));
+
+          if (emails.length === 0 || invalidEmails.length > 0) {
+            emailTo.style.border = '1px solid red';
+            alert("Please enter only valid email address(es), separated by commas.");
+            e.preventDefault();
+            return;
+          }
+
+          emailTo.style.border = '';
+        }
+
+        // Copy message to hidden input
+        if (emailMsg && hiddenEmailMsg) {
+          hiddenEmailMsg.value = emailMsg.value.trim();
+        }
+      });
+    }
+
+    function validateEmail(email) {
+      const re = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+      return re.test(email.toLowerCase());
+    }
+
     // Draggable functionality
     var isDragging = false;
     var offset = { x: 0, y: 0 };
@@ -80,19 +124,19 @@ document.addEventListener('DOMContentLoaded', function() {
         offset.x = e.clientX - dialog.getBoundingClientRect().left;
         offset.y = e.clientY - dialog.getBoundingClientRect().top;
       });
-      
+
       document.addEventListener('mousemove', function(e) {
         if (isDragging) {
           dialog.style.left = (e.clientX - offset.x) + 'px';
           dialog.style.top = (e.clientY - offset.y) + 'px';
         }
       });
-      
+
       document.addEventListener('mouseup', function() {
         isDragging = false;
       });
     }
-    
+
     // Close modal if user clicks outside of it
     document.addEventListener('click', function(event) {
       if (!dialog.contains(event.target) && !link.contains(event.target) && !emailClosed) {
@@ -177,18 +221,18 @@ document.addEventListener('DOMContentLoaded', function() {
         .then(response => response.text())
         .then(data => {
           btnSend.disabled = false;
-          
+
           if (data === "1") {
             // Clear the input field
             questP1.value = "";
-            
+
             // Show success message
             if (errorExplanation) {
               alert('Email sent successfully');
               errorExplanation.innerHTML = successMessage
               errorExplanation.style.display = "block";
             }
-            
+
             // First hide the message after 2 seconds
             setTimeout(() => {
               if (errorExplanation) {
@@ -202,7 +246,7 @@ document.addEventListener('DOMContentLoaded', function() {
               alert('Email sent successfully');
               errorExplanation.innerHTML = successMessage
               errorExplanation.style.display = "block";
-              
+
               // Hide error message after 2 seconds
               setTimeout(() => {
                 errorExplanation.style.display = "none";
