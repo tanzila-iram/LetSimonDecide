@@ -114,7 +114,8 @@ class LsdEmailer < ApplicationMailer
   def lifeprofile(recipient, message_params, user_id, locale, username, replyto)
     I18n.locale   = locale
     @user_id      = user_id
-    @username     = username
+    @user_public_name = username
+    @help = "lifeprofile_summary"
     @user_message = message_params[:fkmsg]
 
     # Retrieve user-specific records
@@ -124,8 +125,8 @@ class LsdEmailer < ApplicationMailer
     @fa = LsdFavoriteactivity.getresume_record(user_id)
     @ds = LsdDecisionstyle.getresume_record(user_id)
 
-    @actual_personality_dominant    = @pt&.pt_dominanttype
-    @actual_personality_alternative = @pt&.pt_alternativetype
+    @actual_personality_dominant    = @pt.pt_dominanttype
+    @actual_personality_alternative = @pt.pt_alternativetype
 
     @typedetails = {
       "chk_monkey"   => %w[hlp_monkey_imaginative hlp_monkey_creative hlp_monkey_crafter hlp_monkey_performer],

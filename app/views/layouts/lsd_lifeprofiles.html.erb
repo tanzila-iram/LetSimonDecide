@@ -9,7 +9,7 @@
   <%= render 'shared/header' %>
 
 	<div id="submenucontent" style="background-image: url('<%= asset_path("back-menu.jpg") %>')">
-    <a href="/"><%= t 'Breadcrumbs.home' %></a> 
+    <a href="/"><%= t 'Breadcrumbs.home' %></a>
     <%= image_tag "arrow.gif", alt: "..", width: 5, height: 9 %>
     <%= link_to "#{t 'Breadcrumbs.my_life_profile'}", lsd_lifeprofiles_path + '/show' %>
   </div>
@@ -87,22 +87,21 @@
     <div class="jqmnContent">
       <p>
         <%= form_with url: '/lsd_emailer/lifeprofile/new', id: 'new_lsd_emailer', class: 'new_lsd_emailer',action:"lifeprofile", method: :post do %>
-
-        <input type="hidden" id="fk_fld" />   	
-        <table width="200" border="0" align="center" cellpadding="2" cellspacing="0">
-              <tr>
-                <td valign="middle">
-                  <%=t 'Emailer.txt_lbl_send_email_from'%>&nbsp;<%=t 'Emailer.email_from_name'%><br />
-            <%=t 'Emailer.txt_lbl_send_email_subject_form'%>
-            <%=@user_public_name.nil? ? "_":@user_public_name%> <%=t 'section.Life_Profile.txt_title_send_email_subject'%>
+          <input type="hidden" id="fk_fld" />
+          <table width="200" border="0" align="center" cellpadding="2" cellspacing="0">
+            <tr>
+              <td valign="middle">
+                <%=t 'Emailer.txt_lbl_send_email_from'%>&nbsp;<%=t 'Emailer.email_from_name'%><br />
+                <%=t 'Emailer.txt_lbl_send_email_subject_form'%>
+                <%=@user_public_name.nil? ? "_":@user_public_name%> <%=t 'section.Life_Profile.txt_title_send_email_subject'%>
+              </td>
+            </tr>
+            <td valign="middle">
+              <%=t 'Emailer.txt_lbl_send_email_to'%><br />
+              <input name="email[to]" type="text" id="emailto" class="required emailto" value="" style="width: 211px; font-face: Arial; font-size:11px;" />
             </td>
-              </tr>
-                <td valign="middle">
-                  <%=t 'Emailer.txt_lbl_send_email_to'%><br />
-                  <input name="email[to]" type="text" id="emailto" class="required emailto" value="" style="width: 211px; font-face: Arial; font-size:11px;" />
-            </td>
-              </tr>		        
-                <td colspan="2" align="left">		          	
+          </tr>
+                <td colspan="2" align="left">
               <%=t 'Emailer.txt_lbl_send_email_message'%><br />
                   <textarea name="email[fkmsg]" id="fk_emailmsg" class="emailmsg lsd_decisioncomments" style="width: 211px;height: 80px; font-face: Arial; font-size: 11px;"" rows="3"></textarea>
             <input type="hidden" name="email[message]" id="emailmsg" value="" />
@@ -114,10 +113,10 @@
                   style="background-image: url('<%= asset_path("button-replay.gif") %>')"
                    />
             </td>
-              </tr>				
+              </tr>
         </table>
-            <% end %>				
-      </p>	
+            <% end %>
+      </p>
     </div>
     <img src="<%= image_path('close_icon.png') %>" alt="close" class="jqmClose" />
   </div>
@@ -127,11 +126,11 @@
     <div class="jqmnContent">
       <p>
         <%  form_tag "/lsd_emailer/genericemail/new", :id=>"new_lsd_generic_email", :class=>"new_lsd_generic_email", :action=>"genericemail", :method=> :post do %>
-        <input type="hidden" id="fk_fld" />   	
+        <input type="hidden" id="fk_fld" />
         <table width="200" border="0" align="center" cellpadding="2" cellspacing="0">
               <tr>
             <td valign="middle">
-                  <%=t 'Emailer.txt_lbl_send_email_from'%><%=t 'Emailer.email_from_name'%><br />					
+                  <%=t 'Emailer.txt_lbl_send_email_from'%><%=t 'Emailer.email_from_name'%><br />
             <%=t 'Emailer.txt_lbl_send_email_subject_form'%><%=session[:user_publicname]+ " "+(t "bottombar.txt_generic_email_subject")%><br />
             </td>
               </tr>
@@ -140,8 +139,8 @@
                   <%=t 'Emailer.txt_lbl_send_email_to'%><br />
                   <input name="email[to]" type="text" id="gemail_to" class="emailto" value="" style="width: 211px; font-family: Arial, Helvetica, sans-serif; font-size:11px;" />
             </td>
-              </tr>		        
-                <td colspan="2" align="left">		          	
+              </tr>
+                <td colspan="2" align="left">
               <%=t 'Emailer.txt_lbl_send_email_message'%><br />
                   <textarea name="email[msg]" id="gemail_msg" class="emailmsg lsd_decisioncomments" style="width: 211px;height: 80px; font-family: Arial, Helvetica, sans-serif; font-size: 11px;" rows="3"></textarea>
             </td>
@@ -150,10 +149,10 @@
                 <td>
                   <input id="btn_gemail" type="button" name="button2" class="button_send_green" value="<%=t 'navigation.btn_send'%>" onclick="sendgEmail('<%='/lsd_emailer/sendgemail/new'%>', '<%=t 'Alerts.txt_min_1_recipient'%>', '<%=t 'Alerts.txt_provide_valid_emails'%>', '<%=t 'bottombar.txt_msg_email_ok'%>' )" />
             </td>
-              </tr>				
+              </tr>
         </table>
-            <% end %>				
-      </p>	
+            <% end %>
+      </p>
     </div>
     <img src="/images/close_icon.png" alt="close" class="jqmClose" />
   </div>
@@ -161,7 +160,7 @@
       $(document).ready(function() {
         //CODE FOR EMAIL
         var emailclosed = true;
-        $('#emaildialog').jqDrag('.jqDrag').jqm({ 
+        $('#emaildialog').jqDrag('.jqDrag').jqm({
           overlay: 0,
           onShow: function(t) {
             tbpos = $('#lnk_tip').offset();
@@ -170,9 +169,9 @@
             emailclosed = !emailclosed;
           },
           onHide: function(t) {
-            t.w.fadeOut("slow", function() { if(t.o) t.o.remove(); }); 
+            t.w.fadeOut("slow", function() { if(t.o) t.o.remove(); });
             emailclosed = !emailclosed;
-          } 
+          }
         });
         $('#lnk_tip').click(function() {
           if(emailclosed) {

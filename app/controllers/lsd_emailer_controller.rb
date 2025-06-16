@@ -17,7 +17,7 @@ class LsdEmailerController < ApplicationController
       session[:locale],
       username,
       "#{t 'Emailer.email_from_name'}"
-    ).deliver_now
+    ).deliver_later
 
     flash[:emailok] = 1
 
@@ -41,7 +41,7 @@ class LsdEmailerController < ApplicationController
       session[:locale],
       session[:user_publicname],
       LsdUser.select(:login).find_by(id: session[:user_id])&.login
-    ).deliver_now
+    ).deliver_later
 
     flash[:emailok] = 1
     redirect_to lsd_lifeprofiles_path+"/show"
@@ -87,14 +87,14 @@ class LsdEmailerController < ApplicationController
       t("date.month_names"),
       t("section.My_Decisions.txt_upps_tie"),
       LsdUser.select(:login).find_by(id: session[:user_id])&.login
-    ).deliver_now
+    ).deliver_later
 
     flash[:emailok] = 1
     redirect_to edit_lsd_decisionactionplan_path(session[:user_decision])
   end
 
   def sendquestionnaire
-    LsdEmailer.sendquestionnaire(params, session[:user_publicname], session[:user_login]).deliver_now
+    LsdEmailer.sendquestionnaire(params, session[:user_publicname], session[:user_login]).deliver_later
     render plain: "1"
   end
 
@@ -109,7 +109,7 @@ class LsdEmailerController < ApplicationController
         session[:user_login],
         t("bottombar.txt_generic_email_subject"),
         session[:locale]
-      ).deliver_now
+      ).deliver_later
     else
       LsdEmailer.sendgemail(
         recipient,
@@ -118,7 +118,7 @@ class LsdEmailerController < ApplicationController
         params[:gemailfrom],
         t("bottombar.txt_generic_email_subject"),
         I18n.locale
-      ).deliver_now
+      ).deliver_later
     end
 
     render plain: "1"

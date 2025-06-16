@@ -12,9 +12,7 @@ class LsdCurrentsituation < ApplicationRecord
 
   # Retrieve the user information for presenting a resume
   def self.getresume_record(userid)
-    where(lsd_users_id: userid)
-      .select(:id, :cs_currentsituation)
-      .first
+    where(lsd_users_id: userid).select(:id, :cs_currentsituation)
   end
 
   # Retrieve all user information for presenting a resume
