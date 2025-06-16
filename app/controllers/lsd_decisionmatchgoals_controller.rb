@@ -56,37 +56,40 @@ class LsdDecisionmatchgoalsController < ApplicationController
     @user_login = session[:user_login]
     @decision_name = session[:user_decisionName]
     @decisionId = session[:user_decision]
-
-    @lsd_goals = LsdGoal.list_all(session[:user_id])
-    @lsd_alternatives = LsdDecisionalternative.list_all(@decisionId)
-
+    
+    # Get goals and sort them by g_importance (1 first, then 2, 3, etc.)
+    @lsd_goals = LsdGoal.list_all(session[:user_id]).order(:g_importance)
+    @lsd_alternatives = LsdDecisionalternative.list_all(@decisionId)  
     @actualGoal = params[:id]
-    @goalInfo = LsdGoal.find_by(@actualGoal)
+    @goalInfo = LsdGoal.find_by(id: @actualGoal)
     @actualGoal_name = @goalInfo.g_goals
     @actualGoal_importance = @goalInfo.g_importance
-
+    
+    # Build goals string and find current goal position (now based on sorted order)
     @goals = @lsd_goals[0][:id].to_s
     @count = 1
     @previousGoal = 0
-    for i in 1 .. @lsd_goals.size-1 do
-        @goals = @goals + "|" + @lsd_goals[i][:id].to_s
-        if(@actualGoal.to_s == @lsd_goals[i][:id].to_s)
-          @count = i+1
-          @previousGoal = @lsd_goals[i-1][:id]
-        end
+    
+    @lsd_goals.each_with_index do |goal, index|
+      if index > 0
+        @goals += "|#{goal[:id]}"
+      end
+      
+      if @actualGoal.to_s == goal[:id].to_s
+        @count = index + 1
+        @previousGoal = index > 0 ? @lsd_goals[index - 1][:id] : 0
+      end
     end
-
-    #split alternatives match
+    
+    # Split alternatives match
     @matchAlternatives_list = LsdDecisionmatchgoal.getMatch(@actualGoal, @decisionId)
     @matchAlternatives = @matchAlternatives_list.split(":")
-
     @simonBubbleSays = I18n.t("section.SimonBubble.matchgoals")
-    @jQuery = "edit_lsd_decisionmatchgoal_"+@actualGoal.to_s
-
-    #verify if life profile has data for using the life match tool
+    @jQuery = "edit_lsd_decisionmatchgoal_#{@actualGoal}"
+    
+    # Verify if life profile has data for using the life match tool
     @hidden_tools = Hash.new
     LsdDecision.hide_tools(@decisionId, @hidden_tools)
-
   end
 
   # POST /lsd_decisionmatchgoals
