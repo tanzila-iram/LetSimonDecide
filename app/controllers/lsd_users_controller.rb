@@ -70,14 +70,14 @@ class LsdUsersController < ApplicationController
             session[:locale] = session[:locale] || I18n.default_locale
             # LsdEmailer.deliver_forgotpassword(@lsd_user.login, @user_hash["login"], @user_hash["pswd"], "#{t 'Emailer.forgotpassword.txt_subject'}", session[:locale], "#{t 'section.app_name'}")
             I18n.locale = session[:locale] || I18n.default_locale
-            LsdEmailer.with(
+            LsdEmailer.forgotpassword(
               recipient: @lsd_user.login,
               recipient_login: @user_hash["login"],
               recipient_pswd: @user_hash["pswd"],
               subject_txt: I18n.t("Emailer.forgotpassword.txt_subject"),
               locale: session[:locale],
               from: I18n.t("section.app_name")
-            ).forgotpassword.deliver_now
+            ).deliver_later
 
             @lsd_user.user_password = LsdUser.encrypt_updatepswd(@user_hash)
             @lsd_user.salt = @user_hash["salt"]
