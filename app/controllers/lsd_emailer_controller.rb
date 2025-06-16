@@ -29,11 +29,12 @@ class LsdEmailerController < ApplicationController
     for i in 0 .. emails_temp.size-1 do
         recipient.push(emails_temp[i].to_s)  # ["bill@microsoft.com", "steve@apple.com"]
     end
-    params[:email][:subject] = session[:user_publicname] +" #{t 'section.Life_Profile.txt_title_send_email_subject'}"
-    params[:email][:from] = (t "Emailer.email_from_name") + "<no-reply@letsimondecide.com>"
+    message_params = email_params_for_decisionsummary
+    message_params[:subject] = session[:user_publicname] +" #{t 'section.Life_Profile.txt_title_send_email_subject'}"
+    message_params[:from] = (t "Emailer.email_from_name") + "<no-reply@letsimondecide.com>"
     LsdEmailer.lifeprofile(
       recipient,
-      params[:email],
+      message_params,
       session[:user_id],
       session[:locale],
       session[:user_publicname],
@@ -124,7 +125,7 @@ class LsdEmailerController < ApplicationController
   private
 
   def email_params_for_decisionsummary
-    params.require(:email).permit(:to, :subject, :from)
+    params.require(:email).permit(:to, :subject, :from, :fkmsg, :message)
   end
 
   def verify_user
