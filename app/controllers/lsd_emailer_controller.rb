@@ -41,7 +41,7 @@ class LsdEmailerController < ApplicationController
       LsdUser.select(:login).find_by(id: session[:user_id])&.login
     ).deliver_later
 
-    flash[:emailok] = 1
+    flash[:emailok] = "Email sent successfully"
     redirect_to lsd_lifeprofiles_path+"/show"
   end
 
@@ -75,11 +75,13 @@ class LsdEmailerController < ApplicationController
     for i in 0 .. emails_temp.size-1 do
         recipient.push(emails_temp[i].to_s)  # ["bill@microsoft.com", "steve@apple.com"]
     end
-    params[:email][:subject] = session[:user_publicname] +" #{t 'section.Action_Plan.txt_title_send_email_subject'}"
-    params[:email][:from] = (t "Emailer.email_from_name") + "<no-reply@letsimondecide.com>"
+
+    email_params = email_params_for_decisionsummary
+    email_params[:subject] = session[:user_publicname] +" #{t 'section.Action_Plan.txt_title_send_email_subject'}"
+    email_params[:from] = (t "Emailer.email_from_name") + "<no-reply@letsimondecide.com>"
     LsdEmailer.decisionactionplan(
       recipient,
-      params[:email],
+      email_params,
       session[:user_decision],
       session[:locale],
       t("date.month_names"),
@@ -92,7 +94,8 @@ class LsdEmailerController < ApplicationController
   end
 
   def sendquestionnaire
-    LsdEmailer.sendquestionnaire(params, session[:user_publicname], session[:user_login]).deliver_later
+    message = mailer_message_params
+    LsdEmailer.sendquestionnaire(message, session[:user_publicname], session[:user_login]).deliver_later
     render plain: "1"
   end
 
@@ -126,6 +129,10 @@ class LsdEmailerController < ApplicationController
 
   def email_params_for_decisionsummary
     params.require(:email).permit(:to, :subject, :from, :fkmsg, :message)
+  end
+
+  def mailer_message_params
+    params.require(:lsd_emailer).permit(:q1)
   end
 
   def verify_user

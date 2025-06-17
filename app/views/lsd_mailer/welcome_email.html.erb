@@ -1,6 +1,7 @@
-<h1>Welcome to Let Simon Decide</h1>
-<p>Hello <%= @user.login %>,</p>
-<p>Your account has been successfully created. Activate your account by clicking the link below:</p>
-<p><a href="<%= @url %>">Activate Account</a></p>
-<p>Thank you for joining us!</p>
+<p><%=t 'Emailer.welcome.txt_introduction'%></p>
+<p><a href="<%= @url %>"><%=t 'Emailer.welcome.lnk_activate_my_account'%></a></p>
+<p><%=t 'Emailer.welcome.txt_2'%></p>
+<p><%=t 'Emailer.welcome.txt_3'%></p>
+<p><%=t 'Emailer.welcome.txt_4'%> <a href="mailto:support@letsimondecide.com" style="color:#80AE11">support@letsimondecide.com</a></p>
+<p><br /><%=t 'Emailer.welcome.txt_thanks'%></p>
 
