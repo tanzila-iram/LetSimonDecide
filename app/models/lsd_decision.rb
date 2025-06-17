@@ -78,9 +78,13 @@ class LsdDecision < ApplicationRecord
       copy = dup
       copy.d_name         = "COPY #{copy_number} –#{base_name}"
       copy.d_completedate = DateTime.current
+  
+      # 3a) Ensure d_blocked is set to false on the copied record
+      copy.d_blocked = false if copy.d_blocked
+  
       copy.save!
-
-      # 3) Clone alternatives → alt_map
+  
+      # 3b) Clone alternatives → alt_map
       alt_map = {}
       lsd_decisionalternatives.find_each do |alt|
         new_alt = alt.dup
@@ -88,7 +92,7 @@ class LsdDecision < ApplicationRecord
         new_alt.save!(validate: false)
         alt_map[alt.id] = new_alt.id
       end
-
+  
       # 4) Clone factors → factor_map
       factor_map = {}
       lsd_decisionfactors.find_each do |fact|
@@ -97,13 +101,13 @@ class LsdDecision < ApplicationRecord
         new_fact.save!(validate: false)
         factor_map[fact.id] = new_fact.id
       end
-
+  
       # 5a) Clone score‐factors (remap alt‐FK & factor‐IDs)
       lsd_decisionscorefactors.find_each do |sf|
         clone_sf = sf.dup
         clone_sf.lsd_decisions_id            = copy.id
         clone_sf.lsd_decisionalternatives_id = alt_map[sf.lsd_decisionalternatives_id]
-
+  
         if sf.dsf_factorscores.present?
           clone_sf.dsf_factorscores = sf.dsf_factorscores
             .split(';')
@@ -114,10 +118,10 @@ class LsdDecision < ApplicationRecord
             }
             .join(';')
         end
-
+  
         clone_sf.save!(validate: false)
       end
-
+  
       # 5b) Clone all other associations (except factors & score‐factors)
       [
         :lsd_decisionlifematches,
@@ -143,7 +147,7 @@ class LsdDecision < ApplicationRecord
             clone_child.lsd_decisionalternative_id =
               alt_map.fetch(child.lsd_decisionalternative_id)
           end
-
+  
           %w[dmg_alternativesmatch dms_alternativesmatch].each do |col|
             next unless clone_child.has_attribute?(col)
             old_ids = (child[col] || "").split(":").map(&:to_i)
@@ -166,7 +170,7 @@ class LsdDecision < ApplicationRecord
           clone_child.save!(validate: false)
         end
       end
-
+  
       # 6) Copy summary/tool flags
       copy.update!(
         d_selectedtools:      d_selectedtools,
@@ -177,10 +181,11 @@ class LsdDecision < ApplicationRecord
         d_seccioncomeback:    d_seccioncomeback,
         d_newselectedtool:    d_newselectedtool
       )
-
+  
       copy
     end
   end
+  
 
   # For backwards compatibility
   def self.duplicatedecision(id, *_)

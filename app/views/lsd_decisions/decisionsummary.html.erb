@@ -139,12 +139,24 @@ function openPreviewModal() {
 
  <div id="content_2cols">
     <div id="content_yellow">
-      <div id="upcontent_orange" style="background-image: url('<%= asset_path("top-orange.jpg") %>')">
-      	<div class="nav_title"><%=t 'section.Summary_Analytics.title_summary'%></div>
-	  	<div class="nav_buttons">
-			<a href="<%=lsd_decisions_path%>"><%= image_tag "#{session[:locale]}/button_nav_back_r.gif", alt: t('navigation.back'), title: t('navigation.back_title') %></a>
-		</div>
-		</div>
+      <div
+        id="upcontent_orange"
+        style="
+          position: relative;
+          overflow: visible;
+          background-image: url('<%= asset_path("top-orange.jpg") %>');
+        ">
+        <div class="nav_title">
+          <%= t 'section.Summary_Analytics.title_summary' %>
+        </div>
+        <div class="nav_button">
+          <%= link_to lsd_decisions_path, data: { turbo: false } do %>
+            <%= image_tag "#{session[:locale]}/button_nav_back_r.gif",
+                  alt: t('navigation.back'),
+                  title: t('navigation.back_title') %>
+          <% end %>
+        </div>
+      </div>
       <div class="note_orangesup_back">
       <div class="space"></div>
         <div class="note_orangesup" style="background-image: url('<%= asset_path("top-orange4.jpg") %>')">
@@ -950,7 +962,7 @@ function openPreviewModal() {
                 <%= @lifematch["#{@min_to_max[-3][0]}_situation"].to_i %>
               </td>
             <% end %>
-          </tr>
+        </tr>
 
           <tr>
             <td align="center" bgcolor="#FFFFFF">3</td>
@@ -1019,6 +1031,7 @@ function openPreviewModal() {
               </td>
             <% end %>
           </tr>
+          
           <tr>
             <td align="center" bgcolor="#FFFFFF">&nbsp;</td>
             <td bgcolor="#FFFFFF"><strong><%=t 'section.Summary_Analytics.txt_total_points'%></strong></td>
@@ -1391,25 +1404,30 @@ function openPreviewModal() {
 
     <div id="endcontent_yellow" style="border-bottom-left-radius: 9px;border-bottom-right-radius: 9px;">
 	  	<div class="nav_buttons_bottom">
-			<a href="<%=lsd_decisions_path%>"><%= image_tag "#{session[:locale]}/button_nav_back_r.gif", alt: t('navigation.back'), title: t('navigation.back_title') %></a>
-		</div>
+        <%= link_to lsd_decisions_path,
+            data: { turbo: false, skip_modal: true } do %>
+          <%= image_tag "#{session[:locale]}/button_nav_back_r.gif" %>
+        <% end %>
+      </div>
+
     </div>
   </div>
-</div>
-<%
-=begin%>
- <% if @lsd_decision.d_blocked %>
-<div id="sidebar_summary_show_content">
-  <div id="sidebar_summary_show">
-	<div align="left">
-		<%=t 'section.My_Decisions.txt_blocked_decision' %>
-		<%=link_to "#{t 'section.My_Decisions.lnk_copyfromsummary'}", lsd_decisions_path+"/show/decisiongoto?cb="+@lsd_decision.d_seccioncomeback.to_s+"&d="+@lsd_decision.id.to_s+"&n="+@lsd_decision.d_name.to_s+"&bd="+@lsd_decision.d_blocked.to_s+"&bo="+@lsd_decision.d_bestoption.to_s+"&fflag="+@lsd_decision.d_factorflag.to_s+"&c=1" %>
-	</div>
- </div>
-</div>
-<% end %>
-<%
-=end%>
+</div>	
+  <div style="position: absolute; margin-left: 400px; margin-top: 253px; width: 100%; z-index: 1000;">
+    <% if @lsd_decision.d_blocked %>
+    <div id="sidebar_summary_show_content">
+      <div id="sidebar_summary_show" style = "border-radius: 10px;">
+      <div align="left">
+        <%=t 'section.My_Decisions.txt_blocked_decision' %>
+          <%= link_to t('section.My_Decisions.opt_options_copy'),
+            "#{lsd_decisions_path}/show/decisiongoto?cb=#{@lsd_decision.d_seccioncomeback}&d=#{@lsd_decision.id}&n=#{@lsd_decision.d_name}&bd=#{@lsd_decision.d_blocked}&bo=#{@lsd_decision.d_bestoption}&fflag=#{@lsd_decision.d_factorflag}&c=1"
+          %>
+      </div>
+    </div>
+    </div>	
+    <% end %>
+  </div>
+
 
   <% if(@percentaje.nil?)
 		@percentaje = !@percentajefactor.nil? ? @percentajefactor : ( !@percentajelifematch.nil? ? @percentajelifematch : @percentajepointsofView)

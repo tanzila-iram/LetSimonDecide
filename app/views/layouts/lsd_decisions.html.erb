@@ -201,7 +201,7 @@
 
       <div id="content_internal" style="background-image: url('<%= asset_path("bg-content.jpg") %>')">
         <%= render "shared/flash" %>
-        <% if @homepage.nil? && ![lsd_decisions_path].include?(request.path) %>
+        <% if @homepage.nil? && ![lsd_decisions_path].include?(request.path) && !@lsd_decision.d_blocked %>
           <div id="menu_left" style="background-image: url('<%= asset_path("left-menu-sup.gif") %>')">
             <p class="title_menuleft"><%= t 'section.where_you_are' %></p>
               <div class="main_menu">
