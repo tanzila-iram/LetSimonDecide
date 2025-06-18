@@ -969,7 +969,7 @@ h2.title-home1 p{
 	position: absolute;
 	top: 8px;
 	right: 12px;
-	z-index: 9999;
+	z-index: 1001;
 	pointer-events: auto;
 }
 .nav_buttons_bottom {
