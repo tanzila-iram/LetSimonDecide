@@ -54,6 +54,8 @@ class LsdEmailer < ApplicationMailer
     @recipient_login = recipient_login
     @recipient_pswd  = recipient_pswd
 
+    attach_common_images
+
     mail(
       to:      recipient,
       from:    "#{from} <support@letsimondecide.com>",
@@ -289,6 +291,8 @@ class LsdEmailer < ApplicationMailer
     @all_who    = LsdDecisionactionplan.deserialize(@lsd_decisionactionplans.ap_who)
     @all_status = LsdDecisionactionplan.deserialize(@lsd_decisionactionplans.ap_status)
 
+    attach_common_images
+
     mail(
       to:       replyto,
       bcc:      recipient,
@@ -319,6 +323,7 @@ class LsdEmailer < ApplicationMailer
     I18n.locale      = locale
     @recipient_login = recipient_login
     @recipient_pswd  = recipient_pswd
+    attach_common_images
 
     mail(
       to:       recipient,
@@ -377,13 +382,10 @@ class LsdEmailer < ApplicationMailer
     end
   end
 
-  private
-
   def attach_common_images
     image_files = %w[
       email_header.jpg
       email_title.jpg
-      email_footer_cont.jpg
       email_footer.jpg
       email_icono.jpg
     ]
