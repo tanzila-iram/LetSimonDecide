@@ -53,12 +53,12 @@ document.addEventListener('DOMContentLoaded', function() {
       overlay.style.width = '100%';
       overlay.style.height = '100%';
       overlay.style.backgroundColor = 'rgba(0, 0, 0, 0.5)';
-      overlay.style.zIndex = '999';
+      overlay.style.zIndex = '1001';
       document.body.appendChild(overlay);
 
       // Position the modal in center
       emailModal.style.position = 'fixed';
-      emailModal.style.zIndex = '1000';
+      emailModal.style.zIndex = '1002';
       emailModal.style.left = '50%';
       emailModal.style.top = '50%';
       emailModal.style.transform = 'translate(-50%, -50%)';

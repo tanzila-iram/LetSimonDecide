@@ -12,7 +12,9 @@ class LsdUsersController < ApplicationController
       @lsd_user = LsdUser.new
       @yearArray = []
       LsdUserprofile.birthday_year(@yearArray)
-      @crumb = t("Breadcrumbs.user_registration")
+      @crumb = helpers.safe_join([
+      view_context.link_to(t("Breadcrumbs.user_registration"))
+    ], " ")
       cookies[:ch_selected] = params[:ch].presence || ""
 
       render :new

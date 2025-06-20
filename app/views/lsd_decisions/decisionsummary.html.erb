@@ -46,7 +46,7 @@ function openPreviewModal() {
       overlay.style.width = '100%';
       overlay.style.height = '100%';
       overlay.style.backgroundColor = 'rgba(0, 0, 0, 0.5)';
-      overlay.style.zIndex = '999';
+      overlay.style.zIndex = '1001';
       document.body.appendChild(overlay);
 
       // Position the modal in center
@@ -1527,7 +1527,7 @@ function openPreviewModal() {
     overlay.style.width = '100%';
     overlay.style.height = '100%';
     overlay.style.backgroundColor = 'rgba(0, 0, 0, 0.5)'; // 50% opacity black
-    overlay.style.zIndex = '999';
+    overlay.style.zIndex = '1001';
     document.body.appendChild(overlay);
 
     // Function to show the modal
@@ -1562,7 +1562,7 @@ function openPreviewModal() {
 
       // Center the modal
       previewFrame.style.position = 'fixed';
-      previewFrame.style.zIndex = '1000';
+      previewFrame.style.zIndex = '1002';
       previewFrame.style.top = '48%';
       previewFrame.style.left = '70%'; // Centered horizontally (was 78%)
       previewFrame.style.transform = 'translate(-50%, -50%)';
