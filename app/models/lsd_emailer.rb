@@ -263,8 +263,34 @@ class LsdEmailer < ApplicationMailer
     @total_points  = Array.new(3, 0.0)
     @star_points   = []
   
-    # ─ Calculate “My Scores” summary
+   # ─ Calculate "My Scores" summary
     if @tools.include?('chk_selectedtools_myscores') && @factorsSort.any? && @factorsScore.any?
+      
+      # ─ **FIXED**: Re-run retrieveTotals with proper initialization to get detailed scores
+      # Initialize @factorsSort properly to match web method behavior
+      @factorsSort = Hash.new(0.0)
+      
+      # Initialize factor entries (same as web method)
+      @factors.each do |factor|
+        @factorsSort["#{factor.id}"] = 0.0
+      end
+      
+      # Re-run retrieveTotals to populate detailed alternative-factor combinations
+      actual_factors = @factors.map(&:id)
+      LsdDecision.retrieveTotals(
+        @total,
+        @factorsSort,
+        actual_factors,
+        @importance_factor,
+        @factorsScore,
+        @lifematch,
+        @pointsofView,
+        @name,
+        decision_id,
+        @tools
+      )
+      
+      # Now calculate summary scores
       LsdDecision.calculateSummaryScores(
         @total_scores,
         @star_scores,
@@ -274,22 +300,8 @@ class LsdEmailer < ApplicationMailer
         url_images
       )
   
-      # ─ **NEW**: mirror per-factor scores into @factorsSort so the view’s bars render correctly
-      @alternatives.each do |alt|
-        alt_id = alt.id.to_s
-        @factors.each do |factor|
-          factor_id = factor.id.to_s
-          key = "#{alt_id}_#{factor_id}"
-          if @factorsScore.has_key?(key)
-            @factorsSort[key] = @factorsScore[key]
-          end
-        end
-      end
-  
       @hidden_tools['hide_scores'] = 0
     end
-
-    puts "@factorsSort AFTER fix>>>>>>>>>>>>>>>: #{@factorsSort.inspect}"
   
     # ─ Calculate “Life Match” summary
     if @tools.include?('chk_selectedtools_mylifematch') && @lifematch.any?
