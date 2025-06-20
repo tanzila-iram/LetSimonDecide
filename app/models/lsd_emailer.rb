@@ -9,12 +9,21 @@ class LsdEmailer < ApplicationMailer
     @email_title = email_title
     @username    = username
 
-    mail(
-      to:      recipient,
-      from:    "#{from} <no-reply@letsimondecide.com>",
-      subject: "#{username}, #{subject}"
-    )
+    attach_common_images
+     
+    %w[state help get act].each do |name|
+      attachments.inline["#{name}.jpg"] = File.read(Rails.root.join("app/assets/images/email_icono_#{name}.jpg"))
+    end
+
+    mail(to: recipient,
+         from: "#{from} <no-reply@letsimondecide.com>",
+         subject: "#{username}, #{subject}") do |format|
+      format.html   # render recommendOthers.html.erb
+      # NOTE: we omit format.text, so no .text.erb is required
+    end
   end
+
+  
 
   # Welcome email
   def welcome(recipient, recipient_login, recipient_pswd, activation_code, subject_txt, locale, from)
@@ -44,6 +53,8 @@ class LsdEmailer < ApplicationMailer
     I18n.locale      = locale
     @recipient_login = recipient_login
     @recipient_pswd  = recipient_pswd
+
+    attach_common_images
 
     mail(
       to:      recipient,
@@ -127,6 +138,9 @@ class LsdEmailer < ApplicationMailer
 
     @actual_personality_dominant    = @pt.pt_dominanttype
     @actual_personality_alternative = @pt.pt_alternativetype
+
+    attach_common_images
+    attach_all_lifeprofile_images
 
     @typedetails = {
       "chk_monkey"   => %w[hlp_monkey_imaginative hlp_monkey_creative hlp_monkey_crafter hlp_monkey_performer],
@@ -277,6 +291,8 @@ class LsdEmailer < ApplicationMailer
     @all_who    = LsdDecisionactionplan.deserialize(@lsd_decisionactionplans.ap_who)
     @all_status = LsdDecisionactionplan.deserialize(@lsd_decisionactionplans.ap_status)
 
+    attach_common_images
+
     mail(
       to:       replyto,
       bcc:      recipient,
@@ -307,6 +323,7 @@ class LsdEmailer < ApplicationMailer
     I18n.locale      = locale
     @recipient_login = recipient_login
     @recipient_pswd  = recipient_pswd
+    attach_common_images
 
     mail(
       to:       recipient,
@@ -364,4 +381,65 @@ class LsdEmailer < ApplicationMailer
       LsdDecision.calculateSummaryPointsofView(@total_points, @star_points, @min_to_max, @pointsofView, url_images)
     end
   end
+
+  def attach_common_images
+    image_files = %w[
+      email_header.jpg
+      email_title.jpg
+      email_footer.jpg
+      email_icono.jpg
+    ]
+
+    image_files.each do |filename|
+      attachments.inline[filename] = File.read(Rails.root.join("app/assets/images/#{filename}"))
+    end
+  end
+
+  def attach_lifeprofile_images
+    # Images specific to the lifeprofile template
+    lifeprofile_images = %w[
+      email_top.gif
+      icon-small-copa.gif
+      icon-small-calendar.gif
+      icon-small-activities.gif
+      email_end.gif
+    ]
+    
+    # Dynamic personality type images
+    if @pt.present?
+      lifeprofile_images << "icon-small-#{@pt.pt_dominanttype}.gif"
+      lifeprofile_images << "icon-small-#{@pt.pt_alternativetype}.gif"
+    end
+    
+    # Dynamic decision style image
+    if @ds.present?
+      lifeprofile_images << "icon-small-#{@ds.ds_style}.gif"
+    end
+    
+    attach_images(lifeprofile_images)
+  end
+  
+  def attach_all_lifeprofile_images
+    # Attach both common and lifeprofile-specific images
+    
+    attach_lifeprofile_images
+  end
+  
+  def attach_images(image_list)
+    image_list.uniq.each do |filename|
+      file_path = Rails.root.join("app/assets/images/#{filename}")
+      
+      if File.exist?(file_path)
+        attachments.inline[filename] = File.read(file_path)
+      else
+        Rails.logger.warn "Email image not found: #{filename}"
+      end
+    end
+  end
+  
+  # Alternative: More flexible method that accepts specific images
+  def attach_email_images(*image_names)
+    attach_images(image_names.flatten)
+  end
+
 end

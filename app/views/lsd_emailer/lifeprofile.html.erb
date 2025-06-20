@@ -1,6 +1,6 @@
 <table style="background-color: #ecc013; width: 715px;" cellpadding="0" cellspacing="0" border="0">
   <tr>
-    <td><%= image_tag('email_top.gif', alt: '', width: '715', height: '8') %></td>
+    <td><img src="<%= attachments['email_top.gif'].url %>" alt="" width="715" height="14" /></td>
   </tr>
   <tr>
     <td style="background-color: #ff9900; width: 685px; font-family: Arial, Helvetica, sans-serif; font-size: 20px; font-weight: normal; color: #FFFFFF; padding: 10px 0 12px 30px; text-align: left;">
@@ -11,13 +11,11 @@
     <td style="background-color: #ff9900; padding: 10px">
       <table width="685" border="0" align="center" cellpadding="0" cellspacing="0">
         <tr>
-          <td width="91"><%= image_tag('top-orange4.jpg', alt: '', width: '685', height: '10') %></td>
         </tr>
         <tr>
           <td style="background-color: #fff; padding-left: 15px; padding-right: 15px; font-family: Arial, Helvetica, sans-serif; font-size: 12px;"><%= @user_message %></td>
         </tr>
         <tr>
-          <td><%= image_tag('down-orange.jpg', alt: '', width: '685', height: '10') %></td>
         </tr>
       </table>
     </td>
@@ -30,7 +28,6 @@
         </p>
         <table width="685" border="0" align="center" cellpadding="0" cellspacing="0">
           <tr>
-            <td width="91"><%= image_tag('top-yellow.jpg', alt: '', width: '685', height: '10') %></td>
           </tr>
           <tr>
             <td bgcolor="#FFFFFF">
@@ -41,13 +38,12 @@
                       <%= goal.g_goals %><br />
                     <% end %>
                   </td>
-                  <td width="80" align="right" valign="middle"><%= image_tag('icon-small-copa.gif', width: '71', height: '71') %></td>
+                  <td width="80" align="right" valign="middle"><img src="<%= attachments['icon-small-copa.gif'].url %>" width="71" height="71" style="padding: 8px;" /></td>
                 </tr>
               </table>
             </td>
           </tr>
           <tr>
-            <td><%= image_tag('down-yellow.jpg', alt: '', width: '685', height: '10') %></td>
           </tr>
         </table>
       <% end %>
@@ -57,7 +53,6 @@
         </p>
         <table width="685" border="0" align="center" cellpadding="0" cellspacing="0">
           <tr>
-            <td width="91"><%= image_tag('top-yellow.jpg', alt: '', width: '685', height: '10') %></td>
           </tr>
           <tr>
             <td bgcolor="#FFFFFF">
@@ -68,13 +63,12 @@
                       <%= situation.cs_currentsituation %><br />
                     <% end %>
                   </td>
-                  <td width="80" align="right" valign="middle"><%= image_tag('icon-small-calendar.gif', width: '71', height: '71') %></td>
+                  <td width="80" align="right" valign="middle"><img src="<%= attachments['icon-small-calendar.gif'].url %>" width="71" height="71"  style="padding: 8px;" /></td>
                 </tr>
               </table>
             </td>
           </tr>
           <tr>
-            <td><%= image_tag('down-yellow.jpg', alt: '', width: '685', height: '10') %></td>
           </tr>
         </table>
       <% end %>
@@ -84,7 +78,6 @@
         </p>
         <table width="685" border="0" align="center" cellpadding="0" cellspacing="0">
           <tr>
-            <td width="91"><%= image_tag('top-yellow.jpg', alt: '', width: '685', height: '10') %></td>
           </tr>
           <tr>
             <td bgcolor="#FFFFFF">
@@ -113,17 +106,16 @@
                     </div>
                   </td>
                   <td width="80" align="right" valign="middle">
-                    <%= image_tag("icon-small-#{@pt.pt_dominanttype}.gif", width: '71', height: '71') %>
+                    <img src="<%= attachments["icon-small-#{@pt.pt_dominanttype}.gif"].url %>" width="71" height="71"  style="padding: 8px;" />
                   </td>
                   <td width="80" align="right" valign="middle">
-                    <%= image_tag("icon-small-#{@pt.pt_alternativetype}.gif", alt: '', width: '71', height: '71') %>
+                    <img src="<%= attachments["icon-small-#{@pt.pt_alternativetype}.gif"].url %>" alt="" width="71" height="71"   style="padding: 8px;"/>
                   </td>
                 </tr>
               </table>
             </td>
           </tr>
           <tr>
-            <td><%= image_tag('down-yellow.jpg', alt: '', width: '685', height: '10') %></td>
           </tr>
         </table>
       <% end %>
@@ -133,7 +125,6 @@
         </p>
         <table width="685" border="0" align="center" cellpadding="0" cellspacing="0">
           <tr>
-            <td width="91"><%= image_tag('top-yellow.jpg', alt: '', width: '685', height: '10') %></td>
           </tr>
           <tr>
             <td bgcolor="#FFFFFF">
@@ -144,13 +135,12 @@
                       <%= activity %><br />
                     <% end %>
                   </td>
-                  <td width="80" align="right" valign="middle"><%= image_tag('icon-small-activities.gif', alt: '', width: '71', height: '71') %></td>
+                  <td width="80" align="right" valign="middle"><img src="<%= attachments['icon-small-activities.gif'].url %>" alt="" width="71" height="71" style="padding: 8px;" /></td>
                 </tr>
               </table>
             </td>
           </tr>
           <tr>
-            <td><%= image_tag('down-yellow.jpg', alt: '', width: '685', height: '10') %></td>
           </tr>
         </table>
       <% end %>
@@ -160,7 +150,6 @@
         </p>
         <table width="685" border="0" align="center" cellpadding="0" cellspacing="0">
           <tr>
-            <td width="91"><%= image_tag('top-yellow.jpg', alt: '', width: '685', height: '10') %></td>
           </tr>
           <tr>
             <td bgcolor="#FFFFFF">
@@ -169,17 +158,16 @@
                   <td style="font-family: Arial, Helvetica, sans-serif; font-size: 12px;">
                     <%= t("section.Decision_Style.#{@ds.ds_style}") %><br />
                   </td>
-                  <td width="80" align="right" valign="middle"><%= image_tag("icon-small-#{@ds.ds_style}.gif", alt: '', width: '71', height: '71') %></td>
+                  <td width="80" align="right" valign="middle"><img src="<%= attachments["icon-small-#{@ds.ds_style}.gif"].url %>" alt="" width="71" height="71"  style="padding: 8px;" /></td>
                 </tr>
               </table>
             </td>
           </tr>
           <tr>
-            <td><%= image_tag('down-yellow.jpg', alt: '', width: '685', height: '10') %></td>
           </tr>
         </table>
       <% end %>
-      <div style="width: 715px"><%= image_tag('email_end.gif', alt: '', width: '715', height: '8') %></div>
+      <div style="width: 715px"><img src="<%= attachments['email_end.gif'].url %>" alt="" width="715" height="0" /></div>
       <div id="endcontent_orange2"></div>
     </td>
   </tr>

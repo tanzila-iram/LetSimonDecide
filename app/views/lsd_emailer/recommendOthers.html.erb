@@ -1,87 +1,79 @@
 <tr>
   <td bgcolor="#FFFFFF">
     <table width="512" border="0" align="center" cellpadding="0" cellspacing="0">
-      <tr style="font-family:Arial, Helvetica, sans-serif; font-size: 13px; color: #454B5A">
+      <tr style="font-family:Arial, Helvetica, sans-serif; font-size:13px; color:#454B5A;">
         <td width="349" valign="top">
           <% if @message.strip.present? %>
-            <p><%= @message %></p>
+            <p style="margin:0 0 8px 0;">
+              <%= @message %>
+            </p>
           <% end %>
-          <%= t 'Emailer.recommendothers.txt_how_works' %>:
+          <p style="margin:0;">
+            <strong><%= t 'Emailer.recommendothers.txt_how_works' %>:</strong>
+          </p>
         </td>
       </tr>
     </table>
   </td>
 </tr>
+
 <tr>
   <td bgcolor="#FFFFFF">
     <table width="520" border="0" align="center" cellpadding="0" cellspacing="0">
-      <tr>
-        <td width="8" valign="top">&nbsp;</td>
-        <td width="122" valign="top">
-          <%= image_tag asset_path('email_icono_state.jpg'), width: 122, height: 105, style: 'margin-bottom: 6px;' %>
-        </td>
-        <td width="8" valign="top">&nbsp;</td>
-        <td width="374" valign="top" style="font-family:Arial, Helvetica, sans-serif; font-size: 12px; color: #454B5A">
-          <p><strong><%= t 'pages.How_It_Works.title_1' %></strong><br />
-            <%= t 'Emailer.recommendothers.txt_how_works1' %></p>
-        </td>
-        <td width="8" valign="top">&nbsp;</td>
-      </tr>
-      <tr>
-        <td width="8" valign="top">&nbsp;</td>
-        <td width="122" valign="top">
-          <%= image_tag asset_path('email_icono_help.jpg'), width: 122, height: 105, style: 'margin-bottom: 6px;' %>
-        </td>
-        <td width="8" valign="top">&nbsp;</td>
-        <td width="374" valign="top" style="font-family:Arial, Helvetica, sans-serif; font-size: 12px; color: #454B5A">
-          <p><strong><%= t 'pages.How_It_Works.title_2' %></strong><br />
-            <%= t 'Emailer.recommendothers.txt_how_works2' %></p>
-        </td>
-        <td width="8" valign="top">&nbsp;</td>
-      </tr>
-      <tr>
-        <td width="8" valign="top">&nbsp;</td>
-        <td width="122" valign="top">
-          <%= image_tag asset_path('email_icono_get.jpg'), width: 122, height: 105, style: 'margin-bottom: 6px;' %>
-        </td>
-        <td width="8" valign="top">&nbsp;</td>
-        <td width="374" valign="top" style="font-family:Arial, Helvetica, sans-serif; font-size: 12px; color: #454B5A">
-          <p><strong><%= t 'pages.How_It_Works.title_3' %></strong><br />
-            <%= t 'Emailer.recommendothers.txt_how_works3' %></p>
-        </td>
-        <td width="8" valign="top">&nbsp;</td>
-      </tr>
-      <tr>
-        <td width="8" valign="top">&nbsp;</td>
-        <td width="122" valign="top">
-          <%= image_tag asset_path('email_icono_act.jpg'), width: 122, height: 105 %>
-        </td>
-        <td width="8" valign="top">&nbsp;</td>
-        <td width="374" valign="top" style="font-family:Arial, Helvetica, sans-serif; font-size: 12px; color: #454B5A">
-          <p><strong><%= t 'pages.How_It_Works.title_4' %></strong><br />
-            <%= t 'Emailer.recommendothers.txt_how_works4' %></p>
-        </td>
-        <td width="8" valign="top">&nbsp;</td>
-      </tr>
+      <% steps = [
+          { key: 'state', title: 1 },
+          { key: 'help',  title: 2 },
+          { key: 'get',   title: 3 },
+          { key: 'act',   title: 4 }
+        ] %>
+
+      <% steps.each_with_index do |step, i| %>
+        <tr>
+          <td width="8" valign="top">&nbsp;</td>
+
+          <td width="122" valign="top">
+            <%= image_tag attachments["#{step[:key]}.jpg"].url,
+                          width: 122,
+                          height: 105,
+                          style: (i < 3 ? 'margin-bottom:6px;' : '') %>
+          </td>
+
+          <td width="8" valign="top">&nbsp;</td>
+
+          <td width="374" valign="top"
+              style="font-family:Arial, Helvetica, sans-serif; font-size:12px; color:#454B5A;">
+            <p style="margin:0;">
+              <strong><%= t "pages.How_It_Works.title_#{step[:title]}" %></strong><br/>
+              <%= t "Emailer.recommendothers.txt_how_works#{step[:title]}" %>
+            </p>
+          </td>
+
+          <td width="8" valign="top">&nbsp;</td>
+        </tr>
+      <% end %>
     </table>
   </td>
 </tr>
+
 <tr>
-  <td bgcolor="#FFFFFF"><br />
+  <td bgcolor="#FFFFFF"><br/>
     <table width="512" border="0" align="center" cellpadding="0" cellspacing="0">
-      <tr style="font-family:Arial, Helvetica, sans-serif; font-size: 13px; color: #454B5A">
+      <tr style="font-family:Arial, Helvetica, sans-serif; font-size:13px; color:#454B5A;">
         <td width="349" valign="top">
-          <%= t('Emailer.recommendothers.txt_at') %> 
-          <a href="<%= t 'Emailer.simonURL' %>" style="color:#80ae11; text-decoration: none;">
+          <%= t('Emailer.recommendothers.txt_at') %>
+          <a href="<%= t 'Emailer.simonURL' %>"
+             style="color:#80ae11; text-decoration:none;">
             <%= t 'section.app_name' %>
           </a>
-          <%= t('Emailer.recommendothers.txt_2') %> 
-          <a href="<%= t 'Emailer.simonURL' %>" style="color:#80ae11; text-decoration: none;">
+          <%= t('Emailer.recommendothers.txt_2') %>
+          <a href="<%= t 'Emailer.simonURL' %>"
+             style="color:#80ae11; text-decoration:none;">
             <%= t 'Emailer.simonURL' %>
           </a>
-          <%= t('Emailer.recommendothers.txt_today') %><br /><br />
-          <%= t('Emailer.recommendothers.txt_regards') %><br />
-          <%= @username %><br />
+          <%= t('Emailer.recommendothers.txt_today') %>
+          <br/><br/>
+          <%= t('Emailer.recommendothers.txt_regards') %><br/>
+          <%= @username %><br/>
         </td>
       </tr>
     </table>
