@@ -164,116 +164,189 @@ class LsdEmailer < ApplicationMailer
   #
 
   def decisionsummary(recipient, message_params, decision_id, user_id, login, locale, tie_text, months, url_images, replyto, sent_at = Time.current)
-    # Load core models
+    # ─ Expose view/layout values
+    @subject    = message_params[:subject]
+    @message    = message_params[:message]
+    @months     = months
+    @url_images = url_images
+    @user_login = login
+  
+    # ─ Load core data
     @lsd_decision      = LsdDecision.decisionresume(decision_id)
     @alternatives      = LsdDecisionalternative.list_all(decision_id)
     @factors           = LsdDecisionfactor.list_all(decision_id)
     @lsd_personality   = LsdPersonalitytype.getresume_record(user_id)
     @lsd_decisionstyle = LsdDecisionstyle.getdecisionstyle(user_id)
-
-    # Basic view variables
-    @user_login          = login
-    @decisionId          = decision_id
-    @simonBubbleSays     = "summary_analytics"
-
-    # Format decision creation date
-    creation_date = @lsd_decision.d_creationdate.to_date
-    month_name    = months[creation_date.month]
-    day_suffix    = locale.to_s == "en-US" ? "th" : "" # Simple suffix logic
-    @decisionCreateDate = "#{month_name} #{creation_date.day}#{day_suffix} - #{creation_date.year}"
-
-    # Prep hashes for graphing and scoring
-    @total             = {}
-    @name              = {}
-    @factorsSort       = {}
-    @name_factor       = {}
-    @importance_factor = {}
-    @factorsScore      = {}
-    @lifematch         = {}
-    @pointsofView      = {}
-
-    # Map alternatives
+  
+    # ─ Format created date
+    cd         = @lsd_decision.d_creationdate.to_date
+    month_name = (months[cd.month] || '')
+    suffix     = locale.to_s == 'en-US' ? 'th' : ''
+    @created_on = "#{month_name} #{cd.day}#{suffix} – #{cd.year}"
+  
+    # ─ Prepare numeric hashes
+    @total             = Hash.new(0.0)
+    @factorsSort       = Hash.new(0.0)
+    @importance_factor = Hash.new(0.0)
+    @factorsScore      = Hash.new(0.0)
+    @lifematch         = Hash.new(0.0)
+    @pointsofView      = Hash.new(0.0)
+  
+    # ─ Seed totals & names by alternative
+    @name = {}
     @alternatives.each do |alt|
-      @total[alt.id.to_s] = 0
-      @name[alt.id.to_s]  = alt.da_name
+      key        = alt.id.to_s
+      @total[key] = 0.0
+      @name[key]  = alt.da_name
     end
-
-    # Map factors
-    actual_factors = @factors.map do |factor|
-      fid = factor.id.to_s
-      @factorsSort[fid]       = 0
-      @name_factor[fid]       = factor.df_name
-      @importance_factor[fid] = factor.df_importance
+  
+    # ─ Seed factor importances
+    actual_factors = @factors.map do |f|
+      fid                    = f.id.to_s
+      @factorsSort[fid]      = 0.0
+      @importance_factor[fid] = f.df_importance.to_f
       fid
     end
-
-    # Best alternative label
-    best_option = @lsd_decision.d_bestoption
-    @bestalternative = best_option.positive? ? @name[best_option.to_s] : "<span class=\"bold\">#{tie_text}</span>"
-
-    # Tools and totals
-    @tools = @lsd_decision.d_selectedtools_text.split(",")
-
-    # Perform aggregate calculations
-    LsdDecision.retrieveTotals(@total, @factorsSort, actual_factors, @importance_factor, @factorsScore, @lifematch, @pointsofView, @name, decision_id, @tools)
-
-    # Sort scores
-    @min_to_max = @total.sort_by(&:last)
-
-    # Calculate percentage difference
-    top_score    = @min_to_max[-1][1].to_f
-    second_score = @min_to_max[-2][1].to_f rescue 0.0
-    @percentaje = if top_score.zero?
-                    0
-                  elsif second_score.zero?
-                    100
-                  else
-                    (((top_score / second_score) - 1) * 100).round
-                  end
-
-    # Max bar size
-    @dividedby       = top_score.zero? ? 1 : top_score
-    @max_bar_size    = 80
-    @max_bar_size_new = [top_score, @max_bar_size].min
-
-    # Optional summary metrics
-    @total_scores = Array.new(3, 0)
-    @star_scores  = []
-
-    if @tools.include?("chk_selectedtools_myscores") && @factorsSort.any? && @factorsScore.any?
-      LsdDecision.calculateSummaryScores(@total_scores, @star_scores, @min_to_max, @factorsScore, @factorsSort, url_images)
-    end
-
-    @total_life = Array.new(3, 0)
-    @star_life  = []
-
-    if @tools.include?("chk_selectedtools_mylifematch")
-      LsdDecision.calculateSummaryLifeMatch(@total_life, @star_life, @min_to_max, @lifematch, url_images)
-    end
-
-    @total_points = Array.new(3, 0)
-    @star_points  = []
-
-    if @tools.include?("chk_selectedtools_mypointsofview")
-      LsdDecision.calculateSummaryPointsofView(@total_points, @star_points, @min_to_max, @pointsofView, url_images)
-    end
-
-    # Hidden tools detection
+  
+    # ─ Best alternative label
+    bo = @lsd_decision.d_bestoption
+    @bestalternative = bo.positive? ? @name[bo.to_s] : "<span class='bold'>#{tie_text}</span>"
+  
+    # ─ Which tools were selected?
+    @tools = @lsd_decision.d_selectedtools_text.to_s.split(',')
+  
+    # ─ Hidden-tools (for template)
     @hidden_tools = {}
     LsdDecision.hide_tools(decision_id, @hidden_tools)
+  
+    # ─ Run model calculations
+    LsdDecision.retrieveTotals(
+      @total,
+      @factorsSort,
+      actual_factors,
+      @importance_factor,
+      @factorsScore,
+      @lifematch,
+      @pointsofView,
+      @name,
+      decision_id,
+      @tools
+    )
+  
+    puts "@factorsScore>>>>>>>>>>>>>>>>>>>>>>>: #{@factorsScore.inspect}"
+    puts "@factorsSort BEFORE fix>>>>>>>>>>>>>>>: #{@factorsSort.inspect}"
+    # ─ Sort overall totals
+    @min_to_max = @total.sort_by { |_k, v| v.to_f }
+    @min_to_max = @min_to_max.presence || [['', 0.0]]
+  
+    # ─ Percentage gap
+    top    = @min_to_max.last[1].to_f
+    second = @min_to_max[-2][1].to_f rescue 0.0
+    @percentaje = if top.zero?
+                    0
+                   elsif second.zero?
+                    100
+                   else
+                    (((top/second)-1)*100).round
+                   end
+  
+    # ─ Bar settings
+    @dividedby       = top.zero? ? 1.0 : top
+    @max_bar_size    = 80.0
+    @max_bar_size_new= [top, @max_bar_size].min
+  
+    # ─ Initialize summary arrays
+    @total_scores  = Array.new(3, 0.0)
+    @star_scores   = []
+    @total_life    = Array.new(3, 0.0)
+    @star_life     = []
+    @total_points  = Array.new(3, 0.0)
+    @star_points   = []
+  
+    # ─ Calculate “My Scores” summary
+    if @tools.include?('chk_selectedtools_myscores') && @factorsSort.any? && @factorsScore.any?
+      LsdDecision.calculateSummaryScores(
+        @total_scores,
+        @star_scores,
+        @min_to_max,
+        @factorsScore,
+        @factorsSort,
+        url_images
+      )
+  
+      # ─ **NEW**: mirror per-factor scores into @factorsSort so the view’s bars render correctly
+      @alternatives.each do |alt|
+        alt_id = alt.id.to_s
+        @factors.each do |factor|
+          factor_id = factor.id.to_s
+          key = "#{alt_id}_#{factor_id}"
+          if @factorsScore.has_key?(key)
+            @factorsSort[key] = @factorsScore[key]
+          end
+        end
+      end
+  
+      @hidden_tools['hide_scores'] = 0
+    end
 
-    # UI state flags
-    @selected_summary_analytics = 1
-    @decision_profile = edit_lsd_decision_url(decision_id)
-    @breadcrumb = ""
-    @fromdecisionsummary = 1
-
-     mail(
+    puts "@factorsSort AFTER fix>>>>>>>>>>>>>>>: #{@factorsSort.inspect}"
+  
+    # ─ Calculate “Life Match” summary
+    if @tools.include?('chk_selectedtools_mylifematch') && @lifematch.any?
+      LsdDecision.calculateSummaryLifeMatch(
+        @total_life,
+        @star_life,
+        @min_to_max,
+        @lifematch,
+        url_images
+      )
+      @hidden_tools['hide_lifematch'] = 0
+    end
+  
+    # ─ Calculate “Points of View” summary
+    if @tools.include?('chk_selectedtools_mypointsofview') && @pointsofView.any?
+      LsdDecision.calculateSummaryPointsofView(
+        @total_points,
+        @star_points,
+        @min_to_max,
+        @pointsofView,
+        url_images
+      )
+      @hidden_tools['hide_pointofview'] = 0
+    end
+  
+    # ─ Inline attachments
+    attach_common_images
+    attach_inline_images(
+      # stars
+      'medium_red_star.gif',
+      'medium_white_star.gif',
+      'small_red_star.gif',
+      # bar
+      'Line_table.jpg',
+      # tool icons
+      'icon-chk_selectedtools_myscores.gif',
+      'icon-chk_selectedtools_mylifematch.gif',
+      'icon-chk_selectedtools_mypointsofview.gif',
+      # menu icons
+      'icon-my-life-match-medium.gif',
+      'icon-my-scores-medium.gif',
+      'icon-my-points-of-view-medium.gif',
+      # personality/style
+      "icon-small-#{@lsd_personality.pt_dominanttype}.gif",
+      "icon-small-#{@lsd_personality.pt_alternativetype}.gif",
+      "icon-small-#{@lsd_decisionstyle}.gif",
+      # numbered icons
+      *(@factors.map.with_index(1) { |_f, i| "icon#{i}-small.gif" })
+    )
+  
+    # ─ Send!
+    mail(
       to:       replyto,
       bcc:      recipient,
       from:     message_params[:from],
       reply_to: replyto,
-      subject:  message_params[:subject],
+      subject:  @subject,
       date:     sent_at
     )
   end
