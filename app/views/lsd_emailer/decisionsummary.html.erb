@@ -1,64 +1,57 @@
-
-<table style="background-color: #ecc013;width: 715px;" cellpadding="0" cellspacing="0" border="0">
-	<tr>
-    <td><%= image_tag asset_path('email_top.gif'), alt: '..', width: 715, height: 8 %></td>
+<table style="background-color: #ecc013; width: 715px;" cellpadding="0" cellspacing="0" border="0">
+  <tr>
+    <td></td>
   </tr>
   <tr>
-    <td style="background-color: #ff9900; width: 685px; font-family: Arial, Helvetica, sans-serif; font-size: 20px; font-weight: normal; color: #FFFFFF; padding: 10px 0 12px 30px; text-align: left;">
-      <%= t('section.Summary_Analytics.title_summary') %>
-    </td>
+    <td style="background-color: #ff9900; width: 685px; font-family: Arial, Helvetica, sans-serif; font-size: 20px; font-weight: normal; color: #FFFFFF; padding: 10px 0 12px 30px; text-align: left;"><%= t 'section.Summary_Analytics.title_summary' %></td>
   </tr>
   <tr>
     <td style="background-color: #ff9900; padding: 10px">
       <table width="685" border="0" align="center" cellpadding="0" cellspacing="0">
         <tr>
-          <td width="91"><%= image_tag asset_path('top-orange4.jpg'), alt: '..', width: 685, height: 10 %></td>
+          <td width="91"></td>
         </tr>
         <tr>
-          <td style="background-color:#fff; padding-left:15px; padding-right:15px; font-family: Arial, Helvetica, sans-serif;">
-            <%= @user_message %>
-          </td>
+          <td style="background-color: #fff; padding-left: 15px; padding-right: 15px; font-family: arial, helvetica, sans-serif;"><%= @user_message %></td>
         </tr>
         <tr>
-          <td><%= image_tag asset_path('down-orange.jpg'), alt: '..', width: 685, height: 10 %></td>
+          <td></td>
         </tr>
       </table>
     </td>
   </tr>
   <tr>
     <td>
-      <p style="font-family: Arial, Helvetica, sans-serif; font-size: 14px; color: #454B5A; font-weight: bold; margin: 7px 30px;">
-        <%= t('section.Decision_Process.title_inbox_decision_profile') %>
-      </p>
+      <p style="font-family: Arial, Helvetica, sans-serif; font-size: 14px; color: #454B5A; font-weight: bold; margin: 7px 30px;"><%= t 'section.Decision_Process.title_inbox_decision_profile' %></p>
       <table width="685" border="0" align="center" cellpadding="0" cellspacing="0">
         <tr>
-          <td><%= image_tag asset_path('top-yellow.jpg'), alt: '..', width: 685, height: 10 %></td>
+          <td></td>
         </tr>
         <tr>
-          <td style="background-color:#fff">
+          <td style="background-color: #fff">
             <table width="665" border="0" align="center" cellpadding="0" cellspacing="0">
               <tr>
                 <td align="left" valign="top" style="font-family: Arial, Helvetica, sans-serif; font-size: 14px; line-height: normal; color: #454B5A;">
-                  <strong><%= t('section.Decision_Process.txt_inbox_decision_profile_name') %>:</strong>&nbsp;<%= h @lsd_decision.d_name %><br />
-                  <strong><%= t('section.Summary_Analytics.lbl_decision_date') %>:</strong>&nbsp;<%= @decisionCreateDate %><br />
-                  <strong><%= t('section.Decision_Process.txt_inbox_decision_profile_objective') %>:</strong>&nbsp;<%= h @lsd_decision.d_objective %><br />
-                  <strong><%= t('section.Summary_Analytics.lbl_best_alternative') %>:</strong>&nbsp;<%= @bestalternative %><br /><br />
+                  <strong><%= t 'section.Decision_Process.txt_inbox_decision_profile_name' %>:</strong> <%= h @lsd_decision.d_name %><br />
+                  <strong><%= t 'section.Summary_Analytics.lbl_decision_date' %>:</strong> <%= @decisionCreateDate %><br />
+                  <strong><%= t 'section.Decision_Process.txt_inbox_decision_profile_objective' %>:</strong> <%= h @lsd_decision.d_objective %><br />
+                  <strong><%= t 'section.Summary_Analytics.lbl_best_alternative' %>:</strong> <%= @bestalternative %><br /><br />
                   <table border="0" cellspacing="2" cellpadding="0">
                     <tr>
-                      <% if @lsd_personality.present? %>
+                      <% if !@lsd_personality.nil? %>
                         <td width="100" align="center" valign="top" style="font-family: Arial, Helvetica, sans-serif; font-size: 14px; line-height: normal; color: #454B5A;">
-                          <%= image_tag asset_path("icon-small-#{@lsd_personality.pt_dominanttype}.gif") %><br />
-                          <%= t('section.Personality.txt_inbox_dominant_summary') %>
+                          <%= image_tag attachments["icon-small-#{@lsd_personality.pt_dominanttype}.gif"].url %><br />
+                          <%= t 'section.Personality.txt_inbox_dominant_summary' %>
                         </td>
                         <td width="100" align="center" valign="top" style="font-family: Arial, Helvetica, sans-serif; font-size: 14px; line-height: normal; color: #454B5A;">
-                          <%= image_tag asset_path("icon-small-#{@lsd_personality.pt_alternativetype}.gif") %><br />
-                          <%= t('section.Personality.txt_inbox_alternative_summary') %>
+                          <%= image_tag attachments["icon-small-#{@lsd_personality.pt_alternativetype}.gif"].url %><br />
+                          <%= t 'section.Personality.txt_inbox_alternative_summary' %>
                         </td>
                       <% end %>
-                      <% if @lsd_decisionstyle.present? %>
+                      <% if @lsd_decisionstyle != "" %>
                         <td width="100" align="center" valign="top" style="font-family: Arial, Helvetica, sans-serif; font-size: 14px; line-height: normal; color: #454B5A;">
-                          <%= image_tag asset_path("icon-small-#{@lsd_decisionstyle}.gif"), alt: t("section.Decision_Style.#{@lsd_decisionstyle}") %><br />
-                          <%= t('section.Decision_Style.txt_your_decision_style_summary') %> <%= t("section.Decision_Style.#{@lsd_decisionstyle}") %>
+                          <%= image_tag attachments["icon-small-#{@lsd_decisionstyle}.gif"].url, alt: t("section.Decision_Style.#{@lsd_decisionstyle}") %><br />
+                          <%= t 'section.Decision_Style.txt_your_decision_style_summary' %> <%= t "section.Decision_Style.#{@lsd_decisionstyle}" %>
                         </td>
                       <% end %>
                       <td></td>
@@ -69,32 +62,27 @@
                   <table width="241" border="0" cellspacing="0" cellpadding="0">
                     <tr>
                       <td width="241" height="39" align="center" valign="middle" style="height: 39px; width: 241px;">
-                        <% case @lsd_decision.d_importance.to_s %>
-                          <% when "opt_importance_somewhat_important" %>
-                            <%= image_tag asset_path('medium_red_star.gif'), width: 40, height: 31 %>
-                            <%= image_tag asset_path('medium_white_star.gif'), width: 40, height: 31 %>
-                            <%= image_tag asset_path('medium_white_star.gif'), width: 40, height: 31 %>
-                          <% when "opt_importance_important" %>
-                            <%= image_tag asset_path('medium_red_star.gif'), width: 40, height: 31 %>
-                            <%= image_tag asset_path('medium_red_star.gif'), width: 40, height: 31 %>
-                            <%= image_tag asset_path('medium_white_star.gif'), width: 40, height: 31 %>
-                          <% when "opt_importance_very_important" %>
-                            <%= image_tag asset_path('medium_red_star.gif'), width: 40, height: 31 %>
-                            <%= image_tag asset_path('medium_red_star.gif'), width: 40, height: 31 %>
-                            <%= image_tag asset_path('medium_red_star.gif'), width: 40, height: 31 %>
+                        <% if @lsd_decision.d_importance.to_s == "opt_importance_somewhat_important" %>
+                          <%= image_tag attachments['medium_red_star.gif'].url, width: 40, height: 31 %> <%= image_tag attachments['medium_white_star.gif'].url, width: 40, height: 31 %> <%= image_tag attachments['medium_white_star.gif'].url, width: 40, height: 31 %>
+                        <% end %>
+                        <% if @lsd_decision.d_importance.to_s == "opt_importance_important" %>
+                          <%= image_tag attachments['medium_red_star.gif'].url, width: 40, height: 31 %> <%= image_tag attachments['medium_red_star.gif'].url, width: 40, height: 31 %> <%= image_tag attachments['medium_white_star.gif'].url, width: 40, height: 31 %>
+                        <% end %>
+                        <% if @lsd_decision.d_importance.to_s == "opt_importance_very_important" %>
+                          <%= image_tag attachments['medium_red_star.gif'].url, width: 40, height: 31 %> <%= image_tag attachments['medium_red_star.gif'].url, width: 40, height: 31 %> <%= image_tag attachments['medium_red_star.gif'].url, width: 40, height: 31 %>
                         <% end %>
                       </td>
                     </tr>
                   </table>
                   <br />
-                  <%= t("section.Decision_Profile.#{@lsd_decision.d_importance}") %><br />
+                  <%= t "section.Decision_Profile.#{@lsd_decision.d_importance}" %><br />
                 </td>
               </tr>
             </table>
           </td>
         </tr>
         <tr>
-          <td><%= image_tag asset_path('down-yellow.jpg'), alt: '..', width: 685, height: 10 %></td>
+          <td></td>
         </tr>
       </table>
     </td>
@@ -103,70 +91,69 @@
     <td>
       <table width="685" border="0" cellspacing="0" cellpadding="0" align="center">
         <tr>
-          <td width="325">
-            <p style="font-family: Arial, Helvetica, sans-serif; font-size: 14px; color: #454B5A; font-weight: bold; margin: 7px 15px; padding-left: 15px;">
-              <%= t('section.Decision_Process.title_inbox_selected_tools') %>
-            </p>
-          </td>
+          <td width="325"><p style="font-family: Arial, Helvetica, sans-serif; font-size: 14px; color: #454B5A; font-weight: bold; margin: 7px 15px; padding-left: 15px;"><%= t 'section.Decision_Process.title_inbox_selected_tools' %></p></td>
           <td></td>
-          <td width="325">
-            <p style="font-family: Arial, Helvetica, sans-serif; font-size: 14px; color: #454B5A; font-weight: bold; margin: 7px 15px; padding-left: 15px;">
-              <%= t('section.Outcome.title_outcome') %>
-            </p>
-          </td>
+          <td width="325"><p style="font-family: Arial, Helvetica, sans-serif; font-size: 14px; color: #454B5A; font-weight: bold; margin: 7px 15px; padding-left: 15px;"><%= t 'section.Outcome.title_outcome' %></p></td>
         </tr>
         <tr>
-          <td width="325"><%= image_tag asset_path('top-orange9.jpg'), width: 325, height: 9 %></td>
-          <td><%= image_tag asset_path('space1.jpg'), width: 1, height: 9 %></td>
-          <td width="325"><%= image_tag asset_path('top-orange9.jpg'), alt: '..', width: 325, height: 9 %></td>
+          <td width="325"></td>
+          <td></td>
+          <td width="325"></td>
         </tr>
         <tr>
-          <td width="325" align="left" valign="top" style="background-color:#fff">
+          <td width="325" align="left" valign="top" style="background-color: #fff">
             <table border="0" cellspacing="2" cellpadding="0">
               <tr>
-                <% if @lsd_decision.d_selectedtools_text.present? %>
-                  <% if @lsd_decision.d_selectedtools_text == "chk_selectedtools_all" %>
-                    <td width="96" align="center" valign="top" style="font-family: Arial, Helvetica, sans-serif; font-size: 12px; color: #454B5A;">
-                      <%= image_tag asset_path('icon-chk_selectedtools_myscores.gif'), width: 72, height: 71 %><br />
-                      <%= t('section.Select_Tool.chk_selectedtools_myscore') %>
-                    </td>
-                    <td width="96" align="center" valign="top" style="font-family: Arial, Helvetica, sans-serif; font-size: 12px; color: #454B5A;">
-                      <%= image_tag asset_path('icon-chk_selectedtools_compare.gif'), width: 72, height: 71 %><br />
-                      <%= t('section.Select_Tool.chk_selectedtools_compare') %>
-                    </td>
-                    <td width="96" align="center" valign="top" style="font-family: Arial, Helvetica, sans-serif; font-size: 12px; color: #454B5A;">
-                      <%= image_tag asset_path('icon-chk_selectedtools_testdrive.gif'), width: 72, height: 71 %><br />
-                      <%= t('section.Select_Tool.chk_selectedtools_testdrive') %>
-                    </td>
-                  <% end %>
+                <% @alltools = 0
+                   if @lsd_decision.d_selectedtools_text != ""
+                     if @lsd_decision.d_selectedtools_text == "chk_selectedtools_all"
+                       @alltools = 1
+                %>
+                  <td width="96" align="center" valign="top" style="font-family: Arial, Helvetica, sans-serif; font-size: 12px; color: #454B5A;"><%= image_tag attachments['icon-chk_selectedtools_myscores.gif'].url, width: 72, height: 71 %><br />
+                    <%= t 'section.Select_Tool.chk_selectedtools_myscore' %></td>
+                  <td width="14"></td>
+                  <td width="96" align="center" valign="top" style="font-family: Arial, Helvetica, sans-serif; font-size: 12px; color: #454B5A;"><%= image_tag attachments['icon-chk_selectedtools_mylifematch.gif'].url, width: 72, height: 71 %> <%= t 'section.Select_Tool.chk_selectedtools_mylifematch' %></td>
+                  <td width="14"></td>
+                  <td width="96" align="center" valign="top" style="font-family: Arial, Helvetica, sans-serif; font-size: 12px; color: #454B5A;"><%= image_tag attachments['icon-chk_selectedtools_mypointsofview.gif'].url, width: 72, height: 71 %> <%= t 'section ontstaat
+                    .Select_Tool.chk_selectedtools_mypointsofview' %></td>
+                <% else
+                     @tools = @lsd_decision.d_selectedtools_text.split ","
+                     for tool in @tools
+                %>
+                  <td width="96" align="center" valign="top" style="font-family: Arial, Helvetica, sans-serif; font-size: 12px; color: #454B5A;"><%= image_tag attachments["icon-#{tool}.gif"].url, width: 72, height: 71 %><br />
+                    <%= t "section.Select_Tool.#{tool}" %></td>
+                  <td width="14"></td>
+                <% end %>
+                <% end %>
+                <% else %>
+                   
                 <% end %>
               </tr>
             </table>
           </td>
-          <td width="1" style="background-color:#ff9900"></td>
-          <td width="325" align="left" valign="top" style="background-color:#fff">
-            <table border="0" cellspacing="2" cellpadding="0" align="center">
+          <td> </td>
+          <td width="325" valign="middle" style="background-color: #fff">
+            <table width="241" border="0" align="center" cellpadding="0" cellspacing="0">
               <tr>
                 <td align="center" valign="middle" style="height: 39px; width: 241px;">
-                  <% red_star_count = @lsd_decision.d_outcome.to_i.clamp(0, 5) %>
-                  <% white_star_count = 5 - red_star_count %>
-
-                  <% red_star_count.times do %>
-                    <%= image_tag "#{t('Emailer.simonURL')}images/medium_red_star.gif", alt: t('section.Outcome.title_outcome'), width: 40, height: 31, border: 0 %>
+                  <% for i in 1..@lsd_decision.d_outcome do %>
+                    <%= image_tag attachments['medium_red_star.gif'].url, alt: t('section.Outcome.title_outcome'), width: 40, height: 31, border: 0 %>
                   <% end %>
-
-                  <% white_star_count.times do %>
-                    <%= image_tag "#{t('Emailer.simonURL')}images/medium_white_star.gif", alt: t('section.Outcome.title_outcome'), width: 40, height: 31, border: 0 %>
+                  <% for i in (@lsd_decision.d_outcome+1)..5 do %>
+                    <%= image_tag attachments['medium_white_star.gif'].url, alt: t('section.Outcome.title_outcome'), width: 40, height: 31, border: 0 %>
                   <% end %>
                 </td>
+              </tr>
+            </table>
+            <table width="100%" border="0" cellspacing="10" cellpadding="0">
+              <tr>
+                <td style="font-family: Arial, Helvetica, sans-serif; font-size: 12px; color: #454B5A;"><%= @lsd_decision.d_comments %></td>
               </tr>
             </table>
           </td>
         </tr>
         <tr>
-          <td width="325"><%= image_tag asset_path('down-yellow9.jpg'), alt: '..', width: 325, height: 10 %></td>
-          <td><%= image_tag asset_path('space1.jpg'), width: 1, height: 10 %></td>
-          <td width="325"><%= image_tag asset_path('down-yellow9.jpg'), alt: '..', width: 325, height: 10 %></td>
+          
         </tr>
       </table>
     </td>
@@ -175,44 +162,27 @@
     <td>
       <table width="685" border="0" cellspacing="0" cellpadding="0" align="center">
         <tr>
-          <td width="325">
-            <p style="font-family: Arial, Helvetica, sans-serif; font-size: 14px; color: #454B5A; font-weight: bold; margin: 7px 15px; padding-left: 15px;">
-              <%= t('section.Decision_Process.title_inbox_alternatives') %>
-            </p>
-          </td>
+          <td width="325"><p style="font-family: Arial, Helvetica, sans-serif; font-size: 14px; color: #454B5A; font-weight: bold; margin: 7px 15px; padding-left: 15px;"><%= t 'section.Decision_Process.title_inbox_alternatives' %></p></td>
           <td></td>
-          <td width="325">
-            <p style="font-family: Arial, Helvetica, sans-serif; font-size: 14px; color: #454B5A; font-weight: bold; margin: 7px 15px; padding-left: 15px;">
-              <%= t('section.Decision_Process.title_inbox_factors') %>
-            </p>
-          </td>
+          <td width="325"><p style="font-family: Arial, Helvetica, sans-serif; font-size: 14px; color: #454B5A; font-weight: bold; margin: 7px 15px; padding-left: 15px;"><%= t 'section.Decision_Process.title_inbox_factors' %></p></td>
         </tr>
         <tr>
-          <td>
-            <%= image_tag asset_path('top-orange9.jpg'), width: 325, height: 9 %>
-          </td>
-          <td>
-            <%= image_tag asset_path('space1.jpg'), width: 1, height: 9 %>
-          </td>
+          <td></td>
+          <td></td>
           <% if @hidden_tools["hide_scores"] == 0 %>
-            <td>
-              <%= image_tag asset_path('top-orange9.jpg'), width: 325, height: 9 %>
-            </td>
+            <td></td>
           <% end %>
         </tr>
         <tr>
           <td width="325" align="center" bgcolor="#FFFFFF">
             <table width="270" border="0" align="center" cellpadding="2" cellspacing="4">
-              <% i = 0 %>
-              <% @alternatives.each do |decisionalternative| %>
-                <% i += 1 %>
+              <% i = 0
+                 for decisionalternative in @alternatives
+                   i = i + 1
+              %>
                 <tr>
-                  <td width="21" align="center">
-                    <%= image_tag asset_path("icon#{i}-small.gif"), width: 21, height: 21 %>
-                  </td>
-                  <td width="100%" height="22" style="background-color: #fff; font-family: Arial, Helvetica, sans-serif; font-size: 12px; color: #454B5A;">
-                    &nbsp;<%= decisionalternative.da_name %>
-                  </td>
+                  <td width="21" align="center"><%= image_tag attachments["icon#{i}-small.gif"].url, width: 21, height: 21 %></td>
+                  <td width="100%" height="22" style="background-color: #fff; font-family: arial, helvetica, sans-serif; font-size: 12px; color: #454B5A;"> <%= decisionalternative.da_name %></td>
                 </tr>
                 <tr>
                   <td width="21" align="center"></td>
@@ -221,20 +191,17 @@
               <% end %>
             </table>
           </td>
-          <td>&nbsp;</td>
+          <td> </td>
           <% if @hidden_tools["hide_scores"] == 0 %>
             <td width="325" align="center" bgcolor="#FFFFFF">
               <table width="270" border="0" align="center" cellpadding="2" cellspacing="4">
-                <% i = 0 %>
-                <% @factors.each do |decisionfactor| %>
-                  <% i += 1 %>
+                <% i = 0
+                   for decisionfactor in @factors
+                     i = i + 1
+                %>
                   <tr>
-                    <td width="21" align="center">
-                      <%= image_tag asset_path("icon#{i}-small.gif"), width: 21, height: 21 %>
-                    </td>
-                    <td width="100%" height="22" style="background-color: #fff; font-family: Arial, Helvetica, sans-serif; font-size: 12px; color: #454B5A;">
-                      &nbsp;<%= decisionfactor.df_name %>
-                    </td>
+                    <td width="21" align="center"><%= image_tag attachments["icon#{i}-small.gif"].url, width: 21, height: 21 %></td>
+                    <td width="100%" height="22" style="background-color: #fff; font-family: arial, helvetica, sans-serif; font-size: 12px; color: #454B5A;"> <%= decisionfactor.df_name %></td>
                   </tr>
                   <tr>
                     <td width="21" align="center"></td>
@@ -246,66 +213,52 @@
           <% end %>
         </tr>
         <tr>
-          <td>
-            <%= image_tag asset_path('down-yellow9.jpg'), width: 325, height: 9 %>
-          </td>
-          <td>
-            <%= image_tag asset_path('space1.jpg'), width: 1, height: 9 %>
-          </td>
+          <td></td>
+          <td></td>
           <% if @hidden_tools["hide_scores"] == 0 %>
-            <td>
-              <%= image_tag asset_path('down-yellow9.jpg'), width: 325, height: 9 %>
-            </td>
+            <td></td>
           <% end %>
         </tr>
       </table>
     </td>
   </tr>
-	<tr>
-		<td>
-      <p style="font-family: Arial, Helvetica, sans-serif; font-size: 14px; color: #454B5A; font-weight: bold; margin: 7px 30px; text-align: left;">
-        <%= t('section.Summary_Analytics.title_inbox_overall') %>
-      </p>
+  <tr>
+    <td>
+      <p style="font-family: Arial, Helvetica, sans-serif; font-size: 14px; color: #454B5A; font-weight: bold; margin: 7px 30px; text-align: left;"><%= t 'section.Summary_Analytics.title_inbox_overall' %></p>
       <table width="660" border="0" align="center" cellpadding="3" cellspacing="1" bgcolor="#fddb55">
         <tr>
           <td align="center" style="background-color: #fff; font-family: Arial, Helvetica, sans-serif; font-size: 12px; line-height: normal; color: #454B5A;">
-            <strong><%= @name[@min_to_max.last[0]] %></strong>
-            <%= t('section.Summary_Analytics.txt_table_scored') %>
+            <strong><%= @name["#{@min_to_max[@min_to_max.size-1][0]}"] %></strong>
+            <%= t 'section.Summary_Analytics.txt_table_scored' %>
             <strong><%= @percentaje %>%</strong>
-            <%= t('section.Summary_Analytics.txt_table_difference') %>
-            <strong><%= @name[@min_to_max[-2][0]] %></strong>
+            <%= t 'section.Summary_Analytics.txt_table_difference' %>
+            <strong><%= @name["#{@min_to_max[@min_to_max.size-2][0]}"] %></strong>
           </td>
         </tr>
       </table>
-
       <div>
         <table width="660" border="0" align="center" cellpadding="3" cellspacing="1" bgcolor="#fddb55">
           <tr>
-            <td width="20" align="center" style="background-color:#fff; font-family: Arial, Helvetica, sans-serif; font-size: 12px; line-height: normal; color: #454B5A;">1</td>
-            <td style="background-color:#fff; font-family: Arial, Helvetica, sans-serif; font-size: 12px; line-height: normal; color: #454B5A;">
-              <%= @name[@min_to_max.last[0]] %>
-              <%= image_tag(asset_path('small_red_star.gif'), width: 15, height: 15, border: 0) %>
+            <td width="20" align="center" style="background-color: #fff; font-family: Arial, Helvetica, sans-serif; font-size: 12px; line-height: normal; color: #454B5A;">1</td>
+            <td style="background-color: #fff; font-family: Arial, Helvetica, sans-serif; font-size: 12px; line-height: normal; color: #454B5A;">
+              <%= @name["#{@min_to_max[@min_to_max.size-1][0]}"] %> <%= image_tag attachments['small_red_star.gif'].url, width: 15, height: 15, border: 0 %>
             </td>
-            <td align="left" width="350" style="background-color:#fff;">
-              <%= image_tag(asset_path('Line_table.jpg'), width: (350 * ((@min_to_max.last[1] * @max_bar_size_new) / @dividedby) / 100).round, height: 15) %>
-            </td>
-            <td align="center" style="background-color:#fff; font-family: Arial, Helvetica, sans-serif; font-size: 12px; line-height: normal; color: #454B5A;">
-              <%= number_with_precision(@min_to_max.last[1], precision: 2, separator: '.') %>
+            <td align="left" width="350" style="background-color: #fff;"><%= image_tag attachments['Line_table.jpg'].url, width: (350 * ((@min_to_max[@min_to_max.size-1][1] * @max_bar_size_new) / @dividedby) / 100).round, height: 15 %></td>
+            <td align="center" style="background-color: #fff; font-family: Arial, Helvetica, sans-serif; font-size: 12px; line-height: normal; color: #454B5A;">
+              <%= number_with_precision(@min_to_max[@min_to_max.size-1][1], precision: 2, separator: '.') %>
             </td>
           </tr>
-
-          <% i = 1 %>
-          <% (@min_to_max.size - 2).downto(0) do |alternative| %>
-            <% i += 1 %>
+          <% i = 1
+             (@min_to_max.size-2).downto(0) do |alternative|
+               i = i + 1
+          %>
             <tr>
-              <td width="20" align="center" style="background-color:#fff; font-family: Arial, Helvetica, sans-serif; font-size: 12px; line-height: normal; color: #454B5A;"><%= i %></td>
-              <td style="background-color:#fff; font-family: Arial, Helvetica, sans-serif; font-size: 12px; line-height: normal; color: #454B5A;">
-                <%= @name[@min_to_max[alternative][0]] %>
+              <td width="20" align="center" style="background-color: #fff; font-family: Arial, Helvetica, sans-serif; font-size: 12px; line-height: normal; color: #454B5A;"><%= i %></td>
+              <td style="background-color: #fff; font-family: Arial, Helvetica, sans-serif; font-size: 12px; line-height: normal; color: #454B5A;">
+                <%= @name["#{@min_to_max[alternative][0]}"] %>
               </td>
-              <td align="left" width="350" style="background-color:#fff;">
-                <%= image_tag(asset_path('Line_table.jpg'), width: (350 * ((@min_to_max[alternative][1] * @max_bar_size_new) / @dividedby) / 100).round, height: 15) %>
-              </td>
-              <td align="center" style="background-color:#fff; font-family: Arial, Helvetica, sans-serif; font-size: 12px; line-height: normal; color: #454B5A;">
+              <td align="left" width="350" style="background-color: #fff;"><%= image_tag attachments['Line_table.jpg'].url, height: 15, width: (350 * ((@min_to_max[alternative][1] * @max_bar_size_new) / @dividedby) / 100).round %></td>
+              <td align="center" style="background-color: #fff; font-family: Arial, Helvetica, sans-serif; font-size: 12px; line-height: normal; color: #454B5A;">
                 <%= number_with_precision(@min_to_max[alternative][1], precision: 2, separator: '.') %>
               </td>
             </tr>
@@ -315,278 +268,534 @@
         <% if @tools.size > 1 %>
           <table width="660" border="0" align="center" cellpadding="4" cellspacing="0">
             <tr>
-              <td style="font-family: Arial, Helvetica, sans-serif; font-size: 14px; line-height: normal; color: #454B5A;">
-                <strong><%= t('section.Summary_Analytics.title_result_by_tool') %></strong>
-              </td>
+              <td style="font-family: Arial, Helvetica, sans-serif; font-size: 14px; line-height: normal; color: #454B5A;"><strong><%= t 'section.Summary_Analytics.title_result_by_tool' %></strong></td>
             </tr>
           </table>
           <table width="660" border="0" align="center" cellpadding="3" cellspacing="1" bgcolor="#fddb55">
             <tr style="font-family: Arial, Helvetica, sans-serif; font-size: 12px; color: #454B5A;">
-              <td width="20" align="center" bgcolor="#FFFFFF">&nbsp;</td>
-              <td align="center" bgcolor="#FFFFFF">&nbsp;</td>
+              <td width="20" align="center" bgcolor="#FFFFFF"> </td>
+              <td align="center" bgcolor="#FFFFFF"> </td>
               <td align="center" bgcolor="#FFFFFF">
-                <%= image_tag(asset_path('small_red_star.gif'), width: 15, height: 15, border: 0) %>
-                <strong><%= @name[@min_to_max.last[0]] %></strong>
+                <%= image_tag attachments['small_red_star.gif'].url, width: 15, height: 15, border: 0 %>
+                <strong><%= @name["#{@min_to_max[@min_to_max.size-1][0]}"] %></strong>
               </td>
-              <td align="center" bgcolor="#FFFFFF">&nbsp;</td>
-              <td align="center" bgcolor="#FFFFFF"><%= @name[@min_to_max[-2][0]] %></td>
-              <td align="center" bgcolor="#FFFFFF">&nbsp;</td>
-              <% if @min_to_max.size - 3 >= 0 %>
-                <td align="center" bgcolor="#FFFFFF"><%= @name[@min_to_max[-3][0]] %></td>
-                <td align="center" bgcolor="#FFFFFF">&nbsp;</td>
+              <td align="center" bgcolor="#FFFFFF"> </td>
+              <td align="center" bgcolor="#FFFFFF"><%= @name["#{@min_to_max[@min_to_max.size-2][0]}"] %></td>
+              <td align="center" bgcolor="#FFFFFF"> </td>
+              <% if @min_to_max.size-3 >= 0 %>
+                <td align="center" bgcolor="#FFFFFF"><%= @name["#{@min_to_max[@min_to_max.size-3][0]}"] %></td>
+                <td align="center" bgcolor="#FFFFFF"> </td>
               <% end %>
             </tr>
-
-            <% if @tools.include?('chk_selectedtools_myscores') && (@factorsSort.any? && @factorsScore.any?) %>
+            <% if @tools.include?("chk_selectedtools_myscores") && (@factorsSort.size > 0 && @factorsScore.size > 0) %>
               <tr>
                 <td align="center" bgcolor="#FFFFFF" style="font-family: Arial, Helvetica, sans-serif; font-size: 12px; line-height: normal; color: #454B5A;">1</td>
-                <td bgcolor="#FFFFFF" style="font-family: Arial, Helvetica, sans-serif; font-size: 12px; line-height: normal; color: #454B5A;">
-                  <%= t('Breadcrumbs.decision_scorefactors') %>
-                </td>
+                <td bgcolor="#FFFFFF" style="font-family: Arial, Helvetica, sans-serif; font-size: 12px; line-height: normal; color: #454B5A;"><%= t 'Breadcrumbs.decision_scorefactors' %></td>
                 <td align="left" width="100" bgcolor="#FFFFFF">
-                  <%= image_tag(asset_path('Line_table.jpg'), width: ((@factorsScore[@min_to_max.last[0]] * @max_bar_size_new) / @dividedby).round, height: 15) %>
+                  <%= image_tag attachments['Line_table.jpg'].url, width: ((@factorsScore["#{@min_to_max[@min_to_max.size-1][0]}"] * @max_bar_size_new) / @dividedby).round, height: 15 %>
                 </td>
                 <td align="center" bgcolor="#FFFFFF" style="font-family: Arial, Helvetica, sans-serif; font-size: 12px; line-height: normal; color: #454B5A;">
-                  <%= number_with_precision(@factorsScore[@min_to_max.last[0]], precision: 2, separator: '.') %>
+                  <%= number_with_precision(@factorsScore["#{@min_to_max[@min_to_max.size-1][0]}"], precision: 2, separator: '.') %>
                 </td>
                 <td align="left" width="100" bgcolor="#FFFFFF">
-                  <%= image_tag(asset_path('Line_table.jpg'), width: ((@factorsScore[@min_to_max[-2][0]] * @max_bar_size_new) / @dividedby).round, height: 15) %>
+                  <%= image_tag attachments['Line_table.jpg'].url, width: ((@factorsScore["#{@min_to_max[@min_to_max.size-2][0]}"] * @max_bar_size_new) / @dividedby).round, height: 15 %>
                 </td>
                 <td align="center" bgcolor="#FFFFFF" style="font-family: Arial, Helvetica, sans-serif; font-size: 12px; line-height: normal; color: #454B5A;">
-                  <%= number_with_precision(@factorsScore[@min_to_max[-2][0]], precision: 2, separator: '.') %>
+                  <%= number_with_precision(@factorsScore["#{@min_to_max[@min_to_max.size-2][0]}"], precision: 2, separator: '.') %>
                 </td>
-                <% if @min_to_max.size - 3 >= 0 %>
+                <% if @min_to_max.size-3 >= 0 %>
                   <td align="left" width="100" bgcolor="#FFFFFF">
-                    <%= image_tag(asset_path('Line_table.jpg'), width: ((@factorsScore[@min_to_max[-3][0]] * @max_bar_size_new) / @dividedby).round, height: 15) %>
+                    <%= image_tag attachments['Line_table.jpg'].url, width: ((@factorsScore["#{@min_to_max[@min_to_max.size-3][0]}"] * @max_bar_size_new) / @dividedby).round, height: 15 %>
                   </td>
                   <td align="center" bgcolor="#FFFFFF" style="font-family: Arial, Helvetica, sans-serif; font-size: 12px; line-height: normal; color: #454B5A;">
-                    <%= number_with_precision(@factorsScore[@min_to_max[-3][0]], precision: 2, separator: '.') %>
+                    <%= number_with_precision(@factorsScore["#{@min_to_max[@min_to_max.size-3][0]}"], precision: 2, separator: '.') %>
                   </td>
                 <% end %>
               </tr>
             <% end %>
-
-            <% if @tools.include?('chk_selectedtools_mylifematch') %>
+            <% if @tools.include?("chk_selectedtools_mylifematch") %>
               <tr>
                 <td align="center" bgcolor="#FFFFFF" style="font-family: Arial, Helvetica, sans-serif; font-size: 12px; line-height: normal; color: #454B5A;">2</td>
                 <td bgcolor="#FFFFFF" style="font-family: Arial, Helvetica, sans-serif; font-size: 12px; line-height: normal; color: #454B5A;">
-                  <%= t('Breadcrumbs.decision_lifematch') %>
+                  <%= t 'Breadcrumbs.decision_lifematch' %>
                 </td>
                 <td align="left" width="100" bgcolor="#FFFFFF">
-                  <%= image_tag(asset_path('Line_table.jpg'), width: ((@lifematch[@min_to_max.last[0]] * @max_bar_size_new) / @dividedby).round, height: 15) %>
+                  <%= image_tag attachments['Line_table.jpg'].url, width: ((@lifematch["#{@min_to_max[@min_to_max.size-1][0]}"] * @max_bar_size_new) / @dividedby).round, height: 15 %>
                 </td>
                 <td align="center" bgcolor="#FFFFFF" style="font-family: Arial, Helvetica, sans-serif; font-size: 12px; line-height: normal; color: #454B5A;">
-                  <%= number_with_precision(@lifematch[@min_to_max.last[0]], precision: 2, separator: '.') %>
+                  <%= number_with_precision(@lifematch["#{@min_to_max[@min_to_max.size-1][0]}"], precision: 2, separator: '.') %>
                 </td>
                 <td align="left" width="100" bgcolor="#FFFFFF">
-                  <%= image_tag(asset_path('Line_table.jpg'), width: ((@lifematch[@min_to_max[-2][0]] * @max_bar_size_new) / @dividedby).round, height: 15) %>
+                  <%= image_tag attachments['Line_table.jpg'].url, width: ((@lifematch["#{@min_to_max[@min_to_max.size-2][0]}"] * @max_bar_size_new) / @dividedby).round, height: 15 %>
                 </td>
                 <td align="center" bgcolor="#FFFFFF" style="font-family: Arial, Helvetica, sans-serif; font-size: 12px; line-height: normal; color: #454B5A;">
-                  <%= number_with_precision(@lifematch[@min_to_max[-2][0]], precision: 2, separator: '.') %>
+                  <%= number_with_precision(@lifematch["#{@min_to_max[@min_to_max.size-2][0]}"], precision: 2, separator: '.') %>
                 </td>
-                <% if @min_to_max.size - 3 >= 0 %>
+                <% if @min_to_max.size-3 >= 0 %>
                   <td align="left" width="100" bgcolor="#FFFFFF">
-                    <%= image_tag(asset_path('Line_table.jpg'), width: ((@lifematch[@min_to_max[-3][0]] * @max_bar_size_new) / @dividedby).round, height: 15) %>
+                    <%= image_tag attachments['Line_table.jpg'].url, width: ((@lifematch["#{@min_to_max[@min_to_max.size-3][0]}"] * @max_bar_size_new) / @dividedby).round, height: 15 %>
                   </td>
                   <td align="center" bgcolor="#FFFFFF" style="font-family: Arial, Helvetica, sans-serif; font-size: 12px; line-height: normal; color: #454B5A;">
-                    <%= number_with_precision(@lifematch[@min_to_max[-3][0]], precision: 2, separator: '.') %>
+                    <%= number_with_precision(@lifematch["#{@min_to_max[@min_to_max.size-3][0]}"], precision: 2, separator: '.') %>
                   </td>
                 <% end %>
               </tr>
             <% end %>
-
-            <% if @tools.include?('chk_selectedtools_crowds') && @sugdata.any? %>
+            <% if @tools.include?("chk_selectedtools_mypointsofview") %>
               <tr>
                 <td align="center" bgcolor="#FFFFFF" style="font-family: Arial, Helvetica, sans-serif; font-size: 12px; line-height: normal; color: #454B5A;">3</td>
                 <td bgcolor="#FFFFFF" style="font-family: Arial, Helvetica, sans-serif; font-size: 12px; line-height: normal; color: #454B5A;">
-                  <%= t('Breadcrumbs.decision_crowds') %>
+                  <%= t 'Breadcrumbs.decision_pointsofview' %>
                 </td>
                 <td align="left" width="100" bgcolor="#FFFFFF">
-                  <%= image_tag(asset_path('Line_table.jpg'), width: ((@crowds[@min_to_max.last[0]] * @max_bar_size_new) / @dividedby).round, height: 15) %>
+                  <%= image_tag attachments['Line_table.jpg'].url, width: ((@pointsofView["#{@min_to_max[@min_to_max.size-1][0]}"] * @max_bar_size_new) / @dividedby).round, height: 15 %>
                 </td>
                 <td align="center" bgcolor="#FFFFFF" style="font-family: Arial, Helvetica, sans-serif; font-size: 12px; line-height: normal; color: #454B5A;">
-                  <%= number_with_precision(@crowds[@min_to_max.last[0]], precision: 2, separator: '.') %>
+                  <%= number_with_precision(@pointsofView["#{@min_to_max[@min_to_max.size-1][0]}"], precision: 2, separator: '.') %>
                 </td>
                 <td align="left" width="100" bgcolor="#FFFFFF">
-                  <%= image_tag(asset_path('Line_table.jpg'), width: ((@crowds[@min_to_max[-2][0]] * @max_bar_size_new) / @dividedby).round, height: 15) %>
+                  <%= image_tag attachments['Line_table.jpg'].url, width: ((@pointsofView["#{@min_to_max[@min_to_max.size-2][0]}"] * @max_bar_size_new) / @dividedby).round, height: 15 %>
                 </td>
                 <td align="center" bgcolor="#FFFFFF" style="font-family: Arial, Helvetica, sans-serif; font-size: 12px; line-height: normal; color: #454B5A;">
-                  <%= number_with_precision(@crowds[@min_to_max[-2][0]], precision: 2, separator: '.') %>
+                  <%= number_with_precision(@pointsofView["#{@min_to_max[@min_to_max.size-2][0]}"], precision: 2, separator: '.') %>
                 </td>
-                <% if @min_to_max.size - 3 >= 0 %>
+                <% if @min_to_max.size-3 >= 0 %>
                   <td align="left" width="100" bgcolor="#FFFFFF">
-                    <%= image_tag(asset_path('Line_table.jpg'), width: ((@crowds[@min_to_max[-3][0]] * @max_bar_size_new) / @dividedby).round, height: 15) %>
+                    <%= image_tag attachments['Line_table.jpg'].url, width: ((@pointsofView["#{@min_to_max[@min_to_max.size-3][0]}"] * @max_bar_size_new) / @dividedby).round, height: 15 %>
                   </td>
                   <td align="center" bgcolor="#FFFFFF" style="font-family: Arial, Helvetica, sans-serif; font-size: 12px; line-height: normal; color: #454B5A;">
-                    <%= number_with_precision(@crowds[@min_to_max[-3][0]], precision: 2, separator: '.') %>
+                    <%= number_with_precision(@pointsofView["#{@min_to_max[@min_to_max.size-3][0]}"], precision: 2, separator: '.') %>
                   </td>
                 <% end %>
               </tr>
             <% end %>
+            <tr>
+              <td align="center" bgcolor="#FFFFFF"> </td>
+              <td bgcolor="#FFFFFF" style="font-family: Arial, Helvetica, sans-serif; font-size: 14px; line-height: normal; color: #454B5A;">
+                <strong><%= t 'section.Summary_Analytics.txt_total_points' %></strong>
+              </td>
+              <td align="center" bgcolor="#FFFFFF"> </td>
+              <td align="center" bgcolor="#FFFFFF" style="font-family: Arial, Helvetica, sans-serif; font-size: 14px; line-height: normal; color: #454B5A;">
+                <strong><%= number_with_precision(@total_scores[0] + @total_life[0] + @total_points[0], precision: 2, separator: '.') %></strong>
+              </td>
+              <td align="center" bgcolor="#FFFFFF"> </td>
+              <td align="center" bgcolor="#FFFFFF" style="font-family: Arial, Helvetica, sans-serif; font-size: 14px; line-height: normal; color: #454B5A;">
+                <strong><%= number_with_precision(@total_scores[1] + @total_life[1] + @total_points[1], precision: 2, separator: '.') %></strong>
+              </td>
+              <% if @min_to_max.size-3 >= 0 %>
+                <td align="center" bgcolor="#FFFFFF"> </td>
+                <td align="center" bgcolor="#FFFFFF" style="font-family: Arial, Helvetica, sans-serif; font-size: 14px; line-height: normal; color: #454B5A;">
+                  <strong><%= number_with_precision(@total_scores[2] + @total_life[2] + @total_points[2], precision: 2, separator: '.') %></strong>
+                </td>
+              <% end %>
+            </tr>
           </table>
         <% end %>
       </div>
-
       <div id="view_detail">
-        <% if (@alltools == 1 || @tools.include?("chk_selectedtools_myscores")) && @factorsSort.present? && @factorsScore.present? %>
-          <div style="height:10px; width:715px;"></div>
-          <table style="width:660px; margin:auto;" cellpadding="4" cellspacing="0">
+        <% if (@alltools == 1 || @tools.include?("chk_selectedtools_myscores")) && (@factorsSort.size > 0 && @factorsScore.size > 0) %>
+         
+
+          <div style="height: 10px; width: 715px;"></div>
+          <table width="660" border="0" align="center" cellpadding="4" cellspacing="0">
             <tr>
               <td>
-                <%= image_tag asset_path('icon-my-scores-medium.gif'), alt: t('section.Score_Factors.lnk_score_factors_menuMain'), width: 46, height: 45, style: 'float:left; padding-bottom:3px; padding-right:3px;' %>
-                <div style="float:left; padding-top:31px; font-weight:bold; padding-left:10px; font-family:Arial, Helvetica, sans-serif; font-size:12px; line-height:normal; color:#454B5A;">
-                  <%= t 'section.Score_Factors.lnk_score_factors_menuMain' %>
-                </div>
+                <%= image_tag attachments['icon-my-scores-medium.gif'].url, alt: t('section.Score_Factors.lnk_score_factors_menuMain'), width: 46, height: 45, style: 'float: left; padding-bottom: 3px; padding-right: 3px;' %>
+                <div style="float: left; padding-top: 31px; font-weight: bold; padding-left: 10px; font-family: Arial, Helvetica, sans-serif; font-size: 12px; line-height: normal; color: #454B5A;"><%= t 'section.Score_Factors.lnk_score_factors_menuMain' %></div>
               </td>
             </tr>
             <tr>
-              <td style="font-family:Arial, Helvetica, sans-serif; font-size:14px; line-height:normal; font-weight:bold; color:#454B5A;">
-                <%= t 'section.Summary_Analytics.title_result_by_factor' %>
-              </td>
+              <td style="font-family: Arial, Helvetica, sans-serif; font-size: 14px; line-height: normal; font-weight: bold; color: #454B5A;"><%= t 'section.Summary_Analytics.title_result_by_factor' %></td>
             </tr>
           </table>
-
-          <table style="width:660px; margin:auto; background-color:#fddb55;" cellpadding="3" cellspacing="1">
-            <tr style="font-family:Arial, Helvetica, sans-serif; font-size:12px; color:#454B5A;">
-              <td style="width:20px; text-align:center; background-color:#FFFFFF;">&nbsp;</td>
-              <td style="text-align:center; background-color:#FFFFFF;">Factors Ranked by Importance</td>
-              <td style="text-align:center; background-color:#FFFFFF;">
-                <%= @star_scores[0] %><strong><%= @name[@min_to_max[-1][0]] %></strong>
+          <table width="660" border="0" align="center" cellpadding="3" cellspacing="1" bgcolor="#fddb55">
+            <tr style="font-family: Arial, Helvetica, sans-serif; font-size: 12px; color: #454B5A;">
+              <td width="20" align="center" bgcolor="#FFFFFF"> </td>
+              <td align="center" bgcolor="#FFFFFF">Factors Ranked by Importance</td>
+              <td align="center" bgcolor="#FFFFFF">
+                <%= @star_scores[0] %><strong><%= @name["#{@min_to_max[@min_to_max.size-1][0]}"] %></strong>
               </td>
-              <td style="text-align:center; background-color:#FFFFFF;">&nbsp;</td>
-              <td style="text-align:center; background-color:#FFFFFF;">
-                <%= @star_scores[1] %><%= @name[@min_to_max[-2][0]] %>
+              <td align="center" bgcolor="#FFFFFF"> </td>
+              <td align="center" bgcolor="#FFFFFF">
+                <%= @star_scores[1] %><%= @name["#{@min_to_max[@min_to_max.size-2][0]}"] %>
               </td>
-              <td style="text-align:center; background-color:#FFFFFF;">&nbsp;</td>
-              <% if @min_to_max.size - 3 >= 0 %>
-                <td style="text-align:center; background-color:#FFFFFF;">
-                  <%= @star_scores[2] %><%= @name[@min_to_max[-3][0]] %>
+              <td align="center" bgcolor="#FFFFFF"> </td>
+              <% if @min_to_max.size-3 >= 0 %>
+                <td align="center" bgcolor="#FFFFFF">
+                  <%= @star_scores[2] %><%= @name["#{@min_to_max[@min_to_max.size-3][0]}"] %>
                 </td>
-                <td style="text-align:center; background-color:#FFFFFF;">&nbsp;</td>
+                <td align="center" bgcolor="#FFFFFF"> </td>
               <% end %>
             </tr>
-
-            <% @factors.each_with_index do |factor, index| %>
+            <% i = 0
+               for factor in @factors do
+                 i = i + 1
+            %>
               <tr>
-                <td style="text-align:center; background-color:#FFFFFF; font-family:Arial, Helvetica, sans-serif; font-size:12px; line-height:normal; color:#454B5A;"><%= index + 1 %></td>
-                <td style="background-color:#FFFFFF; font-family:Arial, Helvetica, sans-serif; font-size:12px; line-height:normal; color:#454B5A;"><%= factor.df_name %></td>
-                <td style="background-color:#FFFFFF; text-align:left;">
-                  <%= image_tag asset_path('Line_table.jpg'), width: ((@factorsSort["#{@min_to_max[-1][0]}_#{factor.id}"] || 1 * @max_bar_size) / 75).round, height: 15 %>
+                <td align="center" bgcolor="#FFFFFF" style="font-family: Arial, Helvetica, sans-serif; font-size: 12px; line-height: normal; color: #454B5A;"><%= i %></td>
+                <td bgcolor="#FFFFFF" style="font-family: Arial, Helvetica, sans-serif; font-size: 12px; line-height: normal; color: #454B5A;"><%= factor.df_name %></td>
+                <td align="left" width="100" bgcolor="#FFFFFF">
+                  <%= image_tag attachments['Line_table.jpg'].url, width: ((@factorsSort["#{@min_to_max[@min_to_max.size-1][0]}_#{factor.id}"] * @max_bar_size) / 75).round, height: 15 %>
                 </td>
-                <td style="text-align:center; background-color:#FFFFFF; font-family:Arial, Helvetica, sans-serif; font-size:12px; line-height:normal; color:#454B5A;">
-                  <%= @factorsSort["#{@min_to_max[-1][0]}_#{factor.id}"] %>
+                <td align="center" bgcolor="#FFFFFF" style="font-family: Arial, Helvetica, sans-serif; font-size: 12px; line-height: normal; color: #454B5A;">
+                  <%= @factorsSort["#{@min_to_max[@min_to_max.size-1][0]}_#{factor.id}"] %>
                 </td>
-                <td style="background-color:#FFFFFF; text-align:left;">
-                  <%= image_tag asset_path('Line_table.jpg'), width: ((@factorsSort["#{@min_to_max[-2][0]}_#{factor.id}"] || 1 * @max_bar_size) / 75).round, height: 15 %>
+                <td align="left" width="100" bgcolor="#FFFFFF">
+                  <%= image_tag attachments['Line_table.jpg'].url, width: ((@factorsSort["#{@min_to_max[@min_to_max.size-2][0]}_#{factor.id}"] * @max_bar_size) / 75).round, height: 15 %>
                 </td>
-                <td style="text-align:center; background-color:#FFFFFF; font-family:Arial, Helvetica, sans-serif; font-size:12px; line-height:normal; color:#454B5A;">
-                  <%= @factorsSort["#{@min_to_max[-2][0]}_#{factor.id}"] %>
+                <td align="center" bgcolor="#FFFFFF" style="font-family: Arial, Helvetica, sans-serif; font-size: 12px; line-height: normal; color: #454B5A;">
+                  <%= @factorsSort["#{@min_to_max[@min_to_max.size-2][0]}_#{factor.id}"] %>
                 </td>
-                <% if @min_to_max.size - 3 >= 0 %>
-                  <td style="background-color:#FFFFFF; text-align:left;">
-                    <%= image_tag asset_path('Line_table.jpg'), width: ((@factorsSort["#{@min_to_max[-3][0]}_#{factor.id}"] || 1 * @max_bar_size) / 75).round, height: 15 %>
+                <% if @min_to_max.size-3 >= 0 %>
+                  <td align="left" width="100" bgcolor="#FFFFFF">
+                    <%= image_tag attachments['Line_table.jpg'].url, width: ((@factorsSort["#{@min_to_max[@min_to_max.size-3][0]}_#{factor.id}"] * @max_bar_size) / 75).round, height: 15 %>
                   </td>
-                  <td style="text-align:center; background-color:#FFFFFF; font-family:Arial, Helvetica, sans-serif; font-size:12px; line-height:normal; color:#454B5A;">
-                    <%= @factorsSort["#{@min_to_max[-3][0]}_#{factor.id}"] %>
+                  <td align="center" bgcolor="#FFFFFF" style="font-family: Arial, Helvetica, sans-serif; font-size: 12px; line-height: normal; color: #454B5A;">
+                    <%= @factorsSort["#{@min_to_max[@min_to_max.size-3][0]}_#{factor.id}"] %>
                   </td>
                 <% end %>
               </tr>
             <% end %>
-
             <tr>
-              <td style="text-align:center; background-color:#FFFFFF;">&nbsp;</td>
-              <td style="background-color:#FFFFFF; font-family:Arial, Helvetica, sans-serif; font-size:14px; line-height:normal; color:#454B5A;">
+              <td align="center" bgcolor="#FFFFFF"> </td>
+              <td bgcolor="#FFFFFF" style="font-family: Arial, Helvetica, sans-serif; font-size: 14px; line-height: normal; color: #454B5A;">
                 <strong><%= t 'section.Summary_Analytics.txt_total_points' %></strong>
               </td>
-              <td style="text-align:center; background-color:#FFFFFF;">&nbsp;</td>
-              <td style="text-align:center; background-color:#FFFFFF; font-family:Arial, Helvetica, sans-serif; font-size:14px; line-height:normal; color:#454B5A;">
+              <td align="center" bgcolor="#FFFFFF"> </td>
+              <td align="center" bgcolor="#FFFFFF" style="font-family: Arial, Helvetica, sans-serif; font-size: 14px; line-height: normal; color: #454B5A;">
                 <strong><%= number_with_precision(@total_scores[0], precision: 2, separator: '.') %></strong>
               </td>
-              <td style="text-align:center; background-color:#FFFFFF;">&nbsp;</td>
-              <td style="text-align:center; background-color:#FFFFFF; font-family:Arial, Helvetica, sans-serif; font-size:14px; line-height:normal; color:#454B5A;">
+              <td align="center" bgcolor="#FFFFFF"> </td>
+              <td align="center" bgcolor="#FFFFFF" style="font-family: Arial, Helvetica, sans-serif; font-size: 14px; line-height: normal; color: #454B5A;">
                 <strong><%= number_with_precision(@total_scores[1], precision: 2, separator: '.') %></strong>
               </td>
-              <% if @min_to_max.size - 3 >= 0 %>
-                <td style="text-align:center; background-color:#FFFFFF;">&nbsp;</td>
-                <td style="text-align:center; background-color:#FFFFFF; font-family:Arial, Helvetica, sans-serif; font-size:14px; line-height:normal; color:#454B5A;">
+              <% if @min_to_max.size-3 >= 0 %>
+                <td align="center" bgcolor="#FFFFFF"> </td>
+                <td align="center" bgcolor="#FFFFFF" style="font-family: Arial, Helvetica, sans-serif; font-size: 14px; line-height: normal; color: #454B5A;">
                   <strong><%= number_with_precision(@total_scores[2], precision: 2, separator: '.') %></strong>
                 </td>
               <% end %>
             </tr>
           </table>
         <% end %>
-        <% if @alltools == 1 || @tools.include?("chk_selectedtools_mypointsofview") %>
-          <div style="height:10px; width:715px;"></div>
+        <% if @alltools == 1 || @tools.include?("chk_selectedtools_mylifematch") %>
+          <div style="height: 10px; width: 715px;"></div>
           <table width="660" border="0" align="center" cellpadding="4" cellspacing="0">
             <tr>
               <td>
-                <%= image_tag(asset_path('icon-my-points-of-view-medium.gif'), alt: t('section.Match_Points_of_View.lnk_pointsofview_menu'), width: 46, height: 45, style: 'float:left;padding-bottom:3px;padding-right:3px;') %>
-                <div style="float:left;padding-top:31px;font-weight:bold;padding-left:10px;font-family: Arial, Helvetica, sans-serif;font-size: 12px;line-height: normal;color: #454B5A;">
-                  <%= t('section.Match_Points_of_View.lnk_pointsofview_menu') %>
-                </div>
+                <%= image_tag attachments['icon-my-life-match-medium.gif'].url, alt: t('section.Select_Tool.lnk_life_match_menu'), width: 46, height: 45, style: 'float: left; padding-bottom: 3px; padding-right: 3px;' %>
+                <div style="float: left; padding-top: 31px; font-weight: bold; padding-left: 10px; font-family: Arial, Helvetica, sans-serif; font-size: 12px; line-height: normal; color: #454B5A;"><%= t 'section.Select_Tool.lnk_life_match_menu' %></div>
               </td>
             </tr>
             <tr>
-              <td style="font-family:Arial,Helvetica,sans-serif;font-size:14px;line-height:normal;color:#454B5A;">
-                <strong><%= t('section.Summary_Analytics.title_result_by_points') %></strong>
-              </td>
+              <td style="font-family: Arial, Helvetica, sans-serif; font-size: 14px; line-height: normal; color: #454B5A;"><strong><%= t 'section.Summary_Analytics.title_result_by_lifematch' %></strong></td>
             </tr>
           </table>
-
           <table width="660" border="0" align="center" cellpadding="3" cellspacing="1" bgcolor="#fddb55">
-            <tr style="font-family: Arial, Helvetica, sans-serif;font-size: 12px;color: #454B5A;">
-              <td width="20" align="center" bgcolor="#FFFFFF">&nbsp;</td>
-              <td align="center" bgcolor="#FFFFFF">&nbsp;</td>
+            <tr style="font-family: Arial, Helvetica, sans-serif; font-size: 12px; color: #454B5A;">
+              <td width="20" align="center" bgcolor="#FFFFFF"> </td>
+              <td align="center" bgcolor="#FFFFFF"> </td>
               <td align="center" bgcolor="#FFFFFF">
-                <%= @star_points[0] %><strong><%= @name[@min_to_max.last[0].to_s] %></strong>
+                <%= @star_life[0] %><strong><%= @name["#{@min_to_max[@min_to_max.size-1][0]}"] %></strong>
               </td>
-              <td align="center" bgcolor="#FFFFFF">&nbsp;</td>
+              <td align="center" bgcolor="#FFFFFF"> </td>
               <td align="center" bgcolor="#FFFFFF">
-                <%= @star_points[1] %><%= @name[@min_to_max[-2][0].to_s] %>
+                <%= @star_life[1] %><%= @name["#{@min_to_max[@min_to_max.size-2][0]}"] %>
               </td>
-              <td align="center" bgcolor="#FFFFFF">&nbsp;</td>
-              <% if @min_to_max.size - 3 >= 0 %>
+              <td align="center" bgcolor="#FFFFFF"> </td>
+              <% if @min_to_max.size-3 >= 0 %>
                 <td align="center" bgcolor="#FFFFFF">
-                  <%= @star_points[2] %><%= @name[@min_to_max[-3][0].to_s] %>
+                  <%= @star_life[2] %><%= @name["#{@min_to_max[@min_to_max.size-3][0]}"] %>
                 </td>
-                <td align="center" bgcolor="#FFFFFF">&nbsp;</td>
+                <td align="center" bgcolor="#FFFFFF"> </td>
               <% end %>
             </tr>
-
-            <% ["facts", "feelings", "pessimistic", "optimistic"].each_with_index do |type, index| %>
-              <tr>
-                <td align="center" bgcolor="#FFFFFF"><%= index + 1 %></td>
-                <td bgcolor="#FFFFFF" style="font-family:Arial,Helvetica,sans-serif;font-size:12px;line-height:normal;color:#454B5A;">
-                  <%= t("section.Match_Points_of_View.title_match_#{type}points") %>
-                </td>
+            <tr>
+              <td align="center" bgcolor="#FFFFFF">1</td>
+              <td bgcolor="#FFFFFF" style="font-family: Arial, Helvetica, sans-serif; font-size: 12px; line-height: normal; color: #454B5A;">
+                <%= t 'section.Match_Goals.title_match_goals' %>
+              </td>
+              <td align="left" width="100" bgcolor="#FFFFFF">
+                <%= image_tag attachments['Line_table.jpg'].url, width: ((@lifematch["#{@min_to_max[@min_to_max.size-1][0]}_goal"] * @max_bar_size_new) / 25).round, height: 15 %>
+              </td>
+              <td align="center" bgcolor="#FFFFFF" style="font-family: Arial, Helvetica, sans-serif; font-size: 12px; line-height: normal; color: #454B5A;">
+                <%= @lifematch["#{@min_to_max[@min_to_max.size-1][0]}_goal"] %>
+              </td>
+              <td align="left" width="100" bgcolor="#FFFFFF">
+                <%= image_tag attachments['Line_table.jpg'].url, width: ((@lifematch["#{@min_to_max[@min_to_max.size-2][0]}_goal"] * @max_bar_size_new) / 25).round, height: 15 %>
+              </td>
+              <td align="center" bgcolor="#FFFFFF" style="font-family: Arial, Helvetica, sans-serif; font-size: 12px; line-height: normal; color: #454B5A;">
+                <%= @lifematch["#{@min_to_max[@min_to_max.size-2][0]}_goal"] %>
+              </td>
+              <% if @min_to_max.size-3 >= 0 %>
                 <td align="left" width="100" bgcolor="#FFFFFF">
-                  <%= image_tag(asset_path('Line_table.jpg'), width: ((@pointsofView["#{@min_to_max.last[0]}_#{type}"] * @max_bar_size) / 6).round, height: 15) %>
+                  <%= image_tag attachments['Line_table.jpg'].url, width: ((@lifematch["#{@min_to_max[@min_to_max.size-3][0]}_goal"] * @max_bar_size_new) / 25).round, height: 15 %>
                 </td>
-                <td align="center" bgcolor="#FFFFFF" style="font-family:Arial,Helvetica,sans-serif;font-size:12px;line-height:normal;color:#454B5A;">
-                  <%= @pointsofView["#{@min_to_max.last[0]}_#{type}"] %>
+                <td align="center" bgcolor="#FFFFFF" style="font-family: Arial, Helvetica, sans-serif; font-size: 12px; line-height: normal; color: #454B5A;">
+                  <%= @lifematch["#{@min_to_max[@min_to_max.size-3][0]}_goal"] %>
                 </td>
+              <% end %>
+            </tr>
+            <tr>
+              <td align="center" bgcolor="#FFFFFF">2</td>
+              <td bgcolor="#FFFFFF" style="font-family: Arial, Helvetica, sans-serif; font-size: 12px; line-height: normal; color: #454B5A;">
+                <%= t 'section.Match_Situations.title_match_situation' %>
+              </td>
+              <td align="left" width="100" bgcolor="#FFFFFF">
+                <%= image_tag attachments['Line_table.jpg'].url, width: ((@lifematch["#{@min_to_max[@min_to_max.size-1][0]}_situation"] * @max_bar_size_new) / 25).round, height: 15 %>
+              </td>
+              <td align="center" bgcolor="#FFFFFF" style="font-family: Arial, Helvetica, sans-serif; font-size: 12px; line-height: normal; color: #454B5A;">
+                <%= @lifematch["#{@min_to_max[@min_to_max.size-1][0]}_situation"] %>
+              </td>
+              <td align="left" width="100" bgcolor="#FFFFFF">
+                <%= image_tag attachments['Line_table.jpg'].url, width: ((@lifematch["#{@min_to_max[@min_to_max.size-2][0]}_situation"] * @max_bar_size_new) / 25).round, height: 15 %>
+              </td>
+              <td align="center" bgcolor="#FFFFFF" style="font-family: Arial, Helvetica, sans-serif; font-size: 12px; line-height: normal; color: #454B5A;">
+                <%= @lifematch["#{@min_to_max[@min_to_max.size-2][0]}_situation"] %>
+              </td>
+              <% if @min_to_max.size-3 >= 0 %>
                 <td align="left" width="100" bgcolor="#FFFFFF">
-                  <%= image_tag(asset_path('Line_table.jpg'), width: ((@pointsofView["#{@min_to_max[-2][0]}_#{type}"] * @max_bar_size) / 6).round, height: 15) %>
+                  <%= image_tag attachments['Line_table.jpg'].url, width: ((@lifematch["#{@min_to_max[@min_to_max.size-3][0]}_situation"] * @max_bar_size_new) / 25).round, height: 15 %>
                 </td>
-                <td align="center" bgcolor="#FFFFFF" style="font-family:Arial,Helvetica,sans-serif;font-size:12px;line-height:normal;color:#454B5A;">
-                  <%= @pointsofView["#{@min_to_max[-2][0]}_#{type}"] %>
+                <td align="center" bgcolor="#FFFFFF" style="font-family: Arial, Helvetica, sans-serif; font-size: 12px; line-height: normal; color: #454B5A;">
+                  <%= @lifematch["#{@min_to_max[@min_to_max.size-3][0]}_situation"] %>
                 </td>
-                <% if @min_to_max.size - 3 >= 0 %>
-                  <td align="left" width="100" bgcolor="#FFFFFF">
-                    <%= image_tag(asset_path('Line_table.jpg'), width: ((@pointsofView["#{@min_to_max[-3][0]}_#{type}"] * @max_bar_size) / 6).round, height: 15) %>
-                  </td>
-                  <td align="center" bgcolor="#FFFFFF" style="font-family:Arial,Helvetica,sans-serif;font-size:12px;line-height:normal;color:#454B5A;">
-                    <%= @pointsofView["#{@min_to_max[-3][0]}_#{type}"] %>
-                  </td>
-                <% end %>
-              </tr>
-            <% end %>
+              <% end %>
+            </tr>
+            <tr>
+              <td align="center" style="background-color: white;">3</td>
+              <td bgcolor="#FFFFFF" style="font-family: Arial, Helvetica, sans-serif; font-size: 12px; line-height: normal; color: #454B5A;">
+                <%= t 'section.Match_Activities.title_match_activities' %>
+              </td>
+              <td align="left" width="100" bgcolor="#FFFFFF">
+                <%= image_tag attachments['Line_table.jpg'].url, width: ((@lifematch["#{@min_to_max[@min_to_max.size-1][0]}_activity"] * @max_bar_size_new) / 25).round, height: 15 %>
+              </td>
+              <td align="center" bgcolor="#FFFFFF" style="font-family: Arial, Helvetica, sans-serif; font-size: 12px; line-height: normal; color: #454B5A;">
+                <%= @lifematch["#{@min_to_max[@min_to_max.size-1][0]}_activity"] %>
+              </td>
+              <td align="left" width="100" bgcolor="#FFFFFF">
+                <%= image_tag attachments['Line_table.jpg'].url, width: ((@lifematch["#{@min_to_max[@min_to_max.size-2][0]}_activity"] * @max_bar_size_new) / 25).round, height: 15 %>
+              </td>
+              <td align="center" bgcolor="#FFFFFF" style="font-family: Arial, Helvetica, sans-serif; font-size: 12px; line-height: normal; color: #454B5A;">
+                <%= @lifematch["#{@min_to_max[@min_to_max.size-2][0]}_activity"] %>
+              </td>
+              <% if @min_to_max.size-3 >= 0 %>
+                <td align="left" width="100" bgcolor="#FFFFFF">
+                  <%= image_tag attachments['Line_table.jpg'].url, width: ((@lifematch["#{@min_to_max[@min_to_max.size-3][0]}_activity"] * @max_bar_size_new) / 25).round, height: 15 %>
+                </td>
+                <td align="center" bgcolor="#FFFFFF" style="font-family: Arial, Helvetica, sans-serif; font-size: 12px; line-height: normal; color: #454B5A;">
+                  <%= @lifematch["#{@min_to_max[@min_to_max.size-3][0]}_activity"] %>
+                </td>
+              <% end %>
+            </tr>
+            <tr>
+              <td align="center" bgcolor="#FFFFFF">4</td>
+              <td bgcolor="#FFFFFF" style="font-family: Arial, Helvetica, sans-serif; font-size: 12px; line-height: normal; color: #454B5A;">
+                <%= t 'section.Match_Personality.title_match_personality' %>
+              </td>
+              <td align="left" width="100" bgcolor="#FFFFFF">
+                <%= image_tag attachments['Line_table.jpg'].url, width: ((@lifematch["#{@min_to_max[@min_to_max.size-1][0]}_personality"] * @max_bar_size_new) / 25).round, height: 15 %>
+              </td>
+              <td align="center" bgcolor="#FFFFFF" style="font-family: Arial, Helvetica, sans-serif; font-size: 12px; line-height: normal; color: #454B5A;">
+                <%= @lifematch["#{@min_to_max[@min_to_max.size-1][0]}_personality"] %>
+              </td>
+              <td align="left" width="100" bgcolor="#FFFFFF">
+                <%= image_tag attachments['Line_table.jpg'].url, width: ((@lifematch["#{@min_to_max[@min_to_max.size-2][0]}_personality"] * @max_bar_size_new) / 25).round, height: 15 %>
+              </td>
+              <td align="center" bgcolor="#FFFFFF" style="font-family: Arial, Helvetica, sans-serif; font-size: 12px; line-height: normal; color: #454B5A;">
+                <%= @lifematch["#{@min_to_max[@min_to_max.size-2][0]}_personality"] %>
+              </td>
+              <% if @min_to_max.size-3 >= 0 %>
+                <td align="left" width="100" bgcolor="#FFFFFF">
+                  <%= image_tag attachments['Line_table.jpg'].url, width: ((@lifematch["#{@min_to_max[@min_to_max.size-3][0]}_personality"] * @max_bar_size_new) / 25).round, height: 15 %>
+                </td>
+                <td align="center" bgcolor="#FFFFFF" style="font-family: Arial, Helvetica, sans-serif; font-size: 12px; line-height: normal; color: #454B5A;">
+                  <%= @lifematch["#{@min_to_max[@min_to_max.size-3][0]}_personality"] %>
+                </td>
+              <% end %>
+            </tr>
+            <tr>
+              <td align="center" bgcolor="#FFFFFF"> </td>
+              <td bgcolor="#FFFFFF" style="font-family: Arial, Helvetica, sans-serif; font-size: 14px; line-height: normal; color: #454B5A;">
+                <strong><%= t 'section.Summary_Analytics.txt_total_points' %></strong>
+              </td>
+              <td align="center" bgcolor="#FFFFFF"> </td>
+              <td align="center" bgcolor="#FFFFFF" style="font-family: Arial, Helvetica, sans-serif; font-size: 14px; line-height: normal; color: #454B5A;">
+                <strong><%= number_with_precision(@total_life[0], precision: 2, separator: '.') %></strong>
+              </td>
+              <td align="center" bgcolor="#FFFFFF"> </td>
+              <td align="center" bgcolor="#FFFFFF" style="font-family: Arial, Helvetica, sans-serif; font-size: 14px; line-height: normal; color: #454B5A;">
+                <strong><%= number_with_precision(@total_life[1], precision: 2, separator: '.') %></strong>
+              </td>
+              <% if @min_to_max.size-3 >= 0 %>
+                <td align="center" bgcolor="#FFFFFF"> </td>
+                <td align="center" bgcolor="#FFFFFF" style="font-family: Arial, Helvetica, sans-serif; font-size: 14px; line-height: normal; color: #454B5A;">
+                  <strong><%= number_with_precision(@total_life[2], precision: 2, separator: '.') %></strong>
+                </td>
+              <% end %>
+            </tr>
+          </table>
+        <% end %>
+        <% if @alltools == 1 || @tools.include?("chk_selectedtools_mypointsofview") %>
+          <div style="height: 10px; width: 715px;"></div>
+          <table width="660" border="0" align="center" cellpadding="4" cellspacing="0">
+            <tr>
+              <td>
+                <%= image_tag attachments['icon-my-points-of-view-medium.gif'].url, alt: t('section.Match_Points_of_View.lnk_pointsofview_menu'), width: 46, height: 45, style: 'float: left; padding-bottom: 3px; padding-right: 3px;' %>
+                <div style="float: left; padding-top: 31px; font-weight: bold; padding-left: 10px; font-family: Arial, Helvetica, sans-serif; font-size: 12px; line-height: normal; color: #454B5A;"><%= t 'section.Match_Points_of_View.lnk_pointsofview_menu' %></div>
+              </td>
+            </tr>
+            <tr>
+              <td style="font-family: Arial, Helvetica, sans-serif; font-size: 14px; line-height: normal; color: #454B5A;"><strong><%= t 'section.Summary_Analytics.title_result_by_points' %></strong></td>
+            </tr>
+          </table>
+          <table width="660" border="0" align="center" cellpadding="3" cellspacing="1" bgcolor="#fddb55">
+            <tr style="font-family: Arial, Helvetica, sans-serif; font-size: 12px; color: #454B5A;">
+              <td width="20" align="center" bgcolor="#FFFFFF"> </td>
+              <td align="center" bgcolor="#FFFFFF"> </td>
+              <td align="center" bgcolor="#FFFFFF">
+                <%= @star_points[0] %><strong><%= @name["#{@min_to_max[@min_to_max.size-1][0]}"] %></strong>
+              </td>
+              <td align="center" bgcolor="#FFFFFF"> </td>
+              <td align="center" bgcolor="#FFFFFF">
+                <%= @star_points[1] %><%= @name["#{@min_to_max[@min_to_max.size-2][0]}"] %>
+              </td>
+              <td align="center" bgcolor="#FFFFFF"> </td>
+              <% if @min_to_max.size-3 >= 0 %>
+                <td align="center" bgcolor="#FFFFFF">
+                  <%= @star_points[2] %><%= @name["#{@min_to_max[@min_to_max.size-3][0]}"] %>
+                </td>
+                <td align="center" bgcolor="#FFFFFF"> </td>
+              <% end %>
+            </tr>
+            <tr>
+              <td align="center" bgcolor="#FFFFFF">1</td>
+              <td bgcolor="#FFFFFF" style="font-family: Arial, Helvetica, sans-serif; font-size: 12px; line-height: normal; color: #454B5A;">
+                <%= t 'section.Match_Points_of_View.title_match_factspoints' %>
+              </td>
+              <td align="left" width="100" bgcolor="#FFFFFF">
+                <%= image_tag attachments['Line_table.jpg'].url, width: ((@pointsofView["#{@min_to_max[@min_to_max.size-1][0]}_facts"] * @max_bar_size) / 6).round, height: 15 %>
+              </td>
+              <td align="center" bgcolor="#FFFFFF" style="font-family: Arial, Helvetica, sans-serif; font-size: 12px; line-height: normal; color: #454B5A;">
+                <%= @pointsofView["#{@min_to_max[@min_to_max.size-1][0]}_facts"] %>
+              </td>
+              <td align="left" width="100" bgcolor="#FFFFFF">
+                <%= image_tag attachments['Line_table.jpg'].url, width: ((@pointsofView["#{@min_to_max[@min_to_max.size-2][0]}_facts"] * @max_bar_size) / 6).round, height: 15 %>
+              </td>
+              <td align="center" bgcolor="#FFFFFF" style="font-family: Arial, Helvetica, sans-serif; font-size: 12px; line-height: normal; color: #454B5A;">
+                <%= @pointsofView["#{@min_to_max[@min_to_max.size-2][0]}_facts"] %>
+              </td>
+              <% if @min_to_max.size-3 >= 0 %>
+                <td align="left" width="100" bgcolor="#FFFFFF">
+                  <%= image_tag attachments['Line_table.jpg'].url, width: ((@pointsofView["#{@min_to_max[@min_to_max.size-3][0]}_facts"] * @max_bar_size) / 6).round, height: 15 %>
+                </td>
+                <td align="center" bgcolor="#FFFFFF" style="font-family: Arial, Helvetica, sans-serif; font-size: 12px; line-height: normal; color: #454B5A;">
+                  <%= @pointsofView["#{@min_to_max[@min_to_max.size-3][0]}_facts"] %>
+                </td>
+              <% end %>
+            </tr>
+            <tr>
+              <td align="center" bgcolor="#FFFFFF">2</td>
+              <td bgcolor="#FFFFFF" style="font-family: Arial, Helvetica, sans-serif; font-size: 12px; line-height: normal; color: #454B5A;">
+                <%= t 'section.Match_Points_of_View.title_match_feelingspoints' %>
+              </td>
+              <td align="left" width="100" bgcolor="#FFFFFF">
+                <%= image_tag attachments['Line_table.jpg'].url, width: ((@pointsofView["#{@min_to_max[@min_to_max.size-1][0]}_feelings"] * @max_bar_size) / 6).round, height: 15 %>
+              </td>
+              <td align="center" bgcolor="#FFFFFF" style="font-family: Arial, Helvetica, sans-serif; font-size: 12px; line-height: normal; color: #454B5A;">
+                <%= @pointsofView["#{@min_to_max[@min_to_max.size-1][0]}_feelings"] %>
+              </td>
+              <td align="left" width="100" bgcolor="#FFFFFF">
+                <%= image_tag attachments['Line_table.jpg'].url, width: ((@pointsofView["#{@min_to_max[@min_to_max.size-2][0]}_feelings"] * @max_bar_size) / 6).round, height: 15 %>
+              </td>
+              <td align="center" bgcolor="#FFFFFF" style="font-family: Arial, Helvetica, sans-serif; font-size: 12px; line-height: normal; color: #454B5A;">
+                <%= @pointsofView["#{@min_to_max[@min_to_max.size-2][0]}_feelings"] %>
+              </td>
+              <% if @min_to_max.size-3 >= 0 %>
+                <td align="left" width="100" bgcolor="#FFFFFF">
+                  <%= image_tag attachments['Line_table.jpg'].url, width: ((@pointsofView["#{@min_to_max[@min_to_max.size-3][0]}_feelings"] * @max_bar_size) / 6).round, height: 15 %>
+                </td>
+                <td align="center" bgcolor="#FFFFFF" style="font-family: Arial, Helvetica, sans-serif; font-size: 12px; line-height: normal; color: #454B5A;">
+                  <%= @pointsofView["#{@min_to_max[@min_to_max.size-3][0]}_feelings"] %>
+                </td>
+              <% end %>
+            </tr>
+            <tr>
+              <td align="center" bgcolor="#FFFFFF">3</td>
+              <td bgcolor="#FFFFFF" style="font-family: Arial, Helvetica, sans-serif; font-size: 12px; line-height: normal; color: #454B5A;">
+                <%= t 'section.Match_Points_of_View.title_match_pessimisticpoints' %>
+              </td>
+              <td align="left" width="100" bgcolor="#FFFFFF">
+                <%= image_tag attachments['Line_table.jpg'].url, width: ((@pointsofView["#{@min_to_max[@min_to_max.size-1][0]}_pessimistic"] * @max_bar_size) / 6).round, height: 15 %>
+              </td>
+              <td align="center" bgcolor="#FFFFFF" style="font-family: Arial, Helvetica, sans-serif; font-size: 12px; line-height: normal; color: #454B5A;">
+                <%= @pointsofView["#{@min_to_max[@min_to_max.size-1][0]}_pessimistic"] %>
+              </td>
+              <td align="left" width="100" bgcolor="#FFFFFF">
+                <%= image_tag attachments['Line_table.jpg'].url, width: ((@pointsofView["#{@min_to_max[@min_to_max.size-2][0]}_pessimistic"] * @max_bar_size) / 6).round, height: 15 %>
+              </td>
+              <td align="center" bgcolor="#FFFFFF" style="font-family: Arial, Helvetica, sans-serif; font-size: 12px; line-height: normal; color: #454B5A;">
+                <%= @pointsofView["#{@min_to_max[@min_to_max.size-2][0]}_pessimistic"] %>
+              </td>
+              <% if @min_to_max.size-3 >= 0 %>
+                <td align="left" width="100" bgcolor="#FFFFFF">
+                  <%= image_tag attachments['Line_table.jpg'].url, width: ((@pointsofView["#{@min_to_max[@min_to_max.size-3][0]}_pessimistic"] * @max_bar_size) / 6).round, height: 15 %>
+                </td>
+                <td align="center" bgcolor="#FFFFFF" style="font-family: Arial, Helvetica, sans-serif; font-size: 12px; line-height: normal; color: #454B5A;">
+                  <%= @pointsofView["#{@min_to_max[@min_to_max.size-3][0]}_pessimistic"] %>
+                </td>
+              <% end %>
+            </tr>
+            <tr>
+              <td align="center" bgcolor="#FFFFFF">4</td>
+              <td bgcolor="#FFFFFF" style="font-family: Arial, Helvetica, sans-serif; font-size: 12px; line-height: normal; color: #454B5A;">
+                <%= t 'section.Match_Points_of_View.title_match_optimisticpoints' %>
+              </td>
+              <td align="left" width="100" bgcolor="#FFFFFF">
+                <%= image_tag attachments['Line_table.jpg'].url, width: ((@pointsofView["#{@min_to_max[@min_to_max.size-1][0]}_optimistic"] * @max_bar_size) / 6).round, height: 15 %>
+              </td>
+              <td align="center" bgcolor="#FFFFFF" style="font-family: Arial, Helvetica, sans-serif; font-size: 12px; line-height: normal; color: #454B5A;">
+                <%= @pointsofView["#{@min_to_max[@min_to_max.size-1][0]}_optimistic"] %>
+              </td>
+              <td align="left" width="100" bgcolor="#FFFFFF">
+                <%= image_tag attachments['Line_table.jpg'].url, width: ((@pointsofView["#{@min_to_max[@min_to_max.size-2][0]}_optimistic"] * @max_bar_size) / 6).round, height: 15 %>
+              </td>
+              <td align="center" bgcolor="#FFFFFF" style="font-family: Arial, Helvetica, sans-serif; font-size: 12px; line-height: normal; color: #454B5A;">
+                <%= @pointsofView["#{@min_to_max[@min_to_max.size-2][0]}_optimistic"] %>
+              </td>
+              <% if @min_to_max.size-3 >= 0 %>
+                <td align="left" width="100" bgcolor="#FFFFFF">
+                  <%= image_tag attachments['Line_table.jpg'].url, width: ((@pointsofView["#{@min_to_max[@min_to_max.size-3][0]}_optimistic"] * @max_bar_size) / 6).round, height: 15 %>
+                </td>
+                <td align="center" bgcolor="#FFFFFF" style="font-family: Arial, Helvetica, sans-serif; font-size: 12px; line-height: normal; color: #454B5A;">
+                  <%= @pointsofView["#{@min_to_max[@min_to_max.size-3][0]}_optimistic"] %>
+                </td>
+              <% end %>
+            </tr>
+            <tr>
+              <td align="center" bgcolor="#FFFFFF"> </td>
+              <td bgcolor="#FFFFFF" style="font-family: Arial, Helvetica, sans-serif; font-size: 14px; line-height: normal; color: #454B5A;">
+                <strong><%= t 'section.Summary_Analytics.txt_total_points' %></strong>
+              </td>
+              <td align="center" bgcolor="#FFFFFF"> </td>
+              <td align="center" bgcolor="#FFFFFF" style="font-family: Arial, Helvetica, sans-serif; font-size: 14px; line-height: normal; color: #454B5A;">
+                <strong><%= number_with_precision(@total_points[0], precision: 2, separator: '.') %></strong>
+              </td>
+              <td align="center" bgcolor="#FFFFFF"> </td>
+              <td align="center" bgcolor="#FFFFFF" style="font-family: Arial, Helvetica, sans-serif; font-size: 14px; line-height: normal; color: #454B5A;">
+                <strong><%= number_with_precision(@total_points[1], precision: 2, separator: '.') %></strong>
+              </td>
+              <% if @min_to_max.size-3 >= 0 %>
+                <td align="center" bgcolor="#FFFFFF"> </td>
+                <td align="center" bgcolor="#FFFFFF" style="font-family: Arial, Helvetica, sans-serif; font-size: 14px; line-height: normal; color: #454B5A;">
+                  <strong><%= number_with_precision(@total_points[2], precision: 2, separator: '.') %></strong>
+                </td>
+              <% end %>
+            </tr>
           </table>
         <% end %>
       </div>
-      <div style="width: 715px;">
-        <%= image_tag File.join(t('Emailer.simonURL'), asset_path("email_end.gif")), alt: "", width: 715, height: 8 %>
-      </div>
-		</td>
-	</tr>
+      <div style="width: 715px"></div>
+    </td>
+  </tr>
 </table>
