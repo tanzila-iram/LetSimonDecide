@@ -32,6 +32,7 @@ class LsdEmailer < ApplicationMailer
     @recipient_pswd  = recipient_pswd
     @activation_code = activation_code
 
+    attach_common_images
     mail(
       to:       recipient,
       from:     "#{from} <no-reply@letsimondecide.com>",
@@ -70,6 +71,8 @@ class LsdEmailer < ApplicationMailer
     @message    = message
     @username   = username
 
+    attach_common_images
+
     mail(
       to:       "simon@letsimondecide.com",
       from:     "Let Simon Decide <no-reply@letsimondecide.com>",
@@ -85,6 +88,8 @@ class LsdEmailer < ApplicationMailer
     @decisionobjective = decisionobjective
     @flag              = flag == "0" ? "Usuario no registrado" : "Usuario registrado"
 
+    attach_common_images
+
     mail(
       to:       "support@letsimondecide.com",
       from:     "no-reply@letsimondecide.com",
@@ -99,6 +104,8 @@ class LsdEmailer < ApplicationMailer
     @username   = username
     @message    = message
 
+    attach_common_images
+
     mail(
       to:       "support@letsimondecide.com",
       from:     "no-reply@letsimondecide.com",
@@ -112,6 +119,8 @@ class LsdEmailer < ApplicationMailer
     I18n.locale = I18n.locale
     @username   = user
     @message    = message
+
+    attach_common_images
 
     mail(
       to:       "support@letsimondecide.com",
@@ -233,8 +242,6 @@ class LsdEmailer < ApplicationMailer
       @tools
     )
   
-    puts "@factorsScore>>>>>>>>>>>>>>>>>>>>>>>: #{@factorsScore.inspect}"
-    puts "@factorsSort BEFORE fix>>>>>>>>>>>>>>>: #{@factorsSort.inspect}"
     # ─ Sort overall totals
     @min_to_max = @total.sort_by { |_k, v| v.to_f }
     @min_to_max = @min_to_max.presence || [['', 0.0]]
@@ -263,8 +270,34 @@ class LsdEmailer < ApplicationMailer
     @total_points  = Array.new(3, 0.0)
     @star_points   = []
   
-    # ─ Calculate “My Scores” summary
+   # ─ Calculate "My Scores" summary
     if @tools.include?('chk_selectedtools_myscores') && @factorsSort.any? && @factorsScore.any?
+      
+      # ─ **FIXED**: Re-run retrieveTotals with proper initialization to get detailed scores
+      # Initialize @factorsSort properly to match web method behavior
+      @factorsSort = Hash.new(0.0)
+      
+      # Initialize factor entries (same as web method)
+      @factors.each do |factor|
+        @factorsSort["#{factor.id}"] = 0.0
+      end
+      
+      # Re-run retrieveTotals to populate detailed alternative-factor combinations
+      actual_factors = @factors.map(&:id)
+      LsdDecision.retrieveTotals(
+        @total,
+        @factorsSort,
+        actual_factors,
+        @importance_factor,
+        @factorsScore,
+        @lifematch,
+        @pointsofView,
+        @name,
+        decision_id,
+        @tools
+      )
+      
+      # Now calculate summary scores
       LsdDecision.calculateSummaryScores(
         @total_scores,
         @star_scores,
@@ -274,22 +307,8 @@ class LsdEmailer < ApplicationMailer
         url_images
       )
   
-      # ─ **NEW**: mirror per-factor scores into @factorsSort so the view’s bars render correctly
-      @alternatives.each do |alt|
-        alt_id = alt.id.to_s
-        @factors.each do |factor|
-          factor_id = factor.id.to_s
-          key = "#{alt_id}_#{factor_id}"
-          if @factorsScore.has_key?(key)
-            @factorsSort[key] = @factorsScore[key]
-          end
-        end
-      end
-  
       @hidden_tools['hide_scores'] = 0
     end
-
-    puts "@factorsSort AFTER fix>>>>>>>>>>>>>>>: #{@factorsSort.inspect}"
   
     # ─ Calculate “Life Match” summary
     if @tools.include?('chk_selectedtools_mylifematch') && @lifematch.any?
@@ -355,17 +374,34 @@ class LsdEmailer < ApplicationMailer
   # Send the action plan
   def decisionactionplan(recipient, message_params, decision, locale, month_names, txt_tie, replyto, sent_at = Time.zone.now)
     I18n.locale             = locale
-    @lsd_decisionactionplans= LsdDecisionactionplan.find_by(lsd_decisions_id: decision)
+    @lsd_decisionactionplans = LsdDecisionactionplan.find_by(lsd_decisions_id: decision)
     @lsd_decisionInfo       = LsdDecision.getForActionPlan(decision)
+   
+
+  
+    dt = @lsd_decisionInfo.d_creationdate
+  # use dt.strftime or correct month_names lookup
+  @decisionCreateDate = dt.strftime("%B %-d, %Y")
+
+ 
+ @bestalternative =
+ if @lsd_decisionInfo.d_bestoption == -1
+   # tie case
+   "<span class=\"bold\">#{ txt_tie }</span>".html_safe
+ else
+   # use the joined alternative name (da_name)
+   @lsd_decisionInfo.da_name
+ end
+
+  
     @user_message = message_params[:message]
-    # Deserialize and build view data
-    @all_what   = LsdDecisionactionplan.deserialize(@lsd_decisionactionplans.ap_what)
-    @all_when   = LsdDecisionactionplan.deserialize(@lsd_decisionactionplans.ap_when)
-    @all_who    = LsdDecisionactionplan.deserialize(@lsd_decisionactionplans.ap_who)
-    @all_status = LsdDecisionactionplan.deserialize(@lsd_decisionactionplans.ap_status)
-
+    @all_what    = LsdDecisionactionplan.deserialize(@lsd_decisionactionplans.ap_what)
+    @all_when    = LsdDecisionactionplan.deserialize(@lsd_decisionactionplans.ap_when)
+    @all_who     = LsdDecisionactionplan.deserialize(@lsd_decisionactionplans.ap_who)
+    @all_status  = LsdDecisionactionplan.deserialize(@lsd_decisionactionplans.ap_status)
+  
     attach_common_images
-
+  
     mail(
       to:       replyto,
       bcc:      recipient,
@@ -380,6 +416,8 @@ class LsdEmailer < ApplicationMailer
   def sendgemail(recipient, message, username, useremail, subject, locale, sent_at = Time.zone.now)
     I18n.locale = locale
     @message    = message
+
+    attach_common_images
 
     mail(
       to:       "simon@letsimondecide.com",
@@ -415,6 +453,8 @@ class LsdEmailer < ApplicationMailer
     @decision_id = decision_id
     @dc_name     = dc_name
     @comment     = comment
+
+    attach_common_images
 
     mail(
       to:       "support@letsimondecide.com",

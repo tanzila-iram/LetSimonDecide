@@ -148,6 +148,7 @@ $(document).ready(function() {
   <%= link_to "#{t 'Breadcrumbs.decision_actionplan'}", "#" %>
 </div>
 <div id="content_internal" style="background-image: url('<%= asset_path("bg-content.jpg") %>')">
+  <%= render "shared/flash" %>
   <% if flash[:alert] %>
     <div style="width: 50%;
       margin: 5px auto; /* Centers horizontally */

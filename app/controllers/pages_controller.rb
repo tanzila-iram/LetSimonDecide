@@ -337,7 +337,7 @@ end
 
   def suggestdecision
     LsdEmailer.suggestdecision(params[:decisionname], params[:decisionobjective], params[:useremail], params[:flag], "Sugerencia de decision para SIMON", session[:locale]).deliver_now
-    flash[:emailok] = 1
+    flash[:notice] = "Email sent successfully"
     redirect_to checklists_pages_path
   end
 

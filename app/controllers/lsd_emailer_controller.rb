@@ -89,7 +89,8 @@ class LsdEmailerController < ApplicationController
       LsdUser.select(:login).find_by(id: session[:user_id])&.login
     ).deliver_later
 
-    flash[:emailok] = 1
+    flash[:emailok] = "Email sent successfully"
+
     redirect_to edit_lsd_decisionactionplan_path(session[:user_decision])
   end
 
@@ -111,6 +112,8 @@ class LsdEmailerController < ApplicationController
         t("bottombar.txt_generic_email_subject"),
         session[:locale]
       ).deliver_later
+
+       flash[:notice] = "Email sent successfully"
     else
       LsdEmailer.sendgemail(
         recipient,
@@ -120,6 +123,8 @@ class LsdEmailerController < ApplicationController
         t("bottombar.txt_generic_email_subject"),
         I18n.locale
       ).deliver_later
+
+       flash[:notice] = "Email sent successfully"
     end
 
     render plain: "1"
