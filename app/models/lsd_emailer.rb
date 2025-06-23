@@ -32,6 +32,7 @@ class LsdEmailer < ApplicationMailer
     @recipient_pswd  = recipient_pswd
     @activation_code = activation_code
 
+    attach_common_images
     mail(
       to:       recipient,
       from:     "#{from} <no-reply@letsimondecide.com>",
@@ -70,6 +71,8 @@ class LsdEmailer < ApplicationMailer
     @message    = message
     @username   = username
 
+    attach_common_images
+
     mail(
       to:       "simon@letsimondecide.com",
       from:     "Let Simon Decide <no-reply@letsimondecide.com>",
@@ -85,6 +88,8 @@ class LsdEmailer < ApplicationMailer
     @decisionobjective = decisionobjective
     @flag              = flag == "0" ? "Usuario no registrado" : "Usuario registrado"
 
+    attach_common_images
+
     mail(
       to:       "support@letsimondecide.com",
       from:     "no-reply@letsimondecide.com",
@@ -99,6 +104,8 @@ class LsdEmailer < ApplicationMailer
     @username   = username
     @message    = message
 
+    attach_common_images
+
     mail(
       to:       "support@letsimondecide.com",
       from:     "no-reply@letsimondecide.com",
@@ -112,6 +119,8 @@ class LsdEmailer < ApplicationMailer
     I18n.locale = I18n.locale
     @username   = user
     @message    = message
+
+    attach_common_images
 
     mail(
       to:       "support@letsimondecide.com",
@@ -233,8 +242,6 @@ class LsdEmailer < ApplicationMailer
       @tools
     )
   
-    puts "@factorsScore>>>>>>>>>>>>>>>>>>>>>>>: #{@factorsScore.inspect}"
-    puts "@factorsSort BEFORE fix>>>>>>>>>>>>>>>: #{@factorsSort.inspect}"
     # ─ Sort overall totals
     @min_to_max = @total.sort_by { |_k, v| v.to_f }
     @min_to_max = @min_to_max.presence || [['', 0.0]]
@@ -393,6 +400,8 @@ class LsdEmailer < ApplicationMailer
     I18n.locale = locale
     @message    = message
 
+    attach_common_images
+
     mail(
       to:       "simon@letsimondecide.com",
       bcc:      recipient,
@@ -427,6 +436,8 @@ class LsdEmailer < ApplicationMailer
     @decision_id = decision_id
     @dc_name     = dc_name
     @comment     = comment
+
+    attach_common_images
 
     mail(
       to:       "support@letsimondecide.com",
