@@ -14,6 +14,7 @@
     <%= link_to "#{t 'Breadcrumbs.my_life_profile'}", lsd_lifeprofiles_path + '/show' %>
   </div>
 	<div id="content_internal" style="background-image: url('<%= asset_path("bg-content.jpg") %>')">
+    <%= render "shared/flash" %>
     <% unless current_page?(lsd_lifeprofiles_path) %>
       <div id="menu_left" style="background-image: url('<%= asset_path("left-menu-sup.gif") %>')">
         <p class="title_menuleft"><%= t 'section.where_you_are' %></p>
