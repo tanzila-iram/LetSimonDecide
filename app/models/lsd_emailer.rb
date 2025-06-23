@@ -374,17 +374,34 @@ class LsdEmailer < ApplicationMailer
   # Send the action plan
   def decisionactionplan(recipient, message_params, decision, locale, month_names, txt_tie, replyto, sent_at = Time.zone.now)
     I18n.locale             = locale
-    @lsd_decisionactionplans= LsdDecisionactionplan.find_by(lsd_decisions_id: decision)
+    @lsd_decisionactionplans = LsdDecisionactionplan.find_by(lsd_decisions_id: decision)
     @lsd_decisionInfo       = LsdDecision.getForActionPlan(decision)
+   
+
+  
+    dt = @lsd_decisionInfo.d_creationdate
+  # use dt.strftime or correct month_names lookup
+  @decisionCreateDate = dt.strftime("%B %-d, %Y")
+
+ 
+ @bestalternative =
+ if @lsd_decisionInfo.d_bestoption == -1
+   # tie case
+   "<span class=\"bold\">#{ txt_tie }</span>".html_safe
+ else
+   # use the joined alternative name (da_name)
+   @lsd_decisionInfo.da_name
+ end
+
+  
     @user_message = message_params[:message]
-    # Deserialize and build view data
-    @all_what   = LsdDecisionactionplan.deserialize(@lsd_decisionactionplans.ap_what)
-    @all_when   = LsdDecisionactionplan.deserialize(@lsd_decisionactionplans.ap_when)
-    @all_who    = LsdDecisionactionplan.deserialize(@lsd_decisionactionplans.ap_who)
-    @all_status = LsdDecisionactionplan.deserialize(@lsd_decisionactionplans.ap_status)
-
+    @all_what    = LsdDecisionactionplan.deserialize(@lsd_decisionactionplans.ap_what)
+    @all_when    = LsdDecisionactionplan.deserialize(@lsd_decisionactionplans.ap_when)
+    @all_who     = LsdDecisionactionplan.deserialize(@lsd_decisionactionplans.ap_who)
+    @all_status  = LsdDecisionactionplan.deserialize(@lsd_decisionactionplans.ap_status)
+  
     attach_common_images
-
+  
     mail(
       to:       replyto,
       bcc:      recipient,
