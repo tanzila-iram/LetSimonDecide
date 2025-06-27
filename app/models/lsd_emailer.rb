@@ -16,7 +16,7 @@ class LsdEmailer < ApplicationMailer
     end
 
     mail(to: recipient,
-         from: "#{from} <no-reply@letsimondecide.com>",
+         from: "#{t('Emailer.email_from_name')} <no-reply@letsimondecide.com>",
          subject: "#{username}, #{subject}") do |format|
       format.html   # render recommendOthers.html.erb
       # NOTE: we omit format.text, so no .text.erb is required
@@ -35,7 +35,7 @@ class LsdEmailer < ApplicationMailer
     attach_common_images
     mail(
       to:       recipient,
-      from:     "#{from} <no-reply@letsimondecide.com>",
+      from:     "#{t('Emailer.email_from_name')} <no-reply@letsimondecide.com>",
       reply_to: "support@letsimondecide.com",
       subject:  subject_txt
     )
@@ -75,7 +75,7 @@ class LsdEmailer < ApplicationMailer
 
     mail(
       to:       "simon@letsimondecide.com",
-      from:     "Let Simon Decide <no-reply@letsimondecide.com>",
+      from:     "#{t('Emailer.email_from_name')} <no-reply@letsimondecide.com>",
       subject:  "SIMON Questionnaire: Your thoughts?",
       reply_to: useremail
     )
@@ -92,7 +92,7 @@ class LsdEmailer < ApplicationMailer
 
     mail(
       to:       "support@letsimondecide.com",
-      from:     "no-reply@letsimondecide.com",
+      from:     "#{t('Emailer.email_from_name')} <no-reply@letsimondecide.com>",
       subject:  subject_txt,
       reply_to: useremail
     )
@@ -108,7 +108,7 @@ class LsdEmailer < ApplicationMailer
 
     mail(
       to:       "support@letsimondecide.com",
-      from:     "no-reply@letsimondecide.com",
+      from:     "#{t('Emailer.email_from_name')} <no-reply@letsimondecide.com>",
       subject:  subject_txt,
       reply_to: useremail
     )
@@ -125,7 +125,7 @@ class LsdEmailer < ApplicationMailer
     mail(
       to:       "support@letsimondecide.com",
       bcc:      "letsimondecide@amroodlabs.com",
-      from:     "no-reply@letsimondecide.com",
+      from:     "#{t('Emailer.email_from_name')} <no-reply@letsimondecide.com>",
       subject:  msgsubject
     )
   end
@@ -438,7 +438,7 @@ class LsdEmailer < ApplicationMailer
 
     mail(
       to:       recipient,
-      from:     "<no-reply@letsimondecide.com>",
+      from:     "#{t('Emailer.email_from_name')} <no-reply@letsimondecide.com>",
       subject:  subject_txt,
       date:     sent_at,
       reply_to: "support@letsimondecide.com"
