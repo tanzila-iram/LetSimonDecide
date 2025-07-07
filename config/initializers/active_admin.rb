@@ -4,7 +4,7 @@ ActiveAdmin.setup do |config|
   # Set the title that is displayed on the main layout
   # for each of the active admin pages.
   #
-  config.site_title = "Lsd New"
+  config.site_title = "Let Simon Decide"
 
   # Set the link url for the title. For example, to take
   # users to your main site. Defaults to no link.
@@ -141,7 +141,7 @@ ActiveAdmin.setup do |config|
   # This allows your users to comment on any resource registered with Active Admin.
   #
   # You can completely disable comments:
-  # config.comments = false
+  config.comments = false
   #
   # You can change the name under which comments are registered:
   # config.comments_registration_name = 'AdminComment'
@@ -350,4 +350,23 @@ ActiveAdmin.setup do |config|
   # You can switch to using Webpacker here.
   #
   # config.use_webpacker = true
+  # Default pagination
+  config.default_per_page = 30
+  config.max_per_page = 10_000
+  config.clear_javascripts!
 end
+
+module ActiveAdmin
+  module Views
+    module Head
+      def build_active_admin_head
+        within super do
+          text_node stylesheet_link_tag("active_admin", media: "all")
+          text_node javascript_importmap_tags("active_admin")
+        end
+      end
+    end
+  end
+end
+
+ActiveAdmin::Views::Pages::Base.send :prepend, ActiveAdmin::Views::Head

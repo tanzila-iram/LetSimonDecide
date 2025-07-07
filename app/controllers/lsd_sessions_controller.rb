@@ -116,7 +116,7 @@ class LsdSessionsController < ApplicationController
     else
       flash[:alert] = "User does not exist. Please check your login credentials or Register."
       flash[:loginunsucess] = 1
-      flash[:actuallogin] = params[:login]
+     
       redirect_to new_lsd_session_path
     end
   end

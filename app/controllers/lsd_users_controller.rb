@@ -104,17 +104,21 @@ class LsdUsersController < ApplicationController
       respond_to do |format|
         if @lsd_user.save
           self.current_lsd_user = @lsd_user
-            create_user_profile
-            send_welcome_email
-            set_session_and_cookies
-            #LsdEmailer.deliver_newusernotification(params[:lsd_user][:login])
-           @ch = ""
-           if !cookies[:ch_selected].nil?
-             @ch = cookies[:ch_selected].to_s
-             cookies.delete :ch_selected
-           end
-
-           format.html { redirect_to lsd_decisions_path(ch: cookies[:ch_selected].presence) }
+          # Always find the profile (created by callback) and update with user input, if any
+          if @lsd_user.lsd_userprofile && params[:lsd_userprofile]
+            @lsd_user.lsd_userprofile.update(lsd_user_profile_params)
+          end
+        
+          send_welcome_email
+          set_session_and_cookies
+        
+          @ch = ""
+          if !cookies[:ch_selected].nil?
+            @ch = cookies[:ch_selected].to_s
+            cookies.delete :ch_selected
+          end
+        
+          format.html { redirect_to lsd_decisions_path(ch: cookies[:ch_selected].presence) }
         else
           #new IPHONE(jucachap)
           if params[:disp] == "iphone" #&& !params[:key].nil? #El key pasado por GET podria ser el User Agent de Iphone
@@ -214,8 +218,8 @@ class LsdUsersController < ApplicationController
     session[:user_login] = @lsd_user.login
     session[:user_id] = @lsd_user.id
     session[:locale] = params[:locale].presence || I18n.locale
-    session[:user_publicname] = @lsd_user_profile.up_publicname
-
+    profile = @lsd_user.lsd_userprofile
+    session[:user_publicname] = profile&.up_publicname || ""    
     cookies[:lang_token] = { value: session[:locale], expires: @lsd_user.remember_token_expires_at }
     cookies[:blog_token] = { value: "#{session[:user_publicname]}&&#{session[:user_id]}", expires: 1.week.from_now.utc }
     cookies[:user_token] = { value: @lsd_user.login, expires: 3.week.from_now.utc }

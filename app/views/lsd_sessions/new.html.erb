@@ -114,15 +114,7 @@
   </script>
   <% flash[:forgotPswdEmail] = nil %>
 	<% end %>
-<% if flash[:alert] %>
-  <div class="errorExplanation alertError" id="alertError" style="background-image: url('<%= asset_path('bg_usser_error.jpg') %>'); z-index: 1000;">
-    <h2><%= t 'section.Login.alert_error_title' %></h2>
-    <p><%= raw(flash[:alert]) %></p>
-    <div style='text-align: center'>
-      <input type='button' value='OK' class='jqmClose' onclick="closeErrorDialog()" />
-    </div>
-  </div>
-<% end %>
+
 <script type="text/javascript">
   document.addEventListener('DOMContentLoaded', function() {
     // Show the error dialog

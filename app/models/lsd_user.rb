@@ -3,7 +3,7 @@ class LsdUser < ApplicationRecord
 
   has_many :lsd_currentsituations, class_name: "LsdCurrentsituation", foreign_key: "lsd_users_id"
   has_many :lsd_decisionstyle, class_name: "LsdDecisionstyle", foreign_key: "lsd_users_id"
-  has_many :lsd_decisionlikes, dependent: :destroy
+  has_many :lsd_decisionlikes, foreign_key: "lsd_users_id", dependent: :destroy
   has_many :lsd_simoncomments, dependent: :destroy
   has_many :lsd_simoncomments, class_name: "LsdSimoncomment", foreign_key: "lsd_users_id"
   has_many :lsd_goals, class_name: "LsdGoal", foreign_key: "lsd_users_id"
@@ -75,6 +75,8 @@ class LsdUser < ApplicationRecord
   # Callback to encrypt password before saving
   # before_commit :encrypt_password
   before_save :encrypt_password_to
+
+  after_create :create_profile
 
   def encrypt_password_to
     return if password.blank?
@@ -194,6 +196,41 @@ class LsdUser < ApplicationRecord
     self.state = "active"
     self.user_activationdate = DateTime.now.to_s
     save
+  end
+
+  def self.ransackable_attributes(auth_object = nil)
+    %w[
+      id login state user_activationdate user_creationdate
+    ]
+  end
+
+  def self.ransackable_associations(auth_object = nil)
+    %w[
+      lsd_currentsituations
+      lsd_decisionlikes
+      lsd_decisions
+      lsd_decisionstyle
+      lsd_favoriteactivities
+      lsd_goals
+      lsd_personalitytype
+      lsd_simoncomments
+      lsd_userprofile
+    ]
+  end
+
+  def create_profile
+    # Only create a profile if none exists
+    unless LsdUserprofile.exists?(id: self.id)
+      LsdUserprofile.create(
+        id: self.id,
+        up_publicname: self.login,
+        up_language: self.user_lang || "en-US",
+        up_countrycode: "opt_country_united_states",
+        up_gender: "No-specified",
+        up_panelparticipate: 2,
+        up_birthday: '1900-01-01' # or another sensible default
+      )
+    end
   end
 
   protected

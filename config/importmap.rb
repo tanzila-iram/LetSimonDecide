@@ -32,9 +32,12 @@ pin "application"
 pin "@hotwired/turbo-rails", to: "turbo.min.js"
 pin "@hotwired/stimulus", to: "stimulus.min.js"
 pin "@hotwired/stimulus-loading", to: "stimulus-loading.js"
+pin "active_admin", preload: true
+
 pin "jquery", to: "https://cdnjs.cloudflare.com/ajax/libs/jquery/3.6.4/jquery.min.js"
 # pin "jquery-132-min", to: "https://cdnjs.cloudflare.com/ajax/libs/jquery/1.3.2/jquery.min.js"
 pin "jquery-ui", to: "https://cdnjs.cloudflare.com/ajax/libs/jqueryui/1.13.2/jquery-ui.min.js"
+pin "jquery-ujs", to: "https://cdn.jsdelivr.net/npm/jquery-ujs@1.2.3/src/rails.min.js"
 pin "jqm", to: "https://cdnjs.cloudflare.com/ajax/libs/jqModal/1.4.0/jqModal.min.js"
 pin "jquery-validate", to: "https://cdnjs.cloudflare.com/ajax/libs/jquery-validate/1.19.5/jquery.validate.min.js"
 pin "jquery-jqmodal", to: "https://cdnjs.cloudflare.com/ajax/libs/jqModal/1.4.2/jqModal.js"
