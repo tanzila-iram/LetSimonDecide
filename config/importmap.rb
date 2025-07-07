@@ -40,6 +40,7 @@ pin "jquery-validate", to: "https://cdnjs.cloudflare.com/ajax/libs/jquery-valida
 pin "jquery-jqmodal", to: "https://cdnjs.cloudflare.com/ajax/libs/jqModal/1.4.2/jqModal.js"
 pin "jquery-ui-datepicker", to: "https://cdnjs.cloudflare.com/ajax/libs/jquery-ui-multidatespicker/1.6.6/jquery-ui.multidatespicker.js"
 pin "jquery-bigframe", to: "https://cdnjs.cloudflare.com/ajax/libs/jquery-bgiframe/3.0.1/jquery.bgiframe.min.js"
+pin "@activeadmin/activeadmin", to: "https://cdn.jsdelivr.net/npm/@activeadmin/activeadmin@3.3.0/app/assets/javascripts/active_admin/base.min.js"
 
 # pin "jquery", to: "jquery.min.js"
 # pin "jqDrag", to: "https://cdnjs.cloudflare.com/ajax/libs/some-cdn-path/jqDrag.min.js"

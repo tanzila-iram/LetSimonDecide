@@ -11,6 +11,7 @@ Turbo.session.drive = false
 // import "jqDrag";
 
 import "controllers"
+import "./active_admin"
 
 // import "custom_javascript/AC_RunActiveContent";
 // import "custom_javascript/controls";

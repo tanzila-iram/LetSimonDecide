@@ -23,6 +23,9 @@ gem "importmap-rails" # JavaScript with ESM import maps
 gem "turbo-rails" # SPA-like page accelerator
 gem "stimulus-rails" # Modest JavaScript framework for Hotwire
 
+# For active admin
+gem "activeadmin", "~> 3.3"
+
 # JSON API Builder
 gem "jbuilder" # Build JSON APIs with ease
 
@@ -90,6 +93,9 @@ end
 
 # Development and Test Group
 group :development, :test do
+  gem 'dartsass-rails'
+  gem "tailwindcss-rails", "~> 3.3.1"
+
   gem "brakeman", require: false # Static analysis for security vulnerabilities
   gem "rubocop-rails-omakase", require: false # Ruby style enforcement
 
