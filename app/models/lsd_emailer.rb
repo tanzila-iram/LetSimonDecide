@@ -356,7 +356,8 @@ class LsdEmailer < ApplicationMailer
       "icon-small-#{@lsd_personality.pt_alternativetype}.gif",
       "icon-small-#{@lsd_decisionstyle}.gif",
       # numbered icons
-      *(@factors.map.with_index(1) { |_f, i| "icon#{i}-small.gif" })
+      *(@factors.map.with_index(1) { |_f, i| "icon#{i}-small.gif" }),
+      *(@alternatives.map.with_index(1) { |_f, i| "icon#{i}-small.gif" })
     )
   
     # ─ Send!
@@ -499,7 +500,6 @@ class LsdEmailer < ApplicationMailer
     image_files = %w[
       email_header.jpg
       email_title.jpg
-      email_footer.jpg
       email_icono.jpg
     ]
 
