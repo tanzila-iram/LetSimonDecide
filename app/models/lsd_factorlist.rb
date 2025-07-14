@@ -2,13 +2,14 @@ class LsdFactorlist < ApplicationRecord
   # Associations
   has_many :lsd_checklists_factorlists, dependent: :destroy
   has_many :lsd_decisionfactors, foreign_key: :lsd_decisionfactorlist_id, dependent: :destroy
-  has_and_belongs_to_many :checklists, class_name: "LsdChecklist", join_table: "lsd_checklists_factorlists"
-
+  has_and_belongs_to_many :checklists,
+                          class_name:              "LsdChecklist",
+                          join_table:              "lsd_checklists_factorlists",
+                          foreign_key:             "lsd_factorlist_id",
+                          association_foreign_key: "lsd_checklists_id"
   # Validations
   validates :lsd_factorcategories_ids, presence: true
   validates :"en-US", presence: true
-  validates :"es-MX", presence: true
-  validates :status, presence: true
 
   # Scopes
   scope :active, -> { where(status: 1) }
@@ -102,4 +103,62 @@ class LsdFactorlist < ApplicationRecord
       .distinct
       .count(:df_name)
   end
+
+  # Tell Ransack which columns may be used in filters/searches
+  def self.ransackable_attributes(auth_object = nil)
+    %w[
+      id
+      en-US
+      es-MX
+      status
+      lsd_factorcategories_ids
+      created_at
+      updated_at
+    ]
+  end
+
+  # Tell Ransack which associations can be traversed in filters
+  def self.ransackable_associations(auth_object = nil)
+    %w[
+      checklists
+      lsd_checklists_factorlists
+      lsd_decisionfactors
+    ]
+  end
+
+   # Virtual attribute for check‐boxes:
+  def factorcategory_ids
+    lsd_factorcategories_ids.to_s.split(',').map(&:to_i)
+  end
+  def factorcategory_ids=(ids)
+    self.lsd_factorcategories_ids = ids.reject(&:blank?).map(&:to_i).uniq.join(',')
+  end
+
+  # Virtual attribute for new‐category names:
+  attr_accessor :new_category_keys
+
+   after_save :sync_factorcategories_to_checklists!
+
+  private
+
+  def sync_factorcategories_to_checklists!
+    # build the integer array of categories you just checked
+    new_cats = factorcategory_ids
+
+    # for each checklist you attached to this factorlist…
+    checklists.find_each do |chk|
+      # parse its existing CSV of factorcategories
+      old = chk.factorcategories.to_s
+               .split(',')
+               .map(&:strip)
+               .map(&:to_i)
+
+      # union in your new ones
+      merged = (old | new_cats).reject(&:zero?)
+
+      # write it back as a CSV string
+      chk.update_column(:factorcategories, merged.join(','))
+    end
+  end
+  
 end

@@ -1,38 +1,73 @@
+# app/models/lsd_checklist.rb
+require 'ostruct'
+
 class LsdChecklist < ApplicationRecord
   belongs_to :alternative, class_name: "LsdAlternative", foreign_key: :alternatives, optional: true
   belongs_to :factor, class_name: "LsdFactorlist", foreign_key: :factors, optional: true
   belongs_to :resource, class_name: "LsdResource", foreign_key: :resources, optional: true
+  has_many :lsd_resources,foreign_key: 'lsd_checklists_id',dependent:   :destroy
+  has_many :lsd_scorefactortips,foreign_key: 'lsd_checklist_id',dependent:   :destroy
+  has_and_belongs_to_many :factorlists,
+                          class_name:              "LsdFactorlist",
+                          join_table:              "lsd_checklists_factorlists",
+                          foreign_key:             "lsd_checklists_id",
+                          association_foreign_key: "lsd_factorlist_id"
+  has_many :lsd_checklists_factorlists,
+           foreign_key: 'lsd_checklists_id',
+           dependent:   :destroy
+  has_many :factorlists,
+           through:   :lsd_checklists_factorlists,
+           source:    :lsd_factorlist
 
-  has_many :lsd_resources, dependent: :destroy
-  has_many :lsd_scorefactortips, dependent: :destroy
 
+  has_many :lsd_alternatives, foreign_key: "lsd_checklists_id",dependent:   :destroy
+  has_one :translation,
+    class_name: 'LsdChecklistTranslation',
+    foreign_key: :id,
+    inverse_of: :lsd_checklist
   # Validations
   validates :key, presence: true, uniqueness: true
   validates :category_key, presence: true
   validates :state, presence: true, numericality: { only_integer: true }
+  before_validation :set_defaults, on: :create
 
   # Scopes
   scope :active, -> { where(state: 1) }
-  scope :with_locale, ->(locale) { select("id, category_key, grydz_script, CLT.#{locale} AS locale, CLT.desc_#{locale} AS description") }
 
   # Class Methods
-
-  # Retrieve all checklists
+  # SIMPLE FIX: Generate human-readable text from key
   def self.list_all(locale)
-    res = find_by_sql([ "SELECT CL.id, CL.category_key, CL.grydz_script, CLT.`#{locale}` as locale, CLT.`desc_#{locale}` as description FROM lsd_checklists CL, lsd_checklisttranslations CLT WHERE CL.id = CLT.id and CL.state = '1' and CLT.`#{locale}` != '' ORDER BY CL.category_key, CLT.`#{locale}` " ])
-    res ? res : nil
-  end # end
+    includes(:translation)
+      .where(state: 1)
+      .order(:category_key, :key)
+      .map do |chk|
+        # pull from translations table if present and non-blank
+        trans = chk.translation
+        text  = trans&.public_send(locale)&.presence || chk.locale
+        desc  = trans&.public_send("desc_#{locale}") || ""
+
+        OpenStruct.new(
+          id:           chk.id,
+          category_key: chk.category_key,
+          grydz_script: chk.grydz_script,
+          locale:       text,
+          description:  desc
+        )
+      end
+  end
+
 
   # Check if a checklist has alternatives
   def self.has_alternative(checklist_id)
-    find_by(id: checklist_id)&.alternatives
+    LsdAlternative.exists?(lsd_checklists_id: checklist_id, status: 1) ? 1 : 0
   end
+  
 
   # Check if a checklist has resources
   def self.has_resources(checklist_id)
     res = find_by_sql(["SELECT resources FROM lsd_checklists WHERE id = #{checklist_id} LIMIT 1"])
     res ? res : nil
-  end #end
+  end
 
   # Retrieve factor categories for a checklist
   def self.factorcategories(checklist_id)
@@ -61,9 +96,65 @@ class LsdChecklist < ApplicationRecord
 
   # Retrieve new checklists for the homepage
   def self.newChecklists(locale)
-    joins("INNER JOIN lsd_checklisttranslations CLT ON lsd_checklists.id = CLT.id")
-      .where(flag: 1)
-      .select("lsd_checklists.id, CLT.#{locale} AS name")
-      .order("CLT.#{locale}")
+    where(flag: 1)
+      .select("id, `key`")
+      .order("`key`")
+      .map do |record|
+        human_readable = record.key.to_s
+          .gsub(/^opt_/, '')
+          .gsub(/_/, ' ')
+          .split(' ')
+          .map(&:capitalize)
+          .join(' ')
+          .gsub(/\bI\b/, 'I')
+        
+        OpenStruct.new(
+          id: record.id,
+          name: human_readable
+        )
+      end
+  end
+
+  def self.ransackable_attributes(auth_object = nil)
+    [
+      "id",
+      "key",
+      "flag",
+      "category_key",
+      "alternatives",
+      "factors",
+      "resources",
+      "grydz_script",
+      "state",
+      "factorcategories",
+      "created_at",
+      "updated_at"
+    ]
+  end
+
+  def self.ransackable_associations(auth_object = nil)
+    ["lsd_alternatives", "alternative", "factor", "resource", "lsd_resources", "lsd_scorefactortips"]
+  end
+
+  def locale
+  key
+    .sub(/^opt_/, '')
+    .tr('_',' ')
+    .split
+    .map(&:capitalize)
+    .join(' ')
+  end
+
+
+  private
+
+  def set_defaults
+    self.flag ||= 0
+    self.alternatives ||= 0
+    self.factors ||= 0
+    self.resources ||= 0
+    self.grydz_script ||= ''
+    self.state ||= 1
+    self.factorcategories ||= ''
   end
 end

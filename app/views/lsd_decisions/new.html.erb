@@ -159,20 +159,24 @@
 
                 <!-- Checklist Options -->
                 <% current_category = nil %>
-                <% @lsd_checklist.each do |checklist| %>
-                  <% if current_category != checklist.category_key %>
-                    <% if current_category %>
-                      </optgroup>
-                    <% end %>
-                    <optgroup label="<%= t("pages.Checklists.txt_category_#{checklist.category_key}") %>">
+                <% @lsd_checklists.group_by(&:category_key).each do |category_key, checks| %>
+                    <% human = category_key
+                                  .sub(/^opt_/, '')       # drop “opt_”
+                                  .tr('_',' ')            # underscores → spaces
+                                  .split.map(&:capitalize)
+                                  .join(' ')              # e.g. “Education”
+                    %>
+                    <optgroup label="<%= "#{human} Decisions" %>">
+                      <% checks.each do |chk| %>
+                        <option
+                          value="<%= [chk.id, chk.locale, chk.description].join('||') %>"
+                          <%= 'selected class="actualselected"' if chk.id == @lsd_decision.lsd_checklist_id %>
+                        >
+                          <%= chk.locale %>
+                        </option>
+                      <% end %>
+                    </optgroup>
                   <% end %>
-
-                  <option value="<%= "#{checklist.id}||#{checklist.locale}||#{checklist.grydz_script}" %>" <%= @ch.to_i == checklist.id ? "selected" : "" %>>
-                    <%= checklist.locale %>
-                  </option>
-
-                  <% current_category = checklist.category_key %>
-                <% end %>
 
                 <!-- Close the last optgroup if necessary -->
                 <% if current_category %>

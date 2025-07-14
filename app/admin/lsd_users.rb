@@ -1,4 +1,5 @@
 ActiveAdmin.register LsdUser do
+  menu priority: 3
     # —— Strong parameters ——
     permit_params :login,
                   :password,

@@ -30,11 +30,11 @@ class LsdDecisionalternativesController < ApplicationController
 
       @help_alternatives = nil
       @locale=session[:locale]
-      if checklist>0
-        if LsdChecklist.has_alternative(checklist)==1
-          @help_alternatives = LsdAlternative.where(lsd_checklists_id: checklist, status: "1").order(Arel.sql("`#{@locale}` ASC"))
-        end
-      end
+      if checklist > 0 && LsdChecklist.has_alternative(checklist)
+        @help_alternatives = LsdAlternative
+          .where(lsd_checklists_id: checklist, status: "1")
+          .order(Arel.sql("`#{@locale}` ASC"))
+      end      
 
       @lsd_decisionalternative = LsdDecisionalternative.new
       @simonBubbleSays = I18n.t("section.SimonBubble.alternatives_new")

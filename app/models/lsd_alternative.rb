@@ -1,13 +1,38 @@
+# app/models/lsd_alternative.rb
 class LsdAlternative < ApplicationRecord
-  # Associations
-  belongs_to :lsd_checklist
-  has_many :lsd_decisionalternatives, class_name: 'LsdDecisionalternative', foreign_key: 'lsd_alternatives_id', dependent: :destroy
+  self.table_name = 'lsd_alternatives'
 
-  # Validations
-  validates :en_us, presence: true
-  validates :status, presence: true, numericality: { only_integer: true }
+  alias_attribute :en_us,            :"en-US"
+  alias_attribute :es_mx,            :"es-MX"
+  alias_attribute :lsd_checklist_id, :lsd_checklists_id
 
-  # Scopes
-  scope :active, -> { where(status: 1) }  # Retrieve active alternatives
-  scope :inactive, -> { where(status: 0) } # Retrieve inactive alternatives
+  belongs_to :lsd_checklist, foreign_key: 'lsd_checklists_id'
+  has_many   :lsd_decisionalternatives,
+             class_name:  'LsdDecisionalternative',
+             foreign_key: 'lsd_alternatives_id',
+             dependent:   :destroy
+
+  validates :en_us,             presence: true
+  validates :status,            presence: true, numericality: { only_integer: true }
+  validates :lsd_checklists_id, presence: true
+
+  # teach Ransack how to build en_us_cont etc. in a DB-agnostic way
+  ransacker :en_us do |parent|
+    parent.table[:'en-US']
+  end
+
+  ransacker :es_mx do |parent|
+    parent.table[:'es-MX']
+  end
+
+  def self.ransackable_attributes(auth_object = nil)
+    %w[
+      id en_us es_mx status lsd_checklists_id lsd_checklist_id
+      created_at updated_at
+    ]
+  end
+
+  def self.ransackable_associations(auth_object = nil)
+    %w[lsd_checklist lsd_decisionalternatives]
+  end
 end

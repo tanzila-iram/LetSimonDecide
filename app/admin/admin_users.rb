@@ -1,5 +1,6 @@
 # app/admin/admin_users.rb
 ActiveAdmin.register AdminUser do
+  menu priority: 2
   # whitelist the fields you actually want to edit in the UI
   permit_params :email, :password, :password_confirmation
 
@@ -8,6 +9,7 @@ ActiveAdmin.register AdminUser do
   filter :created_at
   config.per_page = 20
 
+  actions :all, except: [:destroy]
   index do
     selectable_column
     id_column
