@@ -104,6 +104,7 @@ Rails.application.routes.draw do
   get "/activate/:activation_code", to: "lsd_users#activate", as: :activate, activation_code: nil
   get "lsd_users/show/forgotpassword", to: "lsd_users#forgotpassword"
   get "lsd_users/show/activatemessage", to: "lsd_users#activatemessage"
+  get "lsd_users/show/blocked_message", to: "lsd_users#blocked_message"
 
   # Static pages
   root "pages#index"

@@ -78,6 +78,54 @@ class LsdUser < ApplicationRecord
 
   after_create :create_profile
 
+  STATES = %w[active pending blocked].freeze
+  validates :state,
+            presence: true,
+            inclusion: { in: STATES, message: "%{value} is not a valid state" }
+
+  HEAR_ABOUT_US_OPTIONS = [
+    ['Tradeshow', 'opt_hear_about_us_tradeshow'],
+    ['Article',   'opt_hear_about_us_article'],
+    ['Friend',    'opt_hear_about_us_friend'],
+    ['Search',    'opt_hear_about_us_searchengine'],
+    ['Web Ad',    'opt_hear_about_us_webadvertising'],
+    ['Print Ad',  'opt_hear_about_us_printadvertising'],
+    ['Phone',     'opt_hear_about_us_telephone'],
+    ['Email',     'opt_hear_about_us_email'],
+    ['Facebook',  'opt_hear_about_facebook'],
+    ['Other',     'opt_hear_about_us_other']
+  ].freeze
+
+  validates :user_hearaboutus,
+            presence: true,
+            inclusion: {
+              in: HEAR_ABOUT_US_OPTIONS.map(&:last),
+              message: "%{value} is not a valid source"
+            }          
+
+  # Add blocking methods
+  def block!
+   update_columns(state: 'blocked', blocked_at: Time.current)
+  end
+
+  def unblock!
+    update_columns(state: 'active', blocked_at: nil)
+  end
+
+  def blocked?
+    state == 'blocked'
+  end
+
+  def can_login?
+    state == 'active'
+  end
+
+  # Update ransackable attributes to include blocked_at
+  def self.ransackable_attributes(auth_object = nil)
+    %w[
+      id login state user_activationdate user_creationdate blocked_at
+    ]
+  end
   def encrypt_password_to
     return if password.blank?
 

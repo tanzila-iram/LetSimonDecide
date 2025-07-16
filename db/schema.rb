@@ -10,7 +10,8 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.0].define(version: 2025_07_11_105641) do
+
+ActiveRecord::Schema[8.0].define(version: 2025_07_11_092646) do
   create_table "active_admin_comments", charset: "utf8mb4", collation: "utf8mb4_unicode_ci", force: :cascade do |t|
     t.string "namespace"
     t.text "body"
@@ -411,7 +412,10 @@ ActiveRecord::Schema[8.0].define(version: 2025_07_11_105641) do
     t.datetime "remember_token_expires_at", precision: nil
     t.integer "user_activation_notification_count", default: 0, null: false, comment: "cuenta el numero de emails de activacion que envia", unsigned: true
     t.string "facebook_user_id", limit: 100
+    t.datetime "blocked_at"
+    t.index ["blocked_at"], name: "index_lsd_users_on_blocked_at"
     t.index ["login"], name: "user_login", unique: true
+    t.index ["state", "blocked_at"], name: "index_lsd_users_on_state_and_blocked_at"
   end
 
   add_foreign_key "lsd_checklists_factorlists", "lsd_checklists", column: "lsd_checklists_id", name: "cf_checklist_fk", on_delete: :cascade

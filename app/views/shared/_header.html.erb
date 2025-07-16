@@ -89,7 +89,9 @@
         '/pages/calculatesresult',
         '/lsd_users/show/forgotpassword',
         '/pages/contactus',
-        '/pages/checklists'
+        '/pages/checklists',
+        '/lsd_users/show/activatemessage',
+        '/lsd_users/show/blocked_message'
       ].include?(request.path)
     %>
     <%= image_tag 'exclamation_mark.gif', id: 'excmark', alt: t('topbar.simon_tip_exclamation'), onclick: 'toggle_simon_tooltip();' %>

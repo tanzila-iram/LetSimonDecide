@@ -68,6 +68,10 @@ class LsdSessionsController < ApplicationController
     verify_authenticity_token unless params[:disp] == "facebook"
   
     self.current_lsd_user = LsdUser.authenticate(params[:login], params[:password])
+    if current_lsd_user.present? && current_lsd_user.blocked?
+      redirect_to lsd_users_show_blocked_message_path
+      return
+    end
   
     if logged_in?
       if self.current_lsd_user.state == "active"
