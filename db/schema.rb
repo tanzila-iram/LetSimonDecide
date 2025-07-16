@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.0].define(version: 2025_07_03_103720) do
+ActiveRecord::Schema[8.0].define(version: 2025_07_11_105641) do
   create_table "active_admin_comments", charset: "utf8mb4", collation: "utf8mb4_unicode_ci", force: :cascade do |t|
     t.string "namespace"
     t.text "body"
@@ -372,7 +372,7 @@ ActiveRecord::Schema[8.0].define(version: 2025_07_03_103720) do
   end
 
   create_table "lsd_userprofiles", id: { type: :bigint, unsigned: true, default: nil }, charset: "utf8mb3", force: :cascade do |t|
-    t.string "up_publicname", limit: 20
+    t.string "up_publicname"
     t.string "up_firstname", limit: 50
     t.string "up_lastname", limit: 50
     t.column "up_language", "enum('en-US','es-MX')", default: "en-US", null: false

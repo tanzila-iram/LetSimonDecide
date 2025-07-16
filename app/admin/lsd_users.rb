@@ -12,8 +12,6 @@ ActiveAdmin.register LsdUser do
                   :user_hearaboutus
   
     # —— Index page ——  
-    config.per_page = 25
-
     index do
       selectable_column
       id_column
