@@ -51,7 +51,12 @@ ActiveAdmin.register LsdFactorlist do
   # Filters
   filter :"en-US", label: "Factor"
   filter :checklists, label: "Decision Type", as: :select, 
-         collection: -> { LsdChecklist.all.pluck(:key, :id) }
+         collection: -> {
+         # use list_all so you get locale + proper order
+         LsdChecklist.list_all(I18n.locale.to_s)
+                     .map { |chk| [chk.locale, chk.id] }
+       },
+       label:      "Decision Type"
 
   # Show page with optimized queries
   show title: proc { |fl| fl.send(:"en-US") } do
@@ -85,6 +90,7 @@ ActiveAdmin.register LsdFactorlist do
 
   # Form
   form do |f|
+    f.semantic_errors
     f.inputs "Factor List Details" do
       f.input :"en-US", label: "Factor Name", required: true
       

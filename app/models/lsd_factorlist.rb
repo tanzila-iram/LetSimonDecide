@@ -139,6 +139,17 @@ class LsdFactorlist < ApplicationRecord
 
    after_save :sync_factorcategories_to_checklists!
 
+   # normalize inputs
+  def factorcategory_ids=(ids)
+    self.lsd_factorcategories_ids = Array(ids).reject(&:blank?).map(&:to_i).uniq.sort.join(",")
+  end
+
+  def checklist_ids=(ids)
+    super Array(ids).reject(&:blank?).map(&:to_i).uniq
+  end
+
+  validate :unique_name_per_decision_checklist
+
   private
 
   def sync_factorcategories_to_checklists!
@@ -158,6 +169,27 @@ class LsdFactorlist < ApplicationRecord
 
       # write it back as a CSV string
       chk.update_column(:factorcategories, merged.join(','))
+    end
+  end
+
+  def unique_name_per_decision_checklist
+    return if self["en-US"].blank? || checklist_ids.blank?
+
+    # find any other FactorList with the same name
+    scope = LsdFactorlist.where("`en-US` = ?", self["en-US"])
+    scope = scope.where.not(id: id) if persisted?
+
+    # now check if it shares *any* checklist
+    duplicate_exists = scope.joins(:checklists)
+                             .where(lsd_checklists_factorlists: { lsd_checklists_id: checklist_ids })
+                             .distinct
+                             .exists?
+
+    if duplicate_exists
+      errors.add(
+        :"en-US",
+        "has already been used in one of the selected Decision Types"
+      )
     end
   end
   

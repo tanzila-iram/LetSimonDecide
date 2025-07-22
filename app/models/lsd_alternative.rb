@@ -12,7 +12,12 @@ class LsdAlternative < ApplicationRecord
              foreign_key: 'lsd_alternatives_id',
              dependent:   :destroy
 
-  validates :en_us,             presence: true
+   validates :en_us,
+            presence: true,
+            uniqueness: {
+              scope: :lsd_checklists_id,
+              message: "has already been added to that Decision Checklist"
+            }
   validates :status,            presence: true, numericality: { only_integer: true }
   validates :lsd_checklists_id, presence: true
 
