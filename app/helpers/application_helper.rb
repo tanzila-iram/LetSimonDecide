@@ -58,5 +58,17 @@ module ApplicationHelper
       "on <br/>#{date.strftime('%Y-%m-%d')}".html_safe
     end
   end
+
+  def formatted_selected_tools(tools)
+    return unless tools.present?
+
+    tool_mapping = {
+      'chk_selectedtools_myscores' => 'My Scores',
+      'chk_selectedtools_mylifematch' => 'My Life Match',
+      'chk_selectedtools_mypointsofview' => 'My Points of View'
+    }
+
+    tools.split(',').map { |tool| tool_mapping[tool.strip] || tool }.join(', ')
+  end
   
 end

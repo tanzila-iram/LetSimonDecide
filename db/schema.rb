@@ -11,7 +11,8 @@
 # It's strongly recommended that you check this file into your version control system.
 
 
-ActiveRecord::Schema[8.0].define(version: 2025_07_11_092646) do
+
+ActiveRecord::Schema[8.0].define(version: 2025_07_15_073424) do
   create_table "active_admin_comments", charset: "utf8mb4", collation: "utf8mb4_unicode_ci", force: :cascade do |t|
     t.string "namespace"
     t.text "body"
@@ -219,6 +220,7 @@ ActiveRecord::Schema[8.0].define(version: 2025_07_11_092646) do
     t.boolean "d_blocked", default: false, null: false, comment: "1: for only view the decisoin process. Allows the option to duplicate decision basic information. 0: allos to edit the decision information."
     t.text "d_comments"
     t.integer "d_iphone", default: 0, comment: "i: identify decisions by iphone"
+    t.datetime "deleted_at"
     t.index ["lsd_users_id"], name: "lsd_users_id"
   end
 

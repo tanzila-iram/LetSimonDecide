@@ -1314,14 +1314,14 @@ class LsdDecisionsController < ApplicationController
   # DELETE /lsd_decisions/1.xml
   def destroy
     if params[:disp].present? && params[:disp].strip == "iphone"
-      @json_result = { result: [ { code: "2" } ], status: "500" }.to_json
+      @json_result = { result: [{ code: "2" }], status: "500" }.to_json
 
       if params[:dec_id].present?
         @lsd_decision = LsdDecision.find_by(id: params[:dec_id])
 
         if @lsd_decision
           @lsd_decision.destroy
-          @json_result = { result: [ { dec_id: params[:dec_id], sid: "#{@cod_verify_iphone}-#{params[:sid]}" } ], status: "200" }.to_json
+          @json_result = { result: [{ dec_id: params[:dec_id], sid: "#{@cod_verify_iphone}-#{params[:sid]}" }], status: "200" }.to_json
         end
       end
     else

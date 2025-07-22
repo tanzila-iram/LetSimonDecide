@@ -2,6 +2,8 @@ class LsdDecision < ApplicationRecord
   require 'ostruct'
   attr_accessor :da_name
   attr_accessor :up_publicname
+  acts_as_paranoid   # uses `deleted_at` by default
+
   belongs_to :lsd_user, class_name: "LsdUser", foreign_key: "lsd_users_id"
   belongs_to :lsd_checklist, foreign_key: :lsd_checklist_id, optional: true
   validates :d_name, presence: true
@@ -501,6 +503,41 @@ class LsdDecision < ApplicationRecord
     end #if tool is selected
   end #end def
 
+  def summary_scores
+    tools = d_selectedtools_text.to_s.split(",")
+    alternatives = lsd_decisionalternatives.index_by(&:id)
+    factors = lsd_decisionfactors
+    Rails.cache.fetch(["decision_summary", id, d_completedate, tools], expires_in: 12.hours) do
+      total = Hash.new(0.0)
+      factors_score = Hash.new(0.0)
+      lifematch = Hash.new(0.0)
+      pointsofview = Hash.new(0.0)
+      importance_factor = factors.index_by(&:id).transform_values(&:df_importance)
+
+      actual_factor_ids = factors.pluck(:id)
+
+      LsdDecision.retrieveTotals(
+        total, {}, actual_factor_ids, importance_factor,
+        factors_score, lifematch, pointsofview,
+        alternatives.transform_values(&:da_name), id, tools
+      )
+
+      total_sorted = total.transform_values(&:to_f).sort_by { |_, v| -v }
+
+      total_sorted.map do |alt_id, total_score|
+        alt_name = alternatives[alt_id.to_i]&.da_name || "Unknown Alternative"
+
+        {
+          name: alt_name,
+          total: total_score.round(2),
+          scores: tools.include?('chk_selectedtools_myscores') ? factors_score[alt_id].to_f.round(2) : nil,
+          lifematch: tools.include?('chk_selectedtools_mylifematch') ? lifematch[alt_id].to_f.round(2) : nil,
+          pointsofview: tools.include?('chk_selectedtools_mypointsofview') ? pointsofview[alt_id].to_f.round(2) : nil
+        }
+      end
+    end
+  end
+
   # calculate score totals for summary
   def self.calculateSummaryScores(total_scores,star_scores,min_to_max,factorsScore,factorsSort,url_images)
     total_scores[0] += factorsScore["#{min_to_max[min_to_max.size-1][0]}"]
@@ -927,4 +964,40 @@ class LsdDecision < ApplicationRecord
       FROM lsd_checklisttranslations
       WHERE lsd_checklisttranslations.id = ?", id ])
   end
+
+  # Allow Ransack search on these attributes
+  def self.ransackable_attributes(auth_object = nil)
+    %w[
+      id
+      lsd_users_id
+      lsd_checklist_id
+      d_language
+      d_name
+      d_objective
+      d_importance
+      d_creationdate
+      d_completedate
+      d_public
+      d_publisheddate
+      d_selectedtools
+      d_selectedtools_text
+      d_outcome
+      d_bestoption
+      d_bestoption_tie
+      d_useragree
+      d_actionplan
+      d_seccioncomeback
+      d_seccioncreated
+      d_newselectedtool
+      d_factorflag
+      d_blocked
+      d_comments
+      d_iphone
+    ]
+  end
+  # Allow Ransack search on these associations
+  def self.ransackable_associations(auth_object = nil)
+    ["lsd_user"]
+  end
+
 end

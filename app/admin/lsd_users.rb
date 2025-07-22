@@ -73,6 +73,7 @@ ActiveAdmin.register LsdUser do
       row "Public Name" do |user|
         user.lsd_userprofile&.up_publicname
       end
+
       row "Total Decisions" do |user|
         user.lsd_decisions.count
       end
@@ -87,7 +88,6 @@ ActiveAdmin.register LsdUser do
       end
     end
 
-    # Add block/unblock buttons on show page
     panel "User Actions" do
       if resource.blocked?
         button_to "Unblock User", unblock_admin_lsd_user_path(resource), 
@@ -124,8 +124,8 @@ ActiveAdmin.register LsdUser do
         f.input :state, as: :select, collection: LsdUser::STATES.map { |s| [s.titleize, s] }, include_blank: false
       end
 
-      f.actions
-    end
+    f.actions
+  end
 
   # —— Custom Actions ——
   member_action :block, method: :patch do
