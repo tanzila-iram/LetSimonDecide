@@ -4,6 +4,8 @@ ActiveAdmin.register LsdChecklist do
   menu label: "Decision Types"
   permit_params :key, :category_key
 
+  localized_labels = LsdChecklist.localized_labels(I18n.locale.to_s)
+
   index title: "All Decision Types" do
     selectable_column
     id_column
@@ -108,8 +110,8 @@ ActiveAdmin.register LsdChecklist do
 
           table_for related do
           column :id
-          column("Decision Type") do |c|
-            c.key
+          column("Decision Type") do |chk|
+            localized_labels[chk.id] || chk.key.titleize
           end
           column("Actions") do |c|
             safe_join([
@@ -135,8 +137,13 @@ ActiveAdmin.register LsdChecklist do
 
   form title: proc { |chk| chk.new_record? ? "New Decision Checklist" : "Edit Decision Checklist" } do |f|
     f.inputs "Decision Checklist Details" do
-      f.input :key,  label: "Decision Type"
-      f.input :category_key, label: "Decision Category"
+      f.input :key, label: "Decision Type"
+
+      f.input :category_key,
+              label:      "Decision Category",
+              as:         :select,
+              collection: LsdChecklist.category_options(I18n.locale.to_s),
+              prompt:     "Select Decision Category"
     end
     f.actions
   end

@@ -7,11 +7,6 @@ class LsdChecklist < ApplicationRecord
   belongs_to :resource, class_name: "LsdResource", foreign_key: :resources, optional: true
   has_many :lsd_resources,foreign_key: 'lsd_checklists_id',dependent:   :destroy
   has_many :lsd_scorefactortips,foreign_key: 'lsd_checklist_id',dependent:   :destroy
-  has_and_belongs_to_many :factorlists,
-                          class_name:              "LsdFactorlist",
-                          join_table:              "lsd_checklists_factorlists",
-                          foreign_key:             "lsd_checklists_id",
-                          association_foreign_key: "lsd_factorlist_id"
   has_many :lsd_checklists_factorlists,
            foreign_key: 'lsd_checklists_id',
            dependent:   :destroy
@@ -56,6 +51,28 @@ class LsdChecklist < ApplicationRecord
       end
   end
 
+  def self.localized_labels(locale)
+    includes(:translation)
+      .where(state: 1)
+      .order(:category_key, :key)
+      .each_with_object({}) do |chk, h|
+        text = chk.translation&.public_send(locale)&.presence || chk.key.titleize
+        h[chk.id] = text
+      end
+  end
+
+  def self.category_options(locale = I18n.locale.to_s)
+    list_all(locale)
+      .map(&:category_key)
+      .uniq
+      .map do |cat_key|
+        human = cat_key
+                  .sub(/^opt_/, '')
+                  .tr('_', ' ')
+                  .titleize
+        ["#{human} Decisions", cat_key]
+      end
+  end
 
   # Check if a checklist has alternatives
   def self.has_alternative(checklist_id)
