@@ -26,7 +26,11 @@
                       <% if @lsd_resources[left][:resource].to_s[0, 1] == "<" %>
                         <%= raw @lsd_resources[left][:resource] %>
                       <% else %>
-                        <%= link_to (@lsd_resources[left][:name] == "foo") ? @lsd_resources[left][:resource] : @lsd_resources[left][:name], "http://#{@lsd_resources[left][:resource]}", target: "_blank" %>
+                        <%
+                          resource_url = @lsd_resources[left][:resource]
+                          final_url = resource_url.match?(/^https?:\/\//) ? resource_url : "http://#{resource_url}"
+                        %>
+                        <%= link_to (@lsd_resources[left][:name] == "foo") ? @lsd_resources[left][:resource] : @lsd_resources[left][:name], final_url, target: "_blank" %>
                         <% if @lsd_resources[left][:sponsor]==1 %>
                           <%= image_tag "small_white_star.gif", alt: "sponsor", width: "16", height: "17", class: "with_tooltip", title: "|#{t('pages.Resources.txt_sponsor')}" %>
                         <% end %>
@@ -55,7 +59,11 @@
                         <% if @lsd_resources[right][:resource].to_s[0, 1] == "<" %>
                           <%= raw @lsd_resources[right][:resource] %>
                         <% else %>
-                          <%= link_to (@lsd_resources[right][:name] == "foo") ? @lsd_resources[right][:resource] : @lsd_resources[right][:name], "http://#{@lsd_resources[right][:resource]}", target: "_blank" %>
+                          <%
+                            resource_url = @lsd_resources[right][:resource]
+                            final_url = resource_url.match?(/^https?:\/\//) ? resource_url : "http://#{resource_url}"
+                          %>
+                          <%= link_to (@lsd_resources[right][:name] == "foo") ? @lsd_resources[right][:resource] : @lsd_resources[right][:name], final_url, target: "_blank" %>
                           <% if @lsd_resources[right][:sponsor]==1 %>
                             <%= image_tag "small_white_star.gif", alt: "sponsor", class: "with_tooltip", title: "|#{t('pages.Resources.txt_sponsor')}" %>
                           <% end %>
@@ -90,7 +98,11 @@
               <div class="checklist_category_key"><%= (!@funresources.empty?) ? t('pages.Resources.txt_funresources') : '' %></div>
               <% @funresources.each do |fres| %>
                 <div class="text_wrapper">
-                  <%= link_to fres[:name].to_s, "http://#{fres[:resource]}", target: "_blank" %>
+                  <%
+                    fun_resource_url = fres[:resource]
+                    final_fun_url = fun_resource_url.match?(/^https?:\/\//) ? fun_resource_url : "http://#{fun_resource_url}"
+                  %>
+                  <%= link_to fres[:name].to_s, final_fun_url, target: "_blank" %>
                   <% if fres[:sponsor]==1 %>
                     <%= image_tag "small_white_star.gif", alt: "sponsor", width: "16", height: "17", class: "with_tooltip", title: "|#{t('pages.Resources.txt_sponsor')}" %>
                   <% end %>

@@ -101,38 +101,36 @@ ActiveAdmin.register LsdChecklist do
                 class: "button"
       end
     end
-      # === New panel for "All Decision Types in this Category" ===
-      panel "All Decision Types in “#{lsd_checklist.category_key.sub(/^opt_/, '').tr('_', ' ').titleize}”" do
-        # Grab all siblings (including self) or exclude self if you prefer
-        related = LsdChecklist
-                    .where(category_key: lsd_checklist.category_key, state: 1)
-                    .order(:key)
 
-          table_for related do
-          column :id
-          column("Decision Type") do |chk|
-            localized_labels[chk.id] || chk.key.titleize
-          end
-          column("Actions") do |c|
-            safe_join([
-              link_to("View",   admin_lsd_checklist_path(c)),
-              link_to("Edit",   edit_admin_lsd_checklist_path(c)),
-              link_to("Delete", admin_lsd_checklist_path(c),
-                      method: :delete,
-                      data:   { confirm: "Are you sure?" })
-            ], " | ")
-          end
-          end
-
-          div do
-          # New Decision Type scoped to this category
-          link_to "New Decision Type",
-            new_admin_lsd_checklist_path(
-              lsd_checklist: { category_key: lsd_checklist.category_key }
-            ),
-            class: "button"
+    panel "Resources" do
+      table_for lsd_checklist.lsd_resources.order(:name) do
+        column :id
+        column :name
+        column :resource do |r|
+          url = r.resource =~ %r{\Ahttps?://} ? r.resource : "http://#{r.resource}"
+          link_to url, url, target: "_blank", rel: "noopener"
+        end
+        column "Actions" do |r|
+          safe_join([
+            link_to("View",  admin_lsd_resource_path(r)),
+            link_to("Edit",  edit_admin_lsd_resource_path(r)),
+            link_to("Delete",
+                    admin_lsd_resource_path(r),
+                    method: :delete,
+                    data:   { confirm: "Really delete this resource?" })
+          ], " | ")
+        end
       end
-   end
+
+      div do
+        link_to "New Resource",
+                new_admin_lsd_resource_path(
+                  lsd_resource: { lsd_checklists_id: lsd_checklist.id }
+                ),
+                class: "button"
+      end
+    end
+
   end
 
   form title: proc { |chk| chk.new_record? ? "New Decision Checklist" : "Edit Decision Checklist" } do |f|

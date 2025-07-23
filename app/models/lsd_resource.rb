@@ -6,6 +6,11 @@ class LsdResource < ApplicationRecord
   validates :name, presence: true, length: { maximum: 255 }
   validates :resource, presence: true
   validates :sponsor, numericality: { only_integer: true, allow_nil: true }
+  validates :name,
+            uniqueness: {
+              scope:      [:lsd_checklists_id, :resource, :name],
+              message:    "and URL combination already exists for this checklist"
+            }
 
   # Retrieve all checklist resources
   def self.list_all(checklist_id)
@@ -14,29 +19,34 @@ class LsdResource < ApplicationRecord
 
   # Retrieve all resources by checklist
   def self.list_allResourcesByChecklist(locale)
-    res = find_by_sql([
-      "(
-        SELECT lsd_resourcecommissions.resource,
-               lsd_resourcecommissions.id AS sponsor,
-               lsd_resourcecommissions.lsd_checklists_id,
-               lsd_resourcecommissions.name,
-               lsd_checklisttranslations.`#{locale}` AS checklist
-        FROM lsd_resourcecommissions
-        INNER JOIN lsd_checklisttranslations
-        ON lsd_resourcecommissions.lsd_checklists_id = lsd_checklisttranslations.id
-      ) UNION (
-        SELECT R.resource,
-               R.sponsor,
-               R.lsd_checklists_id,
-               R.name,
-               CLT.`#{locale}` AS checklist
-        FROM lsd_resources R
-        INNER JOIN lsd_checklisttranslations CLT
-        ON R.lsd_checklists_id = CLT.id
+    find_by_sql(<<~SQL)
+      (
+        SELECT rc.resource,
+               rc.id               AS sponsor,
+               rc.lsd_checklists_id,
+               rc.name,
+               COALESCE(clt.`#{locale}`, cl.key) AS checklist
+        FROM lsd_resourcecommissions rc
+        JOIN lsd_checklists            cl
+          ON rc.lsd_checklists_id = cl.id
+        LEFT JOIN lsd_checklisttranslations clt
+          ON cl.id = clt.id
       )
-      ORDER BY lsd_checklists_id"
-    ])
-    res.present? ? res : nil
+      UNION
+      (
+        SELECT r.resource,
+               r.sponsor,
+               r.lsd_checklists_id,
+               r.name,
+               COALESCE(clt.`#{locale}`, cl.key) AS checklist
+        FROM lsd_resources r
+        JOIN lsd_checklists            cl
+          ON r.lsd_checklists_id = cl.id
+        LEFT JOIN lsd_checklisttranslations clt
+          ON cl.id = clt.id
+      )
+      ORDER BY lsd_checklists_id;
+    SQL
   end
 
   # Retrieve all fun resources
@@ -56,5 +66,28 @@ class LsdResource < ApplicationRecord
        ORDER BY lsd_resourcecommissions.name ASC", check
     ])
     res.presence || nil
+  end
+
+  # only these columns will be searchable/filterable in ActiveAdmin
+  def self.ransackable_attributes(auth_object = nil)
+    %w[
+      id
+      lsd_checklists_id
+      name
+      resource
+      sponsor
+      created_at
+      updated_at
+    ]
+  end
+
+  # if you ever want to filter by the checklist association itself
+  def self.ransackable_associations(auth_object = nil)
+    %w[lsd_checklist]
+  end
+
+  # Retrieve all checklist resources
+  def self.list_all(checklist_id)
+    where(lsd_checklists_id: checklist_id).select(:name, :resource, :sponsor)
   end
 end
