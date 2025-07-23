@@ -162,6 +162,18 @@ class LsdChecklist < ApplicationRecord
     .join(' ')
   end
 
+  def self.grouped_for_select(locale = I18n.locale)
+    list_all(locale.to_s)
+      .group_by(&:category_key)
+      .map do |category_key, checks|
+        human_label = category_key.to_s
+                                   .sub(/^opt/, "")
+                                   .tr("_", " ")
+                                   .split.map(&:capitalize).join(" ") + " Decisions"
+        [human_label, checks.map { |chk| [chk.locale, chk.id] }]
+      end
+  end
+
 
   private
 

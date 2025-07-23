@@ -17,6 +17,31 @@ class LsdFactorlist < ApplicationRecord
 
   # Class Methods
 
+  def self.checklist_map_for_category_ids(category_ids)
+    decision_map = Hash.new { |h, k| h[k] = [] }
+
+    where("lsd_factorcategories_ids REGEXP ?", "(^|,)(#{category_ids.join('|')})(,|$)")
+      .includes(:checklists)
+      .find_each do |fl|
+
+      category_ids_for_factor = fl.lsd_factorcategories_ids
+                                   .to_s
+                                   .split(",")
+                                   .map(&:strip)
+                                   .reject(&:blank?)
+                                   .map(&:to_i)
+                                   .reject(&:zero?)
+
+      relevant_cat_ids = category_ids_for_factor & category_ids
+
+      relevant_cat_ids.each do |cat_id|
+        decision_map[cat_id].concat(fl.checklist_ids)
+      end
+    end
+
+    decision_map.transform_values(&:uniq)
+  end
+
   def self.returnFactorList(locale, checklist)
     valid_locales = ["en-US", "fr-FR", "de-DE"] # Define allowed locales
     column_arel = Arel.sql("`#{locale}`")
