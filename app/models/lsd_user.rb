@@ -1,6 +1,7 @@
 class LsdUser < ApplicationRecord
   attr_accessor :login_confirm
 
+  acts_as_paranoid
   has_many :lsd_currentsituations, class_name: "LsdCurrentsituation", foreign_key: "lsd_users_id"
   has_many :lsd_decisionstyle, class_name: "LsdDecisionstyle", foreign_key: "lsd_users_id"
   has_many :lsd_decisionlikes, foreign_key: "lsd_users_id", dependent: :destroy

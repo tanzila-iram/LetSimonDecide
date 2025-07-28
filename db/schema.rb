@@ -10,9 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-
-
-ActiveRecord::Schema[8.0].define(version: 2025_07_15_073424) do
+ActiveRecord::Schema[8.0].define(version: 2025_07_21_093843) do
   create_table "active_admin_comments", charset: "utf8mb4", collation: "utf8mb4_unicode_ci", force: :cascade do |t|
     t.string "namespace"
     t.text "body"
@@ -393,6 +391,8 @@ ActiveRecord::Schema[8.0].define(version: 2025_07_15_073424) do
     t.string "up_answers", comment: "answer for the selected question"
     t.integer "up_panelparticipate", limit: 1, default: 2, null: false
     t.string "up_promo_code", limit: 10
+    t.datetime "deleted_at"
+    t.index ["deleted_at"], name: "index_lsd_userprofiles_on_deleted_at"
   end
 
   create_table "lsd_users", id: { type: :bigint, unsigned: true }, charset: "utf8mb3", force: :cascade do |t|
@@ -415,7 +415,9 @@ ActiveRecord::Schema[8.0].define(version: 2025_07_15_073424) do
     t.integer "user_activation_notification_count", default: 0, null: false, comment: "cuenta el numero de emails de activacion que envia", unsigned: true
     t.string "facebook_user_id", limit: 100
     t.datetime "blocked_at"
+    t.datetime "deleted_at"
     t.index ["blocked_at"], name: "index_lsd_users_on_blocked_at"
+    t.index ["deleted_at"], name: "index_lsd_users_on_deleted_at"
     t.index ["login"], name: "user_login", unique: true
     t.index ["state", "blocked_at"], name: "index_lsd_users_on_state_and_blocked_at"
   end

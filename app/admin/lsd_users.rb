@@ -12,6 +12,12 @@ menu priority: 3
                 :user_hearaboutus,
                 :blocked_at
 
+  # —— Soft‐delete scopes ——  
+  scope :all, default: true
+  scope :archived do |users|
+    users.only_deleted
+  end
+  
   # —— Index page ——  
   config.per_page = 25
 
@@ -31,8 +37,9 @@ menu priority: 3
                 font-weight: bold;"
     end
     column "Created At", :user_creationdate
+    # Use preloaded decisions_count instead of calling count on association
     column "Decisions" do |user|
-      user.lsd_decisions.count
+      user.decisions_count || 0
     end
     
     # Add custom action buttons
@@ -52,7 +59,42 @@ menu priority: 3
       end
     end
     
-    actions
+    actions defaults: false do |user|
+      safe_join(
+        [
+          link_to("View",    admin_lsd_user_path(user)),
+          (link_to("Restore", restore_admin_lsd_user_path(user), method: :put) if user.deleted?),
+          (link_to("Edit",    edit_admin_lsd_user_path(user)) unless user.deleted?),
+          (link_to("Archive", admin_lsd_user_path(user), method: :delete, data: { confirm: "Archive this user?" }) unless user.deleted?)
+        ].compact,
+        " | ".html_safe
+      )
+    end
+  end
+ 
+  controller do
+    def scoped_collection
+      super.includes(:lsd_userprofile)
+           .left_joins(:lsd_decisions)
+           .select('lsd_users.*, COUNT(lsd_decisions.id) as decisions_count')
+           .group('lsd_users.id')
+    end
+
+    def destroy
+      resource.destroy   # Paranoia's #destroy
+      redirect_to admin_lsd_users_path, notice: "User archived."
+    end
+
+    # Make ActiveAdmin load soft-deleted records for show/edit/etc.
+    def find_resource
+      LsdUser.with_deleted.find(params[:id])
+    end
+  end
+
+  # —— Restore action ——  
+  member_action :restore, method: :put do
+    resource.restore(recursive: true)
+    redirect_to admin_lsd_users_path, notice: "User restored."
   end
 
   # —— Filters ——  
