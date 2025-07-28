@@ -875,13 +875,22 @@ class LsdDecision < ApplicationRecord
       ORDER BY D.d_publisheddate DESC LIMIT 15" ])
   end
 
-  def self.countbydecision_checklist(decision_name)
-    name_en = decision_name[0].english
-    name_es = decision_name[0].spanish
-    find_by_sql([ "SELECT COUNT(lsd_decisions.d_name) AS total, lsd_decisions.d_name
-      FROM lsd_decisions
-      WHERE lsd_decisions.d_name LIKE ? OR lsd_decisions.d_name LIKE ?
-      GROUP BY lsd_decisions.d_name", name_en, name_es ])
+  def self.countbydecision_checklist(translations)
+    
+    translation = translations&.first
+    return {} unless translation
+
+    en = translation.english
+    es = translation.spanish
+
+    decisions = LsdDecision.arel_table
+    matches = decisions[:d_name].matches(en).or(decisions[:d_name].matches(es))
+
+    # returns a Hash keyed by d_name, with counts
+    LsdDecision
+      .where(matches)
+      .group(:d_name)
+      .count
   end
 
   def self.countbydecision(decision_name)

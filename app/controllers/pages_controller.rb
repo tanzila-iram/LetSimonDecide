@@ -191,41 +191,49 @@ class PagesController < ApplicationController
 
   # GET request
   def checklists
-    @lsd_checklists = LsdChecklist.list_all(I18n.locale)
+    checklists = LsdChecklist.list_all(I18n.locale)
 
-    @lsd_checklists = LsdChecklist.list_all(I18n.locale).map do |checklist|
-      checklist_hash = checklist.attributes.symbolize_keys
-      checklist_hash[:count] = LsdDecision.countbydecision_checklist(
-        LsdDecision.get_checklisttranslation_by_id(checklist[:id])
-      )
-      checklist_hash[:count] =
-        (checklist_hash[:count][0]&.total.to_i || 0) +
-        (checklist_hash[:count][1]&.total.to_i || 0)
-      checklist_hash[:pdid] = LsdDecision.find_by(lsd_checklist_id: checklist[:id])
-      checklist_hash
+    ids = checklists.map(&:id)
+
+    # 2. Batch-load both translations (english & spanish) in one query
+    translations_map = LsdChecklistTranslation
+      .where(id: ids)
+      .pluck(:id, :"en-US", :"es-MX")
+      .each_with_object({}) { |(id, en, es), h| h[id] = { english: en, spanish: es } }
+
+    # 3. Batch-compute counts for all names in one GROUP query
+    names_list = translations_map.values.flat_map { |t| [t[:english], t[:spanish]] }
+    raw_counts = LsdDecision
+      .where(d_name: names_list)
+      .group(:d_name)
+      .count
+
+    # 4. Batch-load “first decision” (pdid) for each checklist_id
+    pdid_map = LsdDecision
+      .where(lsd_checklist_id: ids)
+      .group_by(&:lsd_checklist_id)
+      .transform_values(&:first)
+
+    # 5. Build your array without any N+1
+    @lsd_checklists = checklists.map do |chk|
+      names  = translations_map[chk.id] || {}
+      total  = [ raw_counts[names[:english]].to_i,
+                raw_counts[names[:spanish]].to_i ].sum
+      pdid   = pdid_map[chk.id]
+
+      chk.to_h.merge(count: total, pdid: pdid)
     end
 
-    # Get totals of decisions, alternatives, and factors taken to date
-    @total_decisions = LsdDecision.total_decisions_homepage.total.to_s
-    @total_decisions = format_number(@total_decisions)
-    @total_factors = LsdFactorlist.get_total_factors_used.to_s
-    @total_factors = format_number(@total_factors)
+    @total_decisions    = format_number(LsdDecision.total_decisions_homepage.total.to_s)
+    @total_factors      = format_number(LsdFactorlist.get_total_factors_used.to_s)
+    @total_alternatives = format_number(LsdDecisionalternative.get_total_alternatives_used.to_s)
 
-    @total_alternatives = LsdDecisionalternative.get_total_alternatives_used.to_s
-    @total_alternatives = format_number(@total_alternatives)
-
-
-    @total_alternatives = LsdDecisionalternative.get_total_alternatives_used.to_s
-    @total_alternatives = format_number(@total_alternatives)
-
-    # Breadcrumb and other variables
-    @breadcrumb = "<a href=\"#\"> #{t('Breadcrumbs.page_checklists')}</a>".html_safe
-    @useremail = session[:user_login]
-    @images_lang = I18n.locale
-    @suggestOk = flash[:emailok] ? 1 : 0
-    @page_title = "Expert decision checklists and advice you should consider when trying to decide."
+    @breadcrumb     = "<a href=\"#\">#{t('Breadcrumbs.page_checklists')}</a>".html_safe
+    @useremail      = session[:user_login]
+    @images_lang    = I18n.locale
+    @suggestOk      = flash.delete(:emailok) ? 1 : 0
+    @page_title     = "Expert decision checklists and advice you should consider when trying to decide."
     @meta_description = "Get advice from lists of important factors and alternatives you should review in order to decide on your best option."
-    flash[:emailok] = nil
   end
 
   # GET request
