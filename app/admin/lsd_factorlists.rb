@@ -114,7 +114,9 @@ ActiveAdmin.register LsdFactorlist do
 
             selected = f.object.factorcategory_ids
 
-            LsdFactorCategory.all.map do |cat|
+           LsdFactorCategory.all
+            .sort_by { |cat| cat.send(:"en-US").to_s.downcase }
+            .map do |cat|
               content_tag(:label,
                           style: "display: flex;
                                   align-items: center;
@@ -128,6 +130,7 @@ ActiveAdmin.register LsdFactorlist do
                 cat.send(:"en-US")
               end
             end.join.html_safe
+
           end
         end
       end

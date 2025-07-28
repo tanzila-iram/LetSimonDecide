@@ -9,22 +9,22 @@ class LsdDecision < ApplicationRecord
   validates :d_name, presence: true
 
 
-  has_many :lsd_decisionalternatives, class_name: "LsdDecisionalternative", foreign_key: "lsd_decisions_id", dependent: :destroy
-  has_many :lsd_decisioncomments, class_name:"LsdDecisioncomment", foreign_key: "lsd_decisions_id", dependent: :destroy
-  has_many :lsd_decisionfactors, class_name: "LsdDecisionfactor", foreign_key: "lsd_decisions_id", dependent: :destroy
-  has_many :lsd_decisionlikes, foreign_key: "lsd_decisions_id", dependent: :destroy
-  has_many :lsd_decisionlifematches, class_name: "LsdDecisionlifematch", foreign_key: "lsd_decisions_id", dependent: :destroy
-  has_many :lsd_decisionscorefactors, class_name: "LsdDecisionscorefactor", foreign_key: "lsd_decisions_id", dependent: :destroy
-  has_many :lsd_decisionpointofviews, class_name: "LsdDecisionpointofview", foreign_key: "lsd_decisions_id", dependent: :destroy
-  has_many :lsd_decisionmatchsituations, class_name: "LsdDecisionmatchsituation", foreign_key: "lsd_decisions_id", dependent: :destroy
-  has_many :lsd_decisionmatchactivities, class_name: "LsdDecisionmatchactivity", foreign_key: "lsd_decisions_id", dependent: :destroy
-  has_many :lsd_decisionmatchpersonalities, foreign_key: "lsd_decisions_id", dependent: :destroy
-  has_many :lsd_decisionmatchgoals, class_name: "LsdDecisionmatchgoal", foreign_key: "lsd_decisions_id", dependent: :destroy
-  has_many :lsd_decisionactionplans, class_name: "LsdDecisionactionplan", foreign_key: 'lsd_decisions_id', dependent: :destroy
+  has_many :lsd_decisionalternatives, class_name: "LsdDecisionalternative", foreign_key: "lsd_decisions_id"
+  has_many :lsd_decisioncomments, class_name:"LsdDecisioncomment", foreign_key: "lsd_decisions_id"
+  has_many :lsd_decisionfactors, class_name: "LsdDecisionfactor", foreign_key: "lsd_decisions_id"
+  has_many :lsd_decisionlikes, foreign_key: "lsd_decisions_id"
+  has_many :lsd_decisionlifematches, class_name: "LsdDecisionlifematch", foreign_key: "lsd_decisions_id"
+  has_many :lsd_decisionscorefactors, class_name: "LsdDecisionscorefactor", foreign_key: "lsd_decisions_id"
+  has_many :lsd_decisionpointofviews, class_name: "LsdDecisionpointofview", foreign_key: "lsd_decisions_id"
+  has_many :lsd_decisionmatchsituations, class_name: "LsdDecisionmatchsituation", foreign_key: "lsd_decisions_id"
+  has_many :lsd_decisionmatchactivities, class_name: "LsdDecisionmatchactivity", foreign_key: "lsd_decisions_id"
+  has_many :lsd_decisionmatchpersonalities, foreign_key: "lsd_decisions_id"
+  has_many :lsd_decisionmatchgoals, class_name: "LsdDecisionmatchgoal", foreign_key: "lsd_decisions_id"
+  has_many :lsd_decisionactionplans, class_name: "LsdDecisionactionplan", foreign_key: 'lsd_decisions_id'
   # has_one :lsd_personalitytype, class_name: 'LsdPersonalitytype', foreign_key: 'lsd_users_id'
   # has_one :lsd_lifeprofilehistory, class_name: 'LsdLifeprofilehistory', foreign_key: 'lsd_decisions_id'
 
-  has_one :lsd_lifeprofilehistory, foreign_key: "lsd_decisions_id", dependent: :destroy
+  has_one :lsd_lifeprofilehistory, foreign_key: "lsd_decisions_id"
   # enum d_language: { "en-US": "en-US", "es-MX": "es-MX" }, _suffix: true
   # enum d_importance: {
   #   opt_importance_somewhat_important: "opt_importance_somewhat_important",

@@ -90,7 +90,7 @@ ActiveAdmin.register LsdResource do
                 required:    true
 
       f.input :name
-      f.input :resource
+      f.input :resource ,label: "Resource URL"
       # no sponsor field here
     end
     f.actions
