@@ -10,6 +10,7 @@ class LsdFactorlist < ApplicationRecord
   # Validations
   validates :lsd_factorcategories_ids, presence: true
   validates :"en-US", presence: true
+  validates :"es-MX", presence: true
 
   # Scopes
   scope :active, -> { where(status: 1) }

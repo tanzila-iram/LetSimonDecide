@@ -5,7 +5,7 @@ ActiveAdmin.register LsdAlternative do
       super.includes(:lsd_checklist)
     end
   end
-    permit_params :en_us, :status, :lsd_checklists_id
+    permit_params :en_us, :es_mx, :status, :lsd_checklists_id
 
     index do
       selectable_column
@@ -61,7 +61,8 @@ ActiveAdmin.register LsdAlternative do
                 include_blank: false,
                 required:    true
 
-        f.input :en_us,   label: "Alternative", required: true
+        f.input :en_us,   label: "Add Alternative in English", required: true
+        f.input :es_mx,   label: "Add Alternative in Spanish", required: true
       end
       f.actions
     end

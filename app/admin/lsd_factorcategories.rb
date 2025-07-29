@@ -43,8 +43,13 @@ ActiveAdmin.register LsdFactorCategory do
   show title: proc { |fc| fc.key } do
     attributes_table do
       row :id
-      row("Factor Category") { |fc| fc.key }
-      
+      row "Factor Category in English" do |fc|
+        fc[:'en-US']
+      end
+
+      row "Factor Category in Spanish" do |fc|
+        fc[:'es-MX']
+      end     
       row "Associated Decision Checklists" do |fc|
         # Optimize for show page too
         ids = fc.lsd_checklists_ids
@@ -68,14 +73,8 @@ ActiveAdmin.register LsdFactorCategory do
 
   form do |f|
     f.inputs "Factor Category Details" do
-      f.input :key,
-              label: "Factor Category",
-              input_html: {
-                value: f.object.key.to_s
-                         .sub(/^txt_subtitle_/, "")
-                         .tr("_", " ")
-                         .split.map(&:capitalize).join(" ")
-              }
+      f.input :"en-US", label: "Add Factor Category in English", required: true
+      f.input :"es-MX", label: "Add Factor Category in Spanish", required: true
 
         grouped_collection = LsdChecklist.grouped_for_select
 

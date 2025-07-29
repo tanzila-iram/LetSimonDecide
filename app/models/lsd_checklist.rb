@@ -16,10 +16,14 @@ class LsdChecklist < ApplicationRecord
 
 
   has_many :lsd_alternatives, foreign_key: "lsd_checklists_id",dependent:   :destroy
-  has_one :translation,
+   has_one :translation,
     class_name: 'LsdChecklistTranslation',
-    foreign_key: :id,
+    primary_key: :key,
+    foreign_key: :key,
     inverse_of: :lsd_checklist
+
+  accepts_nested_attributes_for :translation, update_only: true
+  after_create :seed_translation
   # Validations
   validates :key, presence: true, uniqueness: true
   validates :category_key, presence: true
@@ -185,5 +189,29 @@ class LsdChecklist < ApplicationRecord
     self.grydz_script ||= ''
     self.state ||= 1
     self.factorcategories ||= ''
+  end
+
+  def default_translation_attributes
+    {
+      "en-US" => key.to_s.humanize,
+      "es-MX" => "",
+      "desc_en-US" => "",
+      "desc_es-MX" => "",
+      "wiki_en-US" => "",
+      "wiki_es-MX" => "",
+      "google_en-US" => "",
+      "google_es-MX" => ""
+    }
+  end
+
+  def seed_translation
+    # Create translation record after checklist is created
+    return if LsdChecklistTranslation.exists?(key: self.key)
+    
+    LsdChecklistTranslation.create!(
+      key: self.key,
+      "en-US" => self.key.humanize,
+      "es-MX" => "",
+    )
   end
 end

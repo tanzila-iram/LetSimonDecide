@@ -2,10 +2,25 @@
 ActiveAdmin.register LsdChecklist do
   menu priority: 4
   menu label: "Decision Types"
-  permit_params :key, :category_key
+  permit_params :key, :category_key,
+                 translation_attributes: [:"es-MX", :"en-US"]
 
   localized_labels = LsdChecklist.localized_labels(I18n.locale.to_s)
 
+   # 2) Build a translation record so the form isn’t nil
+  controller do
+    def new
+      @resource = LsdChecklist.new
+      @resource.build_translation if @resource.respond_to?(:build_translation)
+      super
+    end
+
+    def edit
+      resource.build_translation if resource.respond_to?(:build_translation) && !resource.translation
+      super
+    end
+  end
+  
   index title: "All Decision Types" do
     selectable_column
     id_column
@@ -134,14 +149,28 @@ ActiveAdmin.register LsdChecklist do
   end
 
   form title: proc { |chk| chk.new_record? ? "New Decision Checklist" : "Edit Decision Checklist" } do |f|
-    f.inputs "Decision Checklist Details" do
-      f.input :key, label: "Decision Type"
-
-      f.input :category_key,
-              label:      "Decision Category",
-              as:         :select,
-              collection: LsdChecklist.category_options(I18n.locale.to_s),
-              prompt:     "Select Decision Category"
+    f.inputs "Checklist Details" do
+      f.input :key, 
+              label: "Decision Type (English)",
+              input_html: { 
+                id: "lsd_checklist_key",
+              }
+      
+      f.semantic_fields_for :translation do |t|
+        t.input :"en-US", 
+                as: :hidden, 
+                input_html: { id: "translation_en_us" }
+        t.input :"es-MX",
+          label: "Decision Type (Spanish)",
+          input_html: {
+            value: f.object.new_record? ? "" : t.object.try(:"es-MX")
+          }
+      end
+      
+      f.input :category_key, label: "Decision Category",
+                            as: :select,
+                            collection: LsdChecklist.category_options(I18n.locale.to_s),
+                            prompt: "Select Decision Category"
     end
     f.actions
   end

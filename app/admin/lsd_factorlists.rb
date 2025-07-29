@@ -2,7 +2,7 @@ ActiveAdmin.register LsdFactorlist do
   menu label: "Factor Lists"
 
   # allow the real database columns (incl. hyphenated ones via alias_attribute)
-  permit_params :"en-US", factorcategory_ids: [],
+  permit_params :"en-US", :"es-MX", factorcategory_ids: [],
                 checklist_ids: []
 
   # Add scopes for eager loading
@@ -92,7 +92,8 @@ ActiveAdmin.register LsdFactorlist do
   form do |f|
     f.semantic_errors
     f.inputs "Factor List Details" do
-      f.input :"en-US", label: "Factor Name", required: true
+      f.input :"en-US", label: "Add Factor in English", required: true
+      f.input :"es-MX", label: "Add Factor in Spanish", required: true
       
       # ────────────────────────────────────────────────────
       # 1) Factor Categories

@@ -4,8 +4,8 @@ class LsdFactorCategory < ApplicationRecord
                           join_table:              "lsd_checklists_factorlists",
                           foreign_key:             "lsd_factorlist_id",
                           association_foreign_key: "lsd_checklists_id"
-  before_validation :ensure_locale_present
-
+  before_validation :generate_key_from_english, on: [:create, :update]
+  
   def parsed_lsd_checklists_ids
     lsd_checklists_ids
       .to_s
@@ -33,15 +33,9 @@ class LsdFactorCategory < ApplicationRecord
     end
   end
 
-  validates :key, presence: true
   validates :lsd_checklists_ids, presence: true
-
-  # Prevent duplicates of the same key + checklist set
-  validates :key,
-            uniqueness: {
-              scope: :lsd_checklists_ids,
-              message: "is already associated with those decision checklists"
-            }
+  validates :"en-US", presence: true
+  validates :"es-MX", presence: true
 
 
   self.table_name = "lsd_factorcategories"
@@ -66,9 +60,12 @@ class LsdFactorCategory < ApplicationRecord
 
   private
 
-  def ensure_locale_present
-    self['en-US'] ||= key
-    self['es-MX'] ||= key
+  def generate_key_from_english
+    # only if nobody set `key` manually and we do have an English name
+    if key.blank? && (en = self[:'en-US']).present?
+      # parameterize → downcase, strip, replace non-alphanum with underscores
+      self.key = en.to_s.parameterize(separator: '_')
+    end
   end
   
 end

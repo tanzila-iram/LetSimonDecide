@@ -18,6 +18,12 @@ class LsdAlternative < ApplicationRecord
               scope: :lsd_checklists_id,
               message: "has already been added to that Decision Checklist"
             }
+  validates :es_mx,
+            presence: true,
+            uniqueness: {
+              scope: :lsd_checklists_id,
+              message: "has already been added to that Decision Checklist"
+            }          
   validates :status,            presence: true, numericality: { only_integer: true }
   validates :lsd_checklists_id, presence: true
 
