@@ -74,10 +74,7 @@ menu priority: 3
  
   controller do
     def scoped_collection
-      super.includes(:lsd_userprofile)
-           .left_joins(:lsd_decisions)
-           .select('lsd_users.*, COUNT(lsd_decisions.id) as decisions_count')
-           .group('lsd_users.id')
+      LsdUser.with_profile_and_decision_counts
     end
 
     def destroy

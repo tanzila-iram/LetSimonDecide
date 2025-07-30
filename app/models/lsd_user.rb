@@ -15,7 +15,23 @@ class LsdUser < ApplicationRecord
   has_one :lsd_personalitytype, dependent: :destroy
   has_one :lsd_personalitytype, class_name: "LsdPersonalitytype", foreign_key: "lsd_users_id"
   has_many :lsd_decisions, class_name: "LsdDecision", foreign_key: "lsd_users_id"
-
+ 
+  scope :with_profile_and_decision_counts, -> {
+    with_deleted
+      .includes(:lsd_userprofile)
+      .joins(<<~SQL)
+        LEFT JOIN (
+          SELECT lsd_users_id,
+                 COUNT(*) AS decisions_count
+          FROM lsd_decisions
+          GROUP BY lsd_users_id
+        ) dc ON dc.lsd_users_id = lsd_users.id
+      SQL
+      .select(<<~SQL.squish)
+        lsd_users.*,
+        COALESCE(dc.decisions_count, 0) AS decisions_count
+      SQL
+  }
 
   # Validations
   validates :login, presence: true, uniqueness: true, format: { with: URI::MailTo::EMAIL_REGEXP, message: "must be a valid email address" }
