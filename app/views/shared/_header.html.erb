@@ -2,6 +2,12 @@
   <div id="language">
     <table border="0" align="right" cellspacing="0" cellpadding="0">
       <tr>
+        <td class="social_links" style="color:#027399">
+          <p>
+            Want to change your subscription? 
+            <%= link_to "View Plans", payment_plans_path, style: "font-weight:bold; color:#007bff;" %>
+          </p>
+        </td>
         <td class="social_links" style="color:#027399"><%= t 'topbar.share_buttons' %></td>
         <td class="social_links">
           <%= link_to image_tag('icon-facebook-small.gif', alt: 'facebook'), 'https://www.facebook.com/your.username', onclick: 'return fbs_click()',target: 'blank' %>
@@ -91,7 +97,8 @@
         '/pages/contactus',
         '/pages/checklists',
         '/lsd_users/show/activatemessage',
-        '/lsd_users/show/blocked_message'
+        '/lsd_users/show/blocked_message',
+        '/plans'
       ].include?(request.path)
     %>
     <%= image_tag 'exclamation_mark.gif', id: 'excmark', alt: t('topbar.simon_tip_exclamation'), onclick: 'toggle_simon_tooltip();' %>
