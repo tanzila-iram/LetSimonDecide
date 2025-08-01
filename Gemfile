@@ -83,6 +83,7 @@ gem "sidekiq" # Background job processing
 
 gem "dotenv-rails", groups: [ :development, :test ]
 
+gem 'stripe'
 
 # Development Group
 group :development do
