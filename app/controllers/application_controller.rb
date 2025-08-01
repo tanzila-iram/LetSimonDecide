@@ -10,6 +10,7 @@ class ApplicationController < ActionController::Base
   # Applications configuration
   before_action :force_session_locale
   before_action :login_from_cookie
+  before_action :require_payment!
 
   # Force I18n.locale to always match session locale - highest priority
   def force_session_locale
@@ -235,4 +236,16 @@ class ApplicationController < ActionController::Base
     session[:user_publicname] = ""
     redirect_to new_lsd_userprofile_path
   end
+
+  def require_payment!
+    return unless logged_in?
+    return if controller_name.in?(%w[payment_plans payments webhooks lsd_decisions])
+
+    # Only succeed if they have at least one successful payment
+    unless current_lsd_user.payments.succeeded.exists?
+      redirect_to payment_plans_path,
+                  alert: "Please choose a plan and complete payment to continue."
+    end
+  end
+
 end
