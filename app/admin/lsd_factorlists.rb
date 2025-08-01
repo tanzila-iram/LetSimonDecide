@@ -94,94 +94,31 @@ ActiveAdmin.register LsdFactorlist do
     f.inputs "Factor List Details" do
       f.input :"en-US", label: "Add Factor in English", required: true
       f.input :"es-MX", label: "Add Factor in Spanish", required: true
-      
-      # ────────────────────────────────────────────────────
-      # 1) Factor Categories
-      f.li do
-        content_tag(:fieldset) do
-          content_tag(:legend, "Factor Categories", 
-                      style: "background-color: #6c757d; 
-                              color: white; 
-                              padding: 8px 16px; 
-                              border-radius: 4px; 
-                              font-weight: bold; 
-                              border: none; 
-                              font-size: 14px;") +
-          content_tag(:div,
-                      style: "display: grid;
-                              grid-template-columns: repeat(6, 1fr);
-                              gap: 0px;
-                              margin-top: 8px;") do
+       # ─── Single‐select Factor Category (also sends an array) ───
+      f.input :factorcategory_ids,
+              as: :select,
+              label: "Factor Category",
+              collection: LsdFactorCategory
+                          .all
+                          .sort_by { |c| c.send(:"en-US").to_s.downcase }
+                          .map { |c| [ c.send(:"en-US"), c.id ] },
+              include_blank: "Select Category",
+              input_html: {
+                name: "lsd_factorlist[factorcategory_ids][]",
+                multiple: false
+              }
+      # ─── Single‐select Decision Checklist (sends an array) ───
+      grouped_collection = LsdChecklist.grouped_for_select(I18n.locale.to_s)
+      f.input :checklist_ids,
+              as: :select,
+              label: "Associated Decision Checklist",
+              collection: grouped_collection,
+              include_blank: "Select Decision",
+              input_html: {
+                name: "lsd_factorlist[checklist_ids][]",
+                multiple: false
+              }
 
-            selected = f.object.factorcategory_ids
-
-           LsdFactorCategory.all
-            .sort_by { |cat| cat.send(:"en-US").to_s.downcase }
-            .map do |cat|
-              content_tag(:label,
-                          style: "display: flex;
-                                  align-items: center;
-                                  gap: 4px;
-                                  white-space: nowrap;") do
-                check_box_tag(
-                  "lsd_factorlist[factorcategory_ids][]",
-                  cat.id,
-                  selected.include?(cat.id)
-                ) +
-                cat.send(:"en-US")
-              end
-            end.join.html_safe
-
-          end
-        end
-      end
-
-      # ────────────────────────────────────────────────────
-      # 2) Separator Line
-      f.li do
-        content_tag(:div, "", 
-                    style: "height: 1px; 
-                            background-color: #ccc; 
-                            margin: 20px 0; 
-                            border: none;")
-      end
-
-      # ────────────────────────────────────────────────────
-      # 3) Decision Types
-      f.li do
-        content_tag(:fieldset) do
-          content_tag(:legend, "Attach to Decision Types", 
-                      style: "background-color: #6c757d; 
-                              color: white; 
-                              padding: 8px 16px; 
-                              border-radius: 4px; 
-                              font-weight: bold; 
-                              border: none; 
-                              font-size: 14px;") +
-          content_tag(:div,
-                      style: "display: grid;
-                              grid-template-columns: repeat(5, 1fr);
-                              gap: 0px;
-                              margin-top: 8px;") do
-
-            selected = f.object.checklist_ids
-
-            LsdChecklist.list_all(I18n.locale.to_s).map do |chk|
-              content_tag(:label,
-                          style: "display: flex;
-                                  align-items: center;
-                                  gap: 4px;
-                                  white-space: nowrap;") do
-                check_box_tag(
-                  "lsd_factorlist[checklist_ids][]",
-                  chk.id,
-                  selected.include?(chk.id)
-                ) + chk.locale
-              end
-            end.join.html_safe
-          end
-        end
-      end
     end
     f.actions
   end
