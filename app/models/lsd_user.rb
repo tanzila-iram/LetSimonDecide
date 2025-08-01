@@ -15,7 +15,36 @@ class LsdUser < ApplicationRecord
   has_one :lsd_personalitytype, dependent: :destroy
   has_one :lsd_personalitytype, class_name: "LsdPersonalitytype", foreign_key: "lsd_users_id"
   has_many :lsd_decisions, class_name: "LsdDecision", foreign_key: "lsd_users_id"
+  has_many :payments, dependent: :nullify
 
+  # Lazily create or fetch a Stripe Customer
+  def stripe_customer_id!
+    return stripe_customer_id if stripe_customer_id.present?
+
+    customer = Stripe::Customer.create(
+      email: login,
+      metadata: { lsd_user_id: id }
+    )
+
+    # Bypass other validations so we don’t hit login_confirm checks:
+    update_column(:stripe_customer_id, customer.id)
+
+    customer.id
+  end
+
+   # true if they’ve ever completed at least one payment
+  def paid?
+    payments.succeeded.exists?
+  end
+
+  # return their most‐recent successful plan (or nil)
+  def active_plan
+    payments.succeeded
+            .includes(:payment_plan)
+            .order(updated_at: :desc)
+            .first
+            &.payment_plan
+  end
 
   # Validations
   validates :login, presence: true, uniqueness: true, format: { with: URI::MailTo::EMAIL_REGEXP, message: "must be a valid email address" }
