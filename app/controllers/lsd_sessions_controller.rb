@@ -85,6 +85,12 @@ class LsdSessionsController < ApplicationController
         session[:user_login] = params[:login]
         @lsd_user_id = LsdUser.find_by_login(params[:login])
         session[:user_id] = @lsd_user_id.id
+
+        if current_lsd_user.payments.succeeded.none?
+          redirect_to payment_plans_path,
+            alert: "Please choose a plan and complete payment to continue."
+          return
+        end
   
         @profile = LsdUserprofile.getresume_record(session[:user_id])
         if @profile.present?
