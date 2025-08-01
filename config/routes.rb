@@ -101,6 +101,18 @@ Rails.application.routes.draw do
     end
   end
 
+  # the plans‐selection page:
+  get "/plans", to: "payment_plans#index", as: :payment_plans
+  resources :payments, only: [] do
+    collection do
+      post :create_checkout
+      get  :success
+      get  :cancel
+    end
+  end
+
+  post '/webhooks/stripe', to: 'webhooks#stripe'
+
   get "/activate/:activation_code", to: "lsd_users#activate", as: :activate, activation_code: nil
   get "lsd_users/show/forgotpassword", to: "lsd_users#forgotpassword"
   get "lsd_users/show/activatemessage", to: "lsd_users#activatemessage"
