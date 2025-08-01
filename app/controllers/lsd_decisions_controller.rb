@@ -2,6 +2,7 @@ class LsdDecisionsController < ApplicationController
   before_action :verify_user, except: [ :show, :likedecision ]
   before_action :set_checklist, only: [ :new, :edit ]
   before_action :set_lsd_decision, only: [ :show, :edit, :update, :destroy ]
+  before_action :process_stripe_return, only: :index
   # agregado jucachap
   protect_from_forgery except: [ :create, :destroy, :update ]
   # end.jucachap
@@ -1460,6 +1461,35 @@ class LsdDecisionsController < ApplicationController
   end
 
   private
+
+  def process_stripe_return
+    return unless params[:paid] == 'true' && params[:session_id].present?
+
+    stripe_sess = Stripe::Checkout::Session.retrieve(params[:session_id])
+    user_id     = stripe_sess.metadata['lsd_user_id']
+    user        = LsdUser.find_by(id: user_id)
+    return unless user
+
+    # Finalize their payment
+    payment = user.payments.pending.find_by!(stripe_checkout_session_id: params[:session_id])
+    if stripe_sess.payment_status == 'paid'
+      payment.update!(
+        status:                   'succeeded',
+        stripe_payment_intent_id: stripe_sess.payment_intent,
+        amount:                   stripe_sess.amount_total,
+        currency:                 stripe_sess.currency
+      )
+      flash[:notice] = "🎉 Payment successful! You’re now on the #{payment.payment_plan.name} plan."
+    end
+
+    # Establish their login session
+    session[:user_id] = user.id
+
+    # Now redirect to a *fresh* dashboard request, clearing params
+    redirect_to lsd_decisions_path and return
+    rescue Stripe::InvalidRequestError, ActiveRecord::RecordNotFound
+    # ignore bad data
+  end
 
   def set_decision
     @lsd_decision = LsdDecision.find_by(id: params[:decision_id])
