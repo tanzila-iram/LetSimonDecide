@@ -159,24 +159,22 @@
 
                 <!-- Checklist Options -->
                 <% current_category = nil %>
-                <% @lsd_checklists.group_by(&:category_key).each do |category_key, checks| %>
-                    <% human = category_key
-                                  .sub(/^opt_/, '')       # drop “opt_”
-                                  .tr('_',' ')            # underscores → spaces
-                                  .split.map(&:capitalize)
-                                  .join(' ')              # e.g. “Education”
-                    %>
-                    <optgroup label="<%= "#{human} Decisions" %>">
-                      <% checks.each do |chk| %>
-                        <option
-                          value="<%= [chk.id, chk.locale, chk.description].join('||') %>"
-                          <%= 'selected class="actualselected"' if chk.id == @lsd_decision.lsd_checklist_id %>
-                        >
-                          <%= chk.locale %>
-                        </option>
-                      <% end %>
-                    </optgroup>
-                  <% end %>
+               <% # Prepare category lookup if not already loaded %>
+                <% categories = LsdDecisionCategory.all.index_by(&:id) %>
+                <% @lsd_checklists.group_by(&:decision_category_id).each do |category_id, checks| %>
+                  <% category = categories[category_id] %>
+                  <% human = category&.localized_name(I18n.locale) || "Uncategorized" %>
+                  <optgroup label="<%= "#{human} " %>">
+                    <% checks.each do |chk| %>
+                      <option
+                        value="<%= [chk.id, chk.locale, chk.description].join('||') %>"
+                        <%= 'selected class="actualselected"' if chk.id == @lsd_decision.lsd_checklist_id %>
+                      >
+                        <%= chk.locale %>
+                      </option>
+                    <% end %>
+                  </optgroup>
+                <% end %>
 
                 <!-- Close the last optgroup if necessary -->
                 <% if current_category %>
