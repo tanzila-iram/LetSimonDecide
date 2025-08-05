@@ -162,6 +162,7 @@
                <% # Prepare category lookup if not already loaded %>
                 <% categories = LsdDecisionCategory.all.index_by(&:id) %>
                 <% @lsd_checklists.group_by(&:decision_category_id).each do |category_id, checks| %>
+                  <% next if category_id.nil? %>
                   <% category = categories[category_id] %>
                   <% human = category&.localized_name(I18n.locale) || "Uncategorized" %>
                   <optgroup label="<%= "#{human} " %>">
