@@ -36,6 +36,10 @@ class LsdChecklist < ApplicationRecord
   # Scopes
   scope :active, -> { where(state: 1) }
 
+  STATE_OPTIONS = [
+    [ "Active",   1 ],
+    [ "Inactive", 0 ]
+  ].freeze
   # Class Methods
   # SIMPLE FIX: Generate human-readable text from key
   def self.list_all(locale)
