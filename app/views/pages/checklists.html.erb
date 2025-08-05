@@ -31,20 +31,18 @@
             <tr>
               <td colspan="2" style="padding: 0;">
                 <div style="display: grid; grid-template-columns: repeat(2, 1fr); gap: 16px;">
-                  <% categories.each do |category| %>
+                  <% @categories.each do |category| %>
                     <div style="text-align: left; vertical-align: top;">
                       <div class="checklist_category_key">
-                        <%= t "pages.Checklists.txt_category_#{category}" %>
+                        <%= category.localized_name(I18n.locale) %>
                       </div>
 
-                      <% @lsd_checklists.each do |checklist| %>
-                        <% if checklist[:category_key] == category %>
-                          <div>
-                            <%= link_to checklist[:locale], (session[:user_id].present? ? new_lsd_decision_path(ch: checklist[:id]) : new_lsd_session_path(ch: checklist[:id])) %>
-                            &nbsp;
-                            <%= checklist[:count] == 0 ? "" : link_to("(#{checklist[:count]})", { controller: 'online-simon-community', action: 'decisions', pdid: checklist[:pdid].id }) %>
-                          </div>
-                        <% end %>
+                      <% @lsd_checklists.select { |checklist| checklist[:decision_category_id] == category.id }.each do |checklist| %>
+                        <div>
+                          <%= link_to checklist[:locale], (session[:user_id].present? ? new_lsd_decision_path(ch: checklist[:id]) : new_lsd_session_path(ch: checklist[:id])) %>
+                          &nbsp;
+                          <%= checklist[:count].to_i == 0 ? "" : link_to("(#{checklist[:count]})", { controller: 'online-simon-community', action: 'decisions', pdid: checklist[:pdid]&.id }) %>
+                        </div>
                       <% end %>
                     </div>
                   <% end %>
