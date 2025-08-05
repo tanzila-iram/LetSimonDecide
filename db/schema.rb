@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.0].define(version: 2025_07_21_093843) do
+ActiveRecord::Schema[8.0].define(version: 2025_08_04_121132) do
   create_table "active_admin_comments", charset: "utf8mb4", collation: "utf8mb4_unicode_ci", force: :cascade do |t|
     t.string "namespace"
     t.text "body"
@@ -48,13 +48,15 @@ ActiveRecord::Schema[8.0].define(version: 2025_07_21_093843) do
   create_table "lsd_checklists", id: { type: :bigint, unsigned: true }, charset: "utf8mb3", force: :cascade do |t|
     t.string "key", limit: 100, null: false, comment: "factor translation variable"
     t.integer "flag", limit: 1, default: 0, null: false, comment: "determine if the factor is new"
-    t.string "category_key", limit: 200, null: false
     t.integer "alternatives", limit: 1, default: 0, null: false, comment: "0: do not have alternaves. 1: has alternatives", unsigned: true
     t.integer "factors", limit: 1, null: false, comment: "0: do not have factors. 1: has factors", unsigned: true
     t.integer "resources", limit: 1, default: 0, null: false, comment: "0: do not have internet resources. 1: has internet resources", unsigned: true
     t.string "grydz_script", limit: 15, default: "foo", null: false, comment: "Grydz Connection"
     t.integer "state", limit: 1, default: 1, null: false, comment: "active->1, unactive->0", unsigned: true
     t.text "factorcategories", null: false, comment: "categories id between blanks"
+    t.bigint "decision_category_id"
+    t.string "category_key"
+    t.index ["decision_category_id"], name: "index_lsd_checklists_on_decision_category_id"
   end
 
   create_table "lsd_checklists_factorlists", primary_key: ["lsd_checklists_id", "lsd_factorlist_id"], charset: "latin1", force: :cascade do |t|
@@ -96,6 +98,14 @@ ActiveRecord::Schema[8.0].define(version: 2025_07_21_093843) do
     t.text "cs_currentsituation", size: :tiny, null: false, comment: "serialized information: include situation and importance level"
     t.integer "cs_importancelevel", limit: 1, null: false
     t.index ["lsd_users_id"], name: "user_id"
+  end
+
+  create_table "lsd_decision_categories", charset: "utf8mb4", collation: "utf8mb4_unicode_ci", force: :cascade do |t|
+    t.string "key"
+    t.string "en_US"
+    t.string "es_MX"
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
   end
 
   create_table "lsd_decisionactionplans", id: { type: :bigint, unsigned: true }, charset: "utf8mb3", force: :cascade do |t|
