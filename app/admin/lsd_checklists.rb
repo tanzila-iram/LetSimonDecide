@@ -52,8 +52,6 @@ ActiveAdmin.register LsdChecklist do
 
     column :created_at
     column :updated_at
-
-    end
     # ← NEW: show the state as a status tag
     column "Status" do |chk|
       status_tag(chk.state == 1 ? "Active" : "Inactive")
