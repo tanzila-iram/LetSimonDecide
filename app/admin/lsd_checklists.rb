@@ -2,13 +2,17 @@
 ActiveAdmin.register LsdChecklist do
   menu priority: 4
   menu label: "Decision Types"
-  permit_params :key, :category_key,
+  permit_params :key, :decision_category_id,
                  translation_attributes: [:"es-MX", :"en-US"]
 
   localized_labels = LsdChecklist.localized_labels(I18n.locale.to_s)
 
    # 2) Build a translation record so the form isn’t nil
   controller do
+    def scoped_collection
+      super.includes(:decision_category, :translation)
+    end
+
     def new
       @resource = LsdChecklist.new
       @resource.build_translation if @resource.respond_to?(:build_translation)
@@ -33,25 +37,27 @@ ActiveAdmin.register LsdChecklist do
     end
 
     column "Decision Category" do |chk|
-      chk.category_key.to_s
-        .sub(/^opt_/, '')
-        .tr('_', ' ')
-        .titleize
+      chk.decision_category&.localized_name(I18n.locale)
     end
+
     column :created_at
     column :updated_at
 
     actions
   end
 
+  filter :id, label: "ID"
   filter :key, as: :string, label: "Decision Type Key"
-  filter :category_key, as: :string, label: "Category Type Key"
+  filter :decision_category,
+  as: :select,
+  collection: proc { LsdDecisionCategory.all.map { |cat| [cat.localized_name(I18n.locale), cat.id] } },
+  label: "Decision Category"
 
   show title: proc { |chk| chk.key } do
     attributes_table do
       row :id
       row("Decision Type")     { |chk| chk.key }
-      row("Decision Category") { |chk| chk.category_key }
+      row("Decision Category") { |chk| chk.decision_category&.localized_name(I18n.locale) }
     end
 
     panel "Alternatives" do
@@ -167,10 +173,22 @@ ActiveAdmin.register LsdChecklist do
           }
       end
       
-      f.input :category_key, label: "Decision Category",
-                            as: :select,
-                            collection: LsdChecklist.category_options(I18n.locale.to_s),
-                            prompt: "Select Decision Category"
+      div style: 'display: flex; align-items: center; flex-wrap: wrap; margin-bottom: 20px; margin-left: 365px;
+         margin-top: 10px;' do
+        f.input :decision_category_id,
+          label: false,
+          as: :select,
+          collection: LsdDecisionCategory.all.map { |cat| [cat.localized_name(I18n.locale), cat.id] },
+          prompt: "Select Decision Category",
+          wrapper_html: { style: ' min-width: 200px;' }
+        
+          span "OR", style: 'margin: 0 15px; font-weight: 501;'
+        div style: 'margin-bottom: 0;' do
+          link_to "➕ Add New Decision Category", 
+                  new_admin_lsd_decision_category_path, 
+                  class: "button"
+        end
+      end
     end
     f.actions
   end
