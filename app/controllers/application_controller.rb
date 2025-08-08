@@ -238,13 +238,17 @@ class ApplicationController < ActionController::Base
   end
 
   def require_payment!
-    return unless logged_in?
-    return if controller_name.in?(%w[payment_plans payments webhooks lsd_decisions])
+    # Always skip if not logged in
+    return unless session[:user_id].present? || logged_in?
 
-    # Only succeed if they have at least one successful payment
-    unless current_lsd_user.payments.succeeded.exists?
-      redirect_to payment_plans_path,
-                  alert: "Please choose a plan and complete payment to continue."
+    user = current_lsd_user.presence || LsdUser.find_by(id: session[:user_id])
+    return unless user
+
+    if controller_name == 'lsd_decisions' && action_name.in?(%w[new create edit update destroy])
+      unless user.payments.succeeded.exists?
+        redirect_to payment_plans_path,
+          alert: "Please choose a plan and complete payment to continue."
+      end
     end
   end
 
