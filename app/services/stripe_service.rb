@@ -2,19 +2,15 @@
 class StripeService
   def initialize; end
 
-  # Build a Checkout Session and return it
+  # Build a Subscription Checkout Session and return it
   def create_checkout_session(user:, plan:, success_url:, cancel_url:)
     Stripe::Checkout::Session.create(
       payment_method_types: ['card'],
-      mode: 'payment',
+      mode: 'subscription',                    # ← switch to subscription
       customer: user.stripe_customer_id!,
       line_items: [
         {
-          price_data: {
-            currency: plan.currency,
-            unit_amount: plan.price_cents,          # in cents
-            product_data: { name: plan.name }
-          },
+          price:    plan.stripe_price_id,      # ← use your real Price ID
           quantity: 1
         }
       ],
