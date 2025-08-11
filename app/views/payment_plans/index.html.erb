@@ -1,72 +1,175 @@
 <% user = current_lsd_user || LsdUser.find_by(id: session[:user_id]) %>
-<% if user && user.paid? %>
-  <% active = user.active_plan %>
-  <div style="padding:1rem; background:#47b0d0; margin-left: 220px;width: 50%; margin-bottom:2rem; text-align:center; color:#fff;">
-    🎉 You’re subscribed to the 
-    <strong><%= active.name %> Plan</strong> — 
-    <%= number_to_currency(active.price_cents/100.0, unit: active.currency.upcase) %> 
-    / <%= active.interval.capitalize %>.
+
+<h1 style="text-align:center; font-size:2rem; margin-top:1rem; color:#333;">Choose Your Plan</h1>
+
+  <% grouped = {
+    "monthly"                => @plans.select { |p| p.interval == "monthly" },
+    "annual_commit_monthly"  => @plans.select { |p| p.interval == "annual_commit_monthly" },
+    "annual_prepaid"         => @plans.select { |p| p.interval == "annual_prepaid" }
+  } 
+  %>
+
+<div style="display:flex; justify-content:center; gap:0.75rem; margin:1rem 0;">
+  <% [["monthly","Monthly"],["annual_commit_monthly","Annually / 33% OFF"],["annual_prepaid","Prepaid / 10% OFF"]].each do |key,label| %>
+    <button id="btn-<%= key %>" type="button"
+      style="padding:0.5rem .9rem; border:1px solid #ddd; background:#f5f5f5; color:#333; border-radius:999px; cursor:pointer; font-weight:600; font-size:.95rem;">
+      <%= label %>
+    </button>
+  <% end %>
+</div>
+
+<% [["monthly","Monthly"],["annual_commit_monthly","Annually"],["annual_prepaid","Prepaid"]].each do |key,label| %>
+  <div id="tab-<%= key %>"
+       style="display:none; gap:1rem; justify-content:center; flex-wrap:nowrap; overflow-x:hidden; padding:0 .5rem; margin:1rem auto; max-width:1100px;">
+    <% if grouped[key].blank? %>
+      <div style="padding:1rem 1.25rem; border:1px solid #eee; border-radius:8px; color:#666; white-space:nowrap;">
+        No <%= label.downcase %> plans available.
+      </div>
+    <% else %>
+      <% grouped[key].each do |plan| %>
+        <%# ----- compute discount badge once per card ----- %>
+        <% base_monthly = grouped["monthly"].find { |p| p.name == plan.name } %>
+        <% badge_pct = nil %>
+        <% if base_monthly && plan.interval != "monthly" %>
+          <% if plan.interval == "annual_commit_monthly" %>
+            <% badge_pct = ((base_monthly.price_cents - plan.price_cents) * 100.0 / base_monthly.price_cents).round %>
+          <% else %>
+            <% per_month_cents = (plan.price_cents / 12.0).round %>
+            <% badge_pct = ((base_monthly.price_cents - per_month_cents) * 100.0 / base_monthly.price_cents).round %>
+          <% end %>
+        <% end %>
+
+        <div style="
+          background:#fff; border:1px solid #e5e7eb; border-radius:12px;
+          padding:1.1rem; width:260px; min-width:260px; height:370px;
+          display:flex; flex-direction:column; box-shadow:0 6px 16px rgba(0,0,0,0.08);
+          position:relative;">
+          
+          <%# badge in the top-right corner %>
+          <% if badge_pct %>
+            <div style="position:absolute; top:10px; right:10px; background:#10b981; color:#fff;
+                        padding:.2rem .5rem; border-radius:999px; font-weight:700; font-size:.8rem;
+                        box-shadow:0 2px 4px rgba(0,0,0,.1);">
+              -<%= badge_pct %>%
+            </div>
+          <% end %>
+
+          <div style="font-size:.8rem; letter-spacing:.04em; color:#6b7280; text-transform:uppercase; font-weight:700; margin-bottom:.45rem;">
+            <%= plan.name %>
+          </div>
+
+          <%# ----- Pricing block ----- %>
+          <% if plan.interval == "monthly" || base_monthly.nil? %>
+            <div style="display:flex; align-items:flex-end; gap:.35rem; margin-bottom:.8rem;">
+              <div style="font-size:1.9rem; font-weight:800; color:#111827; line-height:1;">
+                <%= number_to_currency(plan.price_cents / 100.0) %>
+              </div>
+              <div style="font-size:.9rem; color:#6b7280; margin-bottom:.25rem;">
+                per month
+              </div>
+            </div>
+
+          <% elsif plan.interval == "annual_commit_monthly" %>
+            <% original_cents   = base_monthly.price_cents %>
+            <% discounted_cents = plan.price_cents %>
+           
+            <div style="display:flex; align-items:flex-end; gap:.5rem; margin-bottom:.35rem;">
+              <div style="font-size:1.9rem; font-weight:800; color:#111827; line-height:1;">
+                <%= number_to_currency(discounted_cents / 100.0) %>
+              </div>
+              <div style="font-size:15px; margin-bottom:.15rem; color:#6b7280;">
+                <span style="text-decoration:line-through;">
+                  <%= number_to_currency(original_cents / 100.0) %>
+                </span>
+              </div>
+            </div>
+            
+            <div style="font-size:.9rem; color:#6b7280; margin-bottom:.6rem;">
+              per month (12-mo commit)
+            </div>
+
+          <% else %> 
+          <%# annual_prepaid %>
+            <%# --- inside the annual_prepaid branch --- %>
+            <% original_total_cents =
+                case plan.name
+                when "Core"        then 179_88   # $179.88
+                when "Premium"     then 899_88   # $899.88
+                when "Full Access" then 2_988_00 # $2,988.00
+                else plan.price_cents
+                end %>
+            <% discount_pct = ((original_total_cents - plan.price_cents) * 100.0 / original_total_cents).round %>
+            <div style="display:flex; align-items:flex-end; gap:.5rem; margin-bottom:.35rem;">
+              <div style="font-size:1.9rem; font-weight:800; color:#111827; line-height:1;">
+                <%= number_to_currency(plan.price_cents / 100.0) %>
+              </div>
+              <div style="font-size: 15px; margin-bottom:.15rem; color:#6b7280;">
+                <span style="text-decoration:line-through;">
+                  <%= number_to_currency(original_total_cents / 100.0) %>
+                </span>
+              </div>
+             
+            </div>
+
+            <div style="font-size:.9rem; color:#6b7280; margin-bottom:.6rem;">
+              per year (Billed Annually)
+            </div>
+          <% end %>
+
+          <ul style="list-style:none; padding:0; margin:0 0 1rem 0; color:#374151; font-size:.9rem; flex:1 1 auto;">
+            <li style="margin:.35rem 0;">✔ Take Unlimited Decisions</li>
+            <li style="margin:.35rem 0;">✔ Choose Different Decision Tools</li>
+            <li style="margin:.35rem 0;">✔ Select Top Decision Alternatives</li>
+            <li style="margin:.35rem 0;">✔ Select Top Decision Factors</li>
+            <li style="margin:.35rem 0;">✔ Add Your Life Profile</li>
+          </ul>
+
+          <div style="margin-top:auto;">
+            <% if user&.paid? && user.active_plan&.id == plan.id %>
+              <button disabled
+                style="width:100%; padding:.75rem 1rem; border:none; border-radius:8px; background:#e5e7eb; color:#6b7280; font-weight:700; cursor:not-allowed;">
+                Your Current Plan
+              </button>
+            <% else %>
+              <% if user %>
+                <form action="<%= create_checkout_payments_path(price_id: plan.stripe_price_id) %>" method="post" style="margin:0;">
+                  <input type="hidden" name="authenticity_token" value="<%= form_authenticity_token %>">
+                  <button type="submit"
+                    style="width:100%; padding:.85rem 1rem; border:none; border-radius:8px; background:#47b0d0; color:#fff; font-weight:800; cursor:pointer;">
+                    Subscribe
+                  </button>
+                </form>
+              <% else %>
+                <%= link_to "Login/Register to Subscribe", new_lsd_session_path, style:"
+                  display:block; text-align:center; padding:.85rem 1rem; border:none; border-radius:8px;
+                  background:#47b0d0; color:#fff; font-weight:800; text-decoration:none;" %>
+              <% end %>
+            <% end %>
+          </div>
+        </div>
+      <% end %>
+    <% end %>
   </div>
 <% end %>
-  <h1 style="text-align:center; font-size:2rem; margin-top:1rem; color:#333;">Choose Your Plan</h1>
-<div style="display:flex; gap:2rem; justify-content:center; flex-wrap:wrap;">
 
-  <% @plans.each_with_index do |plan, idx| %>
-   
-    <div style="
-      background: #ffff;
-      border-radius: 8px;
-      padding: 2rem;
-      width: 280px;
-      position: relative;
-      box-shadow: 0 4px 12px rgba(0,0,0,0.5);
-    ">
-      
-      <h2 style="font-size:1.25rem; "><%= plan.name.capitalize %></h2>
-
-      <div style="font-size:2rem; font-weight:bold; ">
-        <%= number_to_currency(plan.price_cents / 100.0) %>
-        <span style="font-size:1rem; color:#bbb;">/ <%= plan.interval %></span>
-      </div>
-
-      <ul style="list-style:none; padding:0; margin:0 0 2rem 0;">
-        <li style="margin:0.5rem 0;">✔ Take Unlimited Decisions</li>
-        <li style="margin:0.5rem 0;">✔ Choose Different Decision Tools</li>
-        <li style="margin:0.5rem 0;">✔ Select Top Decision Alternatives</li>
-        <li style="margin:0.5rem 0;">✔ Select Top Decision Factors</li>
-        <li style="margin:0.5rem 0;">✔ Add Your Life Profile</li>
-      </ul>
-
-      <% if user&.paid? && user.active_plan == plan %>
-        <button disabled style="
-          width: 100%;padding:0.75rem;
-          background:#47b0d0; color:#ddd; border:none; border-radius:4px;
-          font-size:1rem; cursor:not-allowed;
-         ">
-         Current Plan
-        </button>
-
-      <% else %>
-        <% if user %>
-          <form action="<%= create_checkout_payments_path(price_id: plan.stripe_price_id) %>"
-                method="post" style="margin:0;">
-            <input type="hidden" name="authenticity_token" value="<%= form_authenticity_token %>">
-            <button type="submit" style="
-               width: 100%;padding:0.75rem;
-              background:#47b0d0; color:white; border:none; border-radius:4px;
-              font-size:1rem; font-weight:bold; cursor:pointer;
-            ">Subscribe</button>
-          </form>
-        <% else %>
-          <%= link_to "Login/Register to Subscribe", new_lsd_session_path, style: "
-            display:block;  text-align:center;
-            background:#47b0d0; color:white; padding:0.75rem;
-            border-radius:4px; font-size:1rem; font-weight:bold;
-            text-decoration:none;
-          " %>
-        <% end %>
-      <% end %>
-    </div>
-  <% end %>
-
-</div>
+<script>
+  (function() {
+    var tabs = ["monthly","annual_commit_monthly","annual_prepaid"];
+    function showTab(key) {
+      tabs.forEach(function(k) {
+        var panel = document.getElementById("tab-" + k);
+        var btn   = document.getElementById("btn-" + k);
+        if (!panel || !btn) return;
+        panel.style.display = (k === key) ? "flex" : "none";
+        btn.style.background   = (k === key) ? "#47b0d0" : "#f5f5f5";
+        btn.style.color        = (k === key) ? "#fff" : "#333";
+        btn.style.borderColor  = (k === key) ? "#47b0d0" : "#ddd";
+      });
+    }
+    tabs.forEach(function(k){
+      var btn = document.getElementById("btn-" + k);
+      if (btn) btn.addEventListener("click", function(){ showTab(k); });
+    });
+    showTab("monthly"); // default
+  })();
+</script>
