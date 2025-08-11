@@ -33,17 +33,22 @@ class LsdUser < ApplicationRecord
   end
 
    # true if they’ve ever completed at least one payment
+   # scope for users who have at least one succeeded payment
+  scope :paid, -> { joins(:payments).merge(Payment.succeeded).distinct }
+
   def paid?
     payments.succeeded.exists?
   end
 
-  # return their most‐recent successful plan (or nil)
+  # the most‐recent successful plan
   def active_plan
-    payments.succeeded
-            .includes(:payment_plan)
-            .order(updated_at: :desc)
-            .first
-            &.payment_plan
+    last = payments.succeeded.order(updated_at: :desc).first
+    last&.payment_plan
+  end
+
+  # when was their last successful payment?
+  def last_paid_at
+    payments.succeeded.order(updated_at: :desc).limit(1).pluck(:updated_at).first
   end
  
   scope :with_profile_and_decision_counts, -> {
@@ -310,6 +315,7 @@ class LsdUser < ApplicationRecord
       lsd_personalitytype
       lsd_simoncomments
       lsd_userprofile
+      payments
     ]
   end
 
