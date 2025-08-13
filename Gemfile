@@ -26,6 +26,11 @@ gem "stimulus-rails" # Modest JavaScript framework for Hotwire
 # For active admin
 gem "activeadmin", "~> 3.3"
 
+
+# For assets
+gem 'dartsass-rails'
+gem "tailwindcss-rails", "~> 3.3.1"
+
 # JSON API Builder
 gem "jbuilder" # Build JSON APIs with ease
 
@@ -81,6 +86,7 @@ gem "puma", ">= 5.0" # Web server for production and development
 # Background Jobs
 gem "sidekiq" # Background job processing
 
+
 gem "dotenv-rails", groups: [ :development, :test ]
 
 gem 'stripe'
@@ -94,9 +100,6 @@ end
 
 # Development and Test Group
 group :development, :test do
-  gem 'dartsass-rails'
-  gem "tailwindcss-rails", "~> 3.3.1"
-
   gem "brakeman", require: false # Static analysis for security vulnerabilities
   gem "rubocop-rails-omakase", require: false # Ruby style enforcement
 
@@ -105,6 +108,7 @@ group :development, :test do
 
   # Testing Frameworks
   gem "capybara" # Integration testing
+  gem "dotenv-rails"
 end
 
 # Test Group

@@ -2,10 +2,9 @@
 ActiveAdmin.register LsdChecklist do
   menu priority: 4
   menu label: "Decision Types"
-  permit_params :key, :category_key,
+  permit_params :key, :category_key, :state,
                  translation_attributes: [:"es-MX", :"en-US"]
 
-  localized_labels = LsdChecklist.localized_labels(I18n.locale.to_s)
 
    # 2) Build a translation record so the form isn’t nil
   controller do
@@ -20,38 +19,72 @@ ActiveAdmin.register LsdChecklist do
       super
     end
   end
-  
+
   index title: "All Decision Types" do
     selectable_column
     id_column
 
+     # 1) Preload both translation maps
+    types = LsdChecklist
+              .list_all(I18n.locale.to_s)
+              .map { |c| [c.id, c.locale] }
+              .to_h
+
+    categories = LsdChecklist
+                   .category_options(I18n.locale.to_s)
+                   .map { |label, key| [key, label] }
+                   .to_h
+
+    # 2) For each row, just pull its own value
     column "Decision Type" do |chk|
-      chk.key.to_s
-        .sub(/^opt_/, '')      # drop the “opt_” prefix
-        .tr('_', ' ')          # underscores → spaces
-        .titleize              # capitalize each word
+      types[chk.id].presence ||
+        chk.key.sub(/^opt_/, '').tr('_',' ').titleize
     end
 
     column "Decision Category" do |chk|
-      chk.category_key.to_s
-        .sub(/^opt_/, '')
-        .tr('_', ' ')
-        .titleize
+      categories[chk.category_key] || chk.category_key
     end
-    column :created_at
-    column :updated_at
+    # ← NEW: show the state as a status tag
+    column "Status" do |chk|
+      status_tag(chk.state == 1 ? "Active" : "Inactive")
+    end
 
     actions
   end
 
   filter :key, as: :string, label: "Decision Type Key"
   filter :category_key, as: :string, label: "Category Type Key"
+  filter :state,
+         as: :select,
+         label: "Status",
+         collection: LsdChecklist::STATE_OPTIONS,
+              include_blank: false
 
-  show title: proc { |chk| chk.key } do
+    show title: proc { |chk|
+      # use the localized name (fallback to key)
+      LsdChecklist.localized_labels(I18n.locale.to_s)[chk.id] || chk.key
+    } do
+      # build lookup hashes once
+      types      = LsdChecklist.localized_labels(I18n.locale.to_s)
+      categories = LsdChecklist
+                    .category_options(I18n.locale.to_s)
+                    .map { |label, key| [key, label] }
+                    .to_h
+
     attributes_table do
       row :id
-      row("Decision Type")     { |chk| chk.key }
-      row("Decision Category") { |chk| chk.category_key }
+
+      row("Decision Type") do |chk|
+        types[chk.id] || chk.key
+      end
+
+      row("Decision Category") do |chk|
+        categories[chk.category_key] || chk.category_key
+      end
+
+      row("Status") do |chk|
+        chk.state == 1 ? "Active" : "Inactive"
+      end
     end
 
     panel "Alternatives" do
@@ -86,9 +119,25 @@ ActiveAdmin.register LsdChecklist do
         end
 
         # 3) show & link the factor’s name
-        column("Factor Name") do |join|
+        column("Factors") do |join|
           fl = join.lsd_factorlist
           link_to fl.send(:"en-US"), admin_lsd_factorlist_path(fl)
+        end
+        # 3) Factor Categories (now with the block arg `j`)
+        column("Factor Categories") do |j|
+          fl = j.lsd_factorlist
+
+          # cache English names once
+          @category_names ||= LsdFactorCategory.pluck(:id, :"en-US").to_h
+
+          ids = fl.lsd_factorcategories_ids.to_s
+                  .split(',')
+                  .map(&:strip)
+                  .map(&:to_i)
+                  .uniq
+
+          names = ids.map { |id| @category_names[id] }.compact
+          safe_join(names, tag(:br))
         end
 
         # 4) actions on the join (remove) and on the factor itself
@@ -150,15 +199,15 @@ ActiveAdmin.register LsdChecklist do
 
   form title: proc { |chk| chk.new_record? ? "New Decision Checklist" : "Edit Decision Checklist" } do |f|
     f.inputs "Checklist Details" do
-      f.input :key, 
+      f.input :key,
               label: "Decision Type (English)",
-              input_html: { 
+              input_html: {
                 id: "lsd_checklist_key",
               }
-      
+
       f.semantic_fields_for :translation do |t|
-        t.input :"en-US", 
-                as: :hidden, 
+        t.input :"en-US",
+                as: :hidden,
                 input_html: { id: "translation_en_us" }
         t.input :"es-MX",
           label: "Decision Type (Spanish)",
@@ -166,11 +215,18 @@ ActiveAdmin.register LsdChecklist do
             value: f.object.new_record? ? "" : t.object.try(:"es-MX")
           }
       end
-      
+
       f.input :category_key, label: "Decision Category",
                             as: :select,
                             collection: LsdChecklist.category_options(I18n.locale.to_s),
                             prompt: "Select Decision Category"
+
+      # ← NEW: let admins toggle Active/Inactive
+      f.input :state,
+              label: "Status",
+              as: :select,
+              collection: LsdChecklist::STATE_OPTIONS,
+              include_blank: false
     end
     f.actions
   end

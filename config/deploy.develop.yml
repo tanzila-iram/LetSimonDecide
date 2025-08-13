@@ -1,0 +1,61 @@
+# will only work if development.rb file is set like staging
+# This was a test script & should be used only for reference for staging/production
+
+ssh:
+  user: kashif
+
+builder:
+  arch: amd64
+  remote: true
+  args:
+    RAILS_ENV: development
+
+proxy:
+  host: kamaltest.letsimondecide.com
+  ssl: true
+  response_timeout: 40
+  app_port: 3000
+
+servers:
+  web:
+    hosts:
+      - 172.235.48.137
+
+env:
+  clear:
+    RAILS_ENV: development
+    RAILS_SERVE_STATIC_FILES: true
+    RAILS_LOG_TO_STDOUT: true
+    DB_HOST: simondecides-tdb
+  secret:
+    - SECRET_KEY_BASE
+    - RAILS_MASTER_KEY
+    - DB_PASSWORD
+    - DB_USERNAME
+    - DB_NAME
+    - DB_PORT
+    - DOMAIN_NAME
+    - SENDGRID_USERNAME
+    - SENDGRID_PASSWORD
+    - SENDGRID_SSL_PORT
+    - SENDGRID_TLS_PORT
+    - MYSQL_ROOT_PASSWORD:DB_PASSWORD
+    - MYSQL_DATABASE:DB_NAME
+    - MYSQL_PASSWORD:DB_PASSWORD
+    - SIMON_URL
+
+accessories:
+  tdb:
+    image: mysql:8.0
+    host: 172.235.48.137
+    port: "127.0.0.1:3306:3306"
+    env:
+      clear:
+        MYSQL_ROOT_HOST: '%'
+      secret:
+        - MYSQL_ROOT_PASSWORD:DB_PASSWORD
+        - MYSQL_DATABASE:DB_NAME
+        - MYSQL_PASSWORD:DB_PASSWORD
+    volumes:
+      - "/opt/kmysql/data:/var/lib/mysql"
+
