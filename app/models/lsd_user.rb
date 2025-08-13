@@ -15,6 +15,41 @@ class LsdUser < ApplicationRecord
   has_one :lsd_personalitytype, dependent: :destroy
   has_one :lsd_personalitytype, class_name: "LsdPersonalitytype", foreign_key: "lsd_users_id"
   has_many :lsd_decisions, class_name: "LsdDecision", foreign_key: "lsd_users_id"
+  has_many :payments, dependent: :nullify
+
+  # Lazily create or fetch a Stripe Customer
+  def stripe_customer_id!
+    return stripe_customer_id if stripe_customer_id.present?
+
+    customer = Stripe::Customer.create(
+      email: login,
+      metadata: { lsd_user_id: id }
+    )
+
+    # Bypass other validations so we don’t hit login_confirm checks:
+    update_column(:stripe_customer_id, customer.id)
+
+    customer.id
+  end
+
+   # true if they’ve ever completed at least one payment
+   # scope for users who have at least one succeeded payment
+  scope :paid, -> { joins(:payments).merge(Payment.succeeded).distinct }
+
+  def paid?
+    payments.succeeded.exists?
+  end
+
+  # the most‐recent successful plan
+  def active_plan
+    last = payments.succeeded.order(updated_at: :desc).first
+    last&.payment_plan
+  end
+
+  # when was their last successful payment?
+  def last_paid_at
+    payments.succeeded.order(updated_at: :desc).limit(1).pluck(:updated_at).first
+  end
  
   scope :with_profile_and_decision_counts, -> {
     with_deleted
@@ -280,6 +315,7 @@ class LsdUser < ApplicationRecord
       lsd_personalitytype
       lsd_simoncomments
       lsd_userprofile
+      payments
     ]
   end
 

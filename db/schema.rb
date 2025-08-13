@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.0].define(version: 2025_07_21_093843) do
+ActiveRecord::Schema[8.0].define(version: 2025_07_30_092024) do
   create_table "active_admin_comments", charset: "utf8mb4", collation: "utf8mb4_unicode_ci", force: :cascade do |t|
     t.string "namespace"
     t.text "body"
@@ -416,10 +416,38 @@ ActiveRecord::Schema[8.0].define(version: 2025_07_21_093843) do
     t.string "facebook_user_id", limit: 100
     t.datetime "blocked_at"
     t.datetime "deleted_at"
+    t.string "stripe_customer_id"
     t.index ["blocked_at"], name: "index_lsd_users_on_blocked_at"
     t.index ["deleted_at"], name: "index_lsd_users_on_deleted_at"
     t.index ["login"], name: "user_login", unique: true
     t.index ["state", "blocked_at"], name: "index_lsd_users_on_state_and_blocked_at"
+  end
+
+  create_table "payment_plans", charset: "utf8mb4", collation: "utf8mb4_unicode_ci", force: :cascade do |t|
+    t.string "name", null: false
+    t.string "interval", null: false
+    t.integer "price_cents", null: false
+    t.string "currency", limit: 3, null: false
+    t.string "stripe_price_id", null: false
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["stripe_price_id"], name: "index_payment_plans_on_stripe_price_id", unique: true
+  end
+
+  create_table "payments", charset: "utf8mb4", collation: "utf8mb4_unicode_ci", force: :cascade do |t|
+    t.bigint "lsd_user_id", null: false, unsigned: true
+    t.integer "amount"
+    t.string "currency"
+    t.string "status"
+    t.string "stripe_checkout_session_id", null: false
+    t.string "stripe_payment_intent_id"
+    t.json "metadata"
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.bigint "payment_plan_id", null: false
+    t.index ["lsd_user_id"], name: "fk_payments_lsd_users"
+    t.index ["payment_plan_id"], name: "index_payments_on_payment_plan_id"
+    t.index ["stripe_checkout_session_id"], name: "index_payments_on_stripe_checkout_session_id", unique: true
   end
 
   add_foreign_key "lsd_checklists_factorlists", "lsd_checklists", column: "lsd_checklists_id", name: "cf_checklist_fk", on_delete: :cascade
@@ -447,4 +475,6 @@ ActiveRecord::Schema[8.0].define(version: 2025_07_21_093843) do
   add_foreign_key "lsd_lifeprofilehistories", "lsd_decisions", column: "lsd_decisions_id", name: "lph_decision_fk", on_delete: :cascade
   add_foreign_key "lsd_personalitytypes", "lsd_users", column: "lsd_users_id", name: "lsd_personalitytypes_ibfk_1", on_delete: :cascade
   add_foreign_key "lsd_userprofiles", "lsd_users", column: "id", name: "id_fk", on_delete: :cascade
+  add_foreign_key "payments", "lsd_users", name: "fk_payments_lsd_users"
+  add_foreign_key "payments", "payment_plans"
 end

@@ -87,6 +87,10 @@ gem "puma", ">= 5.0" # Web server for production and development
 gem "sidekiq" # Background job processing
 
 
+gem "dotenv-rails", groups: [ :development, :test ]
+
+gem 'stripe'
+
 # Development Group
 group :development do
   gem "bootsnap", require: false # Speed up boot time
