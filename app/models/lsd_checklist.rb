@@ -21,12 +21,15 @@ class LsdChecklist < ApplicationRecord
     primary_key: :key,
     foreign_key: :key,
     inverse_of: :lsd_checklist
+  belongs_to :decision_category,
+    class_name:  'LsdDecisionCategory',
+    foreign_key: :decision_category_id,
+    optional:    true
 
   accepts_nested_attributes_for :translation, update_only: true
   after_create :seed_translation
   # Validations
   validates :key, presence: true, uniqueness: true
-  validates :category_key, presence: true
   validates :state, presence: true, numericality: { only_integer: true }
   before_validation :set_defaults, on: :create
 
@@ -40,45 +43,47 @@ class LsdChecklist < ApplicationRecord
   # Class Methods
   # SIMPLE FIX: Generate human-readable text from key
   def self.list_all(locale)
-    includes(:translation)
+    includes(:translation, :decision_category)
       .where(state: 1)
-      .order(:category_key, :key)
+      .order(:decision_category_id, :key)
       .map do |chk|
-        # pull from translations table if present and non-blank
         trans = chk.translation
         text  = trans&.public_send(locale)&.presence || chk.locale
         desc  = trans&.public_send("desc_#{locale}") || ""
+        category_name = chk.decision_category&.localized_name(locale)
 
         OpenStruct.new(
-          id:           chk.id,
-          category_key: chk.category_key,
+          id: chk.id,
+          decision_category_id: chk.decision_category_id,
+          decision_category_name: category_name,
           grydz_script: chk.grydz_script,
-          locale:       text,
-          description:  desc
+          locale: text,
+          description: desc
         )
       end
   end
 
+
   def self.localized_labels(locale)
-    includes(:translation)
+    includes(:translation, :decision_category)
       .where(state: 1)
-      .order(:category_key, :key)
+      .order(:decision_category_id, :key)
       .each_with_object({}) do |chk, h|
         text = chk.translation&.public_send(locale)&.presence || chk.key.titleize
         h[chk.id] = text
       end
   end
 
+
   def self.category_options(locale = I18n.locale.to_s)
-    list_all(locale)
-      .map(&:category_key)
-      .uniq
-      .map do |cat_key|
-        human = cat_key
-                  .sub(/^opt_/, '')
-                  .tr('_', ' ')
-                  .titleize
-        ["#{human} Decisions", cat_key]
+    # Find all decision categories that have checklists
+    LsdDecisionCategory
+      .joins(:lsd_checklists)
+      .where(lsd_checklists: { state: 1 })
+      .distinct
+      .order(:id)
+      .map do |cat|
+        [cat.localized_name(locale), cat.id]
       end
   end
 
@@ -153,7 +158,8 @@ class LsdChecklist < ApplicationRecord
       "state",
       "factorcategories",
       "created_at",
-      "updated_at"
+      "updated_at",
+      "decision_category_id"
     ]
   end
 
@@ -171,13 +177,13 @@ class LsdChecklist < ApplicationRecord
   end
 
   def self.grouped_for_select(locale = I18n.locale)
+    categories = LsdDecisionCategory.all.index_by(&:id)
     list_all(locale.to_s)
-      .group_by(&:category_key)
-      .map do |category_key, checks|
-        human_label = category_key.to_s
-                                   .sub(/^opt/, "")
-                                   .tr("_", " ")
-                                   .split.map(&:capitalize).join(" ") + " Decisions"
+      .group_by(&:decision_category_id)
+      .map do |decision_category_id, checks|
+        # Get localized category name or fallback to "Uncategorized"
+        category = categories[decision_category_id]
+        human_label = category&.localized_name(locale) || "Uncategorized"
         [human_label, checks.map { |chk| [chk.locale, chk.id] }]
       end
   end

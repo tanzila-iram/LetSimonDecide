@@ -191,8 +191,11 @@ class PagesController < ApplicationController
 
   # GET request
   def checklists
-    checklists = LsdChecklist.list_all(I18n.locale)
 
+    checklists = LsdChecklist.list_all(I18n.locale)
+    @lsd_checklists = LsdChecklist.includes(:decision_category).where(state: 1)
+    @categories = LsdDecisionCategory.where(id: @lsd_checklists.map(&:decision_category_id).uniq).order(:id)
+    @checklists_by_category = @lsd_checklists.group_by(&:decision_category_id)
     ids = checklists.map(&:id)
 
     # 2. Batch-load both translations (english & spanish) in one query
