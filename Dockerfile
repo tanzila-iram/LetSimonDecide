@@ -40,6 +40,18 @@ RUN RAILS_ENV=${RAILS_ENV} \
     DB_HOST="stub" \
     DB_PORT="stub" \
     SECRET_KEY_BASE="stub" \
+    STRIPE_PUBLIC_KEY="stub" \
+    STRIPE_SECRET_KEY="stub" \
+    STRIPE_WEBHOOK_SECRET="stub" \
+    CORE_MONTHLY_PRICE_ID="stub" \
+    CORE_ANNUAL_COMMIT_MONTHLY_PRICE_ID="stub" \
+    CORE_ANNUAL_PREPAID_PRICE_ID="stub" \
+    PREMIUM_MONTHLY_PRICE_ID="stub" \
+    PREMIUM_ANNUAL_COMMIT_MONTHLY_PRICE_ID="stub" \
+    PREMIUM_ANNUAL_PREPAID_PRICE_ID="stub" \
+    FULL_MONTHLY_PRICE_ID="stub" \
+    FULL_ANNUAL_COMMIT_MONTHLY_PRICE_ID="stub" \
+    FULL_ANNUAL_PREPAID_PRICE_ID="stub" \
     bundle exec rails assets:precompile;
 
 
