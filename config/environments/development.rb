@@ -31,7 +31,7 @@ Rails.application.configure do
   config.action_mailer.smtp_settings = {
     address: ENV.fetch("SMTP_ADDRESS", "smtp.sendgrid.net"),
     port: Rails.env.development? ? ENV.fetch("SENDGRID_TLS_PORT", 587) : ENV.fetch("SENDGRID_SSL_PORT", 465),
-    domain: ENV.fetch("DOMAIN_NAME", "example.com"),
+    domain: ENV.fetch("DOMAIN_NAME", "localhost:3000"),
     authentication: :plain,
     user_name: ENV["SENDGRID_USERNAME"],
     password: ENV["SENDGRID_PASSWORD"],
@@ -41,7 +41,7 @@ Rails.application.configure do
   config.action_mailer.perform_deliveries = true
 
   ActionMailer::Base.default content_type: "text/html"
-  config.action_mailer.default_url_options = { host: ENV.fetch("DOMAIN_NAME"), protocol: "https" } # Note: We are running staging server in development mode hence its necessary will change this later
+  config.action_mailer.default_url_options = { host: ENV.fetch("DOMAIN_NAME", "letsimondecide.com"), protocol: "https" } # Note: We are running staging server in development mode hence its necessary will change this later
 
   # Change to :null_store to avoid any caching.
   config.cache_store = :memory_store

@@ -5,7 +5,6 @@ ActiveAdmin.register LsdChecklist do
   permit_params :key, :category_key, :state,
                  translation_attributes: [:"es-MX", :"en-US"]
 
-  localized_labels = LsdChecklist.localized_labels(I18n.locale.to_s)
 
    # 2) Build a translation record so the form isn’t nil
   controller do
@@ -20,7 +19,7 @@ ActiveAdmin.register LsdChecklist do
       super
     end
   end
-  
+
   index title: "All Decision Types" do
     selectable_column
     id_column
@@ -49,7 +48,7 @@ ActiveAdmin.register LsdChecklist do
     column "Status" do |chk|
       status_tag(chk.state == 1 ? "Active" : "Inactive")
     end
-    
+
     actions
   end
 
@@ -200,15 +199,15 @@ ActiveAdmin.register LsdChecklist do
 
   form title: proc { |chk| chk.new_record? ? "New Decision Checklist" : "Edit Decision Checklist" } do |f|
     f.inputs "Checklist Details" do
-      f.input :key, 
+      f.input :key,
               label: "Decision Type (English)",
-              input_html: { 
+              input_html: {
                 id: "lsd_checklist_key",
               }
-      
+
       f.semantic_fields_for :translation do |t|
-        t.input :"en-US", 
-                as: :hidden, 
+        t.input :"en-US",
+                as: :hidden,
                 input_html: { id: "translation_en_us" }
         t.input :"es-MX",
           label: "Decision Type (Spanish)",
@@ -216,18 +215,18 @@ ActiveAdmin.register LsdChecklist do
             value: f.object.new_record? ? "" : t.object.try(:"es-MX")
           }
       end
-      
+
       f.input :category_key, label: "Decision Category",
                             as: :select,
                             collection: LsdChecklist.category_options(I18n.locale.to_s),
                             prompt: "Select Decision Category"
-      
+
       # ← NEW: let admins toggle Active/Inactive
       f.input :state,
               label: "Status",
               as: :select,
               collection: LsdChecklist::STATE_OPTIONS,
-              include_blank: false                      
+              include_blank: false
     end
     f.actions
   end

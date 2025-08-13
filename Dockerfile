@@ -1,10 +1,16 @@
-# Base image with Ruby 3.3.5 for Rails 8
-FROM ruby:3.3.5
+
+
+# Slim base image with Ruby 3.3.5 for Rails 8 will reduce final image size
+ARG RUBY_VERSION=3.3.5
+
+FROM docker.io/library/ruby:$RUBY_VERSION-slim AS base
 
 # Install system dependencies
 RUN apt-get update -qq && apt-get install -y \
   build-essential \
   libpq-dev \
+  libmariadb-dev-compat \
+  libmariadb-dev \
   default-mysql-client \
   nodejs \
   yarn \
@@ -23,13 +29,19 @@ COPY . /app
 # Install Bundler and dependencies
 RUN gem install bundler -v '~> 2.4' && bundle install --jobs 4
 
-# Precompile assets (only in development)
-RUN if [ "$RAILS_ENV" = "development" ]; then \
-      echo "Precompiling assets for development"; \
-      SECRET_KEY_BASE=dummy_key bundle exec rails assets:precompile; \
-    else \
-      echo "Skipping asset precompilation for production"; \
-    fi
+# RUN RAILS_ENV=${RAILS_ENV} \
+#     ./bin/rails assets:precompile;
+
+RUN RAILS_ENV=${RAILS_ENV} \
+    DOMAIN_NAME="stub" \
+    DB_USERNAME="stub" \
+    DB_PASSWORD="stub" \
+    DB_NAME="stub" \
+    DB_HOST="stub" \
+    DB_PORT="stub" \
+    SECRET_KEY_BASE="stub" \
+    bundle exec rails assets:precompile;
+
 
 # Expose the Rails server port
 EXPOSE 3000
