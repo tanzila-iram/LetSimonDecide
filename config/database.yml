@@ -5,14 +5,37 @@ default: &default
   username: <%= ENV['DB_USERNAME'] %>
   password: <%= ENV['DB_PASSWORD'] %>
   host: <%= ENV['DB_HOST'] %>
+  port: <%= ENV['DB_PORT'] %>
 
-development:
+mysql_default: &mysql_default
   <<: *default
-  database: letsimon_development
+  reconnect: true
+  connect_timeout: <%= ENV.fetch("MAX_DB_TIMEOUT", 5).to_i * 1000 %>
+  read_timeout: <%= ENV.fetch("MAX_DB_TIMEOUT", 5).to_i * 1000 %>
+  write_timeout: <%= ENV.fetch("MAX_DB_TIMEOUT", 5).to_i * 1000 %>
+
+development: &solid_environment
+  primary: &primary_development
+    <<: *mysql_default
+    database: letsimon_development
+  cable:
+    <<: *mysql_default
+    database: letsimon_cable_development
+    migrations_paths: db/cable_migration
+  cache:
+    <<: *mysql_default
+    database: letsimon_cache_development
+    migrations_paths: db/cache_migration
+  queue:
+    <<: *mysql_default
+    database: letsimon_queue_development
+    migrations_paths: db/queue_migration
+    pool: <%= ENV.fetch("MAX_QUEUE_THREADS", 5) %>
+
 
 staging:
-  <<: *default
-  database: letsimon_development
+  <<: *solid_environment
+
 
 test:
   <<: *default

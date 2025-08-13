@@ -132,7 +132,7 @@
               <tr>
             <td valign="middle">
                   <%=t 'Emailer.txt_lbl_send_email_from'%><%=t 'Emailer.email_from_name'%><br />
-            <%=t 'Emailer.txt_lbl_send_email_subject_form'%><%=session[:user_publicname]+ " "+(t "bottombar.txt_generic_email_subject")%><br />
+            <%=t 'Emailer.txt_lbl_send_email_subject_form'%><%=(session[:user_publicname].to_s + " " + (t "bottombar.txt_generic_email_subject"))%><br />
             </td>
               </tr>
           <tr>

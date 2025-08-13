@@ -12,6 +12,11 @@ menu priority: 3
                 :user_hearaboutus,
                 :blocked_at
 
+  controller do
+    def scoped_collection
+      super.includes(payments: :payment_plan)
+    end
+  end
   # —— Soft‐delete scopes ——  
   scope :all, default: true
   scope :archived do |users|
@@ -27,6 +32,9 @@ menu priority: 3
     column "Email", :login
     column "Public Name", sortable: 'lsd_userprofiles.up_publicname' do |user|
       user.lsd_userprofile&.up_publicname
+    end
+    column "Subscription Plan" do |u|
+      u.active_plan&.name&.capitalize || "Free Trial"
     end
     column "Status" do |user|
       status_tag user.state.titleize,
@@ -101,6 +109,7 @@ menu priority: 3
          label: "Status",
          as: :select,
          collection: LsdUser::STATES.map { |s| [s.titleize, s] }
+  filter :payments_status, as: :select, collection: Payment.statuses.keys       
   filter :user_creationdate, as: :date_range
   # —— Show page ——  
   show do

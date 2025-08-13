@@ -1,6 +1,7 @@
 Rails.application.routes.draw do
   devise_for :admin_users, ActiveAdmin::Devise.config
   ActiveAdmin.routes(self)
+  get "up" => "rails/health#show", as: :rails_health_check
   resources :lsd_users do
     collection do
       get "show/user_question", action: :user_question
@@ -100,6 +101,18 @@ Rails.application.routes.draw do
       get :checklists, to: "pages#checklists"
     end
   end
+
+  # the plans‐selection page:
+  get "/plans", to: "payment_plans#index", as: :payment_plans
+  resources :payments, only: [] do
+    collection do
+      post :create_checkout
+      get  :success
+      get  :cancel
+    end
+  end
+
+  post '/webhooks/stripe', to: 'webhooks#stripe'
 
   get "/activate/:activation_code", to: "lsd_users#activate", as: :activate, activation_code: nil
   get "lsd_users/show/forgotpassword", to: "lsd_users#forgotpassword"

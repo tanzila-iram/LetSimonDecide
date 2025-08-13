@@ -118,7 +118,16 @@ class LsdUsersController < ApplicationController
             cookies.delete :ch_selected
           end
         
-          format.html { redirect_to lsd_decisions_path(ch: cookies[:ch_selected].presence) }
+          format.html do
+            # If they haven’t paid yet, send them to the plans page
+            if @lsd_user.payments.succeeded.none?
+              redirect_to payment_plans_path,
+                          alert: "Please choose a plan and complete payment to continue."
+            else
+              # Otherwise continue into the app
+              redirect_to lsd_decisions_path(ch: @ch)
+            end
+          end
         else
           #new IPHONE(jucachap)
           if params[:disp] == "iphone" #&& !params[:key].nil? #El key pasado por GET podria ser el User Agent de Iphone

@@ -3,10 +3,31 @@
   <% if @homepage.nil? && ![new_lsd_user_path, new_lsd_session_path].include?(request.path) && !request.path.start_with?('/lsd_decisions','/lsd_userprofiles','/lsd_users') %>
     <%= render 'shared/sidebar' %>
   <% end %>
-  <a href="<%= lsd_decisions_path + '/new' %>">
-    <%= image_tag "#{@images_lang}/decision_btn_normal.jpg", alt: "decision button", id: "decision_btn_h", border: 0 %>
-    <%= image_tag "#{@images_lang}/decision_btn_pressed.jpg", alt: "decision button-pressed", style: 'display:none;', border: 0 %>
-  </a>
+  <% user = current_lsd_user.presence || LsdUser.find_by(id: session[:user_id]) %>
+  <% target_path =
+      if user.nil?
+        new_lsd_user_path
+      elsif user.paid?
+        new_lsd_decision_path
+      else
+        payment_plans_path
+      end %>
+
+  <% image_locale = @images_lang || @locale || 'en' %>
+  
+  <%= link_to target_path, id: "decision_link", class: "decision-button" do %>
+    <%= image_tag "#{image_locale}/decision_btn_normal.jpg",
+                  alt: t('navigation.start_new_decision', default: 'Start New Decision'),
+                  id: "decision_btn",
+                  width: 150, height: 200, border: 0,
+                  class: "decision-btn-normal" %>
+    <%= image_tag "#{image_locale}/decision_btn_pressed.jpg",
+                  alt: t('navigation.start_new_decision', default: 'Start New Decision'),
+                  width: 150, height: 200, border: 0,
+                  class: "decision-btn-pressed",
+                  style: 'display:none;' %>
+  <% end %>
+  
   <div id="fan_facebook">
     <fb:fan profile_id="109104300866" stream="" connections="" height="80" width="190" css="http://www.letsimondecide.com/stylesheets/facebook_style.css?1"></fb:fan>
     <div style="font-size:8px; padding-left:10px"></div>
