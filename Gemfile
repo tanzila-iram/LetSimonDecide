@@ -2,7 +2,7 @@
 source "https://rubygems.org"
 
 # Core Rails Gem
-gem "rails", "~> 8.0.2"
+gem "rails", "~> 8.0.3"
 
 # Database
 gem "mysql2", ">= 0.5.4" # MySQL database adapter
