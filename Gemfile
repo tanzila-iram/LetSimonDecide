@@ -29,7 +29,7 @@ gem "activeadmin", "~> 3.3"
 
 # For assets
 gem 'dartsass-rails'
-gem "tailwindcss-rails", "~> 3.3.1"
+gem "tailwindcss-rails", "~> 4.4.0"
 
 # JSON API Builder
 gem "jbuilder" # Build JSON APIs with ease
